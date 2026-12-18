@@ -1,9 +1,9 @@
-../assets/wanderers.png
+../assets/moonwanderers.png
 size: 1536,1024
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
-wanderers
+moonwanderers
   rotate: false
   xy: 0, 0
   size: 1536, 1024

@@ -38,7 +38,8 @@ const { chromium } = require(
       assert.equal(await page.locator('#teamView .memberRow:visible').count(), 4);
       if (i === 0) {
         await click('inspect:rules');
-        assert.equal(await page.locator('#rulesView .ruleList li:visible').count(), 9);
+        assert.equal(await page.locator('#rulesView .ruleList li:visible').count(), 10);
+        assert.match(await page.locator('#rulesView').innerText(), /崩山锤[\s\S]*削韧翻倍/);
         assert.match(await page.locator('#rulesView').innerText(), /前 4 波为普通敌人，第 5 波首领单独登场/);
         assert.equal(await page.locator('#teamView').isVisible(), false);
         assert.equal(await page.locator('.decision .scrollRow').count(), 0);

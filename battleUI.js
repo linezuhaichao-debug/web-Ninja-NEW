@@ -24,14 +24,14 @@ const scrollIcons = {
   rebound: '明镜',
   fortune: '焚天啸',
 };
-function scrollRow(k) {
+function scrollRow(k, boss) {
   const [tag, name, desc] = scrollBook[k];
   return (
     skillIcon(scrollIcons[k] || schoolIcons[tag]) +
     '<span><strong>' +
     tag +
     ' · ' +
-    name +
+    name + (bossTraits[boss]?.counters.includes(k) ? ' · 克制' + names[boss] : '') +
     '</strong><small>' +
     desc +
     '</small></span>'
@@ -360,17 +360,15 @@ function battleUI(f, onEnd) {
       set(cue.lastElementChild, castSummary(id, r.triple));
       cue.style.setProperty('--move', castColors[id]);
     }
-    let alert = windup
-      ? windup.action.all
-        ? '全体重击'
-        : '前排遇袭'
-      : broken
-        ? '破防 · 伤害提升'
-        : f.freeze > f.time
-          ? '冰封'
-          : boss
-            ? '韧性耗尽触发破防'
-            : foes.length + ' 名敌人' + (f.incoming.length ? ' · 援军 ' + f.incoming.length + ' 名' : '');
+    const opening = bossOpening(boss, f.time);
+    let alert;
+    if (windup?.boss && windup.action.all) alert = '全体 · ' + bossTraits[boss.id].move;
+    else if (windup) alert = windup.action.all ? '全体重击' : '前排遇袭';
+    else if (broken) alert = '破防 · 伤害提升';
+    else if (f.freeze > f.time) alert = '冰封';
+    else if (opening) alert = opening.cue;
+    else if (boss) alert = '韧性耗尽触发破防';
+    else alert = foes.length + ' 名敌人' + (f.incoming.length ? ' · 援军 ' + f.incoming.length + ' 名' : '');
     if (f.enraged) alert += '　狂暴';
     if (f.guard > f.time) alert += '　减伤';
     if (f.buff > f.time) alert += '　强攻';
@@ -435,10 +433,11 @@ function battleUI(f, onEnd) {
       ['技能顺序', '从左到右出招，重复连放，倒下由分身代打。'],
       ['万能星', '复制最左边的头像，三颗星由前排觉醒。'],
       ['三连觉醒', '三个相同头像让对应忍者或通灵兽在战场出招，命中时重创全场。'],
+      [names[stageInfo.boss] + ' · ' + bossTraits[stageInfo.boss].move, bossTraits[stageInfo.boss].hint],
       ['每格概率', `万能星 ${starRate}%，四种头像各 ${(100 - starRate) / 4}%。`],
     ];
     return `<ol class="ruleList">${rules
-      .map(([name, text], i) => `<li><span>0${i + 1}</span><div><b>${name}</b><div>${text}</div></div></li>`)
+      .map(([name, text], i) => `<li><span>${String(i + 1).padStart(2, '0')}</span><div><b>${name}</b><div>${text}</div></div></li>`)
       .join('')}</ol>
       <div class="raidStats">本局转动 ${f.spins} 次　觉醒 ${f.awakenings} 次</div>`;
   }
@@ -449,7 +448,7 @@ function battleUI(f, onEnd) {
       <div class="kicker">第 ${wave} 波　◆　${stageInfo.name}</div>
       <h2 id="draftTitle">${wave === FORBIDDEN_WAVE ? '禁术现世' : '秘卷三选一'}</h2>
       <p id="draftHint">战斗已暂停，选好秘卷后迎接下一波</p>
-      <div class="choices">${f.options.map((k) => btn('learn:' + k, scrollRow(k), 'scrollRow')).join('')}</div>
+      <div class="choices">${f.options.map((k) => btn('learn:' + k, scrollRow(k, stageInfo.boss), 'scrollRow')).join('')}</div>
       <div class="ownedScrolls">已习得　${f.scrolls.map((k) => scrollBook[k][1]).join(' · ') || '暂无'}</div>
     </div>`;
     menu.hidden = false;

@@ -351,12 +351,6 @@ function combatRig(id) {
     [0, 0, 0],
   );
   clip(
-    'down',
-    [0, 0.21, 0.47, 0.75],
-    { hip: [0, -36, -87, -94], arm: [0, 20, 10, 24], leg: [0, 9, 15, 15], hand: [0, 40, 61, 61] },
-    [0, 4, -24, -30],
-  );
-  clip(
     'break',
     [0, 0.18, 0.43, 0.78],
     {
@@ -385,98 +379,10 @@ function combatRig(id) {
     offHand: raise(-24),
     sash: [0, 28, 15, 20],
   });
-  // Poses use absolute angles for the torso, arms and attached prop. Convert to
-  // joint-local rotations here so both the exported skeleton and runtime agree.
-  if (id < 6) {
-    const rest = [12, 56, -43, fan ? 22 : -21, -41, -92, -44, 11, 35, 38, 0, 0];
-    const forms = {
-      stand: rest,
-      draw: [27, 91, -10, 151, -86, -122, -69, 6, 50, 61, -10, 3],
-      coil: [11, -29, -85, -11, 54, 32, -69, 1, 33, 44, -7, -3],
-      raise: [-7, -76, -120, -59, 32, 16, -53, 4, 27, 34, -2, -3],
-      high: [-12, -97, -125, -84, 30, 9, -49, 0, 31, 38, -2, -1],
-      drive: [7, -100, -106, -55, 57, 38, -61, 4, 41, 46, -4, 4],
-      cleave: [24, -79, -87, 9, 70, 61, -64, 2, 37, 45, -5, 6],
-      finish: [29, -52, -70, 30, 78, 67, -69, 6, 44, 51, -8, 7],
-      retract: [12, -23, id === 4 ? -79 : -67, id === 4 ? 2 : 25, 67, 53, -60, 2, 30, 37, -4, 2],
-      extend: [19, -83, -89, 20, -12, -96, -51, 19, 44, 48, -4, 11],
-      low: [45, -25, -65, 38, 53, 80, -78, 45, 66, 79, -18, 12],
-      smash: [34, -46, -70, 32, 54, 78, -78, 15, 50, 58, -11, 9],
-      sky: [-12, -106, -158, -120, -63, -123, -52, 3, 34, 56, -5, -6],
-      leap: [-18, -119, -165, -133, -62, -122, -114, -16, 19, 74, 8, -4],
-      fall: [26, -119, -115, -50, -97, -103, -81, 3, 12, 61, 4, 4],
-      lift: [-7, -97, -142, -64, 51, 75, -54, 8, 31, 42, 3, -3],
-      bloom: [-13, -54, -125, -39, -115, -159, -26, -8, 12, 36, 4, 0],
-      float: [-10, -102, -121, -32, 66, 81, -49, 7, 21, 53, 5, 0],
-      fan: [9, -58, -90, 8, -130, -160, -54, 11, 34, 43, -2, 4],
-      toss: [0, 14, -96, -67, -52, -95, -66, 4, 24, 65, 0, 0],
-      cross: [10, -19, -134, -96, -68, -157, -68, 33, 55, 62, -12, 0],
-      thrust: [34, -75, -90, 14, 58, 95, -64, 10, 52, 65, -10, 10],
-      rest: [4, 59, -32, 47, -40, -103, -39, 13, 29, 23, 0, 0],
-    };
-    const sequences = [
-      ['raise', 'high', 'drive', 'cleave', 'finish', 'retract'],
-      ['fan', 'float', 'bloom', 'extend', 'fan', 'rest'],
-      ['draw', 'sky', 'fall', 'smash', 'smash', 'retract'],
-      ['coil', 'high', 'drive', 'cleave', 'finish', 'retract'],
-      ['coil', 'high', 'drive', 'thrust', 'finish', 'retract'],
-      ['fan', 'lift', 'bloom', 'extend', 'fan', 'rest'],
-    ];
-    const finish = [
-      ['coil', 'coil', 'raise', 'high', 'high', 'drive', 'cleave', 'finish', 'retract'],
-      ['toss', 'fan', 'float', 'float', 'lift', 'bloom', 'extend', 'fan', 'rest'],
-      ['cross', 'sky', 'leap', 'leap', 'sky', 'fall', 'smash', 'smash', 'retract'],
-      ['coil', 'low', 'coil', 'raise', 'high', 'drive', 'cleave', 'finish', 'retract'],
-      ['coil', 'raise', 'high', 'leap', 'high', 'drive', 'thrust', 'finish', 'retract'],
-      ['fan', 'bloom', 'float', 'float', 'lift', 'bloom', 'extend', 'fan', 'rest'],
-    ];
-    function animate(name, steps, times) {
-      const angles = {},
-        lift = [],
-        shifts = [];
-      ['stand', ...steps, 'stand'].forEach((s, i) => {
-        const [b, a, h, w, o, g, l, k, r, q, y, x] = forms[s];
-        const pose = {
-          body: b - 12,
-          head: (12 - b) * 0.8,
-          arm: a - b - 44,
-          hand: h - a + 99,
-          edge: w - h - 22 - (fan ? 43 : 0),
-          offArm: o - b + 53,
-          offHand: g - o + 51,
-          leg: l + 44,
-          foot: k - l - 55,
-          backLeg: r - 35,
-          backFoot: q - r - 3,
-          sash: s === 'stand' ? 0 : Math.sin(i * 2.4) * 14 + 12 - b,
-          lock: s === 'stand' ? 0 : Math.sin(i * 1.9) * 16 + 12 - b,
-        };
-        for (const [bone, angle] of Object.entries(pose)) {
-          const keys = (angles[bone] ??= []);
-          // Follow the short arc around the joint through a wrap at 180 degrees.
-          const prev = keys.at(-1) || 0;
-          keys.push(prev + ((((angle - prev + 180) % 360) + 360) % 360) - 180);
-        }
-        lift.push(y);
-        shifts.push(x);
-      });
-      clip(name, times, angles, lift);
-      if (!fan && !heavy) {
-        rig.animations[name].bones.arm.translate = times.map((time, i) => ({
-          time,
-          x: ['raise', 'high', 'drive'].includes(steps[i - 1]) ? 6 : 0,
-          y: 0,
-        }));
-      }
-      const track = rig.animations[name].bones.hip.translate;
-      track.forEach((key, i) => (key.x = shifts[i]));
-    }
-    animate('skill', sequences[id], [0, 0.28, 0.6, 0.81, 0.93, 1.18, 1.65, 2]);
-    animate('awaken', finish[id], [0, 0.18, 0.43, 0.65, 0.82, 1.02, 1.18, 1.31, 1.52, 1.84, 2]);
-  }
-
+  const moves = typeof module !== 'undefined' ? require('./combatMoves') : combatMoves;
+  moves(id, rig, clip);
   for (const [key, clip] of Object.entries(rig.animations)) {
-    if (key === 'run' || key === 'break') continue;
+    if (key === 'run' || key === 'walk' || key === 'break') continue;
     const times = Object.values(clip.bones)[0].rotate.map((k) => k.time);
     const resting = (i) =>
       key === 'idle' || key === 'hurt' || !i || (i === times.length - 1 && !['down', 'win'].includes(key));
@@ -515,6 +421,15 @@ function combatRig(id) {
   }
   brace('leg', 'foot', guard.front);
   brace('backLeg', 'backFoot', guard.rear);
+  // 保持网页刀尖轨迹的旧采样相位，外部 Spine 直接按战斗秒数播放。
+  rig.events = { hit: {} };
+  for (const [name, time] of Object.entries({ attack: 0.29, skill: 0.38, awaken: 1.31 })) {
+    const action = rig.animations[name];
+    action.events = [{ time, name: 'hit' }];
+    for (const tracks of Object.values(action.bones))
+      for (const keys of Object.values(tracks))
+        for (const frame of keys) frame.time = combatSeconds(name, frame.time);
+  }
   return rig;
 }
 const combatLayout = (() => {
@@ -527,15 +442,52 @@ const combatLayout = (() => {
     }
   return { parts, width: x, row: 70, ratio: 3 };
 })();
-function createPuppet(id, atlas) {
-  const data = combatRig(id),
-    { parts, row, ratio } = combatLayout;
-  const index = combatIds.indexOf(id),
-    world = {};
-  const slots = data.slots.map(({ name }) => ({ name, ...parts[name] }));
+/** @returns {number} 将刀光、旧战斗时钟的相位换算为骨架时间（秒）。 */
+function combatSeconds(clip, t) {
+  if (clip === 'attack') return t * 0.66;
+  if (clip === 'skill') return t <= 0.93 ? (t * 0.38) / 0.93 : 0.38 + ((t - 0.93) * 0.44) / 1.07;
+  return t;
+}
+/**
+ * @param {number} id 图鉴或敌方编号
+ * @param {HTMLImageElement|null} atlas 整页纹理，仅计算关节时可为空
+ * @param {boolean} realtime 使用 Spine 秒数。旧刀光播放器使用归一化相位
+ * @returns {Function} 按给定动作和时间画图并返回各关节世界坐标
+ */
+function createPuppet(id, atlas, realtime = false) {
+  const beast = id >= 7 && id <= 11;
+  const data = beast ? spiritRig(id) : combatRig(id);
+  const { parts, row, ratio } = combatLayout;
+  const index = combatIds.indexOf(id);
+  const world = {};
+  const slots = data.slots.map(({ name, color }) => {
+    const region = data.skins[0].attachments[name][name];
+    const part = beast ? spiritRegions[region.path] : parts[name];
+    return {
+      name,
+      ...part,
+      y: part.y + (beast ? 0 : index * row),
+      ox: region.width / 2 - region.x,
+      oy: region.height / 2 + region.y,
+      w: region.width,
+      h: region.height,
+      shade: !!color,
+      sw: part.w,
+      sh: part.h,
+    };
+  });
+  const seconds = (clip, t) => (beast || realtime ? t : combatSeconds(clip, t));
   const tracks = {};
+  for (const b of data.bones) {
+    b.x ??= 0;
+    b.y ??= 0;
+    b.rotation ??= 0;
+  }
   for (const [name, clip] of Object.entries(data.animations))
-    tracks[name] = { bones: clip.bones, duration: Object.values(clip.bones)[0].rotate.at(-1).time };
+    tracks[name] = {
+      bones: clip.bones,
+      duration: Object.values(Object.values(clip.bones)[0])[0].at(-1).time,
+    };
   function at(keys, t, prop) {
     if (!keys) return 0;
     for (let i = 1; i < keys.length; i++) {
@@ -557,7 +509,7 @@ function createPuppet(id, atlas) {
   }
   return (ctx, clip, time, blend) => {
     const { bones, duration } = tracks[clip],
-      t = clip === 'idle' || clip === 'run' ? time % duration : time;
+      t = ['idle', 'run', 'walk'].includes(clip) ? time % duration : seconds(clip, time);
     const prev = blend && tracks[blend.clip];
     for (const b of data.bones) {
       const p = world[b.parent],
@@ -568,7 +520,7 @@ function createPuppet(id, atlas) {
         y = -b.y - at(k?.translate, t, 'y');
       if (prev) {
         const old = prev.bones[b.name],
-          sample = blend.clip === 'idle' ? blend.t % prev.duration : blend.t,
+          sample = blend.clip === 'idle' ? blend.t % prev.duration : seconds(blend.clip, blend.t),
           weight = blend.weight;
         const diff = at(old?.rotate, sample, 'angle') - angle;
         angle += (diff - 360 * Math.round(diff / 360)) * weight;
@@ -581,13 +533,17 @@ function createPuppet(id, atlas) {
       m.c = Math.cos(r);
       m.s = Math.sin(r);
       m.r = r;
+      m.size = k?.scale ? at(k.scale, t, 'x') : 1;
     }
     if (!ctx) return world;
-    for (const { name, x, y, w, h, ox, oy } of slots) {
+    for (const { name, x, y, w, h, ox, oy, sw, sh, shade } of slots) {
       const m = world[name];
+      if (m.size <= 0.001) continue;
       ctx.save();
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
-      ctx.drawImage(atlas, x * ratio, (y + index * row) * ratio, w * ratio, h * ratio, -ox, -oy, w, h);
+      if (m.size !== 1) ctx.scale(m.size, m.size);
+      if (shade) ctx.filter = 'brightness(.77)';
+      ctx.drawImage(atlas, x * ratio, y * ratio, sw * ratio, sh * ratio, -ox, -oy, w, h);
       ctx.restore();
     }
     return world;

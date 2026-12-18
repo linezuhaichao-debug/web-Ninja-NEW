@@ -1,0 +1,148 @@
+'use strict';
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+const { combatIds, combatRig } = require('./combatRig');
+const { spiritRig, spiritRegions } = require('./spiritRig');
+const read = (file) => fs.readFileSync(path.join(__dirname, file), 'utf8');
+const data = (file) => JSON.parse(read('spine/' + file + '.json'));
+const signs = data('signs');
+for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
+  const beast = id >= 7 && id <= 11;
+  const rig = data('combat-' + id);
+  assert.deepEqual(rig, JSON.parse(JSON.stringify(beast ? spiritRig(id) : combatRig(id))));
+  assert.equal(rig.bones.length, 15);
+  assert.equal(rig.slots.length, 13);
+  const atlas = read('spine/' + (beast ? 'beasts' : 'combat') + '.atlas');
+  const seen = new Set();
+  for (const b of rig.bones) {
+    if (b.parent) assert.ok(seen.has(b.parent));
+    seen.add(b.name);
+  }
+  for (const s of rig.slots) {
+    const { path } = rig.skins[0].attachments[s.name][s.attachment];
+    assert.ok(atlas.includes('\n' + path + '\n'));
+    assert.ok(seen.has(s.bone));
+  }
+  const clips = rig.animations;
+  for (const key of ['idle', 'walk', 'run', 'down', 'attack', 'skill', 'awaken', 'hurt']) {
+    const clip = clips[key];
+    const end = { attack: 0.66, skill: 0.82, awaken: 2, down: 0.75 }[key];
+    for (const [name, tracks] of Object.entries(clip.bones)) {
+      assert.ok(seen.has(name));
+      for (const keys of Object.values(tracks)) {
+        assert.equal(keys[0].time, 0);
+        keys.forEach((frame, i) => {
+          assert.ok(Object.values(frame).every(Number.isFinite));
+          if (i) assert.ok(frame.time > keys[i - 1].time);
+        });
+        if (end) assert.ok(Math.abs(keys.at(-1).time - end) < 1e-6);
+        if (['idle', 'walk', 'run'].includes(key))
+          for (const prop of Object.keys(keys[0]).filter((p) => p !== 'time'))
+            assert.ok(Math.abs(keys[0][prop] - keys.at(-1)[prop]) < 1e-5, [id, key, name, prop].join(' '));
+      }
+    }
+    const hit = { attack: 0.29, skill: 0.38, awaken: 1.31 }[key];
+    if (hit) assert.deepEqual(clip.events, [{ time: hit, name: 'hit' }]);
+  }
+  const fx = signs.animations['awaken-' + id];
+  assert.ok(fx && !fx.events);
+  for (const slot of Object.values(fx.slots)) {
+    assert.ok(slot.color.some((k) => k.time === 1.31 && k.color === 'ffffffff'));
+    assert.equal(slot.attachment.at(-1).name, null);
+  }
+}
+for (const { x, y, w, h } of Object.values(spiritRegions)) {
+  assert.ok(x >= 2 && x + w <= 607 && y >= 2 && y + h <= 628);
+}
+console.log('14 combat rigs, loop seams, attack events and independent FX passed');
+const {
+  initial,
+  startFight,
+  sendReinforcements,
+  impact,
+  hurt,
+  bossOpening,
+  freezeEnemies,
+  castImpact,
+  stepFight,
+} = vm.runInNewContext(
+  read('game.js') +
+    '\n' +
+    read('battle.js') +
+    '\n({initial,startFight,sendReinforcements,impact,hurt,bossOpening,freezeEnemies,castImpact,stepFight})',
+);
+/** @param {number} index 关卡索引 @returns {object} 刚抬手的首领和固定无暴击的战斗 */
+function encounter(index) {
+  const f = startFight(initial(), index, () => 0.99);
+  f.wave = 4;
+  f.enemies = [];
+  f.incoming = [];
+  sendReinforcements(f);
+  const boss = f.enemies[0],
+    hero = f.units[0];
+  boss.action = { target: hero, start: 0, hit: 1.18, end: 1.55, all: true };
+  return { f, boss, hero };
+}
+{
+  const { f, boss, hero } = encounter(0);
+  boss.action.all = false;
+  hurt(f, hero, boss, 10, 'ult', 28);
+  assert.equal(boss.poise, 28);
+  boss.action.all = true;
+  hurt(f, hero, boss, 10, 'ult', 28);
+  assert.equal(boss.poise, 84);
+  f.scrolls.push('crush');
+  hurt(f, hero, boss, 10, 'ult', 28);
+  assert.ok(Math.abs(boss.poise - 179.2) < 1e-6);
+  hurt(f, hero, boss, 10, 'ult', 28);
+  assert.equal(boss.action, null);
+  assert.ok(boss.broken > f.time);
+  assert.equal(bossOpening(boss, f.time), null);
+}
+for (const kind of ['shadow', 'link']) {
+  const { f, boss, hero } = encounter(1);
+  assert.equal(bossOpening(boss, 0), null);
+  f.time = 1.18;
+  impact(f, boss, boss.action);
+  boss.action = null;
+  const hp = boss.hp;
+  hurt(f, hero, boss, 100, 'ult');
+  assert.equal(hp - boss.hp, 135);
+  assert.equal(bossOpening(boss, 2.38), null);
+  hurt(f, hero, boss, 10, kind, 5);
+  assert.ok(boss.broken > f.time);
+  assert.equal(bossOpening(boss, f.time), null);
+}
+{
+  const { f, boss } = encounter(1);
+  freezeEnemies(f, 3);
+  assert.equal(bossOpening(boss, 1.2), null);
+}
+// 验证实际秘卷产生的延时追击。持有秘卷和主动技本身都不应跳过命中判定。
+for (const scroll of ['shade', 'echo', 'chain', 'star']) {
+  const { f, boss, hero } = encounter(1);
+  f.time = boss.action.hit;
+  impact(f, boss, boss.action);
+  boss.action = null;
+  f.scrolls.push(scroll);
+  if (scroll === 'echo') f.ninjaCasts = 1;
+  if (scroll === 'chain') {
+    f.lastCaster = f.units[1];
+    f.lastCast = f.time - 1;
+  }
+  if (scroll === 'star') {
+    f.combo = 6;
+    f.lastHit = f.time;
+  }
+  castImpact(f, { id: hero.id, u: hero, target: boss, slot: 0, power: 1 });
+  assert.ok(
+    f.queue.some((q) => q.kind === (scroll === 'chain' ? 'link' : 'shadow')),
+    scroll,
+  );
+  assert.ok(boss.broken <= f.time, scroll);
+  for (let frame = 0; frame < 20; frame++) stepFight(f, 1 / 60);
+  assert.ok(boss.broken > f.time, scroll);
+}
+console.log('Boss tells, counter scrolls, interruptions and recovery windows passed');

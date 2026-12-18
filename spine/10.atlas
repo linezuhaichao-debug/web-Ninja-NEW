@@ -1,9 +1,9 @@
-../assets/spirits.png
+../assets/moonspirits.png
 size: 1536,1024
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
-spirits
+moonspirits
   rotate: false
   xy: 0, 0
   size: 1536, 1024

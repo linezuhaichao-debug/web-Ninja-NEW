@@ -2,6 +2,14 @@
 
 手机重制的美术交付见 [Unity 竖屏 UI 资源规范（尺寸评审稿）](design/ui-spec/README.md) 和 [离线原图量尺](design/ui-spec/UI生产规范.html)。下文记录当前 Web Demo。
 
+## 晴岚月轮 · 立绘与战斗动作
+
+[打开角色动作册](Moonrise.html)　·　[设计图、拆件与导入说明](design/moonrise/README.md)
+
+选中角色后点「命中帧」，可并排查看技能和觉醒。拖动进度条检查蓄力、命中和收势。切到单招即可按实际时长播放。六名忍者和五只通灵兽另有动态收藏立绘。
+
+首领战中，赤鬼举棒蓄力时削韧翻倍，配合「碎甲」可在落锤前打断。夜叉全体上挑后现身 1.2 秒，受到的伤害提高 35%，分身或接力追击可直接破防。选卷时标出能克制本关首领的秘卷，原有抽取规则保持不变。
+
 ## 03 机关工坊定稿
 
 [滑动对照原画和实机](Compare-03.html)　·　[直接进入游戏](https://linezuhaichao-debug.github.io/web-Ninja-NEW/)
@@ -20,7 +28,7 @@
 
 用浏览器打开完整解压后的 index.html，或单独打开已内嵌资源的 NinjaWars.html。手机文件预览器可能禁止网页脚本，遇到这种情况请通过浏览器打开网页。进度保存在当前浏览器的本地存储中。继续旧存档时请使用相同的浏览器和原来的 index.html 路径。移动路径、切换单文件版或清理浏览器数据可能导致原进度不可见。
 
-在[待机站姿对比图](output/guard-comparison.png)中可以对照赤影、岩藏和面具兵的握姿与脚步。[赤焰山门实机片段](output/guard-stage.mp4)以正常速度展示待机、出招和收势。九名战斗角色的手脚均按原画重新分件，待机时双脚固定，呼吸由胸肩带动。改动 `combatRig.js` 中的 `guardPoses` 后请重新导出战斗图集和骨骼，并用 `node test-art.cjs` 检查脚底落点。
+在[待机站姿对比图](output/guard-comparison.png)中可以对照赤影、岩藏和面具兵的握姿与脚步。[赤焰山门实机片段](output/guard-stage.mp4)以正常速度展示待机、出招和收势。九名人形战斗角色的手脚均按原画重新分件，待机时双脚固定，呼吸由胸肩带动。改动 `combatRig.js` 中的 `guardPoses` 后请重新导出战斗图集和骨骼，并用 `node test-art.cjs` 检查脚底落点。
 
 ## 全局美术规范
 
@@ -28,13 +36,13 @@
 
 召集页的空柜体与战斗页的头像框来自 `assets/workbench.png`，美术定稿保存在 `assets/master.png`。资源、九格与导航使用 `assets/badges.png` 的透明图标，肖像使用 `assets/faces.png`。吊牌、摇杆球头和秘卷图标由 `master.js` 绘制，交互样式见 `master.css`。热区独立于图标轮廓，按压反馈只作用于控件。余额过长时用万或亿缩写，点开资源栏查看准确数值。
 
-场景使用 `assets/pass.png` 补出原画中角色遮住的区域。`actors03.js` 按原画轮廓分件并补绘被遮挡的关节，读取战斗时钟。其余角色仍使用原有骨骼。执行 `node preview-workshop.cjs` 重录双屏图和手机尺寸的单页预览，同时在 629 × 916 下对照[四位数红玉](output/Workshop-Wallet.png)和[按下设置](output/Workshop-Gear-Pressed.png)，检查齿轮外的天际和资源栏有无变化。
+场景使用 `assets/pass.png` 补出原画中角色遮住的区域。战场按战斗时钟采样骨骼，`actors03.js` 只在战斗贴图尚未加载时备用。执行 `node preview-workshop.cjs` 重录双屏图和手机尺寸的单页预览，同时在 629 × 916 下对照[四位数红玉](output/Workshop-Wallet.png)和[按下设置](output/Workshop-Gear-Pressed.png)，检查齿轮外的天际和资源栏有无变化。
 
 
 
-战斗图集以[六名忍者原画](design/ninja.png)和[三名敌人原画](design/raiders.png)为底稿，由 `combatArt.js` 分件、补绘关节和分色，再按 `combatRig.js` 的顺序和锚点导出。按原有编号、尺寸和锚点交付素材。
+战斗图集以[六名忍者原画](design/ninja.png)和[三名敌人原画](design/raiders.png)为躯干和武器底稿，搭配[新头部](design/moonrise/faces.png)，由 `combatArt.js` 分件、补绘关节和分色，再按 `combatRig.js` 的顺序和锚点导出。按原有编号、尺寸和锚点交付素材。
 
-通灵兽的战斗造型先在[五兽原画](design/spirit-concept.png)中确定剪影、神态和配色，再用这张原画生成[炎虎](design/spirit-7.png)、[白焰](design/spirit-8.png)、[霜狼](design/spirit-9.png)、[青岚](design/spirit-10.png)、[金羽](design/spirit-11.png)各 12 张动作稿。原画与动作稿均用内置 imagegen 绘制，保留了[提示词和参考图说明](design/spirit-prompts.txt)。图鉴页仍沿用收藏立绘。
+五兽以[五兽原画](design/spirit-concept.png)为母稿，再按[动作设计](design/moonrise/pact.png)拆出[兽身和四肢](design/moonrise/paws.png)、[龙身和羽翼](design/moonrise/sky.png)。此前的[逐帧动作稿和提示词](design/spirit-prompts.txt)留作参考。
 
 每批在 390 × 844 和 360 × 640 下按原尺寸检查，正文至少 14 CSS 像素，短标签至少 12 像素，点击范围至少 44 × 44 像素。用灰阶和减少动态效果模式复核红圈、文字预警、技能顺序和选中状态。
 
@@ -99,12 +107,12 @@
 
 ## 开发
 
-通灵兽的战斗动画由 `spiritBattle.js` 逐帧播放。每张动作稿按从左到右、从上到下读取 4 列 3 行。执行 `node export-spirits.cjs` 分色并打包为 `assets/spirit-actions.png`，每格 400 × 348，按编号 7 至 11 各占两行，每行六格。更新动作稿后同步校对脚掌、肩部和翼根锚点，执行 `node bundle.cjs` 更新离线版，再执行 `node test-spirits.cjs` 验证五只通灵兽的普通技、觉醒技、命中时机、暂停和减少动态效果模式。
+通灵兽的战斗动画使用 `spiritRig.js` 和 `spiritMoves.js`。战场与动作册共用 `spiritBattle.js` 的弹道绘制。更新立绘或兽身拆件后执行 `node export-moonrise.cjs`。觉醒特效由 `signatureArt.js` 定义，执行 `node export-signs.cjs` 可单独导出。用 `node test-moonrise.cjs` 核对导出数据及首领弱点，用 `node test-spirits.cjs index.html` 检查五兽出招、命中、暂停和减少动态效果。
 
 rig.js 为 11 个角色生成 Spine 3.8 格式的加权网格、骨骼及 idle、focus 动作。motion.js 使用项目自带的 Canvas 播放器，只实现本游戏用到的轨道和网格。浏览器开启「减少动态效果」时立绘静止显示。
 
 执行 `node export-rigs.cjs` 可重新生成 spine/ 下的 JSON 与 atlas。对应纹理在 assets/ 下。忍者编号 0 至 5，炎虎 7，白焰 8，霜狼 9，青岚 10，金羽 11。保留两个文件夹的相对位置。本项目提供骨骼数据与贴图，未包含 Spine 编辑器工程或官方运行库。数据结构参考 [Spine JSON 格式说明](https://esotericsoftware.com/spine-json-format)。
 
-忍者和敌人在战斗中使用单独的 Spine 3.8 区域附件骨骼。combatRig.js 定义 15 根骨骼、13 个部件，每名忍者有 9 组动作，包含各自独立的技能和觉醒关键帧，浏览器内由内置 Canvas 播放器采样。combatArt.js 保存两张原画的分件轮廓和关节补绘。修改原画后请同步校对轮廓坐标。战斗转盘和小队栏直接读取图集中的头部区域。可对照[九名角色的骨骼待机姿势](output/Combat-Lineup.png)检查脸部、手部和脚底对齐情况。六名忍者编号 0 到 5，战斗专用敌人编号 6、12、23。运行 `node export-combat.cjs` 可重新生成 assets/combat.png、spine/combat.atlas 和 spine/combat-*.json，重新导出图集需要安装 playwright-core 和 Chrome。游戏运行直接使用同一份骨骼定义，不需要读取外部 JSON。
+忍者与敌人共用 `combatRig.js` 的区域附件骨架和 `combatMoves.js` 的动作表。每名人形有 10 段动作，每只通灵兽有 8 段。游戏从同一份骨骼定义采样。修改 `combatArt.js` 中的轮廓、握点或人形动作后，执行 `node export-combat.cjs` 重建战斗图集和 JSON。导出图集需要 playwright-core 和 Chrome。
 
 game.js 管理抽卡概率、养成和奖励，ui.js 管理界面、手势和存档。battle.js 管理战斗规则、秘卷和战斗转盘，battleUI.js 管理战斗交互与时钟，battleView.js 负责战场角色和声音，cinematics.js 负责战场技能特效，觉醒技读取角色当前手部或通灵兽坐标。运行 node test.cjs 可测试判线、倍率、养成和战斗。运行 node bundle.cjs 可重新生成单文件版。游戏本身无需 Node.js。毛笔字体采用 Ma Shan Zheng，许可见 assets/OFL.txt。修改文案后，可在安装了 FontTools 和 Brotli 的 PowerShell 环境执行 ./build-font.ps1 更新字体子集。

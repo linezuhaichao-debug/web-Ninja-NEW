@@ -813,7 +813,7 @@ function showFormation(index) {
     </div>
     <div class="smithLine"><h3>出战小队</h3><span>战力 <b>${fmt(power(s))}</b></span></div>
     <div class="squad">${team}</div>
-    <p>点头像调整阵容。前 4 波击退普通敌人，第 5 波挑战首领。转盘三连可让角色当场觉醒。</p>
+    <p>点头像调整阵容。第 5 波防范「${bossTraits[enemy.boss].move}」。${bossTraits[enemy.boss].hint}</p>
     <div class="smithLine"><h3>${index === s.cleared ? '首通奖励' : '通关奖励'}</h3></div>
     <div class="stageLoot">${loot}</div>
     <footer>${btn('start', '开始战斗', 'action red')}</footer>

@@ -1,9 +1,9 @@
-../assets/legends.png
+../assets/moonlegends.png
 size: 1536,1024
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
-legends
+moonlegends
   rotate: false
   xy: 0, 0
   size: 1536, 1024

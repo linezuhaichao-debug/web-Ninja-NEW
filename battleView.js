@@ -146,7 +146,7 @@ function battlePainter(canvas, f) {
       if (!reduced) {
         const dest = spot(move.target || u);
         const close = u.id !== 1 && u.id !== 5;
-        const reach = [139, 0, 101, 62, 76, 0][u.id] * p.size;
+        const reach = (awake ? [123, 0, 106, 94, 113, 0] : [94, 0, 94, 74, 100, 0])[u.id] * p.size;
         const launch = u.id === 4 ? 0.68 : u.id === 3 ? 0.46 : 0.29;
         const dash = easePhase(progress, launch, 1);
         const retreat = easePhase(follow, 0.24, 0.99);
@@ -155,7 +155,7 @@ function battlePainter(canvas, f) {
         x += travel * dx;
         if (close) y += travel * (dest.y - p.y);
         const jump = clamp01((progress - 0.22) / 0.78);
-        const heightLimit = Math.min(height * 0.16, [13, 12, 70, 32, 62, 7][u.id] * (awake ? 1.18 : 0.84));
+        const heightLimit = Math.min(height * 0.16, (awake ? [42, 34, 74, 4, 60, 12] : [5, 3, 6, 13, 7, 0])[u.id]);
         air = 4 * jump * (1 - jump) * heightLimit;
         if (close) air += Math.min(21, Math.abs(dx) * 0.22 + 7) * 4 * retreat * (1 - retreat);
         y -= air;
@@ -183,7 +183,7 @@ function battlePainter(canvas, f) {
       travel = travel * travel * (3 - 2 * travel);
       if (a.basic === 'close' && !reduced) {
         const inDuel = f.wave === FINAL_WAVE && stages[f.index].boss === 6;
-        const reach = inDuel ? (p.boss ? 153 : u.id===0 ? 205 : 144) :
+        const reach = inDuel ? (p.boss ? 122 : 110) :
           (dest.boss || p.boss ? 88 : u.enemy ? 65 : 80) * Math.min(1, height / 490);
         const step = Math.max(0, side * (dest.x - p.x) - reach);
         x += side * Math.min(58, step) * travel;
@@ -195,6 +195,11 @@ function battlePainter(canvas, f) {
       // Enemy warnings stretch only the anticipation, never restart it.
       const windup = a.hit - a.start - 0.17;
       t = until > 0.17 ? (0.12 * dt) / windup : 0.29 - until;
+      // 群攻沿用原有预警和收招时长，按比例映射到独立大招的蓄力、命中和恢复。
+      if (a.all && u.enemy) {
+        clip = u.boss ? 'awaken' : 'skill';
+        t = castTime(dt, a.hit - a.start, a.end - a.start, u.boss ? AWAKEN_HIT : 0.93);
+      }
     } else if (hurt < 0.25) {
       clip = 'hurt';
       t = hurt;
@@ -230,13 +235,22 @@ function battlePainter(canvas, f) {
     };
   }
   function puppet(id, x, y, sz, sy, clip, t, opacity, blend) {
-    if (!battleAtlas.naturalWidth) return;
+    if (!battleAtlas.naturalWidth && !actors03.src.naturalWidth) return;
     ctx.save();
     ctx.globalAlpha *= opacity;
     ctx.translate(x, y);
     ctx.scale(sz, sy);
     const big = f.wave === FINAL_WAVE && stages[f.index].boss === 6;
-    const live = actors03.draw(ctx, id, clip, t, blend, big ? id===1 ? .688 : .641 : .492);
+    if (clip === 'awaken') {
+      const v = t < AWAKEN_HIT ? t / AWAKEN_HIT : 1 + (t - AWAKEN_HIT) / (AWAKEN_DURATION - AWAKEN_HIT);
+      signatureArt(ctx, id, v, reduced);
+    }
+    if (clip === 'skill' && id === 12) signatureArt(ctx, id, t / 0.93, reduced);
+    const live = !battleAtlas.naturalWidth && actors03.draw(ctx, id, clip, t, blend, big ? id === 1 ? 0.688 : 0.641 : 0.492);
+    if (!live && !battleAtlas.naturalWidth) {
+      ctx.restore();
+      return;
+    }
     const edge = live || puppets.get(id)(ctx, clip, t, blend).edge;
     ctx.restore();
     if (live) return { x:x+edge.x*sz, y:y+edge.y*sy, tx:x+edge.tx*sz, ty:y+edge.ty*sy, c:edge.c,s:edge.s };
@@ -347,6 +361,9 @@ function battlePainter(canvas, f) {
       }
       if (u.broken > f.time || f.freeze > f.time)
         label(u.broken > f.time ? '破防' : '冰封', x, yy - 11, 17, pigment.paper);
+      const opening = bossOpening(u, f.time);
+      if (opening && f.freeze <= f.time)
+        label('◇ ' + opening.cue, Math.min(324, x), yy - 10, 16, pigment.gold);
       if (u.burn > f.time)
         for (let i = 0; i < 10; i++) {
           const r = (f.time * 1.8 + i * 0.13) % 1;

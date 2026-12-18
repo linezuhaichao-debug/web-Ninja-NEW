@@ -45,6 +45,37 @@ const SLOT_STAR = 4,
 const reelStops = [0.46, 0.72, 0.98];
 const awakenNames = ['红莲一闪', '千樱乱舞', '山河崩', '幻蝶夜宴', '天雷绝闪', '万镜归一'];
 const spiritFinish = ['炎虎焚世', '九尾流火', '霜天狼啸', '苍岚回春', '金羽裂空'];
+// 秘卷只决定追击来源或削韧倍率。弱点读实际攻击阶段和命中类型，沿用同一套破防结算。
+const bossTraits = {
+  6: {
+    move: '崩山锤',
+    hint: '举棒蓄力时削韧翻倍，破防可打断全体重击。',
+    counters: ['crush'],
+    open: (u, now) => u.action?.all && !u.action.done && now >= u.action.start && now < u.action.hit,
+    force: (value) => value * 2,
+    damage: 1,
+    cue: '削韧翻倍',
+  },
+  [nightBoss]: {
+    move: '月牙挑',
+    hint: '全体上挑后现身 1.2 秒，受到的伤害提高 35%，分身或接力追击可直接破防。',
+    counters: ['shade', 'echo', 'chain', 'star'],
+    open: (u, now) => now < u.exposedUntil,
+    force: (value, kind, u) => (kind === 'shadow' || kind === 'link' ? u.breakMax : value),
+    damage: 1.35,
+    cue: '现身 · 追击破防',
+  },
+};
+
+/**
+ * @param {object} u 受击者，只有存活且未破防的首领才有弱点
+ * @param {number} now 战斗秒数，暂停和选卷期间不推进
+ * @returns {object|null} 当前可利用的弱点，供伤害和界面共用
+ */
+function bossOpening(u, now) {
+  const trait = u?.boss && u.hp && u.broken <= now && bossTraits[u.id];
+  return trait && trait.open(u, now) ? trait : null;
+}
 // Each formation shares a health pool. Only the last wave uses the stage boss.
 const waves = [
   { name: '山道伏兵', count: 6, limit: 2, hp: 2300 },
@@ -397,6 +428,7 @@ function healParty(f, n, group = living(f.units)) {
 }
 function hurt(f, u, target, base, kind, force = 8, school = u.id) {
   if (!target.hp) return;
+  const opening = bossOpening(target, f.time);
   const has = (k) => f.scrolls.includes(k),
     enemy = u.enemy;
   const crit = !enemy && f.rng() < 0.1 + (has('crit') ? 0.25 : 0);
@@ -406,7 +438,7 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
       (f.weak > f.time ? 1.45 : 1) *
       (target.broken > f.time ? (has('crush') ? 1.9 : 1.5) : 1) *
       (crit ? (has('crit') ? 2 : 1.6) : 1);
-  const amount = Math.min(target.hp, Math.max(1, Math.round(base * factor)));
+  const amount = Math.min(target.hp, Math.max(1, Math.round(base * factor * (opening?.damage ?? 1))));
   target.hp -= amount;
   target.hurt = f.sceneTime;
   if (!target.hp) {
@@ -422,7 +454,7 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
   f.record = Math.max(f.record, f.combo);
   f.lastHit = f.time;
   if (target.hp && target.broken <= f.time) {
-    target.poise += force * (has('crush') ? 1.7 : 1);
+    target.poise += (opening ? opening.force(force, kind, target) : force) * (has('crush') ? 1.7 : 1);
     if (target.poise >= target.breakMax) {
       target.broken = f.time + 2.45;
       target.poise = 0;
@@ -455,6 +487,8 @@ function impact(f, u, a) {
   if (!t) return;
   a.target = t;
   if (u.enemy) {
+    // 只在上挑实际命中后开放真身，冰封或破防打断的前摇不会留下空窗口。
+    if (u.boss && u.id === nightBoss && a.all) u.exposedUntil = a.hit + 1.2;
     const dmg = stages[f.index].atk * (0.65 + 0.35 * (u.wave / FINAL_WAVE)) * (u.boss ? 1 : 0.42) * (a.all ? 0.7 : 1);
     for (const target of a.all ? living(f.units) : [t]) hurt(f, u, target, dmg, 'enemy');
     return;

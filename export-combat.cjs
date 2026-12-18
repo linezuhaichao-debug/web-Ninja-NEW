@@ -12,9 +12,9 @@ const { chromium } = require(
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     const page = await browser.newPage();
-    for (const name of ['art.js', 'combatRig.js', 'combatArt.js'])
+    for (const name of ['art.js', 'combatMoves.js', 'combatRig.js', 'atlasCuts.js', 'combatArt.js'])
       await page.addScriptTag({ path: path.join(__dirname, name) });
-    const sources = ['ninja', 'raiders'].map(
+    const sources = ['ninja', 'raiders', 'moonrise/faces'].map(
       (name) =>
         'data:image/png;base64,' +
         fs.readFileSync(path.join(__dirname, 'design', name + '.png')).toString('base64'),

@@ -28,14 +28,14 @@ function portraitRig(id) {
   }
   joint('root', null, 256, height);
   const necks = [
-    [323, 173],
-    [273, 168],
-    [270, 184],
-    [269, 174],
-    [257, 142],
-    [259, 145],
+    [283, 209],
+    [310, 319],
+    [288, 235],
+    [282, 223],
+    [265, 183],
+    [269, 245],
   ];
-  const heads = { 7: [329, 163], 8: [313, 171], 9: [335, 136], 10: [332, 119], 11: [315, 226] };
+  const heads = { 7: [345, 183], 8: [329, 223], 9: [367, 111], 10: [350, 135], 11: [364, 294] };
   const [nx, ny] = beast ? heads[id] : necks[id];
   joint('core', 0, beast ? 239 : 291, beast ? 285 : 460);
   joint('neck', 1, nx, ny);
@@ -46,7 +46,7 @@ function portraitRig(id) {
   joint(beast ? 'wing' : 'hair', beast ? 1 : 2, beast ? 217 : nx - 65, beast ? 208 : 97);
   const mesh = {
     type: 'mesh',
-    path: sheet,
+    path: 'moon' + sheet,
     width: 1536,
     height: 1024,
     uvs: [],
@@ -90,29 +90,11 @@ function portraitRig(id) {
   const columns = 9,
     rows = beast ? 9 : 17,
     grid = [];
-  const line = (knots, t) => {
-    const i = Math.min(Math.floor(t), knots.length - 2);
-    return knots[i] + (knots[i + 1] - knots[i]) * (t - i);
-  };
-  const borders =
-    sheet === 'legends'
-      ? [
-          [500, 500, 500, 500, 500, 500, 500, 500, 500, 500, 497, 489, 481, 469, 461, 462, 468, 470],
-          [1010, 1010, 1010, 1010, 1010, 1010, 1010, 1010, 1004, 987, 977, 969, 969, 970, 970, 964, 965, 965],
-        ]
-      : [
-          [503, 503],
-          [995, 995],
-        ];
+  // 新分件页按等宽格打包，采样边界再内收 2 px 防止线性过滤串色。
   function vertex(i, j) {
     const y = (height * j) / rows;
-    const limits = beast
-      ? [ox + 2, ox + 510]
-      : [0, ...borders.map((b) => line(b, (j * (b.length - 1)) / rows)), 1536];
-    const start = beast ? limits[0] : limits[index],
-      end = beast ? limits[1] : limits[index + 1];
-    const u = start + ((end - start) * i) / columns;
-    const x = u - ox;
+    const x = 2 + (508 * i) / columns;
+    const u = ox + x;
     grid[j * (columns + 1) + i] = mesh.uvs.length / 2;
     mesh.uvs.push(u / 1536, (oy + y) / 1024);
     const w = weights(x, y);

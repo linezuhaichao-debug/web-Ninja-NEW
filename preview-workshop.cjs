@@ -80,7 +80,7 @@ async function bossFrame(page) {
     f.lastHit=f.time; f.combo=11; advance(2);
   });
   assert.equal(await page.locator('.comboCount b').textContent(),'12');
-  assert.equal(await page.locator('.forecast').textContent(),'全体重击');
+  assert.equal(await page.locator('.forecast').textContent(),'全体 · 崩山锤');
   const widths=await page.locator('.slotWindow').evaluateAll(els=>els.map(el=>el.clientWidth));
   assert.ok(widths.length===3 && widths.every(w=>w>60));
 }

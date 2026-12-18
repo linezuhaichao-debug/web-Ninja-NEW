@@ -48,6 +48,11 @@ for (const [name, size] of Object.entries({
   spirits: [1536, 1024],
   'spirit-actions': [2400, 3480],
   combat: [1827, 1890],
+  beasts: [1827, 1890],
+  signs: [1448, 1448],
+  moonlegends: [1536, 1024],
+  moonwanderers: [1536, 1024],
+  moonspirits: [1536, 1024],
   items: [1254, 1254],
   rarities: [1254, 1254],
   skills: [1448, 1086],
@@ -55,7 +60,7 @@ for (const [name, size] of Object.entries({
 })) {
   const png = fs.readFileSync(path.join(__dirname, 'assets', name + '.png'));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, name);
-  if (['legends', 'heroes', 'badges', 'wanderers', 'spirits', 'combat', 'spirit-actions'].includes(name))
+  if (name.startsWith('moon') || ['beasts', 'signs', 'legends', 'heroes', 'badges', 'wanderers', 'spirits', 'combat', 'spirit-actions'].includes(name))
     assert.equal(png[25], 6, name + ' RGBA');
 }
 for (const id of ['concept', 7, 8, 9, 10, 11]) {

@@ -1,7 +1,7 @@
 // Build an offline HTML file with no external requests. Run with node bundle.cjs.
 const fs = require('node:fs');
 const path = require('node:path');
-const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
+const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/\r\n/g, '\n');
 const png = (file) => fs.readFileSync(path.join(__dirname, file)).toString('base64');
 // Large data URLs can invalidate CSS custom properties. Give shared images
 // a short, document-local URL while keeping the HTML fully offline.
@@ -22,7 +22,7 @@ function installImages(images) {
   }
 }
 const setup = '<script>(' + installImages.toString() + ')(' + JSON.stringify(shared) + ')</script>';
-const sheet = read('assets/font.css') + '\n' + css;
+const sheet = read('assets/font.css') + '\n' + css.replace(/^[ \t]+$/gm, '');
 const html = read('index.html')
   .replace(/<link[^>]*>/g, '')
   .replace(
@@ -31,7 +31,7 @@ const html = read('index.html')
   )
   .replace(/<script src="(\w+\.js)"><\/script>/g, (_, file) => {
     let code = read(file);
-    if (file === 'motion.js' || file === 'battleView.js' || file === 'spiritBattle.js')
+    if (file === 'signatureArt.js' || file === 'motion.js' || file === 'battleView.js' || file === 'spiritBattle.js')
       code = code.replace(/assets\/[\w-]+\.png/g, (image) => 'data:image/png;base64,' + png(image));
     return '<script>\n' + code + '\n</script>';
   });

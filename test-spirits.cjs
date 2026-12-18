@@ -23,17 +23,32 @@ async function check(browser, width, height, reduced) {
       return 1;
     };
     const draw = CanvasRenderingContext2D.prototype.drawImage;
-    const keys = new Set();
+    const keys = new Set(),
+      poses = new Set();
+    let current;
+    const pieces = new Map(
+      Object.entries(spiritRegions).map(([key, p]) => [
+        [p.x, p.y, p.w, p.h].map((n) => 3 * n).join(','),
+        key,
+      ]),
+    );
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
       if (img === spiritAtlas) {
         const [sx, sy, w, h] = args;
-        if (w !== 400 || h !== 348 || sx % w || sy % h) throw Error('Bad spirit frame');
-        keys.add((sy / h) * 6 + sx / w);
+        const key = pieces.get([sx, sy, w, h].join(','));
+        if (!key?.startsWith('beast' + current + '_')) throw Error('Wrong rig region ' + key);
+        keys.add(key);
+        if (key.endsWith('_head')) {
+          const m = this.getTransform();
+          poses.add([m.a, m.b, m.c, m.d].map((x) => x.toFixed(4)).join(','));
+        }
       }
       return draw.call(this, img, ...args);
     };
     window.testCast = (id, big) => {
       keys.clear();
+      poses.clear();
+      current = id;
       s = initial();
       s.sound = false;
       s.pet = id;
@@ -65,10 +80,10 @@ async function check(browser, width, height, reduced) {
       )
         throw Error('Unreadable cue ' + cue.textContent);
       const held = f.time,
-        poseCount = keys.size;
+        poseCount = poses.size;
       raidAction('pause');
       run(36);
-      if (f.time !== held || keys.size !== poseCount || f.casts) throw Error('Cast advanced while paused');
+      if (f.time !== held || poses.size !== poseCount || f.casts) throw Error('Cast advanced while paused');
       raidAction('resume');
       run(1);
       run(big ? 35 : 10);
@@ -81,18 +96,19 @@ async function check(browser, width, height, reduced) {
       if (f.casts !== 1) throw Error('Duplicate impact');
       raidAction('pause');
       raidAction('retreat');
-      return Array.from(keys).sort((a, b) => a - b);
+      const rig = spiritRig(id);
+      for (const slot of rig.slots) {
+        const part = rig.skins[0].attachments[slot.name][slot.name].path;
+        if (spiritRegions[part].source[0] !== 'signs' && !keys.has(part)) throw Error('Missing part ' + part);
+      }
+      return poses.size;
     };
   }, reduced);
   for (const id of [7, 8, 9, 10, 11]) {
     for (const big of [false, true]) {
       const frames = await page.evaluate(([id, big]) => testCast(id, big), [id, big]);
-      const expected = reduced ? [7, 9] : Array.from({ length: 12 }, (_, i) => i);
-      assert.deepEqual(
-        frames,
-        expected.map((key) => (id - 7) * 12 + key),
-        'spirit ' + id + ' big=' + big,
-      );
+      if (reduced) assert.ok(frames <= 2 && frames > 0, 'reduced head poses ' + frames);
+      else assert.ok(frames > 6, 'Missing animated head poses on ' + id + ' ' + frames);
     }
   }
   assert.deepEqual(errors, []);

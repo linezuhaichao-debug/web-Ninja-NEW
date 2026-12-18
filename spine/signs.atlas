@@ -1,0 +1,117 @@
+../assets/signs.png
+size: 1448,1448
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sign0
+  rotate: false
+  xy: 0, 0
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign1
+  rotate: false
+  xy: 362, 0
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign2
+  rotate: false
+  xy: 724, 0
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign3
+  rotate: false
+  xy: 1086, 0
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign4
+  rotate: false
+  xy: 0, 362
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign5
+  rotate: false
+  xy: 362, 362
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign6
+  rotate: false
+  xy: 724, 362
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign7
+  rotate: false
+  xy: 1086, 362
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign8
+  rotate: false
+  xy: 0, 724
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign9
+  rotate: false
+  xy: 362, 724
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign10
+  rotate: false
+  xy: 724, 724
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign11
+  rotate: false
+  xy: 1086, 724
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign12
+  rotate: false
+  xy: 0, 1086
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign13
+  rotate: false
+  xy: 362, 1086
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign14
+  rotate: false
+  xy: 724, 1086
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign15
+  rotate: false
+  xy: 1086, 1086
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1

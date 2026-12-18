@@ -188,6 +188,7 @@ const freeHand = {
 };
 
 function paintAtlas(canvas, sources) {
+  const heads = cutIslands(sources[2], [3, 3, 3]);
   const { width, row, ratio, parts } = combatLayout;
   canvas.width = width * ratio;
   canvas.height = row * combatIds.length * ratio;
@@ -227,7 +228,7 @@ function paintAtlas(canvas, sources) {
       c.clip();
       c.translate(ox, oy);
       draw?.();
-      const piece = costume[id][name];
+      const piece = name === 'head' ? null : costume[id][name];
       if (piece) {
         const [cut, [left, top, dw, dh], angle = 0, flip] = piece;
         const xy = cut.split(' ').map(Number);
@@ -277,8 +278,33 @@ function paintAtlas(canvas, sources) {
       path('M-9 -37L9 -37 7 -27 -2 -24 -10 -28Z', id === 3 || id === 1 || id === 4 ? paper : night);
       path('M-14 -28Q0 -36 13 -29L16 -18 12 -5 20 12 2 8 -18 12 -13 -6 -16 -18Z', cloth);
     });
-    part('lock');
-    part('sash');
+    // 原画里与盔甲、兜帽相连的发束在此处单独补全，转头时仍由后发骨牵动。
+    part('lock', () => {
+      if (id === 2) {
+        path('M2 -6Q-13 -10 -22 3L-17 1Q-25 10 -39 9Q-32 16 -19 13L-24 18Q-5 17 3 2Z', mist);
+        path('M-2 -4Q-12 -6 -19 1L-12 -1Q-23 13 -35 10Q-17 17 -2 -4Z', paper, null);
+        path('M-18 15Q-10 11 -6 4L0 1Q-7 13 -18 15Z', slate, null);
+      }
+      if (id === 12) {
+        path('M2 -5Q-12 -3 -22 -12L-30 -14L-25 -7L-28 -8Q-20 4 -3 2L-19 8L-22 12L-14 10L-17 14Q-5 12 2 -5Z', night);
+        path('M-26 -11L-17 -5L-7 -3L-17 -3Z', slate, null);
+        line('M-16 -4L-20 -1', gold, 1.6);
+      }
+    });
+    // 肩绳贴在护肩背面，短穗、残破战旗与持械臂错拍收势。
+    part('sash', () => {
+      if (id === 2) {
+        path('M1 1Q-6 11 -20 6L-19 3Q-7 7 -1 -2Z', gold);
+        path('M-20 3Q-29 1 -34 8L-31 7L-35 11L-30 10L-29 12L-19 6Z', paper);
+        line('M-28 8L-20 5', mist, 1.5);
+        path('M-18 2L-16 7L-20 8L-22 3Z', gold, ink, 1);
+      }
+      if (id === 6) {
+        path('M3 -3Q-11 4 -22 1Q-41 -6 -51 6L-45 4L-49 11L-39 6L-41 12Q-36 10 -30 11L-34 16Q-16 12 2 4Z', wine);
+        path('M-46 4Q-37 -3 -22 3L-30 3L-24 6L-38 3Z', pigment.red, null);
+        path('M-31 2L-25 5L-32 9L-29 5Z', gold, null);
+      }
+    });
     for (const arm of ['offArm', 'arm'])
       part(arm, () => {
         const far = arm === 'offArm';
@@ -311,9 +337,12 @@ function paintAtlas(canvas, sources) {
         path('M2 0L6 0 4 12 0 12Z', heavy ? ink : slate, null);
         line('M-5 4L5 2M-5 10L5 8', heavy ? metal : robe ? shadow : paper, 1.4);
       });
-    part('head', () => {
-      if (id === 3) path('M-7 -9L6 -10 6 1 -2 5 -7 0Z', paper);
-    });
+    // 头部保留原始眼神、护目镜与角的反光，跳过头部的近似分色。后发仍由 lock 独立控制。
+    const head = heads[i];
+    const h = [40, 37, 48, 40, 37, 43, 49, 49, 44][i];
+    const w = Math.min(59, (head.width / head.height) * h);
+    const { x, y, ox, oy } = parts.head;
+    c.drawImage(head, x + ox - w * 0.5, y + i * row + oy + 5 - h, w, h);
     part('edge');
   });
   // Match source swatches at export only. Preserve coverage along ink edges.
@@ -327,6 +356,8 @@ function paintAtlas(canvas, sources) {
   const pixels = frame.data,
     lookup = new Map();
   for (let i = 0; i < pixels.length; i += 4) {
+    const column = (i / 4) % canvas.width;
+    if (column >= parts.head.x * ratio && column < (parts.head.x + parts.head.w) * ratio) continue;
     if (pixels[i + 3] < 100) {
       pixels[i + 3] = 0;
       continue;

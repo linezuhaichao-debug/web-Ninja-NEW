@@ -1,0 +1,250 @@
+../assets/beasts.png
+size: 1827,1890
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beast7_tail0
+  rotate: false
+  xy: 6, 6
+  size: 162, 117
+  orig: 162, 117
+  offset: 0, 0
+  index: -1
+beast7_farHind
+  rotate: false
+  xy: 180, 6
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast7_farHindPaw
+  rotate: false
+  xy: 285, 6
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast7_farFore
+  rotate: false
+  xy: 390, 6
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast7_farForePaw
+  rotate: false
+  xy: 495, 6
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast7_body
+  rotate: false
+  xy: 600, 6
+  size: 219, 156
+  orig: 219, 156
+  offset: 0, 0
+  index: -1
+beast7_head
+  rotate: false
+  xy: 831, 6
+  size: 129, 132
+  orig: 129, 132
+  offset: 0, 0
+  index: -1
+beast7_crest
+  rotate: false
+  xy: 972, 6
+  size: 195, 195
+  orig: 195, 195
+  offset: 0, 0
+  index: -1
+beast7_strike
+  rotate: false
+  xy: 1179, 6
+  size: 150, 150
+  orig: 150, 150
+  offset: 0, 0
+  index: -1
+beast8_tail0
+  rotate: false
+  xy: 6, 321
+  size: 222, 126
+  orig: 222, 126
+  offset: 0, 0
+  index: -1
+beast8_farHind
+  rotate: false
+  xy: 240, 321
+  size: 72, 84
+  orig: 72, 84
+  offset: 0, 0
+  index: -1
+beast8_farHindPaw
+  rotate: false
+  xy: 324, 321
+  size: 72, 84
+  orig: 72, 84
+  offset: 0, 0
+  index: -1
+beast8_farFore
+  rotate: false
+  xy: 408, 321
+  size: 72, 84
+  orig: 72, 84
+  offset: 0, 0
+  index: -1
+beast8_farForePaw
+  rotate: false
+  xy: 492, 321
+  size: 72, 84
+  orig: 72, 84
+  offset: 0, 0
+  index: -1
+beast8_body
+  rotate: false
+  xy: 576, 321
+  size: 219, 111
+  orig: 219, 111
+  offset: 0, 0
+  index: -1
+beast8_head
+  rotate: false
+  xy: 807, 321
+  size: 108, 117
+  orig: 108, 117
+  offset: 0, 0
+  index: -1
+beast9_tail0
+  rotate: false
+  xy: 6, 636
+  size: 162, 117
+  orig: 162, 117
+  offset: 0, 0
+  index: -1
+beast9_farHind
+  rotate: false
+  xy: 180, 636
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast9_farHindPaw
+  rotate: false
+  xy: 285, 636
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast9_farFore
+  rotate: false
+  xy: 390, 636
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast9_farForePaw
+  rotate: false
+  xy: 495, 636
+  size: 93, 84
+  orig: 93, 84
+  offset: 0, 0
+  index: -1
+beast9_body
+  rotate: false
+  xy: 600, 636
+  size: 219, 156
+  orig: 219, 156
+  offset: 0, 0
+  index: -1
+beast9_head
+  rotate: false
+  xy: 831, 636
+  size: 129, 132
+  orig: 129, 132
+  offset: 0, 0
+  index: -1
+beast9_crest
+  rotate: false
+  xy: 972, 636
+  size: 195, 195
+  orig: 195, 195
+  offset: 0, 0
+  index: -1
+beast10_link0
+  rotate: false
+  xy: 6, 951
+  size: 72, 63
+  orig: 72, 63
+  offset: 0, 0
+  index: -1
+beast10_tail
+  rotate: false
+  xy: 90, 951
+  size: 159, 69
+  orig: 159, 69
+  offset: 0, 0
+  index: -1
+beast10_farClaw
+  rotate: false
+  xy: 261, 951
+  size: 87, 63
+  orig: 87, 63
+  offset: 0, 0
+  index: -1
+beast10_head
+  rotate: false
+  xy: 360, 951
+  size: 216, 132
+  orig: 216, 132
+  offset: 0, 0
+  index: -1
+beast11_farWing
+  rotate: false
+  xy: 6, 1266
+  size: 279, 165
+  orig: 279, 165
+  offset: 0, 0
+  index: -1
+beast11_tail
+  rotate: false
+  xy: 297, 1266
+  size: 165, 114
+  orig: 165, 114
+  offset: 0, 0
+  index: -1
+beast11_farClaw
+  rotate: false
+  xy: 474, 1266
+  size: 69, 108
+  orig: 69, 108
+  offset: 0, 0
+  index: -1
+beast11_body
+  rotate: false
+  xy: 555, 1266
+  size: 201, 108
+  orig: 201, 108
+  offset: 0, 0
+  index: -1
+beast11_head
+  rotate: false
+  xy: 768, 1266
+  size: 111, 84
+  orig: 111, 84
+  offset: 0, 0
+  index: -1
+beast11_nearWing
+  rotate: false
+  xy: 891, 1266
+  size: 291, 171
+  orig: 291, 171
+  offset: 0, 0
+  index: -1
+beast11_nearWing0
+  rotate: false
+  xy: 1194, 1266
+  size: 114, 114
+  orig: 114, 114
+  offset: 0, 0
+  index: -1

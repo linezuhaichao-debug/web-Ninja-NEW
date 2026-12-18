@@ -1,0 +1,195 @@
+'use strict';
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+/** 独立审片页。只读图集与骨架，不启动战斗或读取玩家存档。 */
+(async function preview() {
+  const get = (selector) => document.querySelector(selector);
+  const notes = {
+    0: '贴地压刀，腾空后用火弧贯穿前方。',
+    1: '小扇回春，觉醒时踏风送出双环樱雨。',
+    2: '横架守阵，觉醒时高举重兵砸出岩壁。',
+    3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
+    4: '举刃落雷，觉醒时空中蓄电，俯身突刺。',
+    5: '扇面照镜，觉醒时三镜合一，推掌出招。',
+    7: '抬爪放出爪风，觉醒时离地扑杀。',
+    8: '侧摆引火，觉醒时九尾分束展开，狐火齐发。',
+    9: '伏身送出冰刺，觉醒时仰天长啸，冰棱破土。',
+    10: '盘身降雨，觉醒时展颈腾身，水龙卷席卷敌阵。',
+    11: '振翼射羽，觉醒时先升空再俯冲，双爪前探。',
+    12: '反握突刺，腾跃时甩出飞刀。',
+  };
+  const clips = {
+    compare: '对照',
+    portrait: '立绘',
+    idle: '待机',
+    walk: '走',
+    run: '跑',
+    attack: '普攻',
+    skill: '技能',
+    awaken: '觉醒',
+    hurt: '受击',
+    down: '死亡',
+  };
+  const roster = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 6, 23];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const images = {};
+  await Promise.all(
+    Object.entries({ ...portraitSheets, human: 'assets/combat.png', beast: 'assets/beasts.png' }).map(
+      async ([key, src]) => {
+        images[key] = Object.assign(new Image(), { src });
+        await images[key].decode();
+      },
+    ),
+  );
+  await signatureSheet.decode();
+  let id = 0,
+    mode = 'compare',
+    playing = !reduced,
+    progress = reduced ? 0.655 : 0,
+    rate = 1,
+    frames = [];
+  /** @param {string} box 选择器 @param {object} options 按键与文字 @param {Function} choose 选择回调 */
+  function buttons(box, options, choose) {
+    for (const [key, label] of Object.entries(options)) {
+      const btn = document.createElement('button');
+      btn.textContent = label;
+      btn.dataset.key = key;
+      btn.onclick = () => {
+        choose(key);
+        show();
+      };
+      get(box).append(btn);
+    }
+  }
+  for (const key of roster)
+    buttons('nav', { [key]: key === 12 ? '面具兵' : names[key] }, (value) => (id = Number(value)));
+  buttons('#clips', clips, (value) => (mode = value));
+  /** @param {string} clip 动作名 @returns {object} 时长、命中点与指定秒数的绘制函数 */
+  function plate(clip) {
+    const monster = id === 12 || !!bossTraits[id],
+      beast = id >= 7 && id <= 11;
+    const fig = document.createElement('figure'),
+      canvas = document.createElement('canvas');
+    if (mode !== 'compare') fig.className = 'solo';
+    const label = document.createElement('figcaption');
+    const cast = clip === 'awaken' || clip === 'skill';
+    const move = monster ? bossTraits[id]?.move || '飞袭' : finisher(id);
+    label.textContent =
+      clips[clip] + (cast ? ' · ' + (clip === 'awaken' ? move : monster ? '突击' : slotSkill(id)) : '');
+    fig.append(canvas, label);
+    get('#plates').append(fig);
+    if (clip === 'portrait') {
+      const rig = portraitRig(id);
+      const draw = animateFigure(canvas, id, images[rig.skins[0].attachments.figure.figure.path]);
+      return { duration: beast ? 3.2 : 3.8, draw: (t) => draw(t, 10) };
+    }
+    const rig = beast ? spiritRig(id) : combatRig(id);
+    const player = createPuppet(id, images[beast ? 'beast' : 'human'], true);
+    const anim = rig.animations[clip];
+    const duration = Math.max(
+      ...Object.values(anim.bones).flatMap((b) => Object.values(b).map((k) => k.at(-1).time)),
+    );
+    const hit = anim.events?.[0].time;
+    canvas.width = 780;
+    canvas.height = 624;
+    const c = canvas.getContext('2d');
+    const fx = inkEffects(c);
+    // 动作册没有敌我站位，使用固定的落点，保证拖动和反复播放时轨迹一致。
+    const trails = beast && cast && spiritTrails(c, fx, reduced);
+    const foes = [{ x: 110, y: 0, size: 1, u: { lane: 1 } }];
+    const allies = [-77, 1, 82].map((x) => ({ x, y: 41, size: 1 }));
+    return {
+      duration,
+      hit,
+      draw(t) {
+        c.resetTransform();
+        c.clearRect(0, 0, 780, 624);
+        c.translate(beast ? 386 : 327, 535);
+        c.scale(2.77, 2.77);
+        const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
+        if (clip === 'awaken') signatureArt(c, id, v, reduced);
+        const world = player(c, clip, t);
+        if (trails) trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
+        if (cast && !beast && !monster) {
+          const from = {
+            x: 0,
+            y: 0,
+            size: 1,
+            u: { id },
+            hand: world.edge,
+            t: clip === 'skill' ? (t < hit ? 0.93 * v : 0.93 + 1.07 * (v - 1)) : t,
+          };
+          fx.ninjaMove(id, from, [], [], v, clip === 'awaken', reduced);
+        }
+      },
+    };
+  }
+  function show() {
+    const monster = id === 12 || !!bossTraits[id];
+    if (monster && mode === 'portrait') mode = 'compare';
+    get('h2').textContent = id === 12 ? '面具兵' : names[id];
+    get('p').textContent = notes[id] || bossTraits[id].hint;
+    get('#board').href =
+      'design/moonrise/' + (monster ? 'raid' : id < 3 ? 'guard' : id < 6 ? 'veil' : 'pact') + '.png';
+    get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
+    get('#plates').replaceChildren();
+    frames = (mode === 'compare' ? ['skill', 'awaken'] : [mode]).map(plate);
+    for (const btn of document.querySelectorAll('[data-key]')) {
+      btn.disabled = monster && btn.dataset.key === 'portrait';
+      btn.setAttribute('aria-pressed', String([String(id), mode].includes(btn.dataset.key)));
+    }
+    const { duration, hit } = frames.at(-1);
+    get('#info').textContent =
+      mode === 'compare'
+        ? '命中对齐　0.38 秒 ／ 1.31 秒'
+        : duration.toFixed(2) + ' 秒' + (hit ? '　命中 ' + hit + ' 秒' : '');
+    get('#hit').disabled = !hit;
+    progress = playing ? 0 : hit ? hit / duration : 0.5;
+    paint();
+  }
+  /** 对照模式分别映射蓄力和收势，使两套真实轨道在同一拍命中。 */
+  function paint() {
+    const ref = frames.at(-1);
+    const t = progress * ref.duration;
+    for (const frame of frames) {
+      const local =
+        frame === ref
+          ? t
+          : t <= ref.hit
+            ? (frame.hit * t) / ref.hit
+            : frame.hit + ((frame.duration - frame.hit) * (t - ref.hit)) / (ref.duration - ref.hit);
+      frame.draw(local);
+    }
+    get('input').value = progress * 1000;
+    get('#toggle').textContent = playing ? '暂停' : '播放';
+  }
+  get('#toggle').onclick = () => {
+    playing = !playing;
+    paint();
+  };
+  get('#hit').onclick = () => {
+    playing = false;
+    const f = frames.at(-1);
+    progress = f.hit / f.duration;
+    paint();
+  };
+  get('#speed').onclick = () => {
+    rate = rate === 1 ? 0.5 : 1;
+    get('#speed').textContent = rate + '×';
+  };
+  get('input').oninput = (e) => {
+    playing = false;
+    progress = Number(e.target.value) / 1000;
+    paint();
+  };
+  show();
+  let last = performance.now();
+  function tick(now) {
+    if (playing) {
+      progress = (progress + (Math.min(64, now - last) * 0.001 * rate) / frames.at(-1).duration) % 1;
+      paint();
+    }
+    last = now;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();

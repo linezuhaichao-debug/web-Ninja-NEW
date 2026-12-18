@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>晴岚月轮 · 角色动作册</title>
+    <link rel="stylesheet" href="assets/font.css" />
+    <link rel="stylesheet" href="moonrise.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>忍战　／　月下召集</small>
+          <h1>角色动作册</h1>
+        </div>
+        <a id="board" target="_blank" rel="noopener">查看设计图 ↗</a>
+      </header>
+      <nav aria-label="角色"></nav>
+      <section>
+        <div class="copy">
+          <h2></h2>
+          <p></p>
+        </div>
+        <div id="plates"></div>
+        <div class="transport">
+          <button id="toggle">暂停</button>
+          <input aria-label="动作进度" type="range" min="0" max="1000" value="0" />
+          <button id="hit">命中帧</button>
+          <button id="speed">1×</button>
+        </div>
+        <div id="clips" aria-label="选择动作"></div>
+      </section>
+      <footer><span id="info"></span><a id="json">Spine JSON ↗</a></footer>
+    </main>
+    <script src="art.js"></script>
+    <script src="game.js"></script>
+    <script src="battle.js"></script>
+    <script src="combatMoves.js"></script>
+    <script src="spiritMoves.js"></script>
+    <script src="spiritRig.js"></script>
+    <script src="combatRig.js"></script>
+    <script src="rig.js"></script>
+    <script src="motion.js"></script>
+    <script src="cinematics.js"></script>
+    <script src="signatureArt.js"></script>
+    <script src="spiritBattle.js"></script>
+    <script src="moonrisePreview.js"></script>
+  </body>
+</html>
