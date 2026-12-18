@@ -111,6 +111,66 @@ async function checkSwitch(src) {
     }
   }
 }
+/**
+ * 在实际播放器里连续取样。只检查腿部，不依赖左右手是否持刀。
+ * @returns {object[]} 按动作列出两腿错开半周期后的最大偏差和支撑脚滑移，单位同战场坐标
+ */
+function inspectStride() {
+  const draw = createPuppet(0, null, true);
+  const ctx = document.createElement('canvas').getContext('2d');
+  const side = boardFrames.c0_foot;
+  let boots = 0;
+  ctx.drawImage = (_, x, y) => {
+    if (x === side.x && y === side.y) boots++;
+  };
+  const idle = draw(null, 'idle', 0);
+  if (
+    idle.head.size >= 1 ||
+    idle.lock.size !== idle.head.size ||
+    draw(null, 'awaken', 1.31).head.size !== idle.head.size
+  )
+    throw Error('赤影的头部、后发与觉醒比例不一致');
+  return Object.entries(swordsmanGait).map(([clip, { period, speed }]) => {
+    const frames = 256;
+    let drift = 0,
+      mismatch = 0,
+      start,
+      airborne = false,
+      double = false;
+    // 把侧靴底部的脚跟或前掌换算到地面坐标，转脚时允许踝关节绕支撑点移动。
+    const contact = (foot) => {
+      const pivot = foot.s > 0 ? 10.9 : -2.4;
+      return [foot.x + pivot * (foot.c - 1) - 7.75 * foot.s, foot.y + pivot * foot.s + 7.75 * foot.c];
+    };
+    for (let i = 0; i < frames; i++) {
+      const t = (period * i) / frames;
+      boots = 0;
+      const { leg, shin, foot, backFoot } = draw(ctx, clip, t);
+      if (boots !== 2 || foot.c <= 0 || backFoot.c <= 0) throw Error(clip + ' 脚尖朝向异常 ' + i);
+      const [x, y] = contact(foot);
+      const rear = contact(backFoot)[1];
+      double ||= y > -0.4 && rear > -0.4;
+      airborne ||= y < -1 && rear < -1;
+      if (i <= (frames * (clip === 'walk' ? 9 : 5)) / 16) {
+        start ??= x;
+        drift = Math.max(drift, Math.abs(x + speed * t - start), Math.abs(y));
+      }
+      const length = Math.hypot(shin.x - foot.x, shin.y - foot.y);
+      if (Math.abs(length - 23) > 0.15 || shin.r < leg.r || Math.abs(shin.r - foot.r) > 0.7)
+        throw Error(clip + ' 膝或踝异常 ' + i);
+      // 播放器复用关节对象，采下一帧前先保留本帧的膝、踝坐标。
+      const positions = [shin.x, shin.y, foot.x, foot.y];
+      const other = draw(null, clip, t + period / 2);
+      const mirrored = [other.backShin.x, other.backShin.y, other.backFoot.x, other.backFoot.y];
+      positions.forEach((v, j) => (mismatch = Math.max(mismatch, Math.abs(v - mirrored[j]))));
+    }
+    if (double !== (clip === 'walk') || airborne !== (clip === 'run')) throw Error(clip + ' 支撑节奏异常');
+    if (mismatch > 0.01 || drift > 0.3)
+      throw Error([clip, '左右偏差', mismatch, '支撑滑移', drift].join(' '));
+    return { clip, frames, mismatch, drift };
+  });
+}
+
 /** @returns {Promise<void>} 检查动作册的手机布局、逐帧键和慢放倍率，并在离线环境回放全员觉醒。 */
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -170,6 +230,7 @@ async function main() {
     );
     const stats = await page.evaluate(inspect, sources);
     await page.evaluate(checkSwitch, sources[0]);
+    console.table(await page.evaluate(inspectStride));
     console.table(stats);
     assert.equal(stats.length, 14);
     for (const s of stats) {

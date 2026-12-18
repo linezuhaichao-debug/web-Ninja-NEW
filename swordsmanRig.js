@@ -47,7 +47,10 @@ function swordsmanRig(id, awake) {
     const parent = parents[name] || 'root';
     bind(parent);
     const [, x, y] = pieces[name];
-    rig.bones.push({ name, parent, x, y });
+    // 缩放中心在围巾上缘。马尾是头的子骨，所有表情与红莲形态共用此比例。
+    const bone = { name, parent, x, y };
+    if (name === 'head') bone.scaleX = bone.scaleY = 0.92;
+    rig.bones.push(bone);
     bound.add(name);
   }
   for (const [name, part] of Object.entries(pieces)) {
@@ -56,6 +59,11 @@ function swordsmanRig(id, awake) {
     attachments[name] = { [name]: swordsmanSource.boardPiece(part) };
   }
   if (!awake) {
+    // 宽站姿的近脚朝向镜头，侧向移动时两脚共用同一张完整的侧面靴和踝轴。
+    attachments.backFoot.side = swordsmanSource.boardPiece(pieces.foot);
+    // 两腿交错时压暗远侧腿，保留近腿上的高光。共用原件和轴心，不额外占用图集。
+    for (const name of ['leg', 'shin', 'foot'])
+      attachments[name].far = { ...attachments[name][name], color: 'b8b8b8ff' };
     for (const [face, part] of Object.entries(swordsmanSource.boards[id].faces))
       attachments.head[face] = swordsmanSource.boardPiece(part);
   }
@@ -72,6 +80,10 @@ function swordsmanRig(id, awake) {
   for (const [name, poses] of Object.entries(swordsmanPoses(awake))) {
     const clip = (rig.animations[name] = bakeStance(name, poses, pieces));
     if (expressions[name]) clip.slots = { head: { attachment: [{ time: 0, name: expressions[name] }] } };
+    if (name === 'walk' || name === 'run') {
+      clip.slots.backFoot = { attachment: [{ time: 0, name: 'side' }] };
+      for (const key of ['leg', 'shin', 'foot']) clip.slots[key] = { attachment: [{ time: 0, name: 'far' }] };
+    }
     const hit = { attack: 0.29, skill: 0.38, awaken: 1.31 }[name];
     if (hit) clip.events = [{ name: 'hit', time: hit }];
     if (awake) scarletEffects(clip);
@@ -152,9 +164,16 @@ function bakeStance(name, rows, parts) {
   const duration = keys.at(-1)[0];
   // 保留每个原始节拍，避免 0.29、0.38 和 1.31 秒的动作被取整到邻帧。
   const times = new Set(keys.map((row) => n(row[0])));
-  for (let f = 0; f < duration * 36; f++) times.add(n(f / 36));
+  // 步态按相位等分，每个关键姿势细分成相同段数，左右腿在半周期后取到完全对应的帧。
+  const samples = name === 'run' ? 64 : name === 'walk' ? 48 : 0;
+  if (samples) {
+    for (let f = 0; f < samples; f++) times.add(n((f * duration) / samples));
+  } else {
+    for (let f = 0; f < duration * 36; f++) times.add(n(f / 36));
+  }
   for (const time of [...times].sort((a, b) => a - b)) {
-    const [, x, y, lean, gaze, arm, fore, blade, free, wrist, wind, fx, fy, fr, bx, by, br] = pose(time);
+    const [, x, y, lean, gaze, arm, fore, blade, free, wrist, wind, fx, fy, fr, bx, by, br, spread] =
+      pose(time);
     // 输入是世界顺时针角，写入 Spine 时换算成相对父骨的逆时针角。
     const tilt = (bone, degrees, dx, dy) => {
       const track = (bones[bone] ??= { rotate: [] });
@@ -186,21 +205,22 @@ function bakeStance(name, rows, parts) {
     /**
      * @param {string} leg 大腿 @param {string} shin 小腿 @param {string} foot 脚
      * @param {number} sx 踝位置 X @param {number} sy 踝高度 @param {number} roll 脚尖角
-     * @returns {void} 余弦定理求朝前的膝盖。快伸直时保留轻微弯曲。
+     * @param {number} offset 当前髋关节相对骨盆中心的水平位置。站姿沿用原件的髋宽。
+     * @returns {void} 先按转胯后的腿根反解膝盖，再将角度和髋位写入同一帧。
      */
-    function solve(leg, shin, foot, sx, sy, roll) {
-      const dx = sx - x - parts[leg][1],
+    function solve(leg, shin, foot, sx, sy, roll, offset) {
+      const dx = sx - x - (offset ?? parts[leg][1]),
         drop = y + parts[leg][2] - sy;
       const upper = -parts[shin][2],
         lower = 23;
       const [thigh, calf] = swordsmanKnee(dx, drop, upper, lower);
       const deg = 180 / Math.PI;
-      tilt(leg, thigh * deg);
+      tilt(leg, thigh * deg, offset === undefined ? undefined : offset - parts[leg][1], 0);
       tilt(shin, (calf - thigh) * deg);
       tilt(foot, roll, sx - parts[foot][1], sy - parts[foot][2]);
     }
-    solve('leg', 'shin', 'foot', fx, fy, fr);
-    solve('backLeg', 'backShin', 'backFoot', bx, by, br);
+    solve('leg', 'shin', 'foot', fx, fy, fr, spread);
+    solve('backLeg', 'backShin', 'backFoot', bx, by, br, spread === undefined ? undefined : -spread);
   }
   return { bones };
 }
@@ -219,23 +239,26 @@ function swordsmanKnee(dx, drop, upper, lower) {
  * 跨动作混合时，角度插值和脚踝的直线插值会产生不同的轨迹。按混合后的足迹重新求膝盖。
  * @param {object} world 实时播放器当前帧的关节
  * @param {number|undefined} blade 反手跑时从肩上换刀的世界角（弧度）
- * @returns {void} 保留握点、踝位置与原有动作时钟
+ * @param {boolean} sideBoot 近脚仍然穿侧靴时，需要给向下旋转的鞋尖留出高度
+ * @returns {void} 保留握点与动作时钟，按实际鞋底校正混合姿势
  */
-function settleSwordsman(world, blade) {
+function settleSwordsman(world, blade, sideBoot) {
   const turn = (joint, r) => {
     joint.r = r;
     joint.s = Math.sin(r);
     joint.c = Math.cos(r);
   };
-  const leg = (thigh, shin, ankle) => {
+  const leg = (thigh, shin, ankle, side) => {
+    // 踝位沿直线混合，鞋尖沿圆弧运动。转入倒地等低姿态时先托住鞋底，再求膝盖。
+    if (side) ankle.y = Math.min(ankle.y, -plantedBoot(0, (ankle.r * 180) / Math.PI)[1]);
     const [upper, lower] = swordsmanKnee(ankle.x - thigh.x, ankle.y - thigh.y, 24, 23);
     turn(thigh, upper);
     turn(shin, lower);
     shin.x = thigh.x - 24 * thigh.s;
     shin.y = thigh.y + 24 * thigh.c;
   };
-  leg(world.leg, world.shin, world.foot);
-  leg(world.backLeg, world.backShin, world.backFoot);
+  leg(world.leg, world.shin, world.foot, true);
+  leg(world.backLeg, world.backShin, world.backFoot, sideBoot);
   if (blade !== undefined) turn(world.edge, blade);
 }
 /** @param {object} clip 觉醒独有的火刃、火星与换装遮挡。烟团在交接时覆盖人物中心。 */

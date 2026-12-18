@@ -260,8 +260,10 @@ function battlePainter(canvas, f) {
   function transition(p) {
     const prev = history.get(p.u);
     if (prev) {
-      if (p.clip === 'run')
-        p.t = prev.clip === 'run' ? (prev.t + ((p.x - prev.x) * p.side) / (132 * p.size) + 0.52) % 0.52 : 0;
+      if (p.clip === 'run') {
+        const speed = p.u.id === 0 ? swordsmanGait.run.speed : 132;
+        p.t = prev.clip === 'run' ? (prev.t + ((p.x - prev.x) * p.side) / (speed * p.size) + 0.52) % 0.52 : 0;
+      }
       if (p.u.enemy && f.freeze > f.time && p.clip === 'idle') p.t = prev.clip === 'idle' ? prev.t : 0;
       if (prev.clip !== p.clip) {
         prev.blend = { clip: prev.clip, t: prev.t, dx: prev.x - p.x, dy: prev.y - p.y, start: f.sceneTime };

@@ -10,8 +10,8 @@
 function swordsmanReel(canvas, atlas, reduced) {
   const actions = [
     ['idle', '待机', 2.08],
-    ['walk', '行走', 1.76],
-    ['run', '疾跑', 1.56],
+    ['walk', '行走', 2 * swordsmanGait.walk.period],
+    ['run', '疾跑', 3 * swordsmanGait.run.period],
     ['attack', '普攻', 0.66],
     ['skill', '烈火斩', 0.82],
     ['awaken', '红莲一闪', 2],
@@ -28,7 +28,8 @@ function swordsmanReel(canvas, atlas, reduced) {
   for (const [, , span] of actions) clocks.push(clocks.at(-1) + span);
   const duration = clocks.at(-1);
   const travel = (t) =>
-    (Math.max(0, Math.min(t - clocks[1], 1.76)) * 64) / 0.88 + Math.max(0, Math.min(t - clocks[2], 1.56)) * 132;
+    Math.max(0, Math.min(t - clocks[1], actions[1][2])) * swordsmanGait.walk.speed +
+    Math.max(0, Math.min(t - clocks[2], actions[2][2])) * swordsmanGait.run.speed;
   const from = { x: 0, y: 0, size: 1, u: { id: 0 } };
   return {
     duration,

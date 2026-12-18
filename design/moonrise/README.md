@@ -6,7 +6,11 @@
 
 [关键姿势设计稿](akakage.png)　·　[原件与组装对照](../../output/Moonrise-Akakage.png)　·　[动作连播](../../Moonrise.html#akakage)　·　[原速动图](../../output/Moonrise-Akakage.gif)
 
-赤影约 3.2 头身。[常态](parts/0.png)、[下肢与飘带](parts/0-step.png)、[红莲形态](parts/0-fire.png)及[表情](parts/0-face.png)共 31 件。握拳和刀柄各自完整，髋部带动身体，腰带覆盖大腿根部。用踝位置和腿长反解膝盖，双飘带与马尾错开跟随。跨动作混合时重新解算腿部。反手跑结束时刀尖从肩上绕回。装配、姿势与求解分别见 `artwork/swordsman.cjs`、`swordsmanMoves.js`、`swordsmanRig.js`。
+赤影待机约 3.4 头身。头部和马尾以颈部为轴等比缩小 8%，红莲形态同步调整。[常态](parts/0.png)、[下肢与飘带](parts/0-step.png)、[红莲形态](parts/0-fire.png)及[表情](parts/0-face.png)共 31 件。握拳和刀柄各自完整，髋部带动身体，腰带覆盖大腿根部。双飘带与马尾错开跟随。
+
+[走跑原速录像](../../output/Moonrise-Akakage-Gait.mp4)和[对齐步态的慢放](../../output/Moonrise-Akakage-Gait.gif)使用同一套关节轨道。待机时后脚外展，走跑时两脚都用侧面靴，远侧腿压暗。行走先落跟再提踵，疾跑用前掌蹬地后腾空。一个周期含两步，行走用 0.88 秒，疾跑用 0.52 秒。外部播放时每秒分别前进 88 和 256 个骨架单位，角色等比缩放时同步缩放位移。
+
+腿根随转胯前后移动，用踝位置和腿长反解膝盖。跨动作混合时重新解算腿部。反手跑结束时刀尖从肩上绕回。装配、姿势与求解分别见 `artwork/swordsman.cjs`、`swordsmanMoves.js`、`swordsmanRig.js`。
 
 由 `awakening.js` 控制人形换装。以角色脚底对齐两套骨架，觉醒计时 0.12 秒进入、1.88 秒退出，提前或延后采样均按绝对时间计算。切换点只留遮挡层。赤影使用红莲火云，其他人形使用墨印。减少动态时改用固定尺寸的墨印。在外部引擎中使用两套 JSON 时需同步处理切换，赤影的火云插槽要单独保留在最上方。其余八名人形暂时保留原有造型和关节轨道。
 

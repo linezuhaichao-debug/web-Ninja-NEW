@@ -47,8 +47,10 @@ async function sampleJoints(data) {
           (id === 0 &&
             ['foot', 'backFoot', 'leg', 'backLeg', 'shin', 'backShin', 'offGrip', 'palm'].includes(key))
         ) {
-          let contour = contours[key];
-          // 同一把兵器所有动作共用原件。每列两端的实色点足以求出任意旋转后的最低点，
+          // 同一插槽能换不同外形，例如赤影的站姿靴和侧靴。按实际绘制的原件和尺寸复用轮廓。
+          const shape = [sx, sy, dw, dh].join(',');
+          let contour = contours[shape];
+          // 每列两端的实色点足以求出任意旋转后的最低点，
           // 也会覆盖不在刀尖中线上的刃口和狼牙棒尖刺。
           if (!contour) {
             contour = [];
@@ -63,7 +65,7 @@ async function sampleJoints(data) {
               }
             }
             if (!contour.length) throw Error('部件没有实色像素 ' + id + ' ' + key);
-            contours[key] = contour;
+            contours[shape] = contour;
           }
           for (const [a, b] of contour) {
             const y = transform.b * a + transform.d * b + transform.f;
@@ -134,18 +136,20 @@ async function sampleJoints(data) {
           }
         }
         for (let i = 0; i <= Math.ceil(duration * 60); i++) check(Math.min(i / 60, duration));
-        // 疾跑可能被任意出刀、受击或停步打断。在完整步态上抽 16 个起点，复查 95 毫秒混合。
+        // 复查实战打断及动作册的待机转行走、行走转疾跑。每段取 16 个起点及 12 个过渡帧。
         if (id === 0 && action === 'skill') {
-          const run = clip === 'run';
-          for (let start = 0; start < 16; start++)
-            for (let f = 0; f < 12; f++) {
-              const t = f / 120;
-              check(t, {
-                clip: run ? 'idle' : 'run',
-                t: (start * (run ? 2.08 : 0.52)) / 16,
-                weight: 1 - easePhase(t, 0, 0.095),
-              });
-            }
+          const sources = [clip === 'run' ? 'idle' : 'run'];
+          if (clip === 'run') sources.push('walk');
+          if (clip === 'walk') sources.push('idle');
+          for (const from of sources) {
+            const period = rig.animations[from].bones.hip.rotate.at(-1).time;
+            const span = from === 'walk' || (from === 'idle' && clip === 'walk') ? 0.12 : 0.095;
+            for (let start = 0; start < 16; start++)
+              for (let f = 0; f < 12; f++) {
+                const t = (f / 12) * span;
+                check(t, { clip: from, t: (start * period) / 16, weight: 1 - easePhase(t, 0, span) });
+              }
+          }
         }
       }
     }
@@ -167,7 +171,7 @@ async function main() {
     if (Object.keys(issues).length) console.table(issues);
     // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
     assert.equal(frames, 6359);
-    assert.equal(transitions, 9 * 16 * 12);
+    assert.equal(transitions, 11 * 16 * 12);
     assert.equal(count, 77260 + 18 * transitions);
     assert.deepEqual(issues, {});
   } finally {

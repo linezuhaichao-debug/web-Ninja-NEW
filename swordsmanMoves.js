@@ -110,81 +110,96 @@ function swordsmanMoves(awake) {
     ],
   };
 }
+// 速度表示根骨每秒经过的战场单位。战场按位移取样，连播的地面按同一速度后移。
+const swordsmanGait = {
+  walk: { period: 0.88, speed: 88 },
+  run: { period: 0.52, speed: 256 },
+};
+
 /**
- * 足迹以两步为一周期，另一只脚错半圈。每行是半周期的相位序号、踝的右移、高度及脚尖角度。
- * @param {boolean} run 为真时延长腾空期并压低躯干，刀收在后腰
- * @returns {number[][]} 首尾同姿势的整身步态
+ * 脚掌着地时，脚跟、整掌、前掌依次承重。翻转时围绕靴底的接触点而非踝关节转动。
+ * @param {number} x 脚掌放平时的踝横坐标，随地面匀速后移
+ * @param {number} angle 脚尖顺时针角度，负数为脚跟先着地
+ * @returns {number[]} 对应侧面靴轮廓的踝横坐标、高度和转角
+ */
+function plantedBoot(x, angle) {
+  const r = (angle * Math.PI) / 180;
+  const pivot = angle > 0 ? 10.9 : -2.4;
+  const sole = 7.75;
+  return [
+    x + pivot * (1 - Math.cos(r)) + sole * Math.sin(r),
+    pivot * Math.sin(r) + sole * Math.cos(r),
+    angle,
+  ];
+}
+
+/**
+ * 两步一周期。以远脚落地为起点，近脚和同侧腿根严格错开半圈。
+ * @param {boolean} run 走路保留双脚着地期，疾跑压身蹬地后有腾空期
+ * @returns {number[][]} 每行是全身姿势、两踝目标和侧视下远侧腿根的水平偏移
  */
 function stride(run) {
-  const duration = run ? 0.52 : 0.88;
-  const path = run
-    ? [
-        [17, 8, 0],
-        [8.5, 8, 0],
-        [0, 8, 0],
-        [-8.5, 8, 0],
-        [-17, 10, 14],
-        [-27, 16, 39],
-        [-34, 26, 62],
-        [-33, 31, 68],
-        [-27, 32, 62],
-        [-19, 28, 50],
-        [-10, 23, 37],
-        [2, 18, 17],
-        [16, 15, -9],
-        [27, 14, -20],
-        [28, 11, -14],
-        [23, 9, -7],
-      ]
-    : [
-        [16, 8, 0],
-        [12, 8, 0],
-        [8, 8, 0],
-        [4, 8, 0],
-        [0, 8, 0],
-        [-4, 8, 0],
-        [-8, 8, 0],
-        [-12, 8, 0],
-        [-16, 9, 8],
-        [-19, 12, 24],
-        [-17, 17, 34],
-        [-10, 22, 31],
-        [1, 23, 24],
-        [12, 20, 11],
-        [18, 15, -11],
-        [19, 10, -11],
-      ];
+  const { period, speed } = run ? swordsmanGait.run : swordsmanGait.walk;
+  const dt = period / 16;
+  // 落脚到离地由接触点反推踝位。其余时刻依次是离地、回收、过支撑脚、膝盖领摆和落脚前伸。
+  const support = run ? [4, 14, 26, 35, 42, 47] : [-13, 0, 0, 0, 0, 0, 0, 0, 6, 23];
+  const path = support.map((angle, i) => plantedBoot((run ? 7.2 : 19.4) - speed * i * dt, angle));
+  if (run) {
+    path.push(
+      [-31, 14.6, 54],
+      [-37.7, 19.1, 66],
+      [-38.7, 26, 71],
+      [-31.2, 29.9, 79],
+      [-20.8, 28.9, 83],
+      [-11.5, 27.4, 75],
+      [-2.7, 25.9, 56],
+      [6.5, 23.5, 36],
+      [16.3, 17.5, 10],
+      [15.4, 10.6, -4],
+    );
+  } else {
+    path.push(
+      [-19.5, 14.9, 35],
+      [-12.2, 16.3, 29],
+      [-1.2, 15.6, 17],
+      [10.5, 13.6, 4],
+      [18.55, 11.9, -8],
+      [20.45, 10.2, -15],
+    );
+  }
+  // 一次承重只起伏一次。走路时重心在越过支撑脚时最高，跑步时最高点出现在腾空中段。
+  const heights = run
+    ? [47.6, 44.5, 43.2, 43.9, 45.9, 48.5, 50.3, 50.1]
+    : [53, 52.1, 52.3, 53.4, 54.45, 54.95, 54.72, 53.84];
   return Array.from({ length: 17 }, (_, i) => {
     const j = i % 16,
       cycle = (j * Math.PI) / 8,
-      swing = Math.cos(cycle - 0.18),
+      swing = Math.cos(cycle + (run ? 0.8 : 0.06)),
       rise = Math.sin(cycle * 2 - 0.17);
+    // 近臂和远腿同向摆动。跑动时持刀臂留在身后，另一臂屈肘前送。
     const step = run
       ? [
-          1,
-          42 - 4.8 * rise,
-          41 + 4 * rise,
-          -4 + 2 * rise,
-          80 - 11 * swing,
-          87 - 14 * swing,
-          179 + 6 * swing,
-          24 + 64 * swing,
-          -36 + 57 * swing,
+          40 + 3 * rise,
+          -4 + 1.5 * rise,
+          82 + 10 * swing,
+          90 + 13 * swing,
+          179 - 6 * swing,
+          24 - 57 * swing,
+          -43 - 49 * swing,
           21 + 7 * rise,
         ]
       : [
-          0,
-          49 - 1.75 * rise,
-          10 + 2 * rise,
+          10 + 1.5 * rise,
           -3 + rise,
-          9 - 27 * swing,
-          -17 - 19 * swing,
-          8 - 7 * swing,
-          6 + 28 * swing,
-          -19 + 23 * swing,
+          -1 + 13 * swing,
+          -35 + 3 * swing,
+          8 + 6 * swing,
+          10 - 28 * swing,
+          -19 - 22 * swing,
           4 + 4 * rise,
         ];
-    return [(duration * i) / 16, ...step, ...path[j], ...path[(j + 8) % 16]];
+    const spread = (run ? 3 : 2.3) * Math.cos(cycle + (run ? 0.75 : 0));
+    return [i * dt, 0, heights[j % 8], ...step, ...path[j], ...path[(j + 8) % 16], spread];
   });
 }
 if (typeof module !== 'undefined') module.exports = swordsmanMoves;

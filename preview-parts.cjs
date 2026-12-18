@@ -103,7 +103,7 @@ async function renderProof({ table, urls }) {
   canvas.height = 1300;
   box(0, 0, 1440, 1300, ink);
   write('赤影    ／    人形动作样板', 218, 48, paper, 30);
-  write('3.2 头身     ·     常态与红莲双骨架', 1185, 47, gold, 24);
+  write('3.4 头身     ·     常态与红莲双骨架', 1185, 47, gold, 24);
   box(12, 75, 584, 397, mist);
   draw(0, 12, 75, 584, 397, 'idle', 0, 3.25, 258, 360);
   box(608, 75, 820, 397, slate);
@@ -138,7 +138,38 @@ async function renderProof({ table, urls }) {
     } else tiles(0, 194, top, 136, 9, items);
   }
   const red = canvas.toDataURL().split(',')[1];
+  /**
+   * @param {number} frame 从零开始的帧号
+   * @param {boolean} slow 动图把两种步态各一整圈对齐到一次待机呼吸，录像按实际秒数播放
+   * @returns {string} 同比例、同地面高度的三栏样片，刻线速度取自对应的足迹
+   */
+  function steps(frame, slow) {
+    canvas.width = 1032;
+    canvas.height = 312;
+    box(0, 0, 1032, 312, ink);
+    const z = 2.12;
+    for (const [i, clip] of ['idle', 'walk', 'run'].entries()) {
+      const x = i * 344;
+      const gait = swordsmanGait[clip];
+      const period = gait?.period ?? 2.08;
+      const t = (slow ? (period * frame) / 52 : frame / 60) + (gait ? period * 0.90625 : 0);
+      const cx = [155, 153, 188][i];
+      box(x + 2, 2, 340, 264, mist);
+      box(x + 2, 249, 340, 2, slate);
+      if (gait) {
+        // 每周期恰好移动整数格，慢放循环回到第一帧时地面刻线也连续。
+        const pitch = (gait.speed * period * z) / (i === 1 ? 6 : 10);
+        const offset = (gait.speed * t * z) % pitch;
+        for (let dx = pitch - offset; dx < 338; dx += pitch) box(x + 3 + dx, 251, 2, 7, slate);
+      }
+      draw(0, x + 2, 2, 340, 264, clip, t, z, cx, 247);
+      const label = ['待机', '行走', '疾跑'][i] + (slow && gait ? '  ·  慢放' : '');
+      write(label, x + 172, 297, paper, 22);
+    }
+    return canvas.toDataURL().split(',')[1];
+  }
   window.take = (kind, f) => {
+    if (kind === 'Steps' || kind === 'SlowSteps') return steps(f, kind === 'SlowSteps');
     if (kind === 'Akakage') {
       reel.draw(f / 25);
       return sample.toDataURL().split(',')[1];
@@ -175,12 +206,17 @@ async function renderProof({ table, urls }) {
 
 /**
  * @param {object} page 离线动作册
- * @param {string} kind 样片名。连播原速，其余以半速演示，不做补帧
- * @returns {Promise<void>} 写入循环 GIF
+ * @param {string} kind 样片名。走跑原速录像取 13 个行走周期和 22 个跑步周期
+ * @returns {Promise<void>} 写入循环 GIF 或每秒 60 帧的步态录像
  */
 async function film(page, kind) {
+  const video = kind === 'Steps';
+  const file = video || kind === 'SlowSteps' ? 'Akakage-Gait' : kind;
   const filter =
     '[0:v]split[x][y];[x]palettegen=stats_mode=full[p];[y][p]paletteuse=dither=bayer:bayer_scale=4';
+  const options = video
+    ? ['-c:v', 'libx264', '-crf', '15', '-pix_fmt', 'yuv420p', '-movflags', '+faststart']
+    : ['-filter_complex', filter, '-loop', '0'];
   const encoder = spawn(
     'ffmpeg',
     [
@@ -190,20 +226,22 @@ async function film(page, kind) {
       '-f',
       'image2pipe',
       '-framerate',
-      '25',
+      video ? '60' : '25',
       '-i',
       'pipe:0',
-      '-filter_complex',
-      filter,
-      '-loop',
-      '0',
-      dest(kind + '.gif'),
+      ...options,
+      dest(file + (video ? '.mp4' : '.gif')),
     ],
     { windowsHide: true, stdio: ['pipe', 'ignore', 'inherit'] },
   );
   const done = once(encoder, 'close');
   try {
-    const count = kind === 'Akakage' ? Math.ceil(25 * (await page.evaluate(() => window.reelLength))) : 100;
+    const counts = {
+      Akakage: Math.ceil(25 * (await page.evaluate(() => window.reelLength))),
+      SlowSteps: 52,
+      Steps: Math.round(11.44 * 60),
+    };
+    const count = counts[kind] ?? 100;
     for (let f = 0; f < count; f++) {
       const raw = await page.evaluate(([k, t]) => window.take(k, t), [kind, f]);
       if (!encoder.stdin.write(Buffer.from(raw, 'base64'))) await once(encoder.stdin, 'drain');
@@ -212,10 +250,10 @@ async function film(page, kind) {
     encoder.stdin.end();
   }
   const [code] = await done;
-  if (code) throw Error('GIF 编码失败 ' + kind);
+  if (code) throw Error('样片编码失败 ' + kind);
 }
 
-/** @returns {Promise<void>} 校验 PNG 原件，制作对照图。指定 --gif 时额外录制半速样片。 */
+/** @returns {Promise<void>} 校验 PNG 原件，制作对照图。指定 --gif 时额外录制样片。 */
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -231,7 +269,7 @@ async function main() {
     fs.writeFileSync(dest('Parts.png'), Buffer.from(proof.still, 'base64'));
     fs.writeFileSync(dest('Akakage.png'), Buffer.from(proof.red, 'base64'));
     if (process.argv.includes('--gif'))
-      for (const name of ['Akakage', 'Assembly', 'Motion']) await film(page, name);
+      for (const name of ['SlowSteps', 'Steps', 'Akakage', 'Assembly', 'Motion']) await film(page, name);
   } finally {
     await browser.close();
   }

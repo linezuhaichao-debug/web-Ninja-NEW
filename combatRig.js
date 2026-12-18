@@ -549,8 +549,12 @@ function bindPuppet(data, atlas, realtime) {
       m.c = Math.cos(r);
       m.s = Math.sin(r);
       m.r = r;
-      m.size = (p?.size ?? 1) * scale;
+      // 项目骨架使用等比缩放。绑定姿势的比例同时影响附件和后续子骨的偏移。
+      m.size = (p?.size ?? 1) * (b.scaleX ?? 1) * scale;
     }
+    const layers = data.animations[clip].slots;
+    // 赤影停步时沿摆腿方向收回侧靴，接近落地才转为宽站姿的正面靴。
+    const rearBoot = solved && prev && blend.weight > 0.15 && data.animations[blend.clip].slots?.backFoot;
     if (solved && prev) {
       let blade;
       if ((clip === 'run') !== (blend.clip === 'run')) {
@@ -569,15 +573,14 @@ function bindPuppet(data, atlas, realtime) {
         );
         blade = a * blend.weight + direction(bones, t, clip === 'run') * (1 - blend.weight);
       }
-      settleSwordsman(world, blade);
+      settleSwordsman(world, blade, !!(rearBoot || layers?.backFoot));
     }
     if (!ctx) return world;
-    const layers = data.animations[clip].slots;
     for (const { name, attachment } of slots) {
       const key = solved && clip === 'awaken' ? 'pose_' + name : name;
       if (hidden?.has(key)) continue;
       if (layer && (name === 'cloud' ? !layer.cloud : !layer.alpha)) continue;
-      const frames = layers?.[name];
+      const frames = name === 'backFoot' && rearBoot ? rearBoot : layers?.[name];
       const value = frames?.attachment ? frames.attachment.findLast((key) => key.time <= t)?.name : attachment;
       if (!value) continue;
       const region = data.skins[0].attachments[name][value];
@@ -587,6 +590,8 @@ function bindPuppet(data, atlas, realtime) {
       ctx.save();
       if (layer && name !== 'cloud') ctx.globalAlpha *= layer.alpha;
       if (frames?.color) ctx.globalAlpha *= at(tracks[clip].alpha[name], t, 'alpha', true);
+      // 区域附件只用等量 RGB 乘色区分前后肢，透明度仍由插槽驱动。
+      if (region.color) ctx.filter = 'brightness(' + parseInt(region.color.slice(0, 2), 16) / 255 + ')';
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
       if (m.size !== 1) ctx.scale(m.size, m.size);
       ctx.translate(region.x, -region.y);

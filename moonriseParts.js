@@ -73,11 +73,11 @@ function inspectParts(images, paint) {
     for (const variant of variants) {
       for (const [key, itemData] of Object.entries(boards[id][variant])) {
         let [path] = itemData;
-        if (id === 0 && variant === 'base' && key === 'head') {
+        if (id === 0 && variant === 'base' && (key === 'head' || key === 'backFoot')) {
           const clip = mode === 'compare' ? 'skill' : mode;
           const normal = combatRig(id);
-          const face = normal.animations[clip].slots?.head.attachment[0].name || 'head';
-          path = normal.skins[0].attachments.head[face].path;
+          const selected = normal.animations[clip].slots?.[key]?.attachment[0].name ?? key;
+          path = normal.skins[0].attachments[key][selected].path;
         }
         const index = key + '-' + path;
         const item = slots.get(index) || { key, path, names: [] };
