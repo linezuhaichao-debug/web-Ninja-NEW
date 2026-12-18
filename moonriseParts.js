@@ -1,0 +1,146 @@
+'use strict';
+/**
+ * 逐件检查动作册正在使用的真实纹理。隐藏只作用在当前预览的绘制阶段。
+ * @param {object} images 战斗图集
+ * @param {Function} paint 以当前时间重绘
+ * @returns {{hidden:Set, select:Function}} 隐藏的插槽与切换角色、动作的入口
+ */
+function inspectParts(images, paint) {
+  const details = document.querySelector('#parts');
+  const list = document.querySelector('#pieces');
+  const hidden = new Set();
+  const labels = {
+    head: '头部',
+    body: '躯干',
+    arm: '上臂',
+    hand: '前臂',
+    offArm: '副手上臂',
+    offHand: '副手前臂',
+    edge: '武器',
+    leg: '大腿',
+    foot: '小腿',
+    backLeg: '后腿',
+    backFoot: '后小腿',
+    lock: '后发',
+    sash: '飘带',
+    legFar: '远侧后腿',
+    handFar: '远侧前肢',
+    armFar: '远侧手臂',
+    stick: '鼓槌',
+    stickFar: '远侧鼓槌',
+    drum: '太鼓',
+    bell: '铃铛',
+    orb: '冰珠',
+    hat: '荷叶笠',
+    gourd: '葫芦',
+    flask: '药葫芦',
+    palm: '伸掌',
+    grip: '持瓶手',
+    blade: '镰刃',
+    bladeFar: '远侧镰刃',
+    scarf: '围巾',
+    scroll: '卷轴',
+    arc: '招式特效',
+    spray: '冰弧',
+    sprig: '枫叶',
+    flare: '狐火',
+    spark: '火种',
+    wing: '蝶翼',
+  };
+  let id = 0,
+    mode = 'compare';
+  /** @returns {void} 只在展开检查面板时生成预览。两侧同名同图合为一个开关。 */
+  function fill() {
+    hidden.clear();
+    list.replaceChildren();
+    if (!details.open || details.hidden) return;
+    const beast = id >= 7 && id <= 11;
+    const slots = new Map();
+    const variants =
+      mode === 'compare' || mode === 'awaken'
+        ? beast && mode === 'awaken'
+          ? ['strike']
+          : ['base', 'strike']
+        : ['base'];
+    for (const variant of variants) {
+      for (const [key, [path]] of Object.entries(boards[id][variant])) {
+        const index = key + '-' + path;
+        const item = slots.get(index) || { key, path, names: [] };
+        item.names.push((variant === 'strike' ? 'pose_' : '') + key);
+        slots.set(index, item);
+      }
+    }
+    for (const { key, path, names } of slots.values()) {
+      const button = document.createElement('button');
+      const canvas = Object.assign(document.createElement('canvas'), { width: 208, height: 154 });
+      const { x, y, w, h } = boardFrames[path];
+      const s = Math.min(194 / w, 140 / h);
+      const c = canvas.getContext('2d');
+      if (boards[id][names[0].startsWith('pose_') ? 'strike' : 'base'][key][12] === -1) {
+        c.translate(208, 0);
+        c.scale(-1, 1);
+      }
+      c.drawImage(
+        images[beast ? 'beast' : 'human'],
+        x,
+        y,
+        w,
+        h,
+        (208 - w * s) / 2,
+        (154 - h * s) / 2,
+        w * s,
+        h * s,
+      );
+      const label = key.startsWith('tail')
+        ? '尾巴 ' + (Number(key.slice(4)) + 1)
+        : id === 2 && key === 'lock'
+          ? '腰穗'
+          : id === 2 && key === 'sash'
+            ? '肩甲'
+            : id === 5 && key === 'lock'
+              ? '斗笠'
+              : id === 5 && key === 'sash'
+                ? '后发'
+                : beast && key === 'leg'
+                  ? '后腿'
+                  : beast && key === 'hand'
+                    ? '前肢'
+                    : labels[key];
+      const text =
+        mode === 'compare' && names.length === 1 && names[0].startsWith('pose_') ? '觉醒' + label : label;
+      button.dataset.slot = names[0];
+      button.title = path + '.png';
+      button.append(canvas, document.createTextNode(text));
+      button.setAttribute('aria-pressed', 'true');
+      button.onclick = () => {
+        const show = hidden.has(names[0]);
+        for (const n of names)
+          if (show) hidden.delete(n);
+          else hidden.add(n);
+        button.setAttribute('aria-pressed', String(show));
+        paint();
+      };
+      list.append(button);
+    }
+  }
+  details.ontoggle = () => {
+    fill();
+    paint();
+  };
+  document.querySelector('#restore').onclick = () => {
+    fill();
+    paint();
+  };
+  document.querySelector('#bg').onclick = () => details.classList.toggle('lightParts');
+  return {
+    hidden,
+    /** @param {number} role 战斗编号 @param {string} clip 当前选择的动作 */
+    select(role, clip) {
+      id = role;
+      mode = clip;
+      details.hidden = mode === 'portrait';
+      document.querySelector('#source').href = 'design/moonrise/parts/' + role + '.png';
+      fill();
+    },
+  };
+}

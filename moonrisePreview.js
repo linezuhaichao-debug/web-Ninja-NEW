@@ -9,7 +9,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     2: '横架守阵，觉醒时高举重兵砸出岩壁。',
     3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
     4: '举刃落雷，觉醒时空中蓄电，俯身突刺。',
-    5: '扇面照镜，觉醒时三镜合一，推掌出招。',
+    5: '扇面照镜，觉醒时三镜合一，推扇发出金色弧光。',
     7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
     8: '摇铃引狐火，觉醒形态以九尾蓄力，分束展开。',
     9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
@@ -41,6 +41,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     ),
   );
   await signatureSheet.decode();
+  const inspector = inspectParts(images, paint);
   let id = 0,
     mode = 'compare',
     playing = !reduced,
@@ -123,7 +124,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
         c.scale(2.67, 2.67);
         const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
         if (clip === 'awaken' && !beast) signatureArt(c, id, v, reduced);
-        const world = player(c, clip, t);
+        const world = player(c, clip, t, undefined, inspector.hidden);
         if (trails && (clip === 'skill' || id === 10))
           trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
         if (clip === 'skill' && !beast && !monster) {
@@ -152,6 +153,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
     get('#plates').replaceChildren();
     frames = (mode === 'compare' ? ['skill', 'awaken'] : [mode]).map(plate);
+    inspector.select(id, mode);
     for (const btn of document.querySelectorAll('[data-key]')) {
       btn.disabled = monster && btn.dataset.key === 'portrait';
       btn.setAttribute('aria-pressed', String([String(id), mode].includes(btn.dataset.key)));

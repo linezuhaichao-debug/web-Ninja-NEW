@@ -141,12 +141,17 @@ canvas {
   max-height: 49vh;
   object-fit: contain;
 }
-#back,#forward {
+#back,
+#forward {
   flex: 0 0 44px;
-  padding:0;
-  font: bold 26px Arial,sans-serif;
+  padding: 0;
+  font:
+    bold 26px Arial,
+    sans-serif;
 }
-#time {font-variant-numeric: tabular-nums;}
+#time {
+  font-variant-numeric: tabular-nums;
+}
 .transport {
   margin-top: 10px;
   gap: 5px;
@@ -171,6 +176,70 @@ footer {
   font-size: 14px;
   color: var(--mist);
   margin-top: 6px;
+}
+#parts {
+  margin-top: 8px;
+  border-top: 1px solid var(--slate);
+}
+#parts summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-weight: bold;
+  line-height: 48px;
+}
+#parts p {
+  font-size: 14px;
+  margin: 8px 0;
+}
+.partsBar {
+  display: flex;
+  gap: 6px;
+}
+.partsBar a {
+  margin-right: auto;
+}
+#pieces {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+#pieces button {
+  background: var(--night);
+  color: var(--paper);
+  font-size: 13px;
+  padding: 0 0 6px;
+  box-shadow: none;
+}
+#pieces canvas {
+  background: var(--slate);
+  margin-bottom: 5px;
+}
+.lightParts #pieces canvas {
+  background: var(--paper);
+}
+main:has(#parts.lightParts[open]:not([hidden])) figure {
+  background: var(--paper);
+}
+/* 展开拆件后下滑仍能看到转动的关节。小屏保留足够空间点击最下排的部件。 */
+@media (min-height: 610px) {
+  main:has(#parts[open]:not([hidden])) section {
+    position: sticky;
+    z-index: 1;
+    top: -60px;
+  }
+  main:has(#parts[open]:not([hidden])) figure canvas {
+    max-height: 40vh;
+  }
+  #pieces button,
+  .partsBar button {
+    scroll-margin-top: calc(40vh + 162px);
+  }
+}
+#pieces button[aria-pressed='false'] {
+  text-decoration: line-through 2px;
+}
+#pieces button[aria-pressed='false'] canvas {
+  opacity: 0.38;
 }
 @media (max-width: 720px) {
   main {

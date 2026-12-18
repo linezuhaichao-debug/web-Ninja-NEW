@@ -2,7 +2,7 @@
 /**
  * @param {number} id 7 太鼓狸、8 稻荷狐、9 雪狛、10 蛙仙、11 镰鼬
  * @param {object} rig 已装配的战斗骨架
- * @returns {void} 写入常态关节的旋转、位移和唯一命中事件。大透视姿势由 boardRig 接管。
+ * @returns {void} 写入常态关节的旋转、位移和唯一命中事件。觉醒由 boardRig 装配。
  */
 function spiritMoves(id, rig) {
   const hits = { attack: 0.29, skill: 0.38, awaken: 1.31 };
@@ -20,14 +20,12 @@ function spiritMoves(id, rig) {
   const styles = {
     7: {
       head: [6, -4],
-      hand: [11, -85],
-      handFar: [12, -23],
-      stick: [6, -108],
-      stickFar: [16, 38],
+      hand: [13, -163],
+      handFar: [-4, 4],
+      stick: [9, -46],
+      stickFar: [13, 35],
       drum: [-3, 6],
       tail: [7, -12],
-      spark: [9, -16],
-      leaf: [-11, 13],
     },
     8: {
       head: [-6, 9],
@@ -36,30 +34,21 @@ function spiritMoves(id, rig) {
       tail: [-14, 13],
       tail1: [-7, 2],
       tail2: [3, -10],
-      ear: [-9, 6],
-      earFar: [6, -3],
-      cape: [-5, 12],
+      handFar: [15, -26],
     },
     9: {
       head: [-10, 12],
       hand: [11, -4],
       orb: [-13, 29],
       tail: [9, -11],
-      tailTip: [8, 11],
-      collar: [-4, 3],
-      charm: [12, -19],
-      paper: [-4, 16],
+      handFar: [8, -6],
     },
     10: {
       head: [-4, 7],
       hat: [-6, 5],
-      seal: [0, -4],
-      whisker: [-13, 18],
-      tuft: [12, -17],
       hand: [-7, 6],
       handFar: [9, -9],
       gourd: [-6, 15],
-      knot: [9, -17],
     },
     11: {
       head: [-6, 5],
@@ -70,7 +59,6 @@ function spiritMoves(id, rig) {
       scarf: [-9, 16],
       scroll: [8, -9],
       tail: [15, -17],
-      tailTip: [6, -11],
     },
   }[id];
   const n = (x) => +x.toFixed(5);
@@ -88,8 +76,8 @@ function spiritMoves(id, rig) {
       : Array.from({ length: 13 }, (_, i) => (length * i) / 12);
     for (const b of rig.bones.slice(1)) {
       const k = b.name;
-      const foot = ['leg', 'legFar', 'back', 'rear'].includes(k);
-      const side = ['legFar', 'back'].includes(k) ? -1 : 1;
+      const foot = k === 'leg' || k === 'legFar';
+      const side = k === 'legFar' ? -1 : 1;
       const [gather = 0, strike = 0] = styles[k] || [];
       const track = (clip.bones[k] = { rotate: [], translate: [] });
       times.forEach((time, i) => {
@@ -124,18 +112,12 @@ function spiritMoves(id, rig) {
           } else if (name === 'idle') y = -1.2 * wave;
           else angle = side * (prep * 4 + snap * 3) + fall * 10;
         } else {
-          const delay = /tail|scarf|knot|leaf|stick|charm|ear|blade/.test(k);
+          const delay = /tail|scarf|stick|blade/.test(k);
           if (name === 'idle' || move) {
             const sway = delay ? wave * 0.8 + beat * 0.35 : wave;
             angle = (k === 'head' ? 2 : delay ? 5 : 1.6) * sway * (gather < 0 ? -1 : 1) * (run ? 1.65 : 1);
-            if (id === 10 && k === 'seal') y = wave * 1.7;
             if (id === 7 && k === 'stickFar') angle = -beat * 6;
           }
-          if (id === 7 && k === 'hand') {
-            x = 4 * push * snap;
-            y = -6 * push * snap;
-          }
-          if (k === 'seal') y += snap * 5 - prep * 2;
           if (k === 'orb') y += Math.sin(snap * Math.PI) * 4;
           if (k === 'head') angle += recoil * 9 - fall * 17;
           if (delay) angle += recoil * 9 + fall * 7;

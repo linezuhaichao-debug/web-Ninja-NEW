@@ -340,9 +340,7 @@ function combatRig(id) {
     strike.hip.translate.forEach((p, i) => {
       p.x = advance[i];
     });
-    // The shoulder rolls forward clear of the eyes during the high guard.
-    const reach = [0, 2, 6, 7, 6, 3, 0, 0, 0, 0, 0, 0];
-    strike.arm.translate = strike.arm.rotate.map(({ time }, i) => ({ time, x: reach[i], y: 0 }));
+    // 肩部保持在袖窿中心，探身距离全部由髋部的前移承担。
   }
   clip(
     'hurt',
@@ -516,7 +514,8 @@ function createPuppet(id, atlas, realtime = false) {
     }
     return keys.at(-1)[prop];
   }
-  return (ctx, clip, time, blend) => {
+  // hidden 仅供动作册检查遮挡。隐藏附件不影响子骨骼的位置、动作时钟和运行时图集。
+  return (ctx, clip, time, blend, hidden) => {
     const { bones, duration } = tracks[clip],
       t = ['idle', 'run', 'walk'].includes(clip) ? time % duration : seconds(clip, time);
     const prev = blend && tracks[blend.clip];
@@ -550,6 +549,7 @@ function createPuppet(id, atlas, realtime = false) {
     if (!ctx) return world;
     const layers = data.animations[clip].slots;
     for (const { name, x, y, w, h, region, visible } of slots) {
+      if (hidden?.has(name)) continue;
       const frames = layers?.[name];
       if (frames ? !frames.attachment.findLast((key) => key.time <= t)?.name : !visible) continue;
       const m = world[name];
@@ -560,6 +560,7 @@ function createPuppet(id, atlas, realtime = false) {
       if (m.size !== 1) ctx.scale(m.size, m.size);
       ctx.translate(region.x, -region.y);
       if (region.rotation) ctx.rotate((-region.rotation * Math.PI) / 180);
+      if (region.scaleX === -1) ctx.scale(-1, 1);
       ctx.drawImage(atlas, x, y, w, h, -region.width / 2, -region.height / 2, region.width, region.height);
       ctx.restore();
     }

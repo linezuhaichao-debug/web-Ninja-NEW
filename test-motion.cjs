@@ -91,6 +91,21 @@ async function main() {
     assert.equal(await page.textContent('#time'), '1.327 秒');
     assert.equal(await page.textContent('#toggle'), '播放');
     assert.equal(await page.textContent('#speed'), '0.25×');
+    await page.locator('#parts summary').click();
+    const flask = page.locator('#pieces [data-slot="pose_flask"]');
+    await flask.waitFor();
+    const plate = page.locator('#plates canvas');
+    const shot = async () => {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      return plate.screenshot();
+    };
+    const full = await shot();
+    await flask.click();
+    assert.equal(await flask.getAttribute('aria-pressed'), 'false');
+    assert.ok(!full.equals(await shot()), '隐藏葫芦后画面没有变化');
+    await page.locator('#restore').click();
+    assert.ok(full.equals(await shot()), '恢复后没有回到同一画面');
+    assert.equal(await page.textContent('#time'), '1.327 秒');
     assert.ok(
       await page.evaluate(
         () =>

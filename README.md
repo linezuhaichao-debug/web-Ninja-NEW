@@ -6,6 +6,8 @@
 
 [打开角色动作册](Moonrise.html)　·　[觉醒半速动图](output/Moonrise-Motion.gif)　·　[通灵兽实机对照](output/Moonrise-Contracts.png)　·　[五兽技能和觉醒实战录像](output/spirit-casts.mp4)　·　[设计图、拆件与导入说明](design/moonrise/README.md)
 
+[全员透明部件和装配对照](output/Moonrise-Parts.png)　·　[赤影和蛙仙半速组装预览](output/Moonrise-Assembly.gif)。打开动作册下方的「检查透明部件」，点选刀、头发、衣袖或尾巴可以单独隐藏和恢复，深浅底色可切换。运行 `node export-combat.cjs` 后，独立原件位于 `output/Moonrise-Parts/`。运行 `node test-joints.cjs` 检查关节覆盖和长兵器高度。
+
 录像使用测试存档和预设转盘结果，依次展示蛙仙、稻荷狐、太鼓狸、雪狛和镰鼬。动作册中选中角色后点「命中帧」，可并排查看技能和觉醒。拖动进度条检查蓄力、命中和收势。切到单招即可按实际时长播放。点倍速键可降到 0.25×，进度条两旁的箭头每次步进 1/60 秒。六名忍者和五只通灵兽另有动态收藏立绘。
 
 首领战中，赤鬼举棒蓄力时削韧翻倍，配合「碎甲」可在落锤前打断。夜叉全体上挑后现身 1.2 秒，受到的伤害提高 35%，分身或接力追击可直接破防。选卷时标出能克制本关首领的秘卷，原有抽取规则保持不变。

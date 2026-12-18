@@ -83,6 +83,8 @@ async function pack() {
       'Moonrise.html',
       'output/Moonrise-Contracts.png',
       'output/Moonrise-Lineup.png',
+      'output/Moonrise-Parts.png',
+      'output/Moonrise-Assembly.gif',
       ...scripts,
       'assets/OFL.txt',
       'spine',
@@ -92,6 +94,7 @@ async function pack() {
         'raid.png',
         'shrine.png',
         'swamp.png',
+        'parts',
         'README.md',
         '绘图提示词.txt',
         '通灵兽提示词.txt',
@@ -102,6 +105,7 @@ async function pack() {
     const browser = await chromium.launch({ channel: 'chrome' });
     try {
       const page = await browser.newPage({ offline: true });
+      await require('./artwork/source.cjs').originals(page, path.join(stage, 'originals'));
       for (const name of sheets) console.log(name, await unpack(page, stage, name));
     } finally {
       await browser.close();

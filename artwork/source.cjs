@@ -1,0 +1,68 @@
+'use strict';
+const path = require('node:path');
+const fs = require('node:fs');
+const human = require('./guards.cjs');
+const spirit = require('./contracts.cjs');
+const roles = [0, 1, 2, 3, 4, 5, 6, 12, 23, 7, 8, 9, 10, 11];
+const cells = {
+  7: 'head body shout tail leg hand drum stick reverse',
+  8: 'head body shout tail tail1 tail2 hand leg bell',
+  9: 'head body shout tail hand leg orb charm paw',
+  10: 'head body shout hat leg hand gourd palm grip',
+  11: 'head body shout tail hand leg scarf blade scroll',
+};
+const actors = {};
+const sources = {};
+for (const id of roles) {
+  const animal = id in cells;
+  const group = animal ? 'beasts' : 'combat';
+  const names = (cells[id] || 'head body lock sash arm hand leg foot edge').split(' ');
+  const keys = [''];
+  names.forEach((name, i) => {
+    const key = name === 'shout' ? 'strike' + id + '_head' : (animal ? 'beast' : 'c') + id + '_' + name;
+    sources[key] = { sheet: String(id), cell: i, group };
+    keys.push(key);
+  });
+  for (let i = 0; i < 9; i++) keys.push('strike' + id + '_fx' + i);
+  const pose = (animal ? spirit : human)(id, keys);
+  for (const [name, part] of Object.entries(pose.strike)) {
+    if (sources[part[0]]) continue;
+    const cell = keys.indexOf(part[0]) - 10;
+    if (cell < 0) throw Error('法术原件丢失 ' + id + name);
+    part[0] = 'strike' + id + '_' + name;
+    sources[part[0]] = { sheet: animal ? 'beast-fx' : 'guard-fx', cell, group };
+  }
+  actors[id] = pose;
+}
+/**
+ * 读取原件的完整矩形并命名。额外的手势图保留在原件目录中，未绑定的图不占游戏显存。
+ * @param {object} page 导出专用离线浏览器页面
+ * @param {string} folder 输出原始分辨率的独立透明 PNG 目录
+ * @returns {Promise<void>} 原件映射保留在当前页，供同一次导出打包
+ */
+async function originals(page, folder) {
+  fs.mkdirSync(folder, { recursive: true });
+  await page.addScriptTag({ path: path.join(__dirname, 'sheets.js') });
+  for (const sheet of new Set(Object.values(sources).map((s) => s.sheet))) {
+    const src =
+      'data:image/png;base64,' +
+      fs.readFileSync(path.join(__dirname, '../design/moonrise/parts', sheet + '.png'), 'base64');
+    const table = Object.entries(sources).filter(([, s]) => s.sheet === sheet);
+    const files = await page.evaluate(
+      async ({ src, table, sheet }) => {
+        const image = Object.assign(new Image(), { src });
+        await image.decode();
+        const items = sheetPieces(image, sheet);
+        window.materials ??= {};
+        return table.map(([key, { cell }]) => {
+          const canvas = items[cell];
+          window.materials[key] = canvas;
+          return [key, canvas.toDataURL().split(',')[1]];
+        });
+      },
+      { src, table, sheet },
+    );
+    for (const [key, png] of files) fs.writeFileSync(path.join(folder, key + '.png'), Buffer.from(png, 'base64'));
+  }
+}
+module.exports = { actors, sources, originals };

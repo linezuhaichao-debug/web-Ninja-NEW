@@ -18,20 +18,11 @@ function spiritRig(id) {
     animations: {},
   };
   const follow = {
-    ear: 'head',
-    earFar: 'head',
-    leaf: 'head',
-    horn: 'head',
     hat: 'head',
-    whisker: 'head',
-    tuft: 'head',
     stick: 'hand',
     stickFar: 'handFar',
     blade: 'hand',
     bladeFar: 'handFar',
-    spark: 'tail',
-    tailTip: 'tail',
-    knot: 'gourd',
   };
   const made = new Set();
   /** @param {string} name 图层名，递归先装父骨，绘制顺序由原画遮挡决定 */
@@ -49,12 +40,6 @@ function spiritRig(id) {
     rig.slots.push({ name, bone: name, attachment: name });
     attachments[name] = { [name]: spiritArt.boardPiece(part) };
   }
-  // 单槌落鼓会从耳侧经过面前，前臂与槌柄需要盖住脸颊。
-  if (id === 7)
-    for (const key of ['hand', 'stick']) {
-      const i = rig.slots.findIndex((s) => s.name === key);
-      rig.slots.push(...rig.slots.splice(i, 1));
-    }
   const moves = typeof module === 'undefined' ? spiritMoves : require('./spiritMoves');
   moves(id, rig);
   return spiritArt.addStrike(id, rig);

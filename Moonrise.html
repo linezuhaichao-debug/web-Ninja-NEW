@@ -34,6 +34,16 @@
         <div id="clips" aria-label="选择动作"></div>
       </section>
       <footer><span id="info"></span><output id="time" aria-live="off"></output><a id="json">Spine JSON ↗</a></footer>
+      <details id="parts">
+        <summary>检查透明部件</summary>
+        <div class="partsBar">
+          <a id="source" target="_blank" rel="noopener">部件原稿 ↗</a>
+          <button id="bg">切换底色</button>
+          <button id="restore">全部显示</button>
+        </div>
+        <p>点击部件可在动作中隐藏或恢复。对照时两招共用的部件会一起切换。</p>
+        <div id="pieces"></div>
+      </details>
     </main>
     <script src="art.js"></script>
     <script src="game.js"></script>
@@ -50,6 +60,7 @@
     <script src="cinematics.js"></script>
     <script src="signatureArt.js"></script>
     <script src="spiritBattle.js"></script>
+    <script src="moonriseParts.js"></script>
     <script src="moonrisePreview.js"></script>
   </body>
 </html>

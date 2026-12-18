@@ -4,173 +4,98 @@ const path = require('node:path');
 const { chromium } = require(
   require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }),
 );
-const guards = require('./artwork/guards.cjs'),
-  contracts = require('./artwork/contracts.cjs'),
-  strikes = require('./artwork/strikes.cjs');
-const overlap = require('./artwork/overlap.cjs');
-for (const [id, padding] of Object.entries(overlap)) strikes[id].padding = padding;
-const base = { ...guards, ...contracts };
-const limbKeys = [
-  'body',
-  'head',
-  'arm',
-  'hand',
-  'edge',
-  'offArm',
-  'offHand',
-  'offGrip',
-  'foot',
-  'backFoot',
-  'lock',
-  'sash',
-];
-for (const [key, g] of Object.entries(guards)) {
-  if (g.joints.length !== limbKeys.length) throw Error('关节标注数量异常 ' + key);
-  const joints = Object.fromEntries(limbKeys.map((name, i) => [name, g.joints[i]]));
-  g.center = joints.body;
-  joints.backLeg = [g.center[0] - 19, g.center[1]];
-  joints.leg = [g.center[0] + 19, g.center[1]];
-  g.parts = Object.fromEntries(Object.entries(g.cuts).map(([name, poly]) => [name, [...joints[name], poly]]));
-}
-for (const [id, g] of Object.entries(base)) {
-  const name = id < 3 ? 'guard' : id < 6 ? 'veil' : contracts[id] ? (id < 10 ? 'shrine' : 'swamp') : 'raid';
-  for (const p of [g, strikes[id]]) Object.assign(p, { id, name, paper: !contracts[id] });
-}
-const size = { combat: [3072, 3072], beasts: [1827, 1890] };
-const file = (name) => path.join(__dirname, name);
-const save = (name, contents) => fs.writeFileSync(file(name), contents);
-const png = (name) => 'data:image/png;base64,' + fs.readFileSync(file(name + '.png')).toString('base64');
+const { actors, sources, originals } = require('./artwork/source.cjs');
+const size = { combat: [3072, 3072, 5], beasts: [1827, 1890, 3.6] };
+const save = (name, contents) => fs.writeFileSync(path.join(__dirname, name), contents);
 
-/** @returns {Promise<void>} 先分件并校验整页，再输出运行时与 Spine 共用的像素和轴心。 */
+/**
+ * 每个原件只在图集中出现一次。前后肢、常态和觉醒共享纹理，分别设置旋转中心。
+ * @param {object} input 已命名的图层、图集尺寸、每个逻辑单位的像素数
+ * @returns {object} 纹理坐标与整张透明 PNG。每个区域四周保留至少 6 像素间距
+ */
+function pack({ layers, width, height, ratio }) {
+  const canvas = Object.assign(document.createElement('canvas'), { width, height });
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  const regions = {};
+  let x = 6,
+    y = 6,
+    row = 0;
+  const tiles = Object.entries(layers).map(([key, span]) => {
+    const original = window.materials[key];
+    const scale = Math.min(1, (ratio * span) / Math.max(original.width, original.height));
+    return { key, original, w: Math.ceil(original.width * scale), h: Math.ceil(original.height * scale) };
+  });
+  for (const { key, original, w, h } of tiles.sort((a, b) => b.h - a.h)) {
+    if (x + w + 6 > width) {
+      x = 6;
+      y += row + 12;
+      row = 0;
+    }
+    if (y + h + 6 > height) throw Error('图集溢出 ' + key + ' ' + (y + h));
+    ctx.drawImage(original, x, y, w, h);
+    regions[key] = [x, y, w, h];
+    x += w + 12;
+    row = Math.max(row, h);
+  }
+  return { regions, png: canvas.toDataURL().split(',')[1], used: y + row };
+}
+
+/** @returns {Promise<void>} 验证所有原稿，通过后同步导出 Spine 和网页的纹理、轴心与局部旋转 */
 async function build() {
-  const sources = { faces: png('assets/faces') };
-  for (const n of ['guard', 'veil', 'raid', 'shrine', 'swamp']) sources[n] = png('design/moonrise/' + n);
+  const layers = { combat: {}, beasts: {} };
+  for (const role of Object.values(actors)) {
+    for (const pose of Object.values(role)) {
+      for (const [key, , , w, h] of Object.values(pose)) {
+        const set = layers[sources[key].group];
+        set[key] = Math.max(set[key] || 0, w, h);
+      }
+    }
+  }
   const browser = await chromium.launch({ channel: 'chrome' });
-  let result;
+  const pages = {};
   try {
-    const page = await browser.newPage();
-    await page.addScriptTag({ path: file('artwork/partition.js') });
-    result = await page.evaluate(
-      async ({ sources, base, strikes, size }) => {
-        const images = {};
-        for (const [name, src] of Object.entries(sources)) {
-          images[name] = Object.assign(new Image(), { src });
-          await images[name].decode();
-        }
-        const canvas = (width, height) =>
-          Object.assign(document.createElement('canvas'), { width, height }).getContext('2d');
-        const portraits = canvas(1536, 1024),
-          heads = canvas(1448, 1086);
-        heads.drawImage(images.faces, 0, 0);
-        const profiles = [
-          [265, 216, 232],
-          [276, 698, 278],
-          [268, 1181, 266],
-          [310, 264, 396],
-          [357, 975, 260],
-        ];
-        const bg = ['#FFCA47', '#FF503D', '#65CFFF', '#53E0B0', '#FFCA47'];
-        const layers = { combat: [], beasts: [] },
-          poses = {};
-        for (const [id, g] of Object.entries(base)) {
-          const group = g.paper ? 'combat' : 'beasts';
-          const data = (poses[id] = {});
-          for (const [variant, pose] of [
-            ['base', g],
-            ['strike', strikes[id]],
-          ]) {
-            const { flat, pieces } = separate(images[g.name], pose);
-            const partData = {};
-            for (const p of pieces.reverse()) {
-              if (g.paper && variant === 'strike' && !['arc', 'wing'].includes(p.name)) continue;
-              const key = (variant === 'strike' ? 'strike' : g.paper ? 'c' : 'beast') + id + '_' + p.name;
-              layers[group].push({ ...p, key });
-              partData[p.name] = [key, ...p.pos];
-            }
-            data[variant] = partData;
-            if (g.paper || variant === 'strike') continue;
-            const j = id - 7,
-              index = j === 0 ? 4 : j - 1;
-            const s = Math.min(493 / flat.width, 490 / flat.height);
-            portraits.drawImage(
-              flat,
-              (index % 3) * 512 + (512 - flat.width * s) / 2,
-              Math.floor(index / 3) * 512 + (512 - flat.height * s) / 2,
-              flat.width * s,
-              flat.height * s,
-            );
-            const [x, y, d] = profiles[j];
-            heads.save();
-            heads.translate((id % 4) * 362, Math.floor(id / 4) * 362);
-            heads.beginPath();
-            heads.rect(0, 0, 362, 362);
-            heads.clip();
-            heads.fillStyle = bg[j];
-            heads.fillRect(0, 0, 362, 362);
-            heads.fillStyle = '#FFF2CF88';
-            heads.fill(new Path2D('M0 122L175 0H221L0 175ZM0 348L362 60V191L140 362H39L283 155Z'));
-            heads.drawImage(flat, x - g.box[0] - d / 2, y - g.box[1] - d / 2, d, d, 0, 0, 362, 362);
-            heads.restore();
-          }
-        }
-        const combat = packLayers(layers.combat, size.combat, 3);
-        const beasts = packLayers(layers.beasts, size.beasts, 2.6);
-        return {
-          poses,
-          combat,
-          beasts,
-          faces: heads.canvas.toDataURL().split(',')[1],
-          moonspirits: portraits.canvas.toDataURL().split(',')[1],
-        };
-      },
-      { sources, base, strikes, size },
-    );
+    const page = await browser.newPage({ offline: true });
+    await originals(page, path.join(__dirname, 'output/Moonrise-Parts'));
+    for (const [group, [width, height, ratio]] of Object.entries(size))
+      pages[group] = await page.evaluate(pack, { layers: layers[group], width, height, ratio });
   } finally {
     await browser.close();
   }
   const lookup = {};
   for (const [name, [width, height]] of Object.entries(size)) {
-    const { regions, used, png } = result[name];
+    const { regions, png, used } = pages[name];
     const texture = name === 'combat' ? 'duel' : 'beasts';
     console.log(texture, Object.keys(regions).length, used);
     save('assets/' + texture + '.png', Buffer.from(png, 'base64'));
-    let atlas =
-      '../assets/' +
-      texture +
-      '.png\nsize: ' +
-      width +
-      ',' +
-      height +
-      '\nformat: RGBA8888\nfilter: Linear,Linear\nrepeat: none\n';
+    const lines = [
+      '../assets/' + texture + '.png',
+      'size: ' + width + ',' + height,
+      'format: RGBA8888',
+      'filter: Linear,Linear',
+      'repeat: none',
+    ];
     Object.assign(lookup, regions);
     for (const [key, [x, y, w, h]] of Object.entries(regions))
-      atlas +=
-        key +
-        '\n  rotate: false\n  xy: ' +
-        x +
-        ', ' +
-        y +
-        '\n  size: ' +
-        w +
-        ', ' +
-        h +
-        '\n  orig: ' +
-        w +
-        ', ' +
-        h +
-        '\n  offset: 0, 0\n  index: -1\n';
-    save('spine/' + name + '.atlas', atlas);
+      lines.push(
+        key,
+        '  rotate: false',
+        '  xy: ' + x + ', ' + y,
+        '  size: ' + w + ', ' + h,
+        '  orig: ' + w + ', ' + h,
+        '  offset: 0, 0',
+        '  index: -1',
+      );
+    save('spine/' + name + '.atlas', lines.join('\n') + '\n');
   }
-  for (const key of ['faces', 'moonspirits'])
-    save('assets/' + key + '.png', Buffer.from(result[key], 'base64'));
-  const data = Object.entries(result.poses).map(([id, variant]) => {
+  const data = Object.entries(actors).map(([id, variant]) => {
     for (const parts of Object.values(variant))
-      for (const value of Object.values(parts)) value.push(...lookup[value[0]]);
+      for (const value of Object.values(parts)) value.splice(8, 0, ...lookup[value[0]]);
     return '  ' + id + ': ' + JSON.stringify(variant);
   });
   save(
     'poseData.js',
-    "'use strict';\n// Generated by export-poses.cjs. Path, pivot XY, size, center offset, swing, atlas XYWH.\nconst poseData = {\n" +
+    "'use strict';\n// export-poses.cjs 生成。路径、轴心、尺寸、中心偏移、旋转、图集矩形、左右镜像。\nconst poseData = {\n" +
       data.join(',\n') +
       "\n};\nif(typeof module!=='undefined') module.exports=poseData;\n",
   );

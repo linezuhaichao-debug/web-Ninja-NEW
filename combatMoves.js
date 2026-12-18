@@ -24,13 +24,15 @@ function combatMoves(id, rig, clip) {
     flash: [37, -83, -83, 6, -88, -102, -83, 41, 40, 76, 13, 25],
     trail: [42, -52, -72, 27, -48, -65, -72, 12, 51, 69, -9, 18],
     dive: [52, 60, 35, 151, -12, -36, -97, 38, 63, 91, -14, 8],
+    sweep: [52, -27, -54, 9, -12, -36, -97, 38, 63, 91, -14, 8],
     skim: [56, -60, -76, 9, 74, 95, -86, 31, 54, 73, -13, 19],
     vanish: [36, -40, -66, 24, 52, 74, -79, 20, 51, 69, -14, 27],
     guard: [-6, -28, -123, -83, -49, -91, -64, 4, 41, 52, -6, -2],
     land: [22, -71, -92, 20, -14, -96, -77, 7, 41, 64, -10, 12],
     soar: [-14, -116, -130, -43, 76, 59, -80, 32, 32, 77, 19, 3],
     dance: [5, -83, -116, -4, 72, 52, -70, 42, 25, 69, 15, 16],
-    palm: [16, 35, -20, 17, -97, -91, -61, 5, 21, 51, -5, 5],
+    // 空山将扇骨推出袍袖外，扇面在身前完全展开。
+    palm: [16, -65, -91, 37, -97, -91, -61, 5, 21, 51, -5, 5],
     gather: [-14, 20, -77, -36, -49, -139, -53, 7, 36, 49, -4, -5],
     channel: [-22, -132, -169, -109, -76, -112, -91, 17, 26, 89, 26, -8],
     strikeDown: [20, -50, -77, 21, 66, 33, -48, 0, 27, 34, 0, 4],
@@ -74,7 +76,7 @@ function combatMoves(id, rig, clip) {
     ],
     1: ['toss lift bloom fan rest toss', 'toss fan lift soar soar bloom dance fan rest'],
     2: ['cross guard drive land land guard', 'cross sky leap leap sky fall smash smash retract'],
-    3: ['low coil drive cleave finish retract', 'low dive dive spring coil drive skim vanish low'],
+    3: ['low coil drive cleave finish retract', 'low sweep sweep spring coil drive skim vanish low'],
     4: [
       'coil raise high strikeDown finish retract',
       'coil high channel channel leap fall spark finish retract',
@@ -122,13 +124,6 @@ function combatMoves(id, rig, clip) {
       shifts.push(x);
     });
     clip(name, times, angles, lift);
-    if (!fan && !heavy) {
-      rig.animations[name].bones.arm.translate = times.map((time, i) => ({
-        time,
-        x: ['raise', 'high', 'drive'].includes(poses[i]) ? 6 : 0,
-        y: 0,
-      }));
-    }
     const track = rig.animations[name].bones.hip.translate;
     track.forEach((key, i) => (key.x = shifts[i]));
   }

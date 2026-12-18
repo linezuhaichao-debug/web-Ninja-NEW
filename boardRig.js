@@ -6,8 +6,8 @@ for (const poses of Object.values(boards))
     for (const [key, , , , , , , , x, y, w, h] of Object.values(parts)) boardFrames[key] = { x, y, w, h };
 
 /** @param {number[]} part 原图附件坐标 @returns {object} 以关节为原点的 Spine 区域 */
-function boardPiece([path, , , width, height, x, y]) {
-  return { path, width, height, x, y };
+function boardPiece([path, , , width, height, x, y, rotation, , , , , scaleX]) {
+  return { path, width, height, x, y, rotation, scaleX };
 }
 /**
  * 将局部关键姿势写为 Spine 轨道。相邻段同向时保留速度，转折点缓入缓出。
@@ -82,19 +82,15 @@ function addStrike(id, rig) {
     if (parent !== 'root') mount(parent);
     const name = 'pose_' + key;
     const [, px, py] = parts[parent] || ['', 0, 0];
+    // 夜蝶的翅根在躯干局部空间，跟着肩背一起起落。
+    const wing = key === 'wing';
     rig.bones.push({
       name,
-      parent: parent === 'root' ? 'root' : 'pose_' + parent,
-      x: x - px + (key === 'wing' ? 43 : id === 6 ? -11 : 0),
-      y: y - py - (key === 'wing' ? 13 : 0),
+      parent: wing ? 'body' : parent === 'root' ? 'root' : 'pose_' + parent,
+      x: wing ? -7 : x - px,
+      y: wing ? 19 : y - py,
     });
     const rows = moves[key];
-    // 蝶翼从肩后生长，起跳时追随躯干。
-    if (key === 'wing')
-      for (const row of rows) {
-        row[2] = (row[2] || 0) - (row[0] < 1.2 ? 12 : 0);
-        row[3] = (row[3] || 0) + (row[0] < 1.2 ? 8 : 0);
-      }
     // 预览连续循环时也沿原关节回到起势，不在最后一帧更换绘制内容。
     if (beast) rows[rows.length - 1] = [2, ...rows[0].slice(1)];
     const { bones, color } = jointTracks(rows);
@@ -105,25 +101,15 @@ function addStrike(id, rig) {
   }
   const slots = [];
   for (const [key, part] of Object.entries(parts)) {
-    if (!moves[key]) continue;
+    if (!moves[key]) throw Error('缺少觉醒轨道 ' + id + ' ' + key);
     mount(key);
     const name = 'pose_' + key;
     slots.push({ name, bone: name });
     rig.skins[0].attachments[name] = { [name]: boardPiece(part) };
   }
-  // 特效在身后展开，不能盖住武器和双手。通灵兽的前后关系按原稿分层。
-  if (beast) {
-    const below = {
-      7: ['drum', 'arc'],
-      8: ['spark', 'flare', 'arc', 'tail', 'tail1', 'tail2'],
-      9: ['spray', 'arc'],
-      10: ['legFar', 'flask'],
-      11: ['arc', 'tail', 'scarf'],
-    }[id];
-    const order = (s) => (below.indexOf(s.name.slice(5)) < 0 ? 99 : below.indexOf(s.name.slice(5)));
-    slots.sort((a, b) => order(a) - order(b));
-    rig.slots.push(...slots);
-  } else rig.slots.unshift(...slots);
+  // 插槽顺序来自装配表，独立于父子顺序。例如鼓槌跟随手腕，但槌柄必须绘制在掌心后面。
+  if (beast) rig.slots.push(...slots);
+  else rig.slots.unshift(...slots);
   return rig;
 }
 /** @param {number} id 人形编号 @returns {object} 只给武器挥击添加的弧光、投射物、碎岩或蝶翼 */
@@ -167,8 +153,17 @@ function dressGuard(id, rig) {
     rig.bones.findIndex((b) => b.name === 'lock'),
     1,
   );
-  lock.parent = 'head';
+  lock.parent = id === 2 ? 'body' : 'head';
   rig.bones.push(lock);
+  if (id === 5) {
+    // 空山的第二条飘带实为后发，随头而动，不能在俯身时离开耳后。
+    const [hair] = rig.bones.splice(
+      rig.bones.findIndex((b) => b.name === 'sash'),
+      1,
+    );
+    hair.parent = 'head';
+    rig.bones.push(hair);
+  }
   for (const b of rig.bones) {
     const parent = world[b.parent] || { x: 0, y: 0, r: 0 };
     const c = Math.cos(parent.r),
@@ -189,7 +184,7 @@ function dressGuard(id, rig) {
       { x, y } = piece;
     piece.x = n(x * Math.cos(r) + y * Math.sin(r));
     piece.y = n(y * Math.cos(r) - x * Math.sin(r));
-    piece.rotation = n((-r * 180) / Math.PI);
+    piece.rotation = n(piece.rotation - (r * 180) / Math.PI);
     rig.skins[0].attachments[b.name][b.name] = piece;
   }
   // 发束以头颈为参照。给副手和衣摆限制局部转动，避免遮住五官。
@@ -208,8 +203,7 @@ function dressGuard(id, rig) {
     if (planted) {
       for (const key of ['leg', 'backLeg', 'foot', 'backFoot']) limit(key, name === 'skill' ? 0.14 : 0.39);
       for (const frame of tracks.hip.translate) {
-        frame.y =
-          rest.hip.translate[0].y + (frame.y - rest.hip.translate[0].y) * (name === 'skill' ? 0.17 : 0.54);
+        frame.y = rest.hip.translate[0].y + (frame.y - rest.hip.translate[0].y) * (name === 'skill' ? 0.17 : 0.54);
         if (name === 'skill') frame.x *= 0.54;
         // 岩藏长柄锤贴地时抬髋，保证命中时锤头在地表。
         if (id === 2 && name === 'awaken' && frame.time >= 1.31 && frame.time <= 1.52) frame.y += 9;
@@ -244,10 +238,52 @@ function dressGuard(id, rig) {
     });
   }
   followSwing(id, rig.animations.awaken.bones);
-  // 遵循原画遮挡，武器始终在握拳的前层。
+  checkWeaponHeight(id, rig.animations);
+  // 整个刀柄在握拳后方，挥击时始终以掌心为轴心。
   const order = Object.keys(parts);
   rig.slots.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
   return addStrike(id, rig);
+}
+/**
+ * 新刀柄和握点改变了刃尖半径。压身和落地时由腕部把刃口提到地面以上，
+ * 肩肘连接与握把始终不动。每条修正曲线的采样时刻与对应动作一致。
+ * @param {number} id 战斗编号
+ * @param {object} animations 已校准站姿的动作
+ * @returns {void} 修改局部手腕转角，保持原始时长、循环首尾与事件
+ */
+function checkWeaponHeight(id, animations) {
+  const lift = {
+    0: { awaken: [0, 14, 58, 58, 8, 0, 0, 0, 0, 0, 0] },
+    2: { attack: [0, 0, 0, 0, 0, 0, 0, 6, 10, 7, 2, 0] },
+    3: { awaken: [0, 10, 0, 0, 63, 6, 0, 0, 0, 0, 0] },
+    4: {
+      run: [15, 15, 15, 15, 15, 15, 15, 15, 15],
+      down: [0, 8, 25, 15, 7, 4],
+      skill: [0, 0, 0, 0, 5, 11, 4, 0],
+      attack: [0, 0, 0, 0, 0, 0, 0, 4, 9, 8, 3, 0],
+    },
+    6: {
+      hurt: [0, 7, 0],
+      down: [0, 3, 9, 4, 0, 0],
+      attack: [0, 0, 0, 0, 0, 0, 0, 5, 9, 13, 10, 0],
+      skill: [0, 0, 0, 0, 0, 12, 25, 0],
+    },
+    23: {
+      hurt: [0, 5, 0],
+      attack: [0, 0, 0, 0, 0, 0, 0, 8, 16, 23, 15, 0],
+      skill: [0, 0, 0, 0, 11, 39, 23, 0],
+      down: [0, 8, 29, 12, 0, 0],
+      awaken: [0, 8, 21, 24, 22, 28, 27, 0, 7, 15, 0],
+    },
+  }[id];
+  for (const [clip, offsets] of Object.entries(lift || {})) {
+    animations[clip].bones.edge.rotate.forEach((key, i) => (key.angle += offsets[i]));
+  }
+  const stagger = animations.break.bones;
+  const tilt = { 0: 29, 1: 26, 2: 33, 3: 24, 4: 47, 5: 30, 6: 13, 23: 19, 12: 0 }[id];
+  stagger.edge = {
+    rotate: stagger.hand.rotate.map(({ time }, i) => ({ time, angle: tilt * [0, 0.25, 1, 1][i] })),
+  };
 }
 /**
  * 把起跳、制动和惯性写进人形骨骼，使导出播放时也能看到离地、挥击、落地回弹。
@@ -281,6 +317,9 @@ function followSwing(id, tracks) {
     tracks.head.rotate[i].angle += [0, -3, -6, 2, 7, 3, 1, -4, -6, 3, 0][i];
     tracks.offArm.rotate[i].angle += reach[i] * 0.4;
     if (id === 4) tracks.edge.rotate[i].angle += [0, 1, 4, 8, 11, 7, 6, 20, 10, 1, 0][i];
+    // 按整根狼牙棒的长度抬腕，棒尖在震地时落在桥面附近。
+    if (id === 6) tracks.edge.rotate[i].angle += [0, 0, 0, 0, 0, 0, 5, 8, 20, 8, 0][i];
+    if (id === 2) tracks.edge.rotate[i].angle += [0, 0, 0, 0, 0, 0, 4, 13, 13, 4, 0][i];
     if (id === 23) tracks.edge.rotate[i].angle += [0, 4, 15, 17, 19, 16, 17, 2, 0, 2, 0][i];
   });
 }
