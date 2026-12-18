@@ -1,5 +1,5 @@
 'use strict';
-// 人形动作样板。各行依次为秒、髋部右移和高度、躯干与视线、持刀上臂与前臂、刀尖、副手两节、风向。
+// 人形动作样板。各行依次为秒、髋部右移和高度、躯干与视线、主手上臂与前臂、腕角、副手两节、风向。
 // 肢段以竖直下垂为零，躯干以站直为零，刀尖以水平向右为零，顺时针为正。
 // 行末可接前后两脚各自的 [踝横坐标, 踝高度, 脚尖角]。省略时双脚锁在起势的接地点。
 /**
@@ -176,14 +176,14 @@ function stride(run) {
       cycle = (j * Math.PI) / 8,
       swing = Math.cos(cycle + (run ? 0.8 : 0.06)),
       rise = Math.sin(cycle * 2 - 0.17);
-    // 疾跑压低胸口、视线朝前。双臂在背后错开高度，近臂展掌，持刀臂沿腰线后掠。
+    // 疾跑压低胸口、视线朝前。双掌在背后错开高度，远臂沿腰线后掠，手腕略晚于肘部摆动。
     const step = run
       ? [
           65 + 2.6 * rise,
           9 + 1.5 * rise,
-          103 + 3.5 * swing,
-          70 + 3 * Math.cos(cycle + 0.5),
-          176 + 4 * Math.cos(cycle + 0.17),
+          92 + 3 * swing,
+          73 + 3 * Math.cos(cycle + 0.5),
+          -19 + 4 * Math.cos(cycle + 0.17),
           113 - 5 * swing,
           108 - 5 * Math.cos(cycle + 0.36),
           34 + 5 * rise,
@@ -191,11 +191,11 @@ function stride(run) {
       : [
           10 + 1.5 * rise,
           -3 + rise,
-          -14 + 10 * swing,
-          -35 + 3 * swing,
+          -19 + 8 * swing,
+          -38 + 3 * swing,
           8 + 6 * swing,
-          10 - 28 * swing,
-          -19 - 22 * swing,
+          4 - 20 * swing,
+          -16 - 17 * swing,
           4 + 4 * rise,
         ];
     const spread = (run ? 3 : 2.3) * Math.cos(cycle + (run ? 0.75 : 0));

@@ -45,9 +45,21 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     }
     assert.equal(rig.skins[0].attachments.grip.grip.path, 'c0_thrust');
     assert.equal(normal.skins[0].attachments.grip.grip.path, 'c0_wrap');
-    for (const key of ['run', 'attack', 'skill', 'down']) {
-      const name = key === 'run' ? 'reverse' : 'thrust';
-      assert.deepEqual(normal.animations[key].slots.grip.attachment, [{ time: 0, name }]);
+    const run = normal.animations.run.slots;
+    assert.deepEqual(run.edge.attachment, [{ time: 0, name: null }]);
+    assert.equal(normal.skins[0].attachments.grip.trail.scaleX, -1);
+    assert.equal(normal.skins[0].attachments.offGrip.trail.scaleX, 1);
+    for (const key of ['grip', 'offGrip']) {
+      assert.deepEqual(run[key].attachment, [{ time: 0, name: 'trail' }]);
+      assert.equal(normal.skins[0].attachments[key].trail.path, 'c0_trail');
+    }
+    for (const [key, clip] of Object.entries(normal.animations)) {
+      if (key === 'run') continue;
+      const hand = ['attack', 'skill', 'down'].includes(key) ? 'thrust' : 'grip';
+      assert.deepEqual(clip.slots.grip.attachment, [{ time: 0, name: hand }]);
+      for (const name of ['edge', 'offGrip', 'arm', 'hand'])
+        assert.deepEqual(clip.slots[name].attachment, [{ time: 0, name }]);
+      assert.deepEqual(clip.bones.offGrip.translate[0], { time: 0, x: 0, y: 0 });
     }
     for (const key of ['head', 'sash', 'lock', 'edge']) {
       assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);

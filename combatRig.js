@@ -462,9 +462,6 @@ function createPuppet(id, atlas, realtime = false) {
  */
 function bindPuppet(data, atlas, realtime) {
   const solved = data.bones.some((bone) => bone.name === 'shin');
-  const chain = solved
-    ? data.bones.filter((b) => ['hip', 'body', 'arm', 'hand', 'grip', 'edge'].includes(b.name))
-    : [];
   const world = {};
   const slots = data.slots;
   const seconds = (clip, t) => (realtime ? t : combatSeconds(clip, t));
@@ -561,33 +558,17 @@ function bindPuppet(data, atlas, realtime) {
     const layers = data.animations[clip].slots;
     // 赤影停步时沿摆腿方向收回侧靴，接近落地才转为宽站姿的正面靴。
     const rearBoot = solved && prev && blend.weight > 0.15 && data.animations[blend.clip].slots?.backFoot;
-    if (solved && prev) {
-      let blade;
-      if ((clip === 'run') !== (blend.clip === 'run')) {
-        // 疾跑时刀刃朝后。局部关节各走最短弧会让刀从脚底经过，改在世界坐标从肩上翻腕。
-        const direction = (tracks, sample, running) => {
-          const degrees = chain.reduce(
-            (sum, b) => sum - b.rotation - at(tracks[b.name]?.rotate, sample, 'angle', true),
-            0,
-          );
-          return ((degrees - 360 * Math.round((degrees + (running ? 180 : 0)) / 360)) * Math.PI) / 180;
-        };
-        const a = direction(
-          prev.bones,
-          blend.clip === 'idle' ? blend.t % prev.duration : seconds(blend.clip, blend.t),
-          blend.clip === 'run',
-        );
-        blade = a * blend.weight + direction(bones, t, clip === 'run') * (1 - blend.weight);
-      }
-      settleSwordsman(world, blade, !!(rearBoot || layers?.backFoot));
-    }
+    if (solved && prev) settleSwordsman(world, !!(rearBoot || layers?.backFoot));
     if (!ctx) return world;
     for (const { name, bone, attachment } of slots) {
       const key = solved && clip === 'awaken' ? 'pose_' + name : name;
       if (hidden?.has(key)) continue;
       if (layer && (name === 'cloud' ? !layer.cloud : !layer.alpha)) continue;
+      // 刀、握拳与展掌同拍切换，远侧手臂的明暗跟随手型。
       const selected =
-        oldHands && (name === 'grip' || name === 'offGrip') ? data.animations[blend.clip].slots : layers;
+        oldHands && (bone === 'edge' || bone === 'offGrip' || bone === 'arm' || bone === 'hand')
+          ? data.animations[blend.clip].slots
+          : layers;
       const frames = name === 'backFoot' && rearBoot ? rearBoot : selected?.[name];
       const value = frames?.attachment
         ? frames.attachment.findLast((key) => key.time <= t)?.name

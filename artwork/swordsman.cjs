@@ -67,8 +67,9 @@ module.exports = function swordsman(id, sources) {
     put('backFoot', 18, [-36, 8], [12.2, 12.4], [0.53, 0.362]);
     put('backShin', 16, [0, -24], [11.2, 30.7], [0.52, 0.185], -1);
     put('backLeg', 13, [-6, -1], [20.5, 34], [0.58, 0.165], -10);
-    // 远臂持刀。拳心对准缠绳中段，同一骨点先绘刀、再压上指节与拇指。
-    put('arm', 5, [8.2, 20], [14, 21.4], [0.5, 0.21]);
+    // 两侧短袖等宽，单独调节附件尺寸，保持肩肘间距和前臂比例。
+    const sleeve = [12.1, 21.4];
+    put('arm', 5, [8.2, 20], sleeve, [0.5, 0.21]);
     put('hand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
     const sword = big ? thrust(true) : wrap;
     parts.edge = sword.edge;
@@ -76,7 +77,7 @@ module.exports = function swordsman(id, sources) {
     put('body', 2, [0, 0], [26.5, 33.4], [0.5, 0.91]);
     put('belt', 3, [0, 1], [34, 22.6], [0.5, 0.265]);
     put('head', big ? 19 : 1, [1.6, 27.5], [34.6, 31.4], big ? [0.51, 0.875] : [0.515, 0.865]);
-    put('offArm', 4, [-8, 20.4], [14.7, 21.4], [0.5, 0.21]);
+    put('offArm', 4, [-7.9, 20.4], sleeve, [0.5, 0.21]);
     put('offHand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
     if (big) put('palm', 21, [0, -15.5], [21, 18.5], [0.18, 0.71], 103);
     else put('offGrip', 9, [0, -16.7], [10.2, 13.6], [0.47, 0.59]);
@@ -92,6 +93,9 @@ module.exports = function swordsman(id, sources) {
   for (const [name, { grip, edge }] of Object.entries({ thrust: thrust(false), reverse })) {
     hands.parts[name] = [grip[0], edge[1], edge[2], ...grip.slice(3)];
   }
-  hands.put('trail', 35, [0, -12.2], [18.8, 12.8], [0.818, 0.304], -90);
+  // 两只手都以腕扣为轴。远手翻到另一侧，拇指和指尖朝向与近手区分，空手时拳心退回腕骨原点。
+  const cuff = [0.818, 0.304];
+  hands.put('trail', 35, [0, -12.2], [18.8, 12.8], cuff, -90);
+  hands.put('farTrail', 35, [0, 0], [17.5, 11.8], cuff, 177, true);
   return { base: mount(false), strike: mount(true), faces: faces.parts, hands: hands.parts };
 };

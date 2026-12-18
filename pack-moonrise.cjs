@@ -87,6 +87,7 @@ async function pack() {
       'output/Moonrise-Assembly.gif',
       'output/Moonrise-Akakage.gif',
       'output/Moonrise-Akakage.png',
+      'output/Moonrise-Akakage-Walk.gif',
       'output/Moonrise-Akakage-Run.gif',
       'output/Moonrise-Akakage-Grip.png',
       'output/Moonrise-Akakage-Gait.gif',

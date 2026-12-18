@@ -140,37 +140,41 @@ async function renderProof({ table, urls }) {
     } else tiles(0, 194, top, 136, 9, items);
   }
   const red = canvas.toDataURL().split(',')[1];
-  // 用同一倍率把拳心对齐，保留其他插槽，以便检查腕扣和刀镡是否被遮住。
+  // 持刀时对齐拳心，空手时取两个腕扣的中点，保留相邻的衣袖和飘带检查遮挡。
   canvas.width = 1152;
   canvas.height = 324;
   box(0, 0, canvas.width, canvas.height, ink);
   for (const [i, [label, clip, t]] of [
     ['待机  ·  正握', 'idle', 0],
-    ['疾跑  ·  反握', 'run', 0.216],
+    ['疾跑  ·  展掌', 'run', 0.216],
     ['普攻  ·  出刀', 'attack', 0.29],
   ].entries()) {
     const x = i * 384 + 2;
-    const { edge } = rigs[0](null, clip, t);
+    const { edge, grip, offGrip } = rigs[0](null, clip, t);
+    const cx = clip === 'run' ? (grip.x + offGrip.x) / 2 : edge.x;
+    const cy = clip === 'run' ? (grip.y + offGrip.y) / 2 : edge.y;
     box(x, 4, 380, 268, mist);
-    draw(0, x, 4, 380, 268, clip, t, 8, 190 - 8 * edge.x, 148 - 8 * edge.y);
+    const z = clip === 'run' ? 7.2 : 8;
+    draw(0, x, 4, 380, 268, clip, t, z, 190 - z * cx, 134 - z * cy);
     write(label, x + 190, 307, paper, 22);
   }
   const grip = canvas.toDataURL().split(',')[1];
   /**
+   * @param {'walk'|'run'} clip 行走或疾跑
    * @param {number} frame 从零开始的帧号，每秒 50 帧
-   * @returns {string} 一整步态周期内的原速疾跑。地面刻线按支撑脚的实际速度后移。
+   * @returns {string} 一整步态周期内的原速画面。地面刻线按支撑脚的实际速度后移。
    */
-  function sprint(frame) {
+  function movement(clip, frame) {
     canvas.width = 520;
     canvas.height = 396;
-    const z = 3.55,
+    const z = clip === 'walk' ? 3.2 : 3.55,
       t = frame / 50;
-    const { period, speed } = swordsmanGait.run;
+    const { period, speed } = swordsmanGait[clip];
     const pitch = (speed * period * z) / 6;
     box(0, 0, 520, 396, mist);
     box(0, 369, 520, 2, slate);
     for (let dx = pitch - ((t * speed * z) % pitch); dx < 520; dx += pitch) box(dx, 371, 3, 8, slate);
-    draw(0, 0, 0, 520, 396, 'run', t, z, 292, 369);
+    draw(0, 0, 0, 520, 396, clip, t, z, clip === 'walk' ? 238 : 280, 369);
     return canvas.toDataURL().split(',')[1];
   }
   /**
@@ -204,7 +208,7 @@ async function renderProof({ table, urls }) {
     return canvas.toDataURL().split(',')[1];
   }
   window.take = (kind, f) => {
-    if (kind === 'Akakage-Run') return sprint(f);
+    if (kind === 'walk' || kind === 'run') return movement(kind, f);
     if (kind === 'Steps' || kind === 'SlowSteps') return steps(f, kind === 'SlowSteps');
     if (kind === 'Akakage') {
       reel.draw(f / 25);
@@ -247,7 +251,14 @@ async function renderProof({ table, urls }) {
  */
 async function film(page, kind) {
   const video = kind === 'Steps';
-  const file = video || kind === 'SlowSteps' ? 'Akakage-Gait' : kind;
+  const single = kind === 'walk' || kind === 'run';
+  const files = {
+    walk: 'Akakage-Walk',
+    run: 'Akakage-Run',
+    Steps: 'Akakage-Gait',
+    SlowSteps: 'Akakage-Gait',
+  };
+  const file = files[kind] || kind;
   const filter =
     '[0:v]split[x][y];[x]palettegen=stats_mode=full[p];[y][p]paletteuse=dither=bayer:bayer_scale=4';
   const options = video
@@ -262,7 +273,7 @@ async function film(page, kind) {
       '-f',
       'image2pipe',
       '-framerate',
-      video ? '60' : kind === 'Akakage-Run' ? '50' : '25',
+      video ? '60' : single ? '50' : '25',
       '-i',
       'pipe:0',
       ...options,
@@ -272,13 +283,11 @@ async function film(page, kind) {
   );
   const done = once(encoder, 'close');
   try {
-    const counts = {
-      Akakage: Math.ceil(25 * (await page.evaluate(() => window.reelLength))),
-      'Akakage-Run': Math.round(50 * (await page.evaluate(() => swordsmanGait.run.period))),
-      SlowSteps: 52,
-      Steps: Math.round(11.44 * 60),
-    };
-    const count = counts[kind] ?? 100;
+    let count = 100;
+    if (single) count = Math.round(50 * (await page.evaluate((clip) => swordsmanGait[clip].period, kind)));
+    if (kind === 'Akakage') count = Math.ceil(25 * (await page.evaluate(() => window.reelLength)));
+    if (kind === 'SlowSteps') count = 52;
+    if (video) count = Math.round(11.44 * 60);
     for (let f = 0; f < count; f++) {
       const raw = await page.evaluate(([k, t]) => window.take(k, t), [kind, f]);
       if (!encoder.stdin.write(Buffer.from(raw, 'base64'))) await once(encoder.stdin, 'drain');
@@ -307,7 +316,7 @@ async function main() {
     fs.writeFileSync(dest('Akakage.png'), Buffer.from(proof.red, 'base64'));
     fs.writeFileSync(dest('Akakage-Grip.png'), Buffer.from(proof.grip, 'base64'));
     if (process.argv.includes('--gif'))
-      for (const name of ['Akakage-Run', 'SlowSteps', 'Steps', 'Akakage', 'Assembly', 'Motion'])
+      for (const name of ['walk', 'run', 'SlowSteps', 'Steps', 'Akakage', 'Assembly', 'Motion'])
         await film(page, name);
   } finally {
     await browser.close();

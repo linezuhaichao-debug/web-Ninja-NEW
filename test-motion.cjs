@@ -118,10 +118,14 @@ async function checkSwitch(src) {
 function inspectStride() {
   const draw = createPuppet(0, null, true);
   const ctx = document.createElement('canvas').getContext('2d');
-  const side = boardFrames.c0_foot;
-  let boots = 0;
+  const { c0_foot: side, c0_edge: blade, c0_trail: open } = boardFrames;
+  let boots = 0,
+    swords = 0,
+    palms = 0;
   ctx.drawImage = (_, x, y) => {
     if (x === side.x && y === side.y) boots++;
+    if (x === blade.x && y === blade.y) swords++;
+    if (x === open.x && y === open.y) palms++;
   };
   const idle = draw(null, 'idle', 0);
   if (
@@ -144,12 +148,16 @@ function inspectStride() {
     };
     for (let i = 0; i < frames; i++) {
       const t = (period * i) / frames;
-      boots = 0;
-      const { leg, shin, foot, backFoot, hip, body, arm, grip, offArm, offGrip } = draw(ctx, clip, t);
+      boots = swords = palms = 0;
+      const { leg, shin, foot, backFoot, hip, body, arm, grip, edge, offArm, offGrip } = draw(ctx, clip, t);
       if (clip === 'run') {
         // 肩到腕的水平投影应始终朝后，腾空最高点仍低于走姿。
         if (body.r < Math.PI / 3 || hip.y < -46) throw Error('赤影疾跑时起身过高 ' + i);
         if (arm.x - grip.x < 20 || offArm.x - offGrip.x < 20) throw Error('疾跑时手臂前摆 ' + i);
+        if (swords || palms !== 2 || grip.y - offGrip.y < 10) throw Error('疾跑应空手且双掌错开 ' + i);
+      } else {
+        if (swords !== 1 || palms) throw Error('行走未恢复佩刀 ' + i);
+        if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('行走时副手遮住刀柄 ' + i);
       }
       if (boots !== 2 || foot.c <= 0 || backFoot.c <= 0) throw Error(clip + ' 脚尖朝向异常 ' + i);
       const [x, y] = contact(foot);
@@ -223,12 +231,13 @@ async function main() {
     assert.equal(await page.textContent('#time'), '1.327 秒');
     await page.click('nav [data-key="0"]');
     for (const [clip, hand] of [
-      ['run', 'reverse'],
+      ['run', 'trail'],
       ['idle', 'wrap'],
       ['attack', 'thrust'],
     ]) {
       await page.click('#clips [data-key="' + clip + '"]');
       assert.equal(await page.getAttribute('#pieces [data-slot="grip"]', 'title'), 'c0_' + hand + '.png');
+      assert.equal(await page.locator('#pieces [data-slot="edge"]').count(), clip === 'run' ? 0 : 1);
       if (clip === 'run') {
         assert.equal(await page.getAttribute('#pieces [data-slot="offGrip"]', 'title'), 'c0_trail.png');
         assert.ok(await page.isVisible('#hands'));

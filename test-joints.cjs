@@ -27,6 +27,7 @@ async function sampleJoints(data) {
   const contacts = new Map();
   let frames = 0,
     transitions = 0,
+    unarmed = 0,
     count = 0;
   for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     const beast = id >= 7 && id <= 11;
@@ -93,26 +94,41 @@ async function sampleJoints(data) {
         const duration = Math.max(
           ...Object.values(anim.bones).flatMap((t) => Object.values(t).map((keys) => keys.at(-1).time)),
         );
-        visible = rig.slots
-          .filter((s) => (anim.slots?.[s.name] ? anim.slots[s.name].attachment[0].name : s.attachment))
+        // 赤影跑停混合时刀与展掌一起换。两套可见列表独立计算，避免少绘刀后错认后面的插槽。
+        const switching = id === 0 && action === 'skill';
+        const armed = rig.slots
+          .filter((s) => {
+            if (switching && s.name === 'edge') return true;
+            const keys = anim.slots?.[s.name]?.attachment;
+            return keys ? keys[0].name : s.attachment;
+          })
           .map((s) => s.name);
+        const empty = armed.filter((key) => key !== 'edge');
         const joints = [];
         for (const b of rig.bones) {
-          if (!visible.includes(b.name)) continue;
+          if (!armed.includes(b.name)) continue;
           const name = b.name.replace(/^pose_/, '');
           if (['arc', 'sprig', 'spark', 'spray', 'flare', 'wing', 'orb', 'drum'].includes(name)) continue;
           const joins = id === 0 && { foot: 'shin', backFoot: 'backShin', leg: 'belt', backLeg: 'belt' };
           const parent = joins?.[b.name] || (b.parent === 'hip' ? 'body' : b.parent);
-          if (!visible.includes(parent) || b.name === parent) continue;
+          if (!armed.includes(parent) || b.name === parent) continue;
           joints.push([b.name, parent]);
         }
         /** @param {number} t 当前秒数 @param {object} blend 被打断的动作及权重 */
         function check(t, blend) {
           index = 0;
           bottom = -Infinity;
+          const running = switching && (blend?.weight > 0.5 ? blend.clip : clip) === 'run';
+          visible = running ? empty : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
-          if (id === 0) {
+          if (running) {
+            unarmed++;
+            for (const key of ['grip', 'offGrip']) {
+              const { x, y } = world[key];
+              if (!matrices[key](x, y)) throw Error('展掌未覆盖腕扣 ' + key + ' ' + t);
+            }
+          } else if (id === 0) {
             // 沿刀柄中轴检查拳心和两侧，避免贴图只在拳缘与刀柄相接。
             const { x, y, c, s } = world.edge;
             for (const d of [-2, 0, 2]) {
@@ -130,6 +146,7 @@ async function sampleJoints(data) {
           if (blend) transitions++;
           else frames++;
           for (const [child, parent] of joints) {
+            if (running && child === 'edge') continue;
             const { x, y } = world[child];
             const a = matrices[child],
               b = matrices[parent];
@@ -166,7 +183,7 @@ async function sampleJoints(data) {
       }
     }
   }
-  return { count, frames, transitions, issues: Object.fromEntries(contacts) };
+  return { count, frames, transitions, unarmed, issues: Object.fromEntries(contacts) };
 }
 /** @returns {Promise<void>} 离线检查动作册所用的真实图集，输出最薄弱关节、动作与秒数 */
 async function main() {
@@ -178,13 +195,15 @@ async function main() {
     const urls = ['duel', 'beasts'].map(
       (s) => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets', s + '.png'), 'base64'),
     );
-    const { count, frames, transitions, issues } = await page.evaluate(sampleJoints, urls);
+    const { count, frames, transitions, unarmed, issues } = await page.evaluate(sampleJoints, urls);
     console.log(frames + ' frames, ' + transitions + ' blended frames, ' + count + ' joint contacts');
     if (Object.keys(issues).length) console.table(issues);
     // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
     assert.equal(frames, 6359);
     assert.equal(transitions, 11 * 16 * 12);
-    assert.equal(count, 77260 + 18 * transitions);
+    // 跑步 33 帧，另有 10 组涉及进出疾跑的过渡，各一半采样是空手，少一处刀柄接触。
+    assert.equal(unarmed, 33 + 10 * 16 * 6);
+    assert.equal(count, 77260 + 18 * transitions - unarmed);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

@@ -74,23 +74,25 @@ function inspectParts(images, paint) {
         : ['base'];
     for (const variant of variants) {
       for (const [key, itemData] of Object.entries(boards[id][variant])) {
-        let [path] = itemData;
         // 表情、握法、后靴随动作变换，预览取当前轨道实际指定的附件。
         const selected = variant === 'base' && normal?.animations[clip].slots?.[key]?.attachment?.[0].name;
-        if (selected) path = normal.skins[0].attachments[key][selected].path;
+        if (selected === null) continue;
+        const region = selected && normal.skins[0].attachments[key][selected];
+        const path = region ? region.path : itemData[0];
+        const mirror = (region ? region.scaleX : itemData[12]) === -1;
         const index = key + '-' + path;
-        const item = slots.get(index) || { key, path, names: [] };
+        const item = slots.get(index) || { key, path, mirror, names: [] };
         item.names.push((variant === 'strike' ? 'pose_' : '') + key);
         slots.set(index, item);
       }
     }
-    for (const { key, path, names } of slots.values()) {
+    for (const { key, path, mirror, names } of slots.values()) {
       const button = document.createElement('button');
       const canvas = Object.assign(document.createElement('canvas'), { width: 208, height: 154 });
       const { x, y, w, h } = boardFrames[path];
       const s = Math.min(194 / w, 140 / h);
       const c = canvas.getContext('2d');
-      if (boards[id][names[0].startsWith('pose_') ? 'strike' : 'base'][key][12] === -1) {
+      if (mirror) {
         c.translate(208, 0);
         c.scale(-1, 1);
       }
@@ -110,9 +112,9 @@ function inspectParts(images, paint) {
         {
           foot: '前靴',
           backFoot: '后靴',
-          grip: '持刀手',
+          grip: mode === 'run' ? '主手展掌' : '持刀手',
           palm: '前伸手掌',
-          offGrip: mode === 'run' ? '后伸手' : '副手拳',
+          offGrip: mode === 'run' ? '副手展掌' : '副手拳',
         }[key];
       const label =
         specific ||
