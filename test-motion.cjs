@@ -136,6 +136,22 @@ function inspectStride() {
     draw(null, 'awaken', 1.31).head.size !== idle.head.size
   )
     throw Error('赤影的头部、后发与觉醒比例不一致');
+  /**
+   * @param {number} phase 慢跑周期中的位置，0 为持刀侧落脚，0.5 为对侧落脚
+   * @returns {object} 肘、拳心的横坐标，拳心相对髋部的高度和刀刃的顺时针角度
+   */
+  function swordPose(phase) {
+    const { hand, edge, hip } = draw(null, 'walk', phase * swordsmanGait.walk.period);
+    return { elbow: hand.x, fist: edge.x, height: hip.y - edge.y, angle: edge.r };
+  }
+  // 分开量肘和拳心，避免只转刀或随身体起伏也能通过摆臂检查。
+  const back = swordPose(0),
+    front = swordPose(0.5),
+    recovery = swordPose(0.625);
+  if (front.elbow - back.elbow < 7 || front.fist - back.fist < 10 || front.height - back.height < 6)
+    throw Error('慢跑时持刀臂没有随对侧腿向前上方摆出');
+  if (recovery.elbow >= front.elbow || recovery.angle >= front.angle)
+    throw Error('慢跑收肘时刀尖应稍晚换向');
   return Object.entries(swordsmanGait).map(([clip, { period, speed }]) => {
     const frames = 256;
     let drift = 0,
@@ -162,6 +178,7 @@ function inspectStride() {
           throw Error('慢跑时应正握刀向前 ' + i);
         if (body.r < Math.PI / 6 || body.r > Math.PI / 4) throw Error('慢跑前倾角异常 ' + i);
         if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('慢跑时副手遮住刀柄 ' + i);
+        if (edge.x - shin.x < 9) throw Error('慢跑收刀时拳心太靠近同侧膝盖 ' + i);
       }
       if (boots !== 2 || foot.c <= 0 || backFoot.c <= 0) throw Error(clip + ' 脚尖朝向异常 ' + i);
       const [x, y] = contact(foot);

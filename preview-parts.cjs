@@ -174,7 +174,7 @@ async function renderProof({ table, urls }) {
     box(0, 0, 520, 396, mist);
     box(0, 369, 520, 2, slate);
     for (let dx = pitch - ((t * speed * z) % pitch); dx < 520; dx += pitch) box(dx, 371, 3, 8, slate);
-    draw(0, 0, 0, 520, 396, clip, t, z, clip === 'walk' ? 202 : 280, 369);
+    draw(0, 0, 0, 520, 396, clip, t, z, clip === 'walk' ? 196 : 280, 369);
     return canvas.toDataURL().split(',')[1];
   }
   /**
@@ -192,7 +192,7 @@ async function renderProof({ table, urls }) {
       const gait = swordsmanGait[clip];
       const period = gait?.period ?? 2.08;
       const t = (slow ? (period * frame) / 52 : frame / 60) + (gait ? period * 0.90625 : 0);
-      const cx = [155, 131, 188][i];
+      const cx = [155, 127, 188][i];
       box(x + 2, 2, 340, 264, mist);
       box(x + 2, 249, 340, 2, slate);
       if (gait) {

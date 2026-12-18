@@ -242,9 +242,9 @@ function bakeStance(name, rows, parts) {
       unfurl('sash', 1.36 - 0.006 * (lag[10] - 34));
       unfurl('streamer', 1.24 - 0.01 * (tail[10] - 34));
     }
-    // 持刀慢跑时远肩随胸廓侧转，向身体中线内收。
+    // 持刀慢跑时远肩随上臂前送，收肘时向身体中线收回最多 2.3 个单位。
     const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
-    const inset = name === 'walk' ? 2.3 : 0;
+    const inset = name === 'walk' ? 1.15 * (1 - twist) : 0;
     tilt('arm', arm - lean, running ? -16 : 1.6 * twist - inset, running ? -8 : -0.65 * twist);
     tilt('hand', fore - arm);
     // 刀刃轨迹由手腕带动。刀柄的中轴始终穿过四指和拇指围出的孔，不能相对拳心自转。
