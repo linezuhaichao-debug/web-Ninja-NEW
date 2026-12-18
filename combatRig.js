@@ -474,10 +474,31 @@ function createPuppet(id, atlas, realtime = false) {
   for (const [name, clip] of Object.entries(data.animations))
     tracks[name] = {
       bones: clip.bones,
+      alpha: Object.fromEntries(
+        Object.entries(clip.slots || {})
+          .filter(([, slot]) => slot.color)
+          .map(([name, slot]) => [
+            name,
+            slot.color.map(({ time, color }) => ({ time, alpha: parseInt(color.slice(6), 16) / 255 })),
+          ]),
+      ),
       duration: Object.values(Object.values(clip.bones)[0])[0].at(-1).time,
     };
-  function at(keys, t, prop) {
+  function at(keys, t, prop, linear = false) {
     if (!keys) return 0;
+    if (linear) {
+      // 密集烘焙轨道与 Spine 一致，按相邻关键帧线性采样。
+      let lo = 0,
+        hi = keys.length - 1;
+      while (hi - lo > 1) {
+        const m = (lo + hi) >> 1;
+        if (keys[m].time < t) lo = m;
+        else hi = m;
+      }
+      const a = keys[lo],
+        b = keys[hi];
+      return a[prop] + (b[prop] - a[prop]) * Math.max(0, Math.min(1, (t - a.time) / (b.time - a.time)));
+    }
     for (let i = 1; i < keys.length; i++) {
       const a = keys[i - 1],
         b = keys[i];
@@ -503,25 +524,28 @@ function createPuppet(id, atlas, realtime = false) {
       const p = world[b.parent],
         k = bones[b.name],
         m = (world[b.name] ??= {});
-      let angle = at(k?.rotate, t, 'angle'),
-        x = b.x + at(k?.translate, t, 'x'),
-        y = -b.y - at(k?.translate, t, 'y');
+      const baked = b.name.startsWith('pose_');
+      let scale = k?.scale ? at(k.scale, t, 'x', baked) : 1;
+      let angle = at(k?.rotate, t, 'angle', baked),
+        x = b.x + at(k?.translate, t, 'x', baked),
+        y = -b.y - at(k?.translate, t, 'y', baked);
       if (prev) {
         const old = prev.bones[b.name],
           sample = blend.clip === 'idle' ? blend.t % prev.duration : seconds(blend.clip, blend.t),
           weight = blend.weight;
-        const diff = at(old?.rotate, sample, 'angle') - angle;
+        if (old?.scale) scale += (at(old.scale, sample, 'x', baked) - scale) * weight;
+        const diff = at(old?.rotate, sample, 'angle', baked) - angle;
         angle += (diff - 360 * Math.round(diff / 360)) * weight;
-        x += (b.x + at(old?.translate, sample, 'x') - x) * weight;
-        y += (-b.y - at(old?.translate, sample, 'y') - y) * weight;
+        x += (b.x + at(old?.translate, sample, 'x', baked) - x) * weight;
+        y += (-b.y - at(old?.translate, sample, 'y', baked) - y) * weight;
       }
       const r = (-(b.rotation + angle) * Math.PI) / 180 + (p?.r || 0);
-      m.x = p ? p.x + x * p.c - y * p.s : 0;
-      m.y = p ? p.y + x * p.s + y * p.c : 0;
+      m.x = p ? p.x + (x * p.c - y * p.s) * p.size : 0;
+      m.y = p ? p.y + (x * p.s + y * p.c) * p.size : 0;
       m.c = Math.cos(r);
       m.s = Math.sin(r);
       m.r = r;
-      m.size = k?.scale ? at(k.scale, t, 'x') : 1;
+      m.size = (p?.size ?? 1) * scale;
     }
     if (!ctx) return world;
     const layers = data.animations[clip].slots;
@@ -531,13 +555,7 @@ function createPuppet(id, atlas, realtime = false) {
       const m = world[name];
       if (m.size <= 0.001) continue;
       ctx.save();
-      if (frames?.color) {
-        const keys = frames.color.map((key) => ({
-          time: key.time,
-          alpha: parseInt(key.color.slice(6), 16) / 255,
-        }));
-        ctx.globalAlpha *= at(keys, t, 'alpha');
-      }
+      if (frames?.color) ctx.globalAlpha *= at(tracks[clip].alpha[name], t, 'alpha', true);
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
       if (m.size !== 1) ctx.scale(m.size, m.size);
       ctx.translate(region.x, -region.y);

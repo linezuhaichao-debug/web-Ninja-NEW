@@ -144,14 +144,14 @@ function spiritPainter(c, fx, reduced) {
     let x = startX,
       y = perch,
       floor = perch;
-    if (!reduced && big) {
+    if (!reduced && big && id !== 7) {
       const near = Math.min(275, (target?.x ?? 270) - [46, 73, 48, 62, 40][id - 7] * unit);
       x += (near - x) * advance;
       floor += (ground - perch) * advance * (id === 8 ? 0.25 : id === 10 ? 0.4 : 1);
-      // 狸与狛犬落地重击，仙蛙弹跳，狐火向上扬，镰鼬紧贴桥面穿过敌阵。
+      // 跃起高度来自骨架。此处只负责追踪敌人。太鼓固定在召唤点，狸单独起跳。
       y =
         floor -
-        unit * ([39, 12, 21, 28, 4][id - 7] * Math.sin(Math.PI * advance) + (id === 8 ? 28 * advance : 0));
+        unit * ([0, 6, 8, 10, 4][id - 7] * Math.sin(Math.PI * advance) + (id === 8 ? 28 * advance : 0));
       if (id === 11) x += exit * 180;
     }
     c.save();
@@ -161,8 +161,9 @@ function spiritPainter(c, fx, reduced) {
     c.translate(x, y);
     c.scale(unit, unit);
 
-    const sample = reduced ? (v < 1 ? hit * 0.58 : hit) : t;
-    beasts.get(id)(c, big ? 'awaken' : 'skill', sample);
+    // 减少动态时，关节沿原轨道围绕命中姿势小幅运动，时钟不跳帧。
+    const clip = big ? 'awaken' : 'skill';
+    beasts.get(id)(c, clip, t, reduced ? { clip, t: hit, weight: 0.76 } : undefined);
     c.restore();
     if (!big || id === 10) trails(id, big, v, x, y, unit, foes, allies);
     c.restore();

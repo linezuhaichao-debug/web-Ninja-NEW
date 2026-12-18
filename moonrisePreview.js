@@ -10,9 +10,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
     4: '举刃落雷，觉醒时空中蓄电，俯身突刺。',
     5: '扇面照镜，觉醒时三镜合一，推掌出招。',
-    7: '双槌轻点太鼓，觉醒时跃起合击，火浪绕身。',
-    8: '摇铃引狐火，觉醒时从三尾展开九尾。',
-    9: '狛犬前爪按住冰珠，觉醒时踏碎冰珠，冰棱破土。',
+    7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
+    8: '摇铃引狐火，觉醒形态以九尾蓄力，分束展开。',
+    9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
     10: '蛤蟆仙人合掌结印，觉醒时跃起倾倒药葫芦，水浪伤敌并治疗全队。',
     11: '屈身亮出双镰，觉醒时贴地穿行，枫叶卷成风刃。',
     12: '反握突刺，腾跃时甩出飞刀。',
@@ -122,7 +122,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
         c.translate(390 - (clip === 'awaken' ? center[id] * 2.67 : beast ? 18 : 38), 535);
         c.scale(2.67, 2.67);
         const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
-        if (clip === 'awaken' && !beast && t < 1) signatureArt(c, id, v, reduced);
+        if (clip === 'awaken' && !beast) signatureArt(c, id, v, reduced);
         const world = player(c, clip, t);
         if (trails && (clip === 'skill' || id === 10))
           trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
@@ -178,6 +178,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
             : frame.hit + ((frame.duration - frame.hit) * (t - ref.hit)) / (ref.duration - ref.hit);
       frame.draw(local);
     }
+    get('#time').textContent = t.toFixed(3) + ' 秒';
     get('input').value = progress * 1000;
     get('#toggle').textContent = playing ? '暂停' : '播放';
   }
@@ -185,6 +186,17 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     playing = !playing;
     paint();
   };
+  // 暂停并沿时间轴前后移动 1/60 秒。对照模式以觉醒的命中点对齐普通技能。
+  for (const [selector, delta] of [
+    ['#back', -1],
+    ['#forward', 1],
+  ]) {
+    get(selector).onclick = () => {
+      playing = false;
+      progress = clamp01(progress + delta / (60 * frames.at(-1).duration));
+      paint();
+    };
+  }
   get('#hit').onclick = () => {
     playing = false;
     const f = frames.at(-1);
@@ -192,7 +204,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     paint();
   };
   get('#speed').onclick = () => {
-    rate = rate === 1 ? 0.5 : 1;
+    rate = rate === 1 ? 0.5 : rate === 0.5 ? 0.25 : 1;
     get('#speed').textContent = rate + '×';
   };
   get('input').oninput = (e) => {

@@ -155,7 +155,7 @@ function battlePainter(canvas, f) {
         x += travel * dx;
         if (close) y += travel * (dest.y - p.y);
         const jump = clamp01((progress - 0.22) / 0.78);
-        const heightLimit = Math.min(height * 0.16, (awake ? [42, 34, 74, 4, 60, 12] : [5, 3, 6, 13, 7, 0])[u.id]);
+        const heightLimit = Math.min(height * 0.16, (awake ? [26, 14, 43, 2, 35, 4] : [5, 3, 6, 13, 7, 0])[u.id]);
         air = 4 * jump * (1 - jump) * heightLimit;
         if (close) air += Math.min(21, Math.abs(dx) * 0.22 + 7) * 4 * retreat * (1 - retreat);
         y -= air;
@@ -243,8 +243,8 @@ function battlePainter(canvas, f) {
     const big = f.wave === FINAL_WAVE && stages[f.index].boss === 6;
     if (clip === 'awaken') {
       const v = t < AWAKEN_HIT ? t / AWAKEN_HIT : 1 + (t - AWAKEN_HIT) / (AWAKEN_DURATION - AWAKEN_HIT);
-      // 觉醒的透视附件自带命中弧光，后景只在蓄力阶段显示。
-      if (t < 1) signatureArt(ctx, id, v, reduced);
+      // 后景随蓄力淡出，与骨架上的命中弧光交叠，避免在固定时刻整层消失。
+      signatureArt(ctx, id, v, reduced);
     }
     if (clip === 'skill' && id === 12) signatureArt(ctx, id, t / 0.93, reduced);
     const live = !battleAtlas.naturalWidth && actors03.draw(ctx, id, clip, t, blend, big ? id === 1 ? 0.688 : 0.641 : 0.492);

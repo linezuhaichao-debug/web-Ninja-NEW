@@ -104,6 +104,15 @@ function separate(image, pose) {
     const largest = {};
     for (const { label, list } of regions) largest[label] = Math.max(largest[label] || 0, list.length);
     for (const { label, list, border } of regions) {
+      if (pose.padding) {
+        // 火焰、飞沫等允许多个孤立笔触。肢体以主轮廓为准，防止带出邻格色片。
+        const key = keys[label - 1] || 'body';
+        const effect = ['arc', 'spray', 'flare', 'sprig', 'spark'].includes(key);
+        if (!effect && list.length < largest[label] && (key === 'body' || list.length < 2600)) {
+          for (const k of list) pixels[k] = 0;
+        }
+        continue;
+      }
       if (list.length >= largest[label] || list.length >= (pose.cuts ? 1300 : 640)) continue;
       const winner = [...border].sort((a, b) => b[1] - a[1])[0];
       if (winner) for (const k of list) labels[k] = winner[0];
@@ -125,6 +134,44 @@ function separate(image, pose) {
     let n = 0;
     for (let i = 0; i < count; i++)
       if (labels[i] === label && src[i * 4 + 3] > 18) {
+        const px = (i % w) + x,
+          py = Math.floor(i / w) + y;
+        // 裁掉武器、鞋尖与技能笔触接壤处的残片。鼓皮解除遮挡后的缺口由背衬补齐。
+        if (pose.padding) {
+          if (
+            pose.id === '7' &&
+            name === 'body' &&
+            (py > 456 || (py > 438 && px < 617) || (py > 423 && px > 670))
+          )
+            continue;
+          if (
+            pose.id === '7' &&
+            name === 'drum' &&
+            py < 411 &&
+            ((px - 776) ** 2 / 97 ** 2 + (py - 401) ** 2 / 39 ** 2 < 1 || py < 376)
+          )
+            continue;
+          if (pose.id === '8' && name === 'body' && px > 897 && py > 831) continue;
+          if (pose.id === '8' && name === 'bell' && py > 845 && src[4 * i] > 220 && src[4 * i + 1] < 90)
+            continue;
+          if (pose.id === '8' && name === 'head' && px < 727 && py < 672) continue;
+          if (pose.id === '8' && name === 'leg' && px < 722) continue;
+          if (pose.id === '8' && name === 'tail2' && px < 494 && py > 880) continue;
+          if (pose.id === '8' && name === 'tail1' && px < 440) continue;
+          // 甩尾时围巾与尾巴方向相反，清掉围巾尖夹住的白毛和袖口边的残线。
+          if (pose.id === '11' && name === 'scarf' && px < 645 && (src[4 * i] > 160 || py < 836)) continue;
+          if (pose.id === '11' && name === 'body' && (py < 870 || py > 1050 || px > 927)) continue;
+        }
+        if (pose.paper && !pose.cuts && (name === 'arc' || name === 'wing')) {
+          const [red, green, blue] = [src[4 * i], src[4 * i + 1], src[4 * i + 2]];
+          if (pose.id === '0' && (red < 155 || (px < 1320 && py < 233))) continue;
+          if (pose.id === '1' && (py > 624 || (px > 919 && px < 1280 && py < 585))) continue;
+          if (pose.id === '2' && (px < 1059 || (px < 1305 && py < 943))) continue;
+          if (pose.id === '3' && name === 'wing' && (px > 1102 || blue < red - 12)) continue;
+          if (pose.id === '4' && (green < 138 || blue < 204 || (py > 514 && px < 1056))) continue;
+          if (pose.id === '6' && ((px < 1310 && py < 269) || (px < 1280 && py > 275))) continue;
+          if (pose.id === '23' && ((py < 410 && px < 1366) || (py > 526 && px < 1286 && py < 608))) continue;
+        }
         layer[i] = pixels[i];
         q[n++] = i;
       }
@@ -180,8 +227,10 @@ function separate(image, pose) {
         }
       }
     }
+    const patches = pose.padding?.[name] || [];
     let cursor = 0;
-    for (let step = 0; step < (pose.cuts ? 14 : 16); step++) {
+    const edgeSize = pose.padding || (pose.paper && !pose.cuts) ? 0 : pose.cuts ? 14 : 16;
+    for (let step = 0; step < edgeSize; step++) {
       const end = n;
       while (cursor < end) {
         const p = q[cursor++];
@@ -208,11 +257,20 @@ function separate(image, pose) {
       t = Math.min(z, t);
       bottom = Math.max(z, bottom);
     }
-    if (bridges.length) {
+    if (bridges.length || patches.length) {
       ctx.clearRect(0, 0, w, h);
       ctx.save();
       ctx.translate(-x, -y);
       ctx.lineCap = 'round';
+      for (const [color, d, edge = '#101328', width = 5] of patches) {
+        const path = new Path2D(d);
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = width;
+        ctx.strokeStyle = edge;
+        ctx.stroke(path);
+        ctx.fillStyle = color;
+        ctx.fill(path);
+      }
       for (const [dest, width, color, start = [px, py]] of bridges) {
         ctx.beginPath();
         ctx.moveTo(start[0], start[1]);

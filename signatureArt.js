@@ -10,12 +10,14 @@ if (signatureSheet) signatureSheet.src = 'assets/signs.png';
  * @returns {void} 绘制在角色身后，不修改战场时钟和预警
  */
 function signatureArt(c, id, v, reduced) {
-  if (!signatureSheet.naturalWidth || v < 0.25 || v >= 1.56) return;
+  if (!signatureSheet.naturalWidth || v < 0.25 || v >= 0.92) return;
+  // 与出手轨道交叠退场，避免蓄力后景在同一帧整体消失。
+  const release = 1 - easePhase(v, 0.65, 0.92);
   signaturePose(id, v, reduced, stamp);
   function stamp(index, x, y, w, h, r = 0, opacity) {
     if (Math.abs(w * h) < 1 || opacity <= 0) return;
     c.save();
-    c.globalAlpha *= opacity;
+    c.globalAlpha *= opacity * release;
     c.translate(x, y);
     c.rotate(r);
     c.scale(w / 362, h / 362);

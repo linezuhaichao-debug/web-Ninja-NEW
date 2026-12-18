@@ -97,7 +97,8 @@ async function check(browser, width, height, reduced) {
       const rig = spiritRig(id);
       for (const slot of rig.slots) {
         const part = rig.skins[0].attachments[slot.name][slot.name].path;
-        if (keys.has(part) !== (big || !!slot.attachment)) throw Error('Wrong visible attachment ' + part);
+        if (keys.has(part) !== (big ? !slot.attachment : !!slot.attachment))
+          throw Error('Wrong visible attachment ' + part);
       }
       return poses.size;
     };
@@ -105,8 +106,7 @@ async function check(browser, width, height, reduced) {
   for (const id of [7, 8, 9, 10, 11]) {
     for (const big of [false, true]) {
       const frames = await page.evaluate(([id, big]) => testCast(id, big), [id, big]);
-      if (reduced) assert.ok(frames <= 2 && frames > 0, 'reduced head poses ' + frames);
-      else assert.ok(frames > 6, 'Missing animated head poses on ' + id + ' ' + frames);
+      assert.ok(frames > (big ? 28 : 10), 'Missing animated head poses on ' + id + ' ' + frames);
     }
   }
   assert.deepEqual(errors, []);

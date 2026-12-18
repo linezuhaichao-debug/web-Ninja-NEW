@@ -82,11 +82,10 @@ function spiritMoves(id, rig) {
       move = run || name === 'walk',
       dead = name === 'down';
     if (hit) clip.events = [{ time: hit, name: 'hit' }];
-    const times = big
-      ? [0, 0.22, 0.42, 0.65, 0.87, 1.09, 1.31, 1.59, 1.71, 1.84, 2]
-      : hit
-        ? [0, hit * 0.33, hit * 0.71, hit * 0.88, hit, hit + 0.06, hit + 0.16, length - 0.09, length]
-        : Array.from({ length: 13 }, (_, i) => (length * i) / 12);
+    if (big) continue;
+    const times = hit
+      ? [0, hit * 0.33, hit * 0.71, hit * 0.88, hit, hit + 0.06, hit + 0.16, length - 0.09, length]
+      : Array.from({ length: 13 }, (_, i) => (length * i) / 12);
     for (const b of rig.bones.slice(1)) {
       const k = b.name;
       const foot = ['leg', 'legFar', 'back', 'rear'].includes(k);
@@ -98,16 +97,8 @@ function spiritMoves(id, rig) {
           phase = u * 2 * Math.PI,
           wave = Math.sin(phase),
           beat = Math.sin(phase * 2);
-        const prep = big
-          ? [0, 0.4, 1, 0.91, 0.64, 0.1, 0, 0, 0, 0, 0][i]
-          : hit
-            ? [0, 0.52, 1, 0.38, 0, 0, 0, 0, 0][i]
-            : 0;
-        const snap = big
-          ? [0, 0, 0, 0, 0, 0.32, 1, 0.84, 0.58, 0.12, 0][i]
-          : hit
-            ? [0, 0, 0, 0.42, 1, 0.87, 0.4, -0.08, 0][i]
-            : 0;
+        const prep = hit ? [0, 0.52, 1, 0.38, 0, 0, 0, 0, 0][i] : 0;
+        const snap = hit ? [0, 0, 0, 0.42, 1, 0.87, 0.4, -0.08, 0][i] : 0;
         const push = name === 'attack' ? 0.62 : 1;
         const recoil = name === 'hurt' ? Math.sin(Math.PI * u) : 0;
         const fall = dead ? Math.min(1, Math.max(0, (u - 0.12) * 1.7)) : 0;
@@ -115,11 +106,11 @@ function spiritMoves(id, rig) {
           x = 0,
           y = 0;
         if (k === 'body') {
-          const lunge = [6, 5, 10, 2, 18][id - 7],
-            lift = [5, 11, 4, 10, 3][id - 7];
-          x = push * (lunge * snap - 5 * prep) - 7 * recoil - 10 * fall;
-          y = (big ? 19 : lift) * snap - 5 * prep + 6 * fall + 4 * recoil;
-          angle = 5 * prep - (id === 10 ? 1 : 6) * snap + recoil * 9 + fall * (id === 10 ? 31 : 43);
+          const lunge = [6, 10, 12, 3, 22][id - 7],
+            lift = [5, 14, 4, 13, 3][id - 7];
+          x = push * (lunge * snap - 8 * prep) - 7 * recoil - 10 * fall;
+          y = lift * snap - 7 * prep + 6 * fall + 4 * recoil;
+          angle = 8 * prep - (id === 10 ? 1 : 6) * snap + recoil * 9 + fall * (id === 10 ? 31 : 43);
           if (move) {
             y = (id === 10 ? 18 : run ? 8 : 4) * Math.abs(wave);
             angle = (run ? -9 : -3) + beat * 2;

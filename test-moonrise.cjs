@@ -12,18 +12,30 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   const beast = id >= 7 && id <= 11;
   const rig = data('combat-' + id);
   assert.deepEqual(rig, JSON.parse(JSON.stringify(beast ? spiritRig(id) : combatRig(id))));
-  assert.ok(rig.bones.length >= 19);
-  assert.ok(rig.slots.length >= 17);
-  const swaps = rig.animations.awaken.slots;
-  assert.equal(Object.keys(swaps).length, rig.slots.length);
-  const onScreen = rig.slots.filter((s) => swaps[s.name].attachment.findLast((k) => k.time <= 1.31).name);
-  assert.ok(onScreen.length >= 6);
-  assert.ok(onScreen.every((s) => s.name.startsWith('pose_')));
+  // 只允许零秒时设置形态。后续帧必须沿用相同部位并真正驱动关节。
+  const awake = rig.animations.awaken;
+  const live = [];
   for (const slot of rig.slots) {
-    const keys = swaps[slot.name].attachment;
-    assert.equal(keys[0].name, slot.attachment ?? null);
-    assert.equal(keys.at(-1).name, keys[0].name);
+    const keys = awake.slots[slot.name]?.attachment;
+    if (keys) {
+      assert.equal(keys.length, 1, 'mid-clip switch ' + id + ' ' + slot.name);
+      assert.equal(keys[0].time, 0);
+    }
+    if (keys ? keys[0].name : slot.attachment) live.push(slot.bone);
   }
+  const torso = beast ? 'pose_body' : 'body';
+  assert.ok(live.includes(torso));
+  assert.ok(live.includes(beast ? 'pose_head' : 'head'));
+  const moving = live.filter((key) => {
+    if (awake.slots[key]?.color) return false;
+    const angles = awake.bones[key]?.rotate?.map((k) => k.angle) || [];
+    return Math.max(...angles) - Math.min(...angles) > 6;
+  });
+  assert.ok(moving.length >= 5, 'independent joints ' + id + ' ' + moving);
+  const keys = awake.bones[beast ? 'pose_body' : 'hip'].translate;
+  assert.ok(keys.some((k) => k.time === 1.31));
+  assert.ok(keys.some((k) => k.time > 1.31 && k.time < 2));
+  assert.deepEqual([keys[0].x, keys[0].y], [keys.at(-1).x, keys.at(-1).y]);
   const atlas = read('spine/' + (beast ? 'beasts' : 'combat') + '.atlas');
   const seen = new Set();
   for (const b of rig.bones) {

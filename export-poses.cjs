@@ -7,6 +7,8 @@ const { chromium } = require(
 const guards = require('./artwork/guards.cjs'),
   contracts = require('./artwork/contracts.cjs'),
   strikes = require('./artwork/strikes.cjs');
+const overlap = require('./artwork/overlap.cjs');
+for (const [id, padding] of Object.entries(overlap)) strikes[id].padding = padding;
 const base = { ...guards, ...contracts };
 const limbKeys = [
   'body',
@@ -80,6 +82,7 @@ async function build() {
             const { flat, pieces } = separate(images[g.name], pose);
             const partData = {};
             for (const p of pieces.reverse()) {
+              if (g.paper && variant === 'strike' && !['arc', 'wing'].includes(p.name)) continue;
               const key = (variant === 'strike' ? 'strike' : g.paper ? 'c' : 'beast') + id + '_' + p.name;
               layers[group].push({ ...p, key });
               partData[p.name] = [key, ...p.pos];

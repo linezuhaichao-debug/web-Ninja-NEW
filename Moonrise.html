@@ -25,13 +25,15 @@
         <div id="plates"></div>
         <div class="transport">
           <button id="toggle">暂停</button>
+          <button id="back" aria-label="上一帧">‹</button>
           <input aria-label="动作进度" type="range" min="0" max="1000" value="0" />
+          <button id="forward" aria-label="下一帧">›</button>
           <button id="hit">命中帧</button>
           <button id="speed">1×</button>
         </div>
         <div id="clips" aria-label="选择动作"></div>
       </section>
-      <footer><span id="info"></span><a id="json">Spine JSON ↗</a></footer>
+      <footer><span id="info"></span><output id="time" aria-live="off"></output><a id="json">Spine JSON ↗</a></footer>
     </main>
     <script src="art.js"></script>
     <script src="game.js"></script>
@@ -39,6 +41,7 @@
     <script src="poseData.js"></script>
     <script src="boardRig.js"></script>
     <script src="combatMoves.js"></script>
+    <script src="summonMotion.js"></script>
     <script src="spiritMoves.js"></script>
     <script src="spiritRig.js"></script>
     <script src="combatRig.js"></script>

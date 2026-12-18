@@ -4,9 +4,9 @@
 
 ## 晴岚月轮 · 立绘与战斗动作
 
-[打开角色动作册](Moonrise.html)　·　[通灵兽实机对照](output/Moonrise-Contracts.png)　·　[五兽技能和觉醒实战录像](output/spirit-casts.mp4)　·　[设计图、拆件与导入说明](design/moonrise/README.md)
+[打开角色动作册](Moonrise.html)　·　[觉醒半速动图](output/Moonrise-Motion.gif)　·　[通灵兽实机对照](output/Moonrise-Contracts.png)　·　[五兽技能和觉醒实战录像](output/spirit-casts.mp4)　·　[设计图、拆件与导入说明](design/moonrise/README.md)
 
-录像使用测试存档和预设转盘结果，依次展示蛙仙、稻荷狐、太鼓狸、雪狛和镰鼬。动作册中选中角色后点「命中帧」，可并排查看技能和觉醒。拖动进度条检查蓄力、命中和收势。切到单招即可按实际时长播放。六名忍者和五只通灵兽另有动态收藏立绘。
+录像使用测试存档和预设转盘结果，依次展示蛙仙、稻荷狐、太鼓狸、雪狛和镰鼬。动作册中选中角色后点「命中帧」，可并排查看技能和觉醒。拖动进度条检查蓄力、命中和收势。切到单招即可按实际时长播放。点倍速键可降到 0.25×，进度条两旁的箭头每次步进 1/60 秒。六名忍者和五只通灵兽另有动态收藏立绘。
 
 首领战中，赤鬼举棒蓄力时削韧翻倍，配合「碎甲」可在落锤前打断。夜叉全体上挑后现身 1.2 秒，受到的伤害提高 35%，分身或接力追击可直接破防。选卷时标出能克制本关首领的秘卷，原有抽取规则保持不变。
 
@@ -107,7 +107,7 @@
 
 ## 开发
 
-通灵兽的父子骨与动作分别见 `spiritRig.js` 和 `spiritMoves.js`。战场与动作册共用 `spiritBattle.js` 绘制弹道。更换原稿后运行 `node export-moonrise.cjs`、`node export-rigs.cjs`、`node export-signs.cjs`、`node bundle.cjs`。用 `node test-moonrise.cjs` 检查导出数据及首领弱点，用 `node test-spirits.cjs index.html` 检查五兽出招、命中、暂停和减少动态效果。
+通灵兽的常态骨架和动作分别见 `spiritRig.js` 和 `spiritMoves.js`，觉醒关节与曲线见 `summonMotion.js`。战场与动作册共用 `spiritBattle.js` 绘制弹道。更换原稿后运行 `node export-moonrise.cjs`、`node export-rigs.cjs`、`node export-signs.cjs`、`node bundle.cjs`。用 `node test-motion.cjs` 检查连续帧和慢放控制，用 `node test-moonrise.cjs` 检查导出数据及首领弱点，用 `node test-spirits.cjs index.html` 检查五兽出招、命中、暂停和减少动态效果。
 
 rig.js 为 11 个角色生成 Spine 3.8 格式的加权网格、骨骼及 idle、focus 动作。motion.js 使用项目自带的 Canvas 播放器，只实现本游戏用到的轨道和网格。浏览器开启「减少动态效果」时立绘静止显示。
 
