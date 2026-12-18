@@ -107,6 +107,7 @@ body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag
   position: absolute; z-index: 2; top: var(--titleY); right: var(--exitX, 1.9rem);
   translate: 0 -50%; width: 5.34rem; height: 5.34rem;
 }
+#overlay .sheet .sealClose { border-radius: 50%; }
 .sealClose img:first-child { width: 79%; }
 .sealClose img + img { position: absolute; width: 42%; }
 .sheetInside {

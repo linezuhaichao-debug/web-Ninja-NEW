@@ -60,7 +60,10 @@ function growthView(id, star) {
   const obj = owned(id),
     next = { ...obj, [key]: obj[key] + Number(!u.full) };
   const preview = { ...s, [source]: { ...s[source], [id]: next } };
-  let changes = statChange(label, obj[key], next[key]);
+  let changes =
+    hero && star && !u.full
+      ? `<div class="starChange">${starBar(obj.star)}${piece('detail.step')}${starBar(next.star)}</div>`
+      : statChange(label, obj[key], next[key]);
   if (hero) {
     const a = stats(s, id),
       b = stats(preview, id);
@@ -69,6 +72,7 @@ function growthView(id, star) {
   const rows = `<div class="changeList ${u.full ? 'atLimit' : ''}">${changes}</div>`;
   if (u.full) return rows + `<strong class="growthCap">已达最高${label}</strong>`;
   return `${rows}
+    ${hero ? `<strong class="expenseName">${u.title}消耗</strong>` : ''}
     <div class="materialCosts">
       <div>${itemImage(star ? id : scrollId)}<span>${u.material}${quantity(u.material, u.have, u.cost)}</span></div>
       <div>${piece('money.coin')}<span>铜钱${quantity('铜钱', s.gold, u.gold)}</span></div>
@@ -87,7 +91,7 @@ function loadout(hero) {
       const tip = type + '，' + (item ? label + '，' + stat + ' +' + gearValue(s, key) : '点击装配');
       const image = item ? itemImage(item.kind) : piece('mount.plus');
       return `<button data-do="slot:${slot}" class="mountSlot ${item ? 'filled' : ''}" aria-label="${tip}" title="${tip}">
-      ${image}<strong>${label}</strong>
+      ${image}<strong>${item ? names[item.kind] + ' <b>+' + item.lv + '</b>' : label}</strong>
       ${item ? gearDot(key) : growthDot(hints.fillable[slot].has(hero), '可装配' + type)}</button>`;
     })
     .join('');
@@ -117,13 +121,15 @@ function profilePanel(id) {
   const controls = keys
     .map(
       (key) =>
-        `<button data-do="profile:${key}" aria-pressed="${key === profileTab}">${titles[key]}
+        `<button data-do="profile:${key}" aria-pressed="${key === profileTab}" ${!owned(id) && key ? 'disabled' : ''}>${titles[key]}
       ${growthDot(dot[key], key === 3 && !canEquip ? '忍具可强化' : '可' + titles[key])}</button>`,
     )
     .join('');
+  const locked = `<strong class="lockedSeal">${piece('trim.lock')}未获得</strong>`;
+  const tabs = `<div class="paperTabs">${controls}</div>`;
   return (
-    `<div class="infoPaper">${content}</div>` +
-    (owned(id) ? `<div class="paperTabs">${controls}</div>` : '<strong class="lockedSeal">未获得</strong>')
+    `<div class="infoPaper">${!hero && !owned(id) ? locked : ''}${content}</div>` +
+    (hero && !owned(id) ? locked : tabs)
   );
 }
 

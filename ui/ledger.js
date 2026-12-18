@@ -35,8 +35,8 @@ function linePrizes({ line, group, picks, id, tag }) {
     <div class="prizeGrid">${picks
       .map(
         ({ id, first }) =>
-          `<div class="prizePick q${quality[id]}"><span>${itemImage(id)}</span>
-       <b>${names[id]}</b><small>${group === 2 ? '入库 +1' : first ? '新获得' : '碎片 +1'}</small></div>`,
+          `<div class="prizePick q${quality[id]}"><span class="prizeArt">${itemImage(id)}</span>
+       <b>${names[id]}</b><small class="${first ? 'firstPick' : ''}">${group === 2 ? '入库 +1' : first ? '新获得' : '碎片 +1'}</small></div>`,
       )
       .join('')}</div></section>`;
 }
@@ -63,6 +63,7 @@ function showResult(record, review = false) {
     hit ? 'wonSpin' : 'missSpin',
     piece(hit ? 'art.winners' : 'art.pout', 'ledgerTop') + piece('art.moon', 'ledgerMoon'),
   );
+  if (hit) $('.sheetHeading').innerHTML = `命中 <b>${hit}</b> 条线`;
 }
 
 /** @param {object} record 存档记录。@param {number} i 记录下标。@returns {string} 可回看的摘要卡。 */
@@ -76,7 +77,7 @@ function historyCard(record, i) {
     .slice(0, short ? 3 : 4)
     .map(
       ({ id, label, count }) =>
-        `<span title="${label}" aria-label="${label} ×${count}">${itemImage(id)}×${count}</span>`,
+        `<span title="${label}" aria-label="${label} ×${count}"><i class="prizeArt">${itemImage(id)}</i>×${count}</span>`,
     )
     .join('');
   return btn(
@@ -95,7 +96,7 @@ function historyList(offset = 0) {
   openSheet(
     'history',
     '转盘记录',
-    `<div class="recent">累计 ${s.count} 次 · 最近 ${s.history.length} 次</div>
+    `<div class="recent" title="累计 ${fmt(s.count)} 次">累计 ${resourceAmount(s.count)} 次 · 最近 ${s.history.length} 次</div>
      <div class="entryList scrollPaper">${s.history.map(historyCard).join('') || '<p>暂无转盘记录</p>'}</div>`,
     'history',
     piece('art.pout', 'ledgerTop'),

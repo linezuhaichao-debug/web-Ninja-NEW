@@ -30,12 +30,13 @@ const groups = {
   mid: 'sky',
   art: 'card slot page stage cta moon label token rockbase sun sky profilebox walletbox ruby voucher ledger prizeframe chance pout winners welcome ledgerline stamp redpaint goldedge summoncta',
   mark: 'cross journal gift bar chevron',
-  v10: 'palm equipfloor geardialog trainframe petfloor bagrack bagtitle gearburst bloomcloak fanleaf shuriken ivorykey head0 head1 head2 head3',
-  trim: 'ticket ticketOn down tabGold tabSilver tag lock collection name levelUp heart fine alert laurel heal yellow paper gearName transfer wash rays inkName gain materialBar picked empty slate',
-  mount: 'back zoom arrow lens sun paper plus dot nameLong name',
+  v10: 'palm equipfloor geardialog trainframe petfloor bagrack bagtitle gearburst bloomcloak fanleaf shuriken ivorykey head0 head1 head2 head3 blot',
+  trim: 'ticket ticketOn down tabGold tabSilver tag lock collection name levelUp heart fine alert laurel heal yellow paper gearName transfer wash rays inkName gain materialBar picked empty slate strip inset statRow inkShort choice material',
+  mount: 'back zoom arrow lens sun paper plus dot nameLong name steel',
   detail: 'back step skillBrush skillFrame identity tag level petOn petOff maple flamecut spiritfire',
   item: '13 15 16 17 19 20 21 22',
-  fx: 'toast.ink',
+  fx: 'toast.ink cast.speed',
+  status: 'check',
 };
 
 /**

@@ -9,7 +9,7 @@ function moonHeader() {
     .map((value, i) => {
       const label = currencyNames[i] + ' ' + fmt(value);
       const amount = resourceAmount(value);
-      return `<button data-do="wallet:${i}" class="currency" aria-label="${label}" title="${label}">
+      return `<button data-do="wallet:${i}" class="currency${amount.length > (i ? 3 : 5) ? ' longBalance' : ''}" aria-label="${label}" title="${label}">
       <span class="walletPlate">${piece(currencyIcons[i], 'tender')}<strong class="balance">${amount}</strong>${piece('hud.plus', 'addCoin')}</span>
     </button>`;
     })

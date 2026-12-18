@@ -6,11 +6,16 @@
 }
 .slotSummary {
   display: flex; justify-content: center; gap: .68rem; align-items: center;
-  font: 700 2.2rem var(--writing); background: url(../assets/ui/trim.wash.webp) right center/79% 75% no-repeat;
+  font: 700 2.31rem var(--numbers); background: url(../assets/ui/trim.wash.webp) right center/79% 75% no-repeat;
 }
-.slotSummary b, .choiceTitle b { color: var(--wine); }
-.slotSummary b { font: 700 2.73rem var(--numbers); }
+.slotSummary b, .choiceTitle b { color: var(--lack); }
+.slotSummary b { font: 700 2.98rem var(--numbers); }
 .slotSummary .coinFace { width: 6.5rem; }
+.slotGroup h3::after {
+  content: ""; position: absolute; top: 50%; left: 98%; width: 17.4rem; border-top: .1rem solid #ab7c4e99;
+}
+.slotGroup h3 { margin: .25rem 0; }
+.slotGroup:last-child .slotChoice:last-child { margin-bottom: 0; }
 #overlay .sheet .candidates { padding: 0; margin: 0; flex: 1; max-height: none; }
 .slotChoice {
   display: grid; align-items: center; justify-items: center; gap: .25rem;
@@ -22,18 +27,18 @@
 .checkItem { grid-row: span 2; width: 100%; }
 .choiceTitle {
   grid-column: 2 / span 3; justify-self: stretch; text-align: left; white-space: nowrap;
-  font-size: max(14px,1.73rem); padding-left: .35rem;
+  font-size: max(14px,1.93rem); padding-left: .35rem;
 }
-.choiceTitle small { font-size: var(--caption); }
-.choiceValue { display: flex; align-items: center; font-size: var(--caption); }
+.choiceTitle b { font: 700 2.39rem/1 var(--numbers); margin-left: .35rem; }
+.choiceValue { display: flex; align-items: center; font-size: max(12px,1.45rem); gap: .26rem; }
 .choiceValue b { display: flex; flex-direction: column; }
-.choiceValue .coinFace, .choiceValue .statPic { width: 2.7rem; }
+.choiceValue .coinFace, .choiceValue .statPic { width: 3.2rem; }
 .better, .trainStat strong, .payment b { color: var(--enough); }
 .worse, .lossWarning { color: var(--lack); }
 #app .slotChoice .uiButton {
   background-size: contain; width: 100%; height: 100%; font-size: 2rem; padding: 0 0 .28rem;
 }
-#overlay [data-modal="transfer"] { height: 55rem; }
+#overlay [data-modal="transfer"] { height: 56.2rem; }
 .moveArt {
   flex: 1; min-height: 0; background: url(../assets/ui/trim.rays.webp) center/contain no-repeat;
 }
@@ -41,7 +46,10 @@
   color: var(--paper); background: url(../assets/ui/trim.gearName.webp) center/contain no-repeat;
   font: 700 2.56rem/4.07rem var(--writing);
 }
-.moveTitle b, .trainName b { color: var(--gold); }
+.moveTitle b, .trainName b { color: #ffe16a; font: 700 2.94rem/1 var(--numbers); vertical-align: -.08rem; }
+#overlay [data-modal="transfer"] p {
+  padding: .55rem .75rem; background: url(../assets/ui/trim.wash.webp) center/100% 100% no-repeat;
+}
 .ownerSwap, .trainStat, .payment {
   display: flex; align-items: center; justify-content: center; gap: 2rem;
 }
@@ -52,7 +60,7 @@
   --frame: url(../assets/ui/v10.trainframe.webp);
   --cutTop: 24.8%; --cutBottom: 12%; --rimTop: 14.8rem; --rimBottom: 7.2rem;
   --cap: 9.8rem; --foot: 3rem; --titleY: 4.4rem; --side: 3.6rem; --exitX: 1.8rem;
-  width: 37.6rem; height: 56.8rem;
+  width: 37.6rem; height: 56.15rem;
 }
 .trainArt {
   position: relative; min-height: 7rem; flex: 1;
@@ -65,18 +73,23 @@
 .trainArt .coinFace { width: 6.24rem; }
 .trainArt > span { position: absolute; top: .3rem; right: .6rem; font-size: var(--caption); }
 .trainName {
-  background-image: url(../assets/ui/trim.inkName.webp); font-size: 2.17rem; line-height: 4.7rem;
+  background-image: url(../assets/ui/trim.inkName.webp); font-size: 2.6rem; line-height: 3.85rem;
 }
 .trainStat {
-  font-size: 1.88rem; gap: 1.64rem; padding: .24rem;
-  background: #fffae666; border-radius: .75rem; border: 1px solid #ab7c4e88;
+  font-size: 1.88rem; gap: 1.5rem; min-height: 3.18rem; justify-content: start; padding: 0 2.87rem;
+  background: url(../assets/ui/trim.statRow.webp) center/100% 100% no-repeat;
 }
+.trainStat b { margin-left: auto; }
+.trainStat:has(b:last-child) { background: none; justify-content: center; font: 700 2.6rem var(--writing); }
+.trainStat:has(b:last-child) b { margin: 0; color: var(--enough); font-size: 2.97rem; }
 .trainStat b, .trainStat strong { font-size: 2.4rem; }
 .trainStat .uiPic { width: 2.5rem; height: 2.5rem; }
 .trainProgress, .forgeCosts {
-  padding: .65rem 1.1rem; border: 1px solid #ab7c4e88; border-radius: .75rem; background: #fff3d466;
+  padding: .34rem 1.1rem; border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
 }
-.trainProgress .starBar { height: 2.08rem; margin-top: .25rem; }
+.trainProgress { text-align: left; }
+.trainProgress .starBar { height: 2.08rem; margin-top: .25rem; gap: .15rem; }
+.trainProgress:has(.starBar + .starBar) { border: none; text-align: center; font-size: 1.96rem; }
 .trainProgress:has(.starBar + .starBar) .starBar { height: 3.9rem; }
 .trainSheet .primary img:last-child { transform: scaleX(-1); }
 .forgeCosts > div { display: flex; gap: 1rem; align-items: center; height: 3.55rem; }
@@ -85,23 +98,49 @@
 .forgeCosts .quantity { margin-left: auto; }
 .chooseOne {
   background: url(../assets/ui/trim.materialBar.webp) center/contain no-repeat;
-  font: 700 1.84rem/3.4rem var(--writing); color: white;
+  font: 700 2rem/2.9rem var(--writing); color: white;
 }
-#overlay [data-modal="consume"] { height: 61.3rem; }
-#overlay [data-modal="consume"] .trainArt { min-height: 4.4rem; }
-#overlay [data-modal="consume"] .coinFace { width: 4.72rem; }
-.materialList { flex: none; max-height: 12.75rem; }
+/* 06R 确认页把两级数值分开绘制，已强化的材料还需显示损失提示。 */
+.trainCompare { display: grid; grid-template-columns: 1fr 1fr; gap: .16rem; }
+.trainCompare > * {
+  display: flex; align-items: center; justify-content: center; gap: .76rem;
+  background: url(../assets/ui/trim.inkShort.webp) center/contain no-repeat;
+  font: 700 2.13rem/3.35rem var(--writing); color: var(--paper);
+}
+.trainCompare b { color: white; font-family: var(--numbers); }
+.trainCompare img { width: 2rem; height: auto; }
+.trainCompare em { font-style: normal; color: #aafa3c; }
+#overlay [data-modal="consume"] .trainArt { min-height: 5rem; }
+.materialList { flex: none; max-height: 12.15rem; }
 #app .sacrifice {
-  width: 100%; gap: .8rem; height: 6rem; border: 1px solid #ab7c4e;
-  border-radius: .84rem; background: #ffe5c57a; font-size: var(--caption);
+  display: grid; grid-template-columns: 5rem 1fr 5.2rem 3.55rem; align-items: center;
+  width: 100%; height: 5.86rem; gap: .6rem; font-size: 1.92rem; color: var(--textInk);
+  border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem; padding: .3rem 1.2rem;
 }
-#app .sacrifice[aria-pressed="true"] { box-shadow: inset 0 0 0 .26rem var(--gold); }
-.sacrifice + .sacrifice { margin-top: .48rem; }
-.sacrifice > b { font-size: var(--plain); }
-.sacrifice .uiGear { width: 4.42rem; height: 4.42rem; }
-.sacrifice span { width: 3.53rem; height: 3.53rem; background: url(../assets/ui/trim.empty.webp) center/contain no-repeat; }
-.sacrifice[aria-pressed="true"] span { background-image: url(../assets/ui/trim.picked.webp); }
+#app .sacrifice[aria-pressed="true"] { background: url(../assets/ui/trim.choice.webp) center/100% 100%; }
+.sacrifice + .sacrifice { margin-top: .39rem; }
+.sacrifice strong { font-size: var(--plain); white-space: nowrap; }
+.materialIcon {
+  position: relative; width: 4.67rem; height: 4.67rem; display: grid; place-items: center;
+  background: url(../assets/ui/trim.material.webp) center/contain no-repeat;
+}
+.materialIcon img { width: 82%; height: 82%; position: absolute; }
+.materialIcon b {
+  position: absolute; right: 0; bottom: .31rem; background: #251633e8; color: #ffeb8d;
+  font-size: var(--caption); padding: 0 .32rem; border-radius: .44rem;
+}
+.sacrifice .checkMark { height: 3.53rem; background: url(../assets/ui/trim.empty.webp) center/contain no-repeat; }
+.sacrifice[aria-pressed="true"] .checkMark { background-image: url(../assets/ui/trim.picked.webp); }
 .payment { gap: .6rem; font-size: 1.77rem; }
 .payment b { font-size: 2.22rem; }
 #app .ivoryKey { --skin: url(../assets/ui/v10.ivorykey.webp); }
 #app .pickerSheet .sunKey, #app .trainSheet .sunKey { flex: 1.32; }
+#overlay .trainSheet:has(.primary:disabled) { height: 53.33rem; top: 4.18rem; }
+#overlay .trainSheet:has(.primary:disabled) .trainArt { background: none; }
+#app.moon:has(.trainSheet .primary:disabled) #toast {
+  top: calc(50% - 28rem); font-size: 2.95rem; width: 31.33rem; padding-block: .85rem;
+}
+#app.moon:has(.trainSheet .primary:disabled) #toast::before {
+  content: ""; display: inline-block; width: 3.4rem; height: 3.4rem; vertical-align: middle;
+  margin-right: 1rem; background: url(../assets/ui/status.check.webp) center/contain no-repeat;
+}

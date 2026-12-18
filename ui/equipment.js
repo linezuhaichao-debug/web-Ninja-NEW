@@ -19,14 +19,14 @@ function candidateRow({ id, count }, current, bonus) {
   const action = worn ? '卸下' : transfer ? '转移' : current == null ? '装配' : '替换';
   const label = names[kind] + ' +' + lv;
   const ready = owner == null && hints.fillable[activeSlot].has(selected);
+  const wornBy = owner == null ? '' : names[owner] + '穿戴';
   return `<div class="slotChoice">
-    <button class="checkItem" data-do="copy:${id}" aria-label="查看${label}">
-      <span class="gearSquare q${quality[kind]}">${itemImage(kind)}
-        ${count > 1 ? `<span class="copies">×${count}</span>` : ''}</span>
+    <button class="checkItem" data-do="copy:${id}" aria-label="查看${label} ${wornBy}">
+      ${gearIcon(kind, count > 1 ? `<span class="copies">×${resourceAmount(count)}</span>` : '')}
     </button>
-    <div class="choiceTitle">${names[kind]} <b>+${lv}</b> ${grade(kind)}
-      ${owner == null ? '' : `<small>${worn ? '当前 · ' : ''}${names[owner]}</small>`}</div>
-    <span class="choiceValue">${owner == null ? statPic(gearSlots[activeSlot].stat) : roundFace(owner)}
+    <div class="choiceTitle" title="${wornBy}">${names[kind]}<b>+${lv}</b></div>
+    <span class="choiceValue" title="${wornBy} ${gearSlots[activeSlot].stat} +${value}">
+      ${owner == null ? statPic(gearSlots[activeSlot].stat) : roundFace(owner)}
       <b>+${value} ${change}</b></span>
     ${uiButton('copy:' + id, '养成' + gearDot(id), 'smallJade')}
     ${uiButton((transfer ? 'transfer:' : 'wear:') + id, action + growthDot(ready, '可装配'), worn ? 'smallRed' : 'smallGold')}
@@ -43,7 +43,7 @@ function openSlot(slot) {
     .map((keys, i) =>
       !keys.length
         ? ''
-        : `<section class="slotGroup"><h3>${i ? '闲置' : '装备中'} · ${keys.length}</h3>
+        : `<section class="slotGroup"><h3>${i ? '闲置' : '装备中'}</h3>
       ${gearStacks(keys)
         .map((stack) => candidateRow(stack, current, bonus))
         .join('')}</section>`,
@@ -52,7 +52,7 @@ function openSlot(slot) {
   openSheet(
     'candidates',
     '选择' + type,
-    `<div class="slotSummary">${roundFace(selected)}${statPic(stat)}当前${stat}加成 <b>+${bonus}</b></div>
+    `<div class="slotSummary">${roundFace(selected)}${statPic(stat)}当前${stat} <b>+${bonus}</b></div>
      <div class="candidates scrollPaper">${list || '<p>暂无' + type + '，可通过转盘获得</p>'}</div>`,
     'picker',
   );
@@ -77,16 +77,22 @@ function confirmTransfer(id) {
 }
 
 /** @param {number} id 忍具实例键。@param {boolean} full 是否已满级。
+ * @param {boolean} [confirm] 确认页并排列出当前和目标强化等级。
  * @returns {string} 概览和确认界面共用的属性对比。 */
-function gearPreview(id, full) {
+function gearPreview(id, full, confirm = false) {
   const { kind, lv, owner } = s.equips[id];
   const { stat, type } = gearSlots[slotOf(id)];
   const value = gearValue(s, id);
   const next = value + gear[kind - 12][2];
-  return `<div class="trainArt">${itemImage(kind)}
-    <div>${owner != null ? roundFace(owner) : ''}<span>${owner == null ? '闲置' : names[owner]}</span></div>
-    <span>${grade(kind)} ${type}</span></div>
-    <div class="trainName">${names[kind]} <b>+${lv}</b>${full ? '' : ' → +' + (lv + 1)}</div>
+  const name = confirm
+    ? `<div class="trainCompare"><strong>${names[kind]}</strong><b>+${lv}${piece('trim.gain')}<em>+${lv + 1}</em></b></div>`
+    : `<div class="trainName">${names[kind]} <b>+${lv}</b></div>`;
+  const meta = confirm
+    ? ''
+    : `<div>${owner != null ? roundFace(owner) : ''}<span>${owner == null ? '闲置' : names[owner]}</span></div>
+    <span>${grade(kind)} ${type}</span>`;
+  return `<div class="trainArt">${itemImage(kind)}${meta}</div>
+    ${name}
     <div class="trainStat">${statPic(stat)}${stat} <b>+${value}</b>
       ${full ? '' : piece('trim.gain') + '<strong>+' + next + '</strong>'}</div>`;
 }
@@ -96,17 +102,18 @@ function showGear(id) {
   inspectedGear = id;
   const u = gearUpgrade(s, id);
   const { kind, lv } = s.equips[id];
+  const material = kind === 12 ? piece('mount.steel') : itemImage(kind);
   const expenses = u.full
     ? ''
     : `<div class="forgeCosts">
-      <div>${itemImage(kind)}闲置同名忍具 ${quantity(u.material, u.have, u.cost)}</div>
+      <div>${material}闲置同名忍具 ${quantity(u.material, u.have, u.cost)}</div>
       <div>${piece('money.coin')}铜钱 ${quantity('铜钱', s.gold, u.gold)}</div>
     </div>`;
   const label = u.full ? piece('trim.laurel') + '已满级' + piece('trim.laurel') : '强化' + gearDot(id);
   openSheet(
     'gear',
     '忍具养成',
-    `${gearPreview(id, u.full)}<div class="trainProgress">强化进度　${lv}/12
+    `${gearPreview(id, u.full)}<div class="trainProgress">强化进度 <b>${lv}/12</b>
       ${u.full ? starBar(6) + starBar(6) : starBar(lv, 12)}</div>
       ${expenses}${uiButton('upgrade:0', label, 'primary', u.full)}`,
     'train',
@@ -123,15 +130,16 @@ function chooseMaterial() {
     .map(({ id, count }) => {
       const { kind, lv } = s.equips[id];
       return `<button class="sacrifice" data-do="material:${id}" aria-pressed="${id === first}">
-      ${itemImage(kind)}<b>${names[kind]} +${lv}</b>闲置 ×${count}<span></span>
+      <span class="materialIcon">${kind === 12 ? piece('mount.steel') : itemImage(kind)}<b>+${lv}</b></span>
+      <strong>${names[kind]} <b>+${lv}</b></strong><b>×${resourceAmount(count)}</b><span class="checkMark"></span>
     </button>`;
     })
     .join('');
   openSheet(
     'consume',
     '确认强化',
-    `${gearPreview(inspectedGear, false)}
-     <div class="chooseOne">消耗 1 件同名忍具</div>
+    `${gearPreview(inspectedGear, false, true)}
+     <div class="chooseOne">强化材料</div>
      <div class="materialList scrollPaper">${choices}</div>
      <div class="lossWarning" ${s.equips[first].lv === 1 ? 'hidden' : ''}>材料已强化，消耗后不返还投入</div>
      <div class="payment">${piece('money.coin')}消耗铜钱 <b>${fmt(u.gold)}</b></div>

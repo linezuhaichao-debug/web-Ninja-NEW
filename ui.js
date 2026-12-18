@@ -305,6 +305,7 @@ function refreshCollection() {
 }
 function refreshDetail() {
   refreshCollection();
+  if (page === 3 && inspectedGear != null) revealGear(inspectedGear);
   if ($('.profile')) changeProfileTab(profileTab);
 }
 const stageNumerals = ['一', '二', '三', '四', '五', '六'];
@@ -537,6 +538,9 @@ document.addEventListener('click', (ev) => {
       bag = i;
       render();
       break;
+    case 'shelf':
+      turnShelf(b, i);
+      break;
     case 'upgrade': {
       if (modal === 'gear') return chooseMaterial();
       const target = selected;
@@ -587,7 +591,7 @@ document.addEventListener('click', (ev) => {
       refreshDetail();
       showGear(inspectedGear);
       sound(1);
-      toast('强化成功　+' + s.equips[inspectedGear].lv);
+      toast('强化成功 +' + s.equips[inspectedGear].lv);
       break;
     }
     case 'wear': {

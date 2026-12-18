@@ -1,0 +1,163 @@
+/* 02R、06L 共用标题与页签，数值按每 27 个原稿单位对应 1rem 换算。 */
+.stockFilters {
+  position: absolute; top: 7.7rem; left: 0; right: 0; display: flex;
+  justify-content: center; gap: .3rem; z-index: 1;
+}
+.stockFilters button {
+  width: 15.26rem; height: 5.48rem; padding: 0 0 .32rem; gap: .74rem;
+  font: 700 2.18rem/1 var(--writing); color: var(--textInk);
+  background: url(../assets/ui/trim.tabSilver.webp) center/contain no-repeat;
+}
+.stockFilters button:first-child { gap: 1.65rem; padding-right: 1.45rem; }
+.stockFilters button[aria-pressed="true"] { background-image: url(../assets/ui/trim.tabGold.webp); }
+.stockFilters .uiPic { width: 2.81rem; height: 2.81rem; }
+#app .stockFilters .growthDot { top: .13rem; right: .4rem; }
+
+/* 宽屏窗口仍保持竖屏构图。向上收拢檐牌，并把省下的间距均分给两层货架。 */
+.stock { --lift: clamp(0rem,calc((71.11rem - 100cqh) * .2),1.42rem); }
+.stock:not(.materialPage) h1 { transform: translateY(calc(var(--lift) * -.68)); }
+.stock:not(.materialPage) .stockFilters { top: calc(7.7rem - var(--lift)); }
+
+/* 两层各占可用高度的一半。只拉伸木架中段，标题、角码、图标和名签保持原比例。 */
+.shelves {
+  --step: calc((100cqh - var(--dockHeight) - 21.59rem + var(--lift) * 1.85) / 2);
+  position: absolute; top: calc(13.445rem - var(--lift)); left: .37rem; right: .37rem;
+  display: grid; grid-auto-rows: var(--step); grid-template-columns: minmax(0, 1fr);
+}
+.rack {
+  --headroom: 3.62rem;
+  --size: min(11.296rem, calc((var(--step) - var(--headroom) - 2.4rem) / 1.285));
+  --center: max(calc(var(--step) / 2 - .02rem),calc(var(--headroom) + var(--size) * .629));
+  position: relative; margin-bottom: .333rem;
+  border-image: url(../assets/ui/v10.bagrack.webp) 26% 0 12% fill / 4.22rem 0 1.94rem;
+}
+.rack h3 {
+  position: absolute; top: 2.296rem; translate: 0 -50%; margin: 0; width: 100%; text-align: center;
+  font: 700 1.852rem/1 var(--writing); color: #fff9e9; text-shadow: var(--outline);
+}
+.rackTrack {
+  position: absolute; inset-inline: .8rem; height: calc(var(--size) * 1.35);
+  top: calc(var(--center) - var(--size) * .629);
+  display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; scroll-snap-type: x mandatory;
+}
+.rackTrack p { margin: auto; color: var(--textInk); }
+.stockGrid {
+  display: flex; align-items: start; justify-content: center; gap: calc(11.74rem - var(--size));
+  flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding-top: calc(var(--size) * .036);
+}
+#app .stockTile {
+  display: block; position: relative; flex: none; width: var(--size); height: calc(var(--size) * 1.27);
+  padding: 0; background: none; color: #fff9e9; border-radius: 1rem;
+}
+.stockTile::before {
+  content: ""; position: absolute; inset: 22% 2.6% 0; border-radius: 1rem;
+  background: #291b2c; border: .16rem solid var(--ink);
+}
+.stockTile strong {
+  position: absolute; inset: auto 0 0; line-height: 1; height: 28%; display: grid; place-items: center;
+  font: 700 max(14px,min(1.78rem,calc(var(--size) * .174)))/1 var(--writing); white-space: nowrap;
+}
+#app .stockTile .growthDot { right: -.04rem; top: 36%; }
+
+/* 多页时让出翻页热区。货架自身的高度与位置不随页数变化。 */
+.shelves:has(.paged) .rack { --headroom: max(40px,3.62rem); }
+#app .shelfArrow {
+  position: absolute; top: min(0px,calc(var(--headroom) - 44px)); width: 5.8rem; height: max(44px,3.62rem); padding-top: .56rem; z-index: 1;
+}
+.shelfArrow[data-do="shelf:-1"] { left: 1.39rem; }
+.shelfArrow[data-do="shelf:1"] { right: 1.39rem; }
+.shelfArrow img { width: 2rem; height: 2rem; }
+.shelfArrow:first-of-type img { transform: scaleX(-1); }
+
+/* 02R 六个示例忍具取试装稿的专属底色。其他四件沿用同一组深色底衬。 */
+.gearSquare {
+  --tile: #9362c1;
+  display: grid; place-items: center; width: 100%; aspect-ratio: 1; position: relative;
+}
+.gearSquare[data-kind="13"], .gearSquare[data-kind="17"] { --tile: #d85248; }
+.gearSquare[data-kind="14"], .gearSquare[data-kind="21"] { --tile: #f9bc46; }
+.gearSquare[data-kind="15"], .gearSquare[data-kind="20"] { --tile: #7355b5; }
+.gearSquare[data-kind="16"], .gearSquare[data-kind="19"] { --tile: #3281c1; }
+.gearSquare[data-kind="18"] { --tile: #8a59b6; }
+.gearSquare::before, .gearSquare::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+.gearSquare::before {
+  inset: 5% 4.3%; border-radius: 10%;
+  --wash: color-mix(in srgb,var(--tile) 68%,transparent);
+  background: linear-gradient(var(--wash),var(--wash)),url(../assets/ui/fx.cast.speed.webp) center/cover,var(--tile);
+}
+.gearSquare::after { background: url(../assets/ui/trim.fine.webp) center/contain no-repeat; }
+.gearSquare > .uiGear { position: absolute; width: 84%; height: 84%; filter: drop-shadow(0 .15rem .1rem #1c0b1894); }
+.stockTile .gearSquare { position: absolute; top: 0; }
+.gearSquare :is(.coinFace,.copies,.levelTag,.starBar) { position: absolute; z-index: 1; }
+.gearSquare .coinFace { width: 39%; top: -3.5%; left: -4.5%; }
+.gearSquare .levelTag, .gearSquare .copies {
+  color: var(--gold); font: 700 calc(var(--size,8rem) * .21)/1 var(--numbers);
+  -webkit-text-stroke: .17rem var(--ink); paint-order: stroke fill; text-shadow: 0 .06rem var(--ink);
+}
+.gearSquare .levelTag { top: 10.5%; right: 9%; }
+.gearSquare .starBar {
+  width: min(7.67rem,78%); height: calc(var(--size) * .146);
+  bottom: 13.6%; gap: 0; filter: drop-shadow(0 .06rem .04rem #1c0b18ad);
+}
+.gearSquare .starBar .unlit { opacity: 1; }
+.gearSquare .copies {
+  right: 6%; bottom: 8%; color: white; font-size: max(12px,calc(var(--size,8rem) * .15));
+  background: #101328d4; border-radius: .55rem; padding: .16rem .24rem;
+}
+.stockTile:has(.copies:not(.many)) .starBar { left: 8%; bottom: 9.3%; width: 51%; height: calc(var(--size) * .11); }
+
+.gearSquare .copies.many { top: 8%; bottom: auto; left: 5%; right: auto; font-size: var(--caption); }
+
+/* 06L 屋檐、立柱和底梁固定，长列表只在纸面内滚动。 */
+.materialPage::before {
+  content: ""; position: absolute; z-index: -1; inset: -1.52rem -.666rem .56rem;
+  border-image: url(../assets/ui/art.stage.webp) 19.4% 0 10% fill / 12.06rem 0 6.22rem;
+}
+.materialPage h1 { background: none; padding: 0 0 .82rem; font-size: 3.33rem; }
+.materialPage .collection { position: absolute; inset: 13.64rem 4.25rem 3.33rem; }
+.materialsBook {
+  display: flex; flex-direction: column; min-height: 100%;
+  color: var(--textInk); text-align: center; padding: 0 .16rem;
+}
+.materialsBook section { position: relative; display: flex; flex-direction: column; flex: 1 0 auto; }
+.materialsBook section:first-child { flex: 1.6 0 9.56rem; }
+.materialsBook h3, .slotGroup h3 {
+  position: relative; margin: 0; width: 13.11rem; color: #fff9e9; font: 700 1.74rem/3rem var(--writing);
+  text-shadow: var(--outline); text-align: center;
+  background: url(../assets/ui/trim.slate.webp) center/contain no-repeat;
+}
+.materialsBook h3::after {
+  content: ""; position: absolute; top: 50%; left: 98%; width: 17.4rem; border-top: .1rem solid #ab7c4e99;
+}
+#app .scrollStock {
+  display: grid; grid-template-columns: 38% 62%; flex: 1; width: 100%; color: var(--textInk);
+  font-size: var(--plain); text-align: center; line-height: 1.5;
+}
+.scrollStock > span:first-child { position: relative; height: 100%; }
+.scrollStock .uiGear { position: absolute; inset: 0; }
+.scrollStock strong { display: block; font: 700 2.22rem/1.5 var(--writing); }
+.scrollStock b {
+  position: absolute; bottom: 6%; right: -1.4rem; width: 8.15rem; color: white;
+  font: 700 1.78rem/2.62rem var(--numbers); background: url(../assets/ui/v10.blot.webp) center/contain no-repeat;
+}
+.shardList {
+  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: center; gap: .6rem .72rem;
+  flex: 1; padding: .15rem 0 .25rem;
+}
+.shardCell { display: grid; justify-items: center; font-size: var(--caption); line-height: 1.22; }
+.shardArt { position: relative; display: grid; place-items: center; width: min(100%,6.89rem); aspect-ratio: 1; }
+#app .shardArt > :first-child { position: absolute; width: 93%; height: 93%; object-fit: cover; border-radius: 12%; }
+.shardArt::before { content: ""; position: absolute; z-index: 1; inset: 0; background: url(../assets/ui/art.slot.webp) center/contain; }
+.shardSeal { position: absolute; z-index: 2; width: 34%; height: auto; left: 1%; bottom: 1%; }
+.shardCell strong { font: 700 1.55rem/1.2 var(--writing); white-space: nowrap; }
+.petShards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.petShards .shardCell { grid-template-columns: 6rem 1fr; font-size: var(--plain); }
+.petShards .shardArt { grid-row: span 2; }
+.petShards .shardCell strong { font-size: max(14px,1.59rem); }
+@container (aspect-ratio > 18/35) {
+  .shardArt { width: min(5.75rem,8.1cqh); }
+  .materialsBook h3 { line-height: 2.8rem; }
+  .scrollStock strong { line-height: 1.12; }
+  .scrollStock > span:last-child { line-height: 1.32; }
+}

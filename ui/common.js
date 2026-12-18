@@ -65,6 +65,7 @@ function quantity(label, have, need) {
  */
 function openSheet(id, title, body, skin = id, crown = '') {
   modal = id;
+  $('#toast').classList.remove('show');
   const detail = $('#overlay .profile');
   if (detail) detail.inert = true;
   $('#overlay .backdrop')?.remove();
