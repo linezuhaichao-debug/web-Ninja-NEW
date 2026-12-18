@@ -65,6 +65,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   for (const key of roster)
     buttons('nav', { [key]: key === 12 ? '面具兵' : names[key] }, (value) => (id = Number(value)));
   buttons('#clips', clips, (value) => (mode = value));
+  // 赤影沿用人形的 walk / run 轨道，其他角色保留原有的行走和跑步名称。
+  const gaitNames = { walk: '慢跑', run: '疾跑' };
+  const clipName = (key) => (id === 0 && gaitNames[key]) || clips[key];
   /** @param {string} clip 动作名 @returns {object} 时长、命中点与指定秒数的绘制函数 */
   function plate(clip) {
     const monster = id === 12 || !!bossTraits[id],
@@ -76,7 +79,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const cast = clip === 'awaken' || clip === 'skill';
     const move = monster ? bossTraits[id]?.move || '飞袭' : finisher(id);
     label.textContent =
-      clips[clip] + (cast ? ' · ' + (clip === 'awaken' ? move : monster ? '突击' : slotSkill(id)) : '');
+      clipName(clip) + (cast ? ' · ' + (clip === 'awaken' ? move : monster ? '突击' : slotSkill(id)) : '');
     fig.append(canvas, label);
     get('#plates').append(fig);
     if (clip === 'reel') {
@@ -171,6 +174,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     frames = (mode === 'compare' ? ['skill', 'awaken'] : [mode]).map(plate);
     inspector.select(id, mode);
     for (const btn of document.querySelectorAll('[data-key]')) {
+      if (gaitNames[btn.dataset.key]) btn.textContent = clipName(btn.dataset.key);
       const unavailable = btn.parentNode.id === 'clips' && !available(btn.dataset.key);
       btn.disabled = btn.hidden = unavailable;
       btn.setAttribute('aria-pressed', String([String(id), mode].includes(btn.dataset.key)));

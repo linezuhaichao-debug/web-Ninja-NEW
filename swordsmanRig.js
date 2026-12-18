@@ -242,7 +242,7 @@ function bakeStance(name, rows, parts) {
       unfurl('sash', 1.36 - 0.006 * (lag[10] - 34));
       unfurl('streamer', 1.24 - 0.01 * (tail[10] - 34));
     }
-    // 行走时远肩随胸廓侧转，向身体中线内收。
+    // 持刀慢跑时远肩随胸廓侧转，向身体中线内收。
     const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
     const inset = name === 'walk' ? 2.3 : 0;
     tilt('arm', arm - lean, running ? -16 : 1.6 * twist - inset, running ? -8 : -0.65 * twist);

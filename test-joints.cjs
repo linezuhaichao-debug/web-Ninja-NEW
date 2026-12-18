@@ -165,14 +165,15 @@ async function sampleJoints(data) {
           }
         }
         for (let i = 0; i <= Math.ceil(duration * 60); i++) check(Math.min(i / 60, duration));
-        // 复查实战打断及动作册的待机转行走、行走转疾跑。每段取 16 个起点及 12 个过渡帧。
+        // 复查实战打断、持刀慢跑起停、加速和出刀。每段取 16 个起点及 12 个过渡帧。
         if (id === 0 && action === 'skill') {
           const sources = [clip === 'run' ? 'idle' : 'run'];
-          if (clip === 'run') sources.push('walk');
+          if (['run', 'idle', 'attack'].includes(clip)) sources.push('walk');
           if (clip === 'walk') sources.push('idle');
           for (const from of sources) {
             const period = rig.animations[from].bones.hip.rotate.at(-1).time;
-            const span = from === 'walk' || (from === 'idle' && clip === 'walk') ? 0.12 : 0.095;
+            const reel = (from === 'walk' && clip === 'run') || (from === 'idle' && clip === 'walk');
+            const span = reel ? 0.12 : 0.095;
             for (let start = 0; start < 16; start++)
               for (let f = 0; f < 12; f++) {
                 const t = (f / 12) * span;
@@ -200,7 +201,7 @@ async function main() {
     if (Object.keys(issues).length) console.table(issues);
     // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
     assert.equal(frames, 6359);
-    assert.equal(transitions, 11 * 16 * 12);
+    assert.equal(transitions, 13 * 16 * 12);
     // 跑步 33 帧，另有 10 组涉及进出疾跑的过渡，各一半采样是空手，少一处刀柄接触。
     assert.equal(unarmed, 33 + 10 * 16 * 6);
     assert.equal(count, 77260 + 18 * transitions - unarmed);

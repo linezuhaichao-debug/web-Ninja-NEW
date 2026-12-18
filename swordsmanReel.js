@@ -10,7 +10,7 @@
 function swordsmanReel(canvas, atlas, reduced) {
   const actions = [
     ['idle', '待机', 2.08],
-    ['walk', '行走', 2 * swordsmanGait.walk.period],
+    ['walk', '慢跑', 2 * swordsmanGait.walk.period],
     ['run', '疾跑', 3 * swordsmanGait.run.period],
     ['attack', '普攻', 0.66],
     ['skill', '烈火斩', 0.82],

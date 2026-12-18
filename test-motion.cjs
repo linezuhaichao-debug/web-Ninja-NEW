@@ -112,19 +112,21 @@ async function checkSwitch(src) {
   }
 }
 /**
- * 在实际播放器里连续取样。只检查腿部，不依赖左右手是否持刀。
+ * 在实际播放器里连续取样，检查持刀慢跑和空手疾跑的支撑期、腾空期与手脚姿势。
  * @returns {object[]} 按动作列出两腿错开半周期后的最大偏差和支撑脚滑移，单位同战场坐标
  */
 function inspectStride() {
   const draw = createPuppet(0, null, true);
   const ctx = document.createElement('canvas').getContext('2d');
-  const { c0_foot: side, c0_edge: blade, c0_trail: open } = boardFrames;
+  const { c0_foot: side, c0_edge: blade, c0_wrap: wrap, c0_trail: open } = boardFrames;
   let boots = 0,
     swords = 0,
+    grips = 0,
     palms = 0;
   ctx.drawImage = (_, x, y) => {
     if (x === side.x && y === side.y) boots++;
     if (x === blade.x && y === blade.y) swords++;
+    if (x === wrap.x && y === wrap.y) grips++;
     if (x === open.x && y === open.y) palms++;
   };
   const idle = draw(null, 'idle', 0);
@@ -139,7 +141,7 @@ function inspectStride() {
     let drift = 0,
       mismatch = 0,
       start,
-      airborne = false,
+      airborne = 0,
       double = false;
     // 把侧靴底部的脚跟或前掌换算到地面坐标，转脚时允许踝关节绕支撑点移动。
     const contact = (foot) => {
@@ -148,23 +150,26 @@ function inspectStride() {
     };
     for (let i = 0; i < frames; i++) {
       const t = (period * i) / frames;
-      boots = swords = palms = 0;
+      boots = swords = grips = palms = 0;
       const { leg, shin, foot, backFoot, hip, body, arm, grip, edge, offArm, offGrip } = draw(ctx, clip, t);
       if (clip === 'run') {
-        // 肩到腕的水平投影应始终朝后，腾空最高点仍低于走姿。
+        // 肩到腕的水平投影应始终朝后，腾空最高点仍保持低姿。
         if (body.r < Math.PI / 3 || hip.y < -46) throw Error('赤影疾跑时起身过高 ' + i);
         if (arm.x - grip.x < 20 || offArm.x - offGrip.x < 20) throw Error('疾跑时手臂前摆 ' + i);
         if (swords || palms !== 2 || grip.y - offGrip.y < 10) throw Error('疾跑应空手且双掌错开 ' + i);
       } else {
-        if (swords !== 1 || palms) throw Error('行走未恢复佩刀 ' + i);
-        if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('行走时副手遮住刀柄 ' + i);
+        if (swords !== 1 || grips !== 1 || palms || edge.c < 0.9 || grip.x <= arm.x)
+          throw Error('慢跑时应正握刀向前 ' + i);
+        if (body.r < Math.PI / 6 || body.r > Math.PI / 4) throw Error('慢跑前倾角异常 ' + i);
+        if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('慢跑时副手遮住刀柄 ' + i);
       }
       if (boots !== 2 || foot.c <= 0 || backFoot.c <= 0) throw Error(clip + ' 脚尖朝向异常 ' + i);
       const [x, y] = contact(foot);
       const rear = contact(backFoot)[1];
       double ||= y > -0.4 && rear > -0.4;
-      airborne ||= y < -1 && rear < -1;
-      if (i <= (frames * (clip === 'walk' ? 9 : 5)) / 16) {
+      if (y < -1 && rear < -1) airborne++;
+      // 每半圈八拍，慢跑支撑六拍后离地，疾跑提前一拍蹬出。
+      if (i <= (frames * (clip === 'walk' ? 6 : 5)) / 16) {
         start ??= x;
         drift = Math.max(drift, Math.abs(x + speed * t - start), Math.abs(y));
       }
@@ -177,10 +182,11 @@ function inspectStride() {
       const mirrored = [other.backShin.x, other.backShin.y, other.backFoot.x, other.backFoot.y];
       positions.forEach((v, j) => (mismatch = Math.max(mismatch, Math.abs(v - mirrored[j]))));
     }
-    if (double !== (clip === 'walk') || airborne !== (clip === 'run')) throw Error(clip + ' 支撑节奏异常');
+    if (double || airborne === 0 || (clip === 'walk' && airborne > frames / 4))
+      throw Error(clip + ' 支撑节奏异常');
     if (mismatch > 0.01 || drift > 0.3)
       throw Error([clip, '左右偏差', mismatch, '支撑滑移', drift].join(' '));
-    return { clip, frames, mismatch, drift };
+    return { clip, frames, airborne, mismatch, drift };
   });
 }
 
@@ -230,7 +236,9 @@ async function main() {
     assert.ok(full.equals(await shot()), '恢复后没有回到同一画面');
     assert.equal(await page.textContent('#time'), '1.327 秒');
     await page.click('nav [data-key="0"]');
+    assert.equal(await page.textContent('#clips [data-key="walk"]'), '慢跑');
     for (const [clip, hand] of [
+      ['walk', 'wrap'],
       ['run', 'trail'],
       ['idle', 'wrap'],
       ['attack', 'thrust'],

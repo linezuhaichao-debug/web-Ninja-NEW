@@ -112,7 +112,7 @@ function swordsmanMoves(awake) {
 }
 // 速度表示根骨每秒经过的战场单位。战场按位移取样，连播的地面按同一速度后移。
 const swordsmanGait = {
-  walk: { period: 0.88, speed: 88 },
+  walk: { period: 0.88, speed: 120 },
   run: { period: 0.52, speed: 256 },
 };
 
@@ -135,15 +135,15 @@ function plantedBoot(x, angle) {
 
 /**
  * 两步一周期。以远脚落地为起点，近脚和同侧腿根严格错开半圈。
- * @param {boolean} run 走路保留双脚着地期，疾跑压身蹬地后有腾空期
+ * @param {boolean} run true 为空手疾跑，false 为占用 walk 轨道的持刀慢跑
  * @returns {number[][]} 每行是全身姿势、两踝目标和侧视下远侧腿根的水平偏移
  */
 function stride(run) {
   const { period, speed } = run ? swordsmanGait.run : swordsmanGait.walk;
   const dt = period / 16;
   // 落脚到离地由接触点反推踝位。其余时刻依次是离地、回收、过支撑脚、膝盖领摆和落脚前伸。
-  const support = run ? [4, 16, 30, 39, 44, 47] : [-13, 0, 0, 0, 0, 0, 0, 0, 6, 23];
-  const path = support.map((angle, i) => plantedBoot((run ? 7.2 : 19.4) - speed * i * dt, angle));
+  const support = run ? [4, 16, 30, 39, 44, 47] : [4, 6, 12, 22, 31, 38, 44];
+  const path = support.map((angle, i) => plantedBoot((run ? 7.2 : 9.2) - speed * i * dt, angle));
   if (run) {
     path.push(
       [-32.1, 14.7, 55],
@@ -159,22 +159,25 @@ function stride(run) {
     );
   } else {
     path.push(
-      [-19.5, 14.9, 35],
-      [-12.2, 16.3, 29],
-      [-1.2, 15.6, 17],
-      [10.5, 13.6, 4],
-      [18.55, 11.9, -8],
-      [20.45, 10.2, -15],
+      [-29.4, 16.45, 54],
+      [-33.5, 22.2, 65],
+      [-31.6, 27.5, 73],
+      [-25.2, 29.3, 77],
+      [-16.5, 27, 73],
+      [-6.5, 24, 55],
+      [4.6, 22.3, 39],
+      [13.9, 17.6, 15],
+      [15, 11, 2],
     );
   }
-  // 一次承重只起伏一次。走路时重心在越过支撑脚时最高，跑步时最高点出现在腾空中段。
+  // 前掌承重时屈膝压低髋部，蹬地后才升到最高点。慢跑比疾跑多支撑一拍。
   const heights = run
     ? [42.8, 40.6, 39.6, 40, 41.3, 43.4, 45.3, 45.1]
-    : [53, 52.1, 52.3, 53.4, 54.45, 54.95, 54.72, 53.84];
+    : [48.5, 46.2, 44.6, 44.1, 45.9, 48.3, 49.9, 50.45];
   return Array.from({ length: 17 }, (_, i) => {
     const j = i % 16,
       cycle = (j * Math.PI) / 8,
-      swing = Math.cos(cycle + (run ? 0.8 : 0.06)),
+      swing = Math.cos(cycle + (run ? 0.8 : 0.74)),
       rise = Math.sin(cycle * 2 - 0.17);
     // 疾跑压低胸口、视线朝前。双掌在背后错开高度，远臂沿腰线后掠，手腕略晚于肘部摆动。
     const step = run
@@ -189,16 +192,18 @@ function stride(run) {
           34 + 5 * rise,
         ]
       : [
-          10 + 1.5 * rise,
-          -3 + rise,
-          -19 + 8 * swing,
-          -38 + 3 * swing,
-          8 + 6 * swing,
-          4 - 20 * swing,
-          -16 - 17 * swing,
-          4 + 4 * rise,
+          // 慢跑沿用原来约四十度的前倾，正握刀向前戒备。副手随对侧膝盖摆动，肘先于拳。
+          40 + 2.65 * rise,
+          -1 + 1.4 * rise,
+          -39 + 4.6 * swing,
+          -60 + 3.3 * Math.cos(cycle + 0.45),
+          // 落地时略抬刀，蹬起时压腕，抵消髋部起伏，给前膝留出空间。
+          13 - 2 * Math.cos(cycle + 0.1) - 2.6 * rise,
+          29 - 53 * swing,
+          -42 - 47 * Math.cos(cycle + 0.45),
+          22 + 6 * rise,
         ];
-    const spread = (run ? 3 : 2.3) * Math.cos(cycle + (run ? 0.75 : 0));
+    const spread = (run ? 3 : 2.9) * Math.cos(cycle + (run ? 0.75 : 0.74));
     return [i * dt, 0, heights[j % 8], ...step, ...path[j], ...path[(j + 8) % 16], spread];
   });
 }

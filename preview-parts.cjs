@@ -160,7 +160,7 @@ async function renderProof({ table, urls }) {
   }
   const grip = canvas.toDataURL().split(',')[1];
   /**
-   * @param {'walk'|'run'} clip 行走或疾跑
+   * @param {'walk'|'run'} clip 持刀慢跑或空手疾跑
    * @param {number} frame 从零开始的帧号，每秒 50 帧
    * @returns {string} 一整步态周期内的原速画面。地面刻线按支撑脚的实际速度后移。
    */
@@ -174,7 +174,7 @@ async function renderProof({ table, urls }) {
     box(0, 0, 520, 396, mist);
     box(0, 369, 520, 2, slate);
     for (let dx = pitch - ((t * speed * z) % pitch); dx < 520; dx += pitch) box(dx, 371, 3, 8, slate);
-    draw(0, 0, 0, 520, 396, clip, t, z, clip === 'walk' ? 238 : 280, 369);
+    draw(0, 0, 0, 520, 396, clip, t, z, clip === 'walk' ? 202 : 280, 369);
     return canvas.toDataURL().split(',')[1];
   }
   /**
@@ -192,7 +192,7 @@ async function renderProof({ table, urls }) {
       const gait = swordsmanGait[clip];
       const period = gait?.period ?? 2.08;
       const t = (slow ? (period * frame) / 52 : frame / 60) + (gait ? period * 0.90625 : 0);
-      const cx = [155, 153, 188][i];
+      const cx = [155, 131, 188][i];
       box(x + 2, 2, 340, 264, mist);
       box(x + 2, 249, 340, 2, slate);
       if (gait) {
@@ -202,7 +202,7 @@ async function renderProof({ table, urls }) {
         for (let dx = pitch - offset; dx < 338; dx += pitch) box(x + 3 + dx, 251, 2, 7, slate);
       }
       draw(0, x + 2, 2, 340, 264, clip, t, z, cx, 247);
-      const label = ['待机', '行走', '疾跑'][i] + (slow && gait ? '  ·  慢放' : '');
+      const label = ['待机', '持刀慢跑', '空手疾跑'][i] + (slow && gait ? '  ·  慢放' : '');
       write(label, x + 172, 297, paper, 22);
     }
     return canvas.toDataURL().split(',')[1];
@@ -246,7 +246,7 @@ async function renderProof({ table, urls }) {
 
 /**
  * @param {object} page 离线动作册
- * @param {string} kind 样片名。走跑原速录像取 13 个行走周期和 22 个跑步周期
+ * @param {string} kind 样片名。原速录像取 13 个慢跑周期和 22 个疾跑周期
  * @returns {Promise<void>} 写入循环 GIF 或每秒 60 帧的步态录像
  */
 async function film(page, kind) {
