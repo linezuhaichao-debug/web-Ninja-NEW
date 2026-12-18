@@ -4,6 +4,10 @@
 
 ## 晴岚月轮 · 立绘与战斗动作
 
+[赤影动作连播](Moonrise.html#akakage)　·　[样板拆件和关键姿势](output/Moonrise-Akakage.png)　·　[动图](output/Moonrise-Akakage.gif)　·　[技能与觉醒实战](output/Moonrise-Akakage.mp4)
+
+本轮只给赤影制作新人形样板。连播展示待机、走跑、普攻、烈火斩、红莲一闪、受击和倒地。实战录像使用测试存档和预设转盘结果。所有角色都已分开导出常态与觉醒。每只通灵兽只保留技能、觉醒两段战斗动作，收藏立绘单独保留。
+
 [打开角色动作册](Moonrise.html)　·　[觉醒半速动图](output/Moonrise-Motion.gif)　·　[通灵兽实机对照](output/Moonrise-Contracts.png)　·　[五兽技能和觉醒实战录像](output/spirit-casts.mp4)　·　[设计图、拆件与导入说明](design/moonrise/README.md)
 
 [全员透明部件和装配对照](output/Moonrise-Parts.png)　·　[赤影和蛙仙半速组装预览](output/Moonrise-Assembly.gif)。打开动作册下方的「检查透明部件」，点选刀、头发、衣袖或尾巴可以单独隐藏和恢复，深浅底色可切换。运行 `node export-combat.cjs` 后，独立原件位于 `output/Moonrise-Parts/`。运行 `node test-joints.cjs` 检查关节覆盖和长兵器高度。
@@ -30,7 +34,7 @@
 
 用浏览器打开完整解压后的 index.html，或单独打开已内嵌资源的 NinjaWars.html。手机文件预览器可能禁止网页脚本，遇到这种情况请通过浏览器打开网页。进度保存在当前浏览器的本地存储中。继续旧存档时请使用相同的浏览器和原来的 index.html 路径。移动路径、切换单文件版或清理浏览器数据可能导致原进度不可见。
 
-九名人形战斗角色的手脚按动作原画分件，待机时双脚固定，呼吸由胸肩带动。修改 `combatRig.js` 中的 `guardPoses` 后需重新导出战斗图集和骨骼，并用 `node test-art.cjs` 检查脚底落点。
+赤影的分件与关节在 `artwork/swordsman.cjs`，关键姿势和膝部解算在 `swordsmanMoves.js` 和 `swordsmanRig.js`。其他八名人形沿用原有装配与动作。修改后运行 `node export-combat.cjs`、`node bundle.cjs`，用 `node test-art.cjs` 检查脚底落点。
 
 ## 全局美术规范
 

@@ -21,6 +21,13 @@ function inspectParts(images, paint) {
     foot: '小腿',
     backLeg: '后腿',
     backFoot: '后小腿',
+    shin: '小腿',
+    backShin: '后小腿',
+    belt: '腰带与下摆',
+    offGrip: '副手拳',
+    streamer: '后飘带',
+    sparkLow: '下方火星',
+    cloud: '换装火云',
     lock: '后发',
     sash: '飘带',
     legFar: '远侧后腿',
@@ -55,15 +62,23 @@ function inspectParts(images, paint) {
     list.replaceChildren();
     if (!details.open || details.hidden) return;
     const beast = id >= 7 && id <= 11;
+    const separate = beast || id === 0;
     const slots = new Map();
     const variants =
       mode === 'compare' || mode === 'awaken'
-        ? beast && mode === 'awaken'
+        ? separate && mode === 'awaken'
           ? ['strike']
           : ['base', 'strike']
         : ['base'];
     for (const variant of variants) {
-      for (const [key, [path]] of Object.entries(boards[id][variant])) {
+      for (const [key, itemData] of Object.entries(boards[id][variant])) {
+        let [path] = itemData;
+        if (id === 0 && variant === 'base' && key === 'head') {
+          const clip = mode === 'compare' ? 'skill' : mode;
+          const normal = combatRig(id);
+          const face = normal.animations[clip].slots?.head.attachment[0].name || 'head';
+          path = normal.skins[0].attachments.head[face].path;
+        }
         const index = key + '-' + path;
         const item = slots.get(index) || { key, path, names: [] };
         item.names.push((variant === 'strike' ? 'pose_' : '') + key);
@@ -91,21 +106,24 @@ function inspectParts(images, paint) {
         w * s,
         h * s,
       );
-      const label = key.startsWith('tail')
-        ? '尾巴 ' + (Number(key.slice(4)) + 1)
-        : id === 2 && key === 'lock'
-          ? '腰穗'
-          : id === 2 && key === 'sash'
-            ? '肩甲'
-            : id === 5 && key === 'lock'
-              ? '斗笠'
-              : id === 5 && key === 'sash'
-                ? '后发'
-                : beast && key === 'leg'
-                  ? '后腿'
-                  : beast && key === 'hand'
-                    ? '前肢'
-                    : labels[key];
+      const specific = id === 0 && { foot: '前靴', backFoot: '后靴', grip: '持刀拳', palm: '前伸手掌' }[key];
+      const label =
+        specific ||
+        (key.startsWith('tail')
+          ? '尾巴 ' + (Number(key.slice(4)) + 1)
+          : id === 2 && key === 'lock'
+            ? '腰穗'
+            : id === 2 && key === 'sash'
+              ? '肩甲'
+              : id === 5 && key === 'lock'
+                ? '斗笠'
+                : id === 5 && key === 'sash'
+                  ? '后发'
+                  : beast && key === 'leg'
+                    ? '后腿'
+                    : beast && key === 'hand'
+                      ? '前肢'
+                      : labels[key]);
       const text =
         mode === 'compare' && names.length === 1 && names[0].startsWith('pose_') ? '觉醒' + label : label;
       button.dataset.slot = names[0];
@@ -138,8 +156,17 @@ function inspectParts(images, paint) {
     select(role, clip) {
       id = role;
       mode = clip;
-      details.hidden = mode === 'portrait';
+      details.hidden = mode === 'portrait' || mode === 'reel';
       document.querySelector('#source').href = 'design/moonrise/parts/' + role + '.png';
+      for (const [link, part] of [
+        ['#steps', 'step'],
+        ['#fire', 'fire'],
+        ['#faces', 'face'],
+      ]) {
+        const a = document.querySelector(link);
+        a.hidden = role !== 0;
+        a.href = 'design/moonrise/parts/0-' + part + '.png';
+      }
       fill();
     },
   };

@@ -88,8 +88,9 @@ async function checkStances(page) {
       const guard = structuredClone(draw(ctx, 'idle', 0));
       if (id !== 1 && id !== 5) {
         // Screen Y increases downwards. Check the painted tip, not just the wrist.
-        const [dx, dy] = bladeOffsets[id] ?? [id === 12 ? 34 : 60, 0];
         const tip = (clip, time) => {
+          const [dx, dy] = id === 0 && clip === 'awaken' ? [61, -11] :
+            bladeOffsets[id] ?? [id === 12 ? 34 : 60, 0];
           const edge = draw(null, clip, time).edge;
           return edge.y + edge.s * dx + edge.c * dy;
         };

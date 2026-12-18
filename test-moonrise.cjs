@@ -10,8 +10,26 @@ const data = (file) => JSON.parse(read('spine/' + file + '.json'));
 const signs = data('signs');
 for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   const beast = id >= 7 && id <= 11;
-  const rig = data('combat-' + id);
-  assert.deepEqual(rig, JSON.parse(JSON.stringify(beast ? spiritRig(id) : combatRig(id))));
+  const normal = data('combat-' + id),
+    rig = data('awaken-' + id);
+  const make = beast ? spiritRig : combatRig;
+  assert.deepEqual(normal, JSON.parse(JSON.stringify(make(id, 'skill'))));
+  assert.deepEqual(rig, JSON.parse(JSON.stringify(make(id, 'awaken'))));
+  assert.deepEqual(Object.keys(rig.animations), ['awaken']);
+  assert.ok(!normal.animations.awaken);
+  if (beast) {
+    assert.deepEqual(Object.keys(normal.animations), ['skill']);
+    assert.ok(normal.slots.every((s) => !s.name.startsWith('pose_')));
+    assert.ok(rig.slots.every((s) => s.name.startsWith('pose_')));
+    assert.throws(() => make(id, 'run'));
+  }
+  if (id === 0) {
+    assert.ok(normal.skins[0].attachments.offGrip && !normal.skins[0].attachments.palm);
+    assert.ok(rig.skins[0].attachments.palm && !rig.skins[0].attachments.offGrip);
+    for (const key of ['head', 'sash', 'lock', 'edge']) {
+      assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
+    }
+  }
   // 只允许零秒时设置形态。后续帧必须沿用相同部位并真正驱动关节。
   const awake = rig.animations.awaken;
   const live = [];
@@ -37,36 +55,46 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   assert.ok(keys.some((k) => k.time > 1.31 && k.time < 2));
   assert.deepEqual([keys[0].x, keys[0].y], [keys.at(-1).x, keys.at(-1).y]);
   const atlas = read('spine/' + (beast ? 'beasts' : 'combat') + '.atlas');
-  const seen = new Set();
-  for (const b of rig.bones) {
-    if (b.parent) assert.ok(seen.has(b.parent));
-    seen.add(b.name);
-  }
-  for (const s of rig.slots) {
-    const { path } = rig.skins[0].attachments[s.name][s.name];
-    assert.ok(atlas.includes('\n' + path + '\n'));
-    assert.ok(seen.has(s.bone));
-  }
-  const clips = rig.animations;
-  for (const key of ['idle', 'walk', 'run', 'down', 'attack', 'skill', 'awaken', 'hurt']) {
-    const clip = clips[key];
-    const end = { attack: 0.66, skill: 0.82, awaken: 2, down: 0.75 }[key];
-    for (const [name, tracks] of Object.entries(clip.bones)) {
-      assert.ok(seen.has(name));
-      for (const keys of Object.values(tracks)) {
-        assert.equal(keys[0].time, 0);
-        keys.forEach((frame, i) => {
-          assert.ok(Object.values(frame).every(Number.isFinite));
-          if (i) assert.ok(frame.time > keys[i - 1].time);
-        });
-        if (end) assert.ok(Math.abs(keys.at(-1).time - end) < 1e-6);
-        if (['idle', 'walk', 'run'].includes(key))
-          for (const prop of Object.keys(keys[0]).filter((p) => p !== 'time'))
-            assert.ok(Math.abs(keys[0][prop] - keys.at(-1)[prop]) < 1e-5, [id, key, name, prop].join(' '));
-      }
+  for (const setup of [normal, rig]) {
+    const seen = new Set();
+    for (const b of setup.bones) {
+      if (b.parent) assert.ok(seen.has(b.parent));
+      seen.add(b.name);
     }
-    const hit = { attack: 0.29, skill: 0.38, awaken: 1.31 }[key];
-    if (hit) assert.deepEqual(clip.events, [{ time: hit, name: 'hit' }]);
+    for (const s of setup.slots) {
+      const options = setup.skins[0].attachments[s.name];
+      for (const { path } of Object.values(options)) assert.ok(atlas.includes('\n' + path + '\n'));
+      if (s.attachment) assert.ok(options[s.attachment]);
+      assert.ok(seen.has(s.bone));
+    }
+    const clips = setup.animations;
+    const expected =
+      setup === rig
+        ? ['awaken']
+        : beast
+          ? ['skill']
+          : ['idle', 'walk', 'run', 'down', 'attack', 'skill', 'hurt', 'win', 'break'];
+    assert.deepEqual(Object.keys(clips).sort(), expected.sort());
+    for (const key of expected) {
+      const clip = clips[key];
+      const end = { attack: 0.66, skill: 0.82, awaken: 2, down: 0.75 }[key];
+      for (const [name, tracks] of Object.entries(clip.bones)) {
+        assert.ok(seen.has(name));
+        for (const keys of Object.values(tracks)) {
+          assert.equal(keys[0].time, 0);
+          keys.forEach((frame, i) => {
+            assert.ok(Object.values(frame).every(Number.isFinite));
+            if (i) assert.ok(frame.time > keys[i - 1].time);
+          });
+          if (end) assert.ok(Math.abs(keys.at(-1).time - end) < 1e-6);
+          if (['idle', 'walk', 'run'].includes(key))
+            for (const prop of Object.keys(keys[0]).filter((p) => p !== 'time'))
+              assert.ok(Math.abs(keys[0][prop] - keys.at(-1)[prop]) < 1e-5, [id, key, name, prop].join(' '));
+        }
+      }
+      const hit = { attack: 0.29, skill: 0.38, awaken: 1.31 }[key];
+      if (hit) assert.deepEqual(clip.events, [{ time: hit, name: 'hit' }]);
+    }
   }
   const fx = signs.animations['awaken-' + id];
   assert.ok(fx && !fx.events);
@@ -78,7 +106,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
 for (const { x, y, w, h } of Object.values(spiritRegions)) {
   assert.ok(x >= 6 && x + w <= 1821 && y >= 6 && y + h <= 1884);
 }
-console.log('14 combat rigs, loop seams, attack events and independent FX passed');
+console.log('28 independent combat rigs, loop seams, attack events and independent FX passed');
 const {
   initial,
   startFight,

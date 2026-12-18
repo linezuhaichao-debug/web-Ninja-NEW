@@ -33,6 +33,11 @@ ${sheet}
 const { combatIds, combatRig } = require('./combatRig');
 const { spiritRig } = require('./spiritRig');
 for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
-  const rig = id >= 7 && id <= 11 ? spiritRig(id) : combatRig(id);
-  fs.writeFileSync(path.join(folder, 'combat-' + id + '.json'), JSON.stringify(rig));
+  const make = id >= 7 && id <= 11 ? spiritRig : combatRig;
+  for (const [prefix, clip] of [
+    ['combat-', 'skill'],
+    ['awaken-', 'awaken'],
+  ]) {
+    fs.writeFileSync(path.join(folder, prefix + id + '.json'), JSON.stringify(make(id, clip)));
+  }
 }

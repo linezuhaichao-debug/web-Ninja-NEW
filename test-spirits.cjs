@@ -26,7 +26,9 @@ async function check(browser, width, height, reduced) {
     const keys = new Set(),
       poses = new Set();
     let current;
-    const pieces = new Map(Object.entries(spiritRegions).map(([key, p]) => [[p.x, p.y, p.w, p.h].join(','), key]));
+    const pieces = new Map(
+      Object.entries(spiritRegions).map(([key, p]) => [[p.x, p.y, p.w, p.h].join(','), key]),
+    );
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
       if (img === spiritAtlas) {
         const [sx, sy, w, h] = args;
@@ -92,11 +94,11 @@ async function check(browser, width, height, reduced) {
       if (f.casts !== 1) throw Error('Duplicate impact');
       raidAction('pause');
       raidAction('retreat');
-      const rig = spiritRig(id);
+      const rig = spiritRig(id, big ? 'awaken' : 'skill');
       // 两种姿势可共用同一张身体原件。按本招的可见插槽比对纹理集合。
       const expected = new Set(
         rig.slots
-          .filter((slot) => (big ? !slot.attachment : !!slot.attachment))
+          .filter((slot) => !!slot.attachment)
           .map((slot) => rig.skins[0].attachments[slot.name][slot.name].path),
       );
       for (const key of expected) if (!keys.has(key)) throw Error('Missing visible attachment ' + key);

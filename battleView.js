@@ -252,7 +252,7 @@ function battlePainter(canvas, f) {
       ctx.restore();
       return;
     }
-    const edge = live || puppets.get(id)(ctx, clip, t, blend).edge;
+    const edge = live || puppets.get(id)(ctx, clip, t, blend, undefined, reduced).edge;
     ctx.restore();
     if (live) return { x:x+edge.x*sz, y:y+edge.y*sy, tx:x+edge.tx*sz, ty:y+edge.ty*sy, c:edge.c,s:edge.s };
     return { x: x + edge.x * sz, y: y + edge.y * sy, c: edge.c, s: edge.s };

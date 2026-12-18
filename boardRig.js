@@ -68,11 +68,7 @@ function addStrike(id, rig) {
     ? (typeof module === 'undefined' ? summonMotion : require('./summonMotion'))(id)
     : guardEffects(id);
   const layers = (anim.slots = {});
-  if (beast) {
-    // 召唤从场外开始，选定部件之后，整段不再增删任何肢体。
-    for (const slot of rig.slots) layers[slot.name] = { attachment: [{ time: 0, name: null }] };
-    anim.bones = {};
-  }
+  if (beast) anim.bones = {};
   const mounted = new Set();
   /** @param {string} key 附件名 @returns {void} 确保 Spine 父骨排在子骨前面 */
   function mount(key) {
@@ -104,7 +100,7 @@ function addStrike(id, rig) {
     if (!moves[key]) throw Error('缺少觉醒轨道 ' + id + ' ' + key);
     mount(key);
     const name = 'pose_' + key;
-    slots.push({ name, bone: name });
+    slots.push({ name, bone: name, ...(beast ? { attachment: name } : {}) });
     rig.skins[0].attachments[name] = { [name]: boardPiece(part) };
   }
   // 插槽顺序来自装配表，独立于父子顺序。例如鼓槌跟随手腕，但槌柄必须绘制在掌心后面。
@@ -115,7 +111,7 @@ function addStrike(id, rig) {
 /** @param {number} id 人形编号 @returns {object} 只给武器挥击添加的弧光、投射物、碎岩或蝶翼 */
 function guardEffects(id) {
   const grounded = id === 2 || id === 6;
-  const swing = { 0: -63, 1: -34, 2: -2, 3: -44, 4: 17, 5: -36, 6: -3, 12: 8, 23: 59 }[id];
+  const swing = { 1: -34, 2: -2, 3: -44, 4: 17, 5: -36, 6: -3, 12: 8, 23: 59 }[id];
   return {
     arc: [
       [0, swing, 0, 0, 0.1, 0],
@@ -140,9 +136,11 @@ function guardEffects(id) {
 
 /**
  * 将设计稿的肩肘腕和髋膝放到战斗骨上，保留原有的动作时钟。
- * @param {number} id 人形编号 @param {object} rig 人形数据 @returns {object} 手脚与衣摆独立运动的骨架
+ * @param {number} id 人形编号 @param {object} rig 人形数据
+ * @param {boolean} awake 是否只导出觉醒
+ * @returns {object} 手脚与衣摆独立运动的骨架
  */
-function dressGuard(id, rig) {
+function dressGuard(id, rig, awake) {
   const parts = boards[id].base,
     rest = rig.animations.idle.bones,
     world = {};
@@ -203,7 +201,8 @@ function dressGuard(id, rig) {
     if (planted) {
       for (const key of ['leg', 'backLeg', 'foot', 'backFoot']) limit(key, name === 'skill' ? 0.14 : 0.39);
       for (const frame of tracks.hip.translate) {
-        frame.y = rest.hip.translate[0].y + (frame.y - rest.hip.translate[0].y) * (name === 'skill' ? 0.17 : 0.54);
+        frame.y =
+          rest.hip.translate[0].y + (frame.y - rest.hip.translate[0].y) * (name === 'skill' ? 0.17 : 0.54);
         if (name === 'skill') frame.x *= 0.54;
         // 岩藏长柄锤贴地时抬髋，保证命中时锤头在地表。
         if (id === 2 && name === 'awaken' && frame.time >= 1.31 && frame.time <= 1.52) frame.y += 9;
@@ -242,7 +241,12 @@ function dressGuard(id, rig) {
   // 整个刀柄在握拳后方，挥击时始终以掌心为轴心。
   const order = Object.keys(parts);
   rig.slots.sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
-  return addStrike(id, rig);
+  if (awake) {
+    rig.animations = { awaken: rig.animations.awaken };
+    return addStrike(id, rig);
+  }
+  delete rig.animations.awaken;
+  return rig;
 }
 /**
  * 新刀柄和握点改变了刃尖半径。压身和落地时由腕部把刃口提到地面以上，
@@ -253,7 +257,6 @@ function dressGuard(id, rig) {
  */
 function checkWeaponHeight(id, animations) {
   const lift = {
-    0: { awaken: [0, 14, 58, 58, 8, 0, 0, 0, 0, 0, 0] },
     2: { attack: [0, 0, 0, 0, 0, 0, 0, 6, 10, 7, 2, 0] },
     3: { awaken: [0, 10, 0, 0, 63, 6, 0, 0, 0, 0, 0] },
     4: {
@@ -280,7 +283,7 @@ function checkWeaponHeight(id, animations) {
     animations[clip].bones.edge.rotate.forEach((key, i) => (key.angle += offsets[i]));
   }
   const stagger = animations.break.bones;
-  const tilt = { 0: 29, 1: 26, 2: 33, 3: 24, 4: 47, 5: 30, 6: 13, 23: 19, 12: 0 }[id];
+  const tilt = { 1: 26, 2: 33, 3: 24, 4: 47, 5: 30, 6: 13, 23: 19, 12: 0 }[id];
   stagger.edge = {
     rotate: stagger.hand.rotate.map(({ time }, i) => ({ time, angle: tilt * [0, 0.25, 1, 1][i] })),
   };
@@ -294,7 +297,6 @@ function checkWeaponHeight(id, animations) {
 function followSwing(id, tracks) {
   // 对应起势、屈膝、离地、腾空、挥击、命中、卸力、回位。脚下的战场位移由游戏控制。
   const vertical = {
-    0: [0, 2, 0, 3, 12, 16, 11, 3, 0, 2, 0],
     1: [0, 0, 3, 10, 16, 21, 19, 12, 6, 0, 0],
     2: [0, 1, 6, 20, 31, 22, 8, 0, 0, 3, 0],
     3: [0, 0, 2, 6, 1, 1, 4, 0, 0, 1, 0],
@@ -312,7 +314,7 @@ function followSwing(id, tracks) {
     k.x += dash[i] * (low ? 1.1 : 0.72);
     // 防止面具兵翻腕过头。投掷姿势保持短刃反握。
     if (id === 12 && i >= 7) tracks.arm.rotate[i].angle = [166, 117, 53, 2][i - 7];
-    tracks.sash.rotate[i].angle += reach[i] * (id === 0 || id === 23 ? 0.86 : 0.28);
+    tracks.sash.rotate[i].angle += reach[i] * (id === 23 ? 0.86 : 0.28);
     tracks.lock.rotate[i].angle += [0, 0, 4, 6, -3, -5, 1, 6, 4, -2, 0][i];
     tracks.head.rotate[i].angle += [0, -3, -6, 2, 7, 3, 1, -4, -6, 3, 0][i];
     tracks.offArm.rotate[i].angle += reach[i] * 0.4;
@@ -323,4 +325,4 @@ function followSwing(id, tracks) {
     if (id === 23) tracks.edge.rotate[i].angle += [0, 4, 15, 17, 19, 16, 17, 2, 0, 2, 0][i];
   });
 }
-if (typeof module !== 'undefined') module.exports = { boards, boardPiece, addStrike, dressGuard };
+if (typeof module !== 'undefined') module.exports = { boards, boardPiece, jointTracks, addStrike, dressGuard };

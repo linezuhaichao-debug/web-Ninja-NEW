@@ -2,9 +2,17 @@
 
 [打开动作册](../../Moonrise.html)并选「对照」查看两招。点「命中帧」或拖动进度，左右两边会对齐出手时刻。点单个动作可以按原速、半速或四分之一速播放。进度条两旁的箭头可以前后移动 1/60 秒。动作册使用固定的弹道落点，实战按目标站位计算。
 
+## 赤影人形样板
+
+[关键姿势设计稿](akakage.png)　·　[原件与组装对照](../../output/Moonrise-Akakage.png)　·　[动作连播](../../Moonrise.html#akakage)　·　[原速动图](../../output/Moonrise-Akakage.gif)
+
+赤影约 3.2 头身。[常态](parts/0.png)、[下肢与飘带](parts/0-step.png)、[红莲形态](parts/0-fire.png)及[表情](parts/0-face.png)共 31 件。握拳和刀柄各自完整，髋部带动身体，腰带覆盖大腿根部。用踝位置和腿长反解膝盖，双飘带与马尾错开跟随。跨动作混合时重新解算腿部。反手跑结束时刀尖从肩上绕回。装配、姿势与求解分别见 `artwork/swordsman.cjs`、`swordsmanMoves.js`、`swordsmanRig.js`。
+
+由 `awakening.js` 控制人形换装。以角色脚底对齐两套骨架，觉醒计时 0.12 秒进入、1.88 秒退出，提前或延后采样均按绝对时间计算。切换点只留遮挡层。赤影使用红莲火云，其他人形使用墨印。减少动态时改用固定尺寸的墨印。在外部引擎中使用两套 JSON 时需同步处理切换，赤影的火云插槽要单独保留在最上方。其余八名人形暂时保留原有造型和关节轨道。
+
 ## 从剪影到拆件
 
-五张设计稿用于确定剪影、配色及动作。战斗原件见 [parts](parts/)，每人一张九宫格，额外两张为独立法术。肩后、袖内、膝盖、尾根和武器握把在生成时全部画出。原件的遮挡关系由插槽顺序决定。[全员装配表](../../output/Moonrise-Parts.png)和[半速对照](../../output/Moonrise-Assembly.gif)展示了独立原件及最终姿势。
+其余角色的战斗原件见 [parts](parts/)，每人一张九宫格，额外两张为独立法术。肩后、袖内、膝盖、尾根和武器握把在生成时全部画出。原件的遮挡关系由插槽顺序决定。[全员装配表](../../output/Moonrise-Parts.png)和[半速对照](../../output/Moonrise-Assembly.gif)展示了独立原件及最终姿势。
 
 在动作册中选择任一战斗动作，展开「检查透明部件」。点选一件可隐藏并保留其子骨骼的运动，例如去掉手掌看刀柄，去掉手臂看衣襟。可以切换深浅底色。选择「全部显示」或收起面板即恢复。立绘沿用原有的整幅网格。
 
@@ -48,11 +56,11 @@
 | 用途 | JSON | 图集 | 纹理 |
 | --- | --- | --- | --- |
 | 11 张加权网格立绘 | `编号.json` | `编号.atlas` | `moonlegends.png`、`moonwanderers.png`、`moonspirits.png` |
-| 忍者、面具兵 12、两位首领 | `combat-编号.json` | `combat.atlas` | `duel.png` |
-| 五只通灵兽 | `combat-编号.json` | `beasts.atlas` | `beasts.png` |
+| 忍者、面具兵 12、两位首领 | 常态 `combat-编号.json`，觉醒 `awaken-编号.json` | `combat.atlas` | `duel.png` |
+| 五只通灵兽 | 技能 `combat-编号.json`，觉醒 `awaken-编号.json` | `beasts.atlas` | `beasts.png` |
 | 觉醒后景 | `signs.json` | `signs.atlas` | `signs.png` |
 
-立绘提供 `idle` 与 `focus`。骨骼和插槽数量随每个角色的分件而定。通用动作有待机 `idle`、走 `walk`、跑 `run`、受击 `hurt`、死亡 `down`、普攻 `attack`、技能 `skill`、觉醒 `awaken`。人形另有破防 `break` 和胜利 `win`。待机、走和跑可循环。实战按角色职责调用，通灵兽登场只播放对应召唤技，面具兵的飞袭作为备用动作。
+立绘提供 `idle` 与 `focus`。人形常态包含待机 `idle`、走 `walk`、跑 `run`、受击 `hurt`、死亡 `down`、普攻 `attack`、技能 `skill`、破防 `break` 和胜利 `win`。待机、走和跑可循环。通灵兽的 `combat` 文件仅有 `skill`。所有角色的 `awaken` 文件仅有 `awaken`，可单独加载。面具兵的飞袭作为备用动作。
 
 | 轨道 | 时长 | 唯一一次 `hit` |
 | --- | --- | --- |
@@ -77,8 +85,8 @@ node test-joints.cjs
 node test-art.cjs
 node test-spirits.cjs NinjaWars.html
 node preview-contracts.cjs
-node preview-parts.cjs
+node preview-parts.cjs --gif
 node pack-moonrise.cjs
 ```
 
-只更新战斗原件时，前两条导出命令可合并为 `node export-combat.cjs`。该命令也会在 `output/Moonrise-Parts/` 写出独立原件。安装 FFmpeg 后运行 `node preview-parts.cjs --gif` 同步更新两份半速动图。
+只更新战斗原件时，前两条导出命令可合并为 `node export-combat.cjs`。该命令也会在 `output/Moonrise-Parts/` 写出独立原件。动图生成依赖 FFmpeg，去掉 `--gif` 可以只更新两张装配表。

@@ -124,6 +124,9 @@ figure:last-child:after {
 figure.solo {
   background: var(--mist);
 }
+figure.reel:after {
+  display: none;
+}
 figcaption {
   position: absolute;
   left: 0;
@@ -176,6 +179,23 @@ footer {
   font-size: 14px;
   color: var(--mist);
   margin-top: 6px;
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.rigLinks {
+  display: flex;
+  gap: 16px;
+}
+a[hidden],
+button[hidden],
+details[hidden] {
+  display: none;
+}
+#source,
+#steps,
+#fire,
+#faces {
+  padding-inline: 4px;
 }
 #parts {
   margin-top: 8px;
@@ -193,6 +213,7 @@ footer {
 }
 .partsBar {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .partsBar a {
@@ -279,6 +300,15 @@ main:has(#parts.lightParts[open]:not([hidden])) figure {
   #clips {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
+  }
+  #clips:has([data-key='reel']:not([hidden])) {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  #clips [data-key='reel'] {
+    grid-column: span 2;
+  }
+  #clips:has([data-key='idle'][hidden]) {
+    grid-template-columns: repeat(4, 1fr);
   }
   #plates {
     gap: 2px;

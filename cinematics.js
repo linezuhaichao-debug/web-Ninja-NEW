@@ -18,13 +18,13 @@ const easePhase = (t, a, b) => {
   return v * v * (3 - 2 * v);
 };
 // Weapon tip relative to the grip in each region of duel.png.
-const bladeOffsets = { 0: [42, -3], 2: [34, 4], 3: [24, -5], 4: [38, 29] };
+const bladeOffsets = { 0: [50, -5.5], 2: [34, 4], 3: [24, -5], 4: [38, 29] };
 const bladeWindows = { attack: [0.2 / 0.66, 0.35 / 0.66], skill: [0.68, 1.18], awaken: [1.05, 1.52] };
 const bladePaths = new Map();
 function bladePath(id, clip) {
   const key = id + clip;
   if (bladePaths.has(key)) return bladePaths.get(key);
-  const [dx, dy] = bladeOffsets[id];
+  const [dx, dy] = id === 0 && clip === 'awaken' ? [61, -11] : bladeOffsets[id];
   const [start, end] = bladeWindows[clip];
   const sample = createPuppet(id, null);
   const path = [];

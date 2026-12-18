@@ -3,6 +3,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const human = require('./guards.cjs');
 const spirit = require('./contracts.cjs');
+const swordsman = require('./swordsman.cjs');
 const roles = [0, 1, 2, 3, 4, 5, 6, 12, 23, 7, 8, 9, 10, 11];
 const cells = {
   7: 'head body shout tail leg hand drum stick reverse',
@@ -14,6 +15,10 @@ const cells = {
 const actors = {};
 const sources = {};
 for (const id of roles) {
+  if (id === 0) {
+    actors[id] = swordsman(id, sources);
+    continue;
+  }
   const animal = id in cells;
   const group = animal ? 'beasts' : 'combat';
   const names = (cells[id] || 'head body lock sash arm hand leg foot edge').split(' ');
@@ -62,7 +67,8 @@ async function originals(page, folder) {
       },
       { src, table, sheet },
     );
-    for (const [key, png] of files) fs.writeFileSync(path.join(folder, key + '.png'), Buffer.from(png, 'base64'));
+    for (const [key, png] of files)
+      fs.writeFileSync(path.join(folder, key + '.png'), Buffer.from(png, 'base64'));
   }
 }
 module.exports = { actors, sources, originals };

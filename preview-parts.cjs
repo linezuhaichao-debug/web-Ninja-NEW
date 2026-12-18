@@ -13,9 +13,12 @@ const dest = (name) => path.join(__dirname, 'output', 'Moonrise-' + name);
 /**
  * 在动作册页面创建静态原件总览与半速播放取样器。实际角色和特效由同一游戏播放器生成。
  * @param {object} input 原件与格号对应表、战斗图集
- * @returns {Promise<string>} 深浅底色的角色原件与绑定姿势对照图
+ * @returns {Promise<object>} 全员装配表与赤影原件对照图
  */
 async function renderProof({ table, urls }) {
+  // 录制页经由 file 协议打开。后景也使用内嵌图源，保证画布允许逐帧读回。
+  signatureSheet.src = urls[2];
+  await signatureSheet.decode();
   const atlas = await Promise.all(
     urls.map(async (src) => {
       const img = Object.assign(new Image(), { src });
@@ -47,9 +50,9 @@ async function renderProof({ table, urls }) {
       .sort((a, b) => a[1].cell - b[1].cell)
       .map(([key]) => window.materials[key]);
   }
-  const tiles = (id, x, y, size, cols) => {
+  const tiles = (id, x, y, size, cols, set = pieces[id]) => {
     c.imageSmoothingQuality = 'high';
-    pieces[id].forEach((img, i) => {
+    set.forEach((img, i) => {
       const z = Math.min((size - 8) / img.width, (size - 8) / img.height);
       c.drawImage(
         img,
@@ -67,12 +70,12 @@ async function renderProof({ table, urls }) {
     c.clip();
     c.translate(x + cx, y + cy);
     c.scale(z, z);
-    rigs[id](c, clip, t);
+    rigs[id](c, clip, t, undefined, undefined, false);
     c.restore();
   };
   box(0, 0, canvas.width, canvas.height, ink);
   write('晴岚月轮    ／    透明原件', 221, 41, paper, 28);
-  write('待机', 1060, 41, gold, 24);
+  write('起势', 1060, 41, gold, 24);
   write('觉醒    ·    1.31 秒', 1304, 41, gold, 24);
   for (const [i, id] of ids.entries()) {
     const y = 62 + i * 150;
@@ -82,11 +85,64 @@ async function renderProof({ table, urls }) {
     tiles(id, 90, y + 25, 96, 9);
     box(957, y, 205, 146, slate);
     box(1165, y, 285, 146, night);
-    draw(id, 957, y, 205, 146, 'idle', 0, 0.99, 101, 133);
-    draw(id, 1165, y, 285, 146, 'awaken', 1.31, 0.91, id === 12 ? 92 : 126, 131);
+    draw(id, 957, y, 205, 146, id >= 7 && id <= 11 ? 'skill' : 'idle', 0, 0.99, 101, 133);
+    draw(id, 1165, y, 285, 146, 'awaken', 1.31, id === 0 ? 0.8 : 0.91, id === 12 ? 92 : 126, 131);
   }
   const still = canvas.toDataURL().split(',')[1];
+  const sample = document.createElement('canvas');
+  const reel = swordsmanReel(sample, atlas[0], false);
+  window.reelLength = reel.duration;
+  // 样板单独展示全部原件。每个动作都直接截取游戏骨架，保留实际关节位置。
+  const sheet = (key) =>
+    Object.entries(table)
+      .filter(([, s]) => s.sheet === key)
+      .sort((a, b) => a[1].cell - b[1].cell)
+      .map(([key]) => window.materials[key]);
+  const flames = sheet('0-fire');
+  canvas.width = 1440;
+  canvas.height = 1300;
+  box(0, 0, 1440, 1300, ink);
+  write('赤影    ／    人形动作样板', 218, 48, paper, 30);
+  write('3.2 头身     ·     常态与红莲双骨架', 1185, 47, gold, 24);
+  box(12, 75, 584, 397, mist);
+  draw(0, 12, 75, 584, 397, 'idle', 0, 3.25, 258, 360);
+  box(608, 75, 820, 397, slate);
+  draw(0, 608, 75, 820, 397, 'awaken', 1.31, 2.5, 335, 366);
+  for (const [i, [title, clip, t]] of [
+    ['疾跑', 'run', 0.195],
+    ['普攻', 'attack', 0.29],
+    ['烈火斩', 'skill', 0.43],
+    ['受击', 'hurt', 0.083],
+    ['倒地', 'down', 0.75],
+  ].entries()) {
+    const x = 12 + 284 * i;
+    box(x, 484, 280, 184, paper);
+    draw(0, x, 484, 280, 184, clip, t, 1.41, i === 1 || i === 2 ? 106 : 140, 164);
+    write(title, x + 140, 698, gold, 21);
+  }
+  for (const [i, [label, key]] of [
+    ['常态', '0'],
+    ['下肢与飘带', '0-step'],
+    ['红莲', '0-fire'],
+    ['表情', '0-face'],
+  ].entries()) {
+    const top = 718 + 145 * i;
+    write(label, 96, top + 82, paper, 23);
+    box(184, top, 1244, 136, i % 2 ? mist : paper);
+    const items = sheet(key);
+    if (key === '0-face') {
+      items.forEach((img, j) => {
+        tiles(0, 198 + j * 310, top, 136, 1, [img]);
+        write(['凝神', '出招', '受击', '倒地'][j], 394 + j * 310, top + 75, ink, 22);
+      });
+    } else tiles(0, 194, top, 136, 9, items);
+  }
+  const red = canvas.toDataURL().split(',')[1];
   window.take = (kind, f) => {
+    if (kind === 'Akakage') {
+      reel.draw(f / 25);
+      return sample.toDataURL().split(',')[1];
+    }
     const compare = kind === 'Assembly';
     canvas.width = compare ? 746 : 960;
     canvas.height = compare ? 552 : 276;
@@ -97,10 +153,10 @@ async function renderProof({ table, urls }) {
       for (const [i, id] of [0, 10].entries()) {
         const y = 50 + i * 251;
         box(4, y, 298, 247, i ? mist : paper);
-        tiles(id, 31, y + 2, 81, 3);
+        tiles(id, 31, y + 2, 81, 3, i ? pieces[id] : flames);
         box(306, y, 436, 247, slate);
         write(name(id), 353, y + 32, paper, 20);
-        draw(id, 306, y, 436, 247, 'awaken', f / 50, 1.26, i ? 189 : 175, 223);
+        draw(id, 306, y, 436, 247, 'awaken', f / 50, i ? 1.26 : 1.08, i ? 189 : 184, 209);
       }
     } else {
       for (const [i, id] of [7, 10, 11].entries()) {
@@ -114,16 +170,17 @@ async function renderProof({ table, urls }) {
     box(Math.round(canvas.width * 0.655), canvas.height - 9, 3, 9, paper);
     return canvas.toDataURL().split(',')[1];
   };
-  return still;
+  return { still, red };
 }
 
 /**
  * @param {object} page 离线动作册
- * @param {string} kind 样片名。每秒取 50 帧，以 25 帧播放，不做补帧
+ * @param {string} kind 样片名。连播原速，其余以半速演示，不做补帧
  * @returns {Promise<void>} 写入循环 GIF
  */
 async function film(page, kind) {
-  const filter = '[0:v]split[x][y];[x]palettegen=stats_mode=full[p];[y][p]paletteuse=dither=bayer:bayer_scale=4';
+  const filter =
+    '[0:v]split[x][y];[x]palettegen=stats_mode=full[p];[y][p]paletteuse=dither=bayer:bayer_scale=4';
   const encoder = spawn(
     'ffmpeg',
     [
@@ -146,7 +203,8 @@ async function film(page, kind) {
   );
   const done = once(encoder, 'close');
   try {
-    for (let f = 0; f < 100; f++) {
+    const count = kind === 'Akakage' ? Math.ceil(25 * (await page.evaluate(() => window.reelLength))) : 100;
+    for (let f = 0; f < count; f++) {
       const raw = await page.evaluate(([k, t]) => window.take(k, t), [kind, f]);
       if (!encoder.stdin.write(Buffer.from(raw, 'base64'))) await once(encoder.stdin, 'drain');
     }
@@ -165,13 +223,15 @@ async function main() {
     await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href);
     await page.waitForSelector('#plates canvas');
     await originals(page, dest('Parts'));
-    const urls = ['duel', 'beasts'].map(
+    const urls = ['duel', 'beasts', 'signs'].map(
       (file) =>
         'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets', file + '.png'), 'base64'),
     );
     const proof = await page.evaluate(renderProof, { table: sources, urls });
-    fs.writeFileSync(dest('Parts.png'), Buffer.from(proof, 'base64'));
-    if (process.argv.includes('--gif')) for (const name of ['Assembly', 'Motion']) await film(page, name);
+    fs.writeFileSync(dest('Parts.png'), Buffer.from(proof.still, 'base64'));
+    fs.writeFileSync(dest('Akakage.png'), Buffer.from(proof.red, 'base64'));
+    if (process.argv.includes('--gif'))
+      for (const name of ['Akakage', 'Assembly', 'Motion']) await film(page, name);
   } finally {
     await browser.close();
   }

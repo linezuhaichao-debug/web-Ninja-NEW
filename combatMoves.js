@@ -21,8 +21,6 @@ function combatMoves(id, rig, clip) {
     brace: [25, 16, -31, 11, -48, -23, -84, 42, 15, 94, -18, -7],
     spring: [35, 47, -14, 76, -37, -42, -79, 26, 51, 64, -14, -6],
     flight: [38, -115, -138, -70, -95, -80, -90, 52, 38, 96, 28, 12],
-    flash: [37, -83, -83, 6, -88, -102, -83, 41, 40, 76, 13, 25],
-    trail: [42, -52, -72, 27, -48, -65, -72, 12, 51, 69, -9, 18],
     dive: [52, 60, 35, 151, -12, -36, -97, 38, 63, 91, -14, 8],
     sweep: [52, -27, -54, 9, -12, -36, -97, 38, 63, 91, -14, 8],
     skim: [56, -60, -76, 9, 74, 95, -86, 31, 54, 73, -13, 19],
@@ -70,10 +68,6 @@ function combatMoves(id, rig, clip) {
 
   // 每行分别为普通技、觉醒技。每列在同一命中拍会合；技能轨道按 .38/.82 秒导出。
   const plans = {
-    0: [
-      'coil raise drive cleave finish retract',
-      'coil spring spring leap flight flight flash trail retract',
-    ],
     1: ['toss lift bloom fan rest toss', 'toss fan lift soar soar bloom dance fan rest'],
     2: ['cross guard drive land land guard', 'cross sky leap leap sky fall smash smash retract'],
     3: ['low coil drive cleave finish retract', 'low sweep sweep spring coil drive skim vanish low'],

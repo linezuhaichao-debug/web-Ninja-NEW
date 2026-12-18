@@ -39,7 +39,7 @@ function compare(roster) {
   title('通灵契约', 42, 49, 34, paper, 'left');
   title('忍战  ／  月下召集', width - 22, 44, 21, gold, 'right');
   const columns = [
-    [10, 300, '待机', paper, ink],
+    [10, 300, '起势   ·   0.12 秒', paper, ink],
     [315, 380, '技能   ·   0.38 秒', '#93B8CD', ink],
     [700, 406, '觉醒   ·   1.31 秒', '#485C86', paper],
   ];
@@ -47,9 +47,9 @@ function compare(roster) {
   for (const [i, id] of roster.entries()) {
     get('nav [data-key="' + id + '"]').click();
     const y = header + row * i;
-    get('#clips [data-key="idle"]').click();
+    get('#clips [data-key="skill"]').click();
     const range = get('input');
-    range.value = '0';
+    range.value = String(Math.round(120 / 0.82));
     range.dispatchEvent(new Event('input'));
     const draw = (index, source, label) => {
       const [x, w, , bg, fg] = columns[index];

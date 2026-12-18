@@ -566,9 +566,12 @@ for (const id of combatIds) {
     JSON.parse(fs.readFileSync(__dirname + '/spine/combat-' + id + '.json', 'utf8')),
   );
   if (id < 6) {
+    const awake = combatRig(id,'awaken');
+    assert.deepEqual(JSON.parse(JSON.stringify(awake)),
+      JSON.parse(fs.readFileSync(__dirname + '/spine/awaken-' + id + '.json', 'utf8')));
     assert.notDeepEqual(rig.animations.attack.bones.arm, rig.animations.skill.bones.arm);
-    assert.notDeepEqual(rig.animations.awaken.bones.arm, rig.animations.skill.bones.arm);
-    assert.equal(rig.animations.awaken.bones.arm.rotate.at(-1).time, AWAKEN_DURATION);
+    assert.notDeepEqual(awake.animations.awaken.bones.arm, rig.animations.skill.bones.arm);
+    assert.equal(awake.animations.awaken.bones.arm.rotate.at(-1).time, AWAKEN_DURATION);
   }
   for (const bone of rig.bones) {
     if (bone.parent) assert.ok(parents.has(bone.parent));
@@ -578,7 +581,7 @@ for (const id of combatIds) {
     assert.ok(parents.has(slot.bone));
     const normal = combatLayout.parts[slot.name];
     const piece = rig.skins[0].attachments[slot.name][slot.name];
-    assert.ok(piece && (normal || piece.path.startsWith('strike' + id + '_')));
+    assert.ok(piece && (normal || (id===0 && piece.path.startsWith('c0_'))));
   }
   for (const clip of Object.values(rig.animations))
     for (const [name, tracks] of Object.entries(clip.bones)) {

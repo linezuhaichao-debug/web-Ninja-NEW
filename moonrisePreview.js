@@ -4,7 +4,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 (async function preview() {
   const get = (selector) => document.querySelector(selector);
   const notes = {
-    0: '贴地压刀，腾空后用火弧贯穿前方。',
+    0: '沉身横斩。红莲卷起时换上火刃，腾空挥斩后屈膝落地。',
     1: '小扇回春，觉醒时踏风送出双环樱雨。',
     2: '横架守阵，觉醒时高举重兵砸出岩壁。',
     3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
@@ -18,6 +18,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     12: '反握突刺，腾跃时甩出飞刀。',
   };
   const clips = {
+    reel: '连播',
     compare: '对照',
     portrait: '立绘',
     idle: '待机',
@@ -43,7 +44,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   await signatureSheet.decode();
   const inspector = inspectParts(images, paint);
   let id = 0,
-    mode = 'compare',
+    mode = location.hash === '#akakage' ? 'reel' : 'compare',
     playing = !reduced,
     progress = reduced ? 0.655 : 0,
     rate = 1,
@@ -78,12 +79,17 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       clips[clip] + (cast ? ' · ' + (clip === 'awaken' ? move : monster ? '突击' : slotSkill(id)) : '');
     fig.append(canvas, label);
     get('#plates').append(fig);
+    if (clip === 'reel') {
+      label.remove();
+      fig.classList.add('reel');
+      return swordsmanReel(canvas, images.human, reduced);
+    }
     if (clip === 'portrait') {
       const rig = portraitRig(id);
       const draw = animateFigure(canvas, id, images[rig.skins[0].attachments.figure.figure.path]);
       return { duration: beast ? 3.2 : 3.8, draw: (t) => draw(t, 10) };
     }
-    const rig = beast ? spiritRig(id) : combatRig(id);
+    const rig = beast ? spiritRig(id, clip) : combatRig(id, clip);
     const player = createPuppet(id, images[beast ? 'beast' : 'human'], true);
     const anim = rig.animations[clip];
     const duration = Math.max(
@@ -105,7 +111,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
         c.resetTransform();
         c.clearRect(0, 0, 780, 624);
         const center = {
-          0: 45,
+          0: 28,
           1: 4,
           2: 16,
           3: 0,
@@ -120,13 +126,13 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
           10: 17,
           11: 0,
         };
-        c.translate(390 - (clip === 'awaken' ? center[id] * 2.67 : beast ? 18 : 38), 535);
-        c.scale(2.67, 2.67);
+        const zoom = id === 0 ? (clip === 'awaken' ? 2.29 : cast || clip === 'attack' ? 2.92 : 3.36) : 2.67;
+        c.translate(390 - (clip === 'awaken' ? center[id] * zoom : beast ? 18 : 38), 535);
+        c.scale(zoom, zoom);
         const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
         if (clip === 'awaken' && !beast) signatureArt(c, id, v, reduced);
-        const world = player(c, clip, t, undefined, inspector.hidden);
-        if (trails && (clip === 'skill' || id === 10))
-          trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
+        const world = player(c, clip, t, undefined, inspector.hidden, reduced);
+        if (trails && (clip === 'skill' || id === 10)) trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
         if (clip === 'skill' && !beast && !monster) {
           const from = {
             x: 0,
@@ -143,28 +149,41 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   }
   function show() {
     const monster = id === 12 || !!bossTraits[id];
-    if (monster && mode === 'portrait') mode = 'compare';
+    const beast = id >= 7 && id <= 11;
+    const available = (key) =>
+      (key !== 'reel' || id === 0) &&
+      (!monster || key !== 'portrait') &&
+      (!beast || ['portrait', 'compare', 'skill', 'awaken'].includes(key));
+    if (!available(mode)) mode = 'compare';
     get('h2').textContent = id === 12 ? '面具兵' : names[id];
     get('p').textContent = notes[id] || bossTraits[id].hint;
     get('#board').href =
       'design/moonrise/' +
       (monster ? 'raid' : id < 3 ? 'guard' : id < 6 ? 'veil' : id < 10 ? 'shrine' : 'swamp') +
       '.png';
+    if (id === 0) get('#board').href = 'design/moonrise/akakage.png';
     get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
+    get('#json').textContent = mode === 'portrait' ? '立绘 JSON ↗' : beast ? '技能 JSON ↗' : '常态 JSON ↗';
+    get('#json').hidden = mode === 'awaken';
+    get('#awakeJson').href = 'spine/awaken-' + id + '.json';
+    get('#awakeJson').hidden = !['compare', 'awaken', 'reel'].includes(mode);
     get('#plates').replaceChildren();
     frames = (mode === 'compare' ? ['skill', 'awaken'] : [mode]).map(plate);
     inspector.select(id, mode);
     for (const btn of document.querySelectorAll('[data-key]')) {
-      btn.disabled = monster && btn.dataset.key === 'portrait';
+      const unavailable = btn.parentNode.id === 'clips' && !available(btn.dataset.key);
+      btn.disabled = btn.hidden = unavailable;
       btn.setAttribute('aria-pressed', String([String(id), mode].includes(btn.dataset.key)));
     }
     const { duration, hit } = frames.at(-1);
     get('#info').textContent =
-      mode === 'compare'
-        ? '命中对齐　0.38 秒 ／ 1.31 秒'
-        : duration.toFixed(2) + ' 秒' + (hit ? '　命中 ' + hit + ' 秒' : '');
+      mode === 'reel'
+        ? '赤影连播　／　命中帧定位红莲一闪'
+        : mode === 'compare'
+          ? '命中对齐　0.38 秒 ／ 1.31 秒'
+          : duration.toFixed(2) + ' 秒' + (hit ? '　命中 ' + hit + ' 秒' : '');
     get('#hit').disabled = !hit;
-    progress = playing ? 0 : hit ? hit / duration : 0.5;
+    progress = playing ? 0 : mode === 'reel' ? 1 / duration : hit ? hit / duration : 0.5;
     paint();
   }
   /** 对照模式分别映射蓄力和收势，使两套真实轨道在同一拍命中。 */

@@ -5,8 +5,12 @@ const spiritRegions = {};
 for (const id of [7, 8, 9, 10, 11])
   for (const parts of Object.values(spiritArt.boards[id]))
     for (const [path, , , , , , , , x, y, w, h] of Object.values(parts)) spiritRegions[path] = { x, y, w, h };
-/** @param {number} id 契约兽编号 @returns {object} 以脚底为原点的 Spine 3.8 区域骨架 */
-function spiritRig(id) {
+/**
+ * @param {number} id 契约兽编号
+ * @param {'skill'|'awaken'} clip 入场时选定的唯一招式
+ * @returns {object} 独立的 Spine 3.8 骨架，普通招式和觉醒仅共享纹理
+ */
+function spiritRig(id, clip = 'skill') {
   const parts = spiritArt.boards[id].base;
   const attachments = {};
   const rig = {
@@ -17,6 +21,11 @@ function spiritRig(id) {
     events: { hit: {} },
     animations: {},
   };
+  if (clip === 'awaken') {
+    rig.animations.awaken = { events: [{ time: 1.31, name: 'hit' }] };
+    return spiritArt.addStrike(id, rig);
+  }
+  if (clip !== 'skill') throw Error('通灵兽没有此动作 ' + clip);
   const follow = {
     hat: 'head',
     stick: 'hand',
@@ -42,6 +51,6 @@ function spiritRig(id) {
   }
   const moves = typeof module === 'undefined' ? spiritMoves : require('./spiritMoves');
   moves(id, rig);
-  return spiritArt.addStrike(id, rig);
+  return rig;
 }
 if (typeof module !== 'undefined') module.exports = { spiritRig, spiritRegions };

@@ -1,7 +1,7 @@
 'use strict';
 /**
- * 逐个读取九宫格中原本就分离的透明件。只沿留白找整件，不按人体轮廓划分像素。
- * @param {HTMLImageElement} image 九件独立的 RGBA 原稿
+ * 逐个读取原本就分离的透明件，仅测量矩形留白。
+ * @param {HTMLImageElement} image 四格表情或九格 RGBA 原稿
  * @param {string} name 文件名，报错时定位到原件。法术允许不相连的火星和飞沫
  * @returns {HTMLCanvasElement[]} 从左至右、从上至下的完整部件，保留边缘抗锯齿
  */
@@ -14,7 +14,8 @@ function sheetPieces(image, name) {
   const effects = name.endsWith('-fx');
   const visited = new Uint8Array(w * h),
     queue = new Uint32Array(w * h);
-  const items = Array.from({ length: 9 }, () => []);
+  const columns = name.endsWith('-face') ? 2 : 3;
+  const items = Array.from({ length: columns ** 2 }, () => []);
   // 主色块用半透明阈值识别，忽略孤立的压缩杂点。连通块只参与测量，不参与作画。
   for (let i = 0; i < w * h; i++) {
     if (visited[i] || rgba[i * 4 + 3] < 110) continue;
@@ -42,7 +43,9 @@ function sheetPieces(image, name) {
       }
     }
     if (end < (effects ? 27 : 320)) continue;
-    const cell = Math.floor(((left + right) * 1.5) / w) + 3 * Math.floor(((top + bottom) * 1.5) / h);
+    const cell =
+      Math.floor(((left + right) * columns) / (2 * w)) +
+      columns * Math.floor(((top + bottom) * columns) / (2 * h));
     items[cell].push({ left, right, top, bottom, area: end });
   }
   const bounds = items.map((parts, i) => {
@@ -53,7 +56,8 @@ function sheetPieces(image, name) {
       top = edge('top', Math.min),
       right = edge('right', Math.max),
       bottom = edge('bottom', Math.max);
-    if (!left || !top || right === w - 1 || bottom === h - 1) throw Error(name + ' 格 ' + (i + 1) + ' 原件触边');
+    if (!left || !top || right === w - 1 || bottom === h - 1)
+      throw Error(name + ' 格 ' + (i + 1) + ' 原件触边');
     return { left, top, right, bottom };
   });
   return bounds.map(({ left, top, right, bottom }, i) => {

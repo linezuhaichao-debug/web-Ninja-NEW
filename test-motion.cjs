@@ -71,6 +71,46 @@ async function inspect(sources) {
   });
 }
 
+/**
+ * @param {string} src 实战人形图集
+ * @returns {Promise<void>} 测试两次换装。任意帧均可直接定位，无需提前触发入场事件。
+ */
+async function checkSwitch(src) {
+  const image = Object.assign(new Image(), { src });
+  await image.decode();
+  const c = Object.assign(document.createElement('canvas'), { width: 360, height: 260 }).getContext('2d', {
+    willReadFrequently: true,
+  });
+  c.translate(155, 210);
+  const paint = c.drawImage.bind(c),
+    names = new Map();
+  for (const [key, { x, y }] of Object.entries(boardFrames)) names.set(x + ',' + y, key);
+  const visible = new Set();
+  c.drawImage = (...args) => {
+    if (c.globalAlpha > 0.01) visible.add(names.get(args[1] + ',' + args[2]));
+    paint(...args);
+  };
+  for (const id of combatIds) {
+    const render = createPuppet(id, image, true);
+    for (const reduced of [false, true]) {
+      for (const time of [0, 0.033, 0.12, 0.2, 0.27, 1.31, 1.73, 1.88, 1.97, 2, 0.12]) {
+        c.clearRect(-155, -210, 360, 260);
+        visible.clear();
+        render(c, 'awaken', time, undefined, undefined, reduced);
+        const edge = Math.min(time, 2 - time);
+        if (Math.abs(edge - 0.12) < 1e-4) {
+          const allowed = id === 0 && !reduced ? ['strike0_cloud'] : [];
+          if ([...visible].join() !== allowed.join() || c.getImageData(155, 158, 1, 1).data[3] < 245)
+            throw Error('换装点缺少遮挡 ' + id + ' ' + time);
+        } else if (id === 0) {
+          const expected = edge < 0.12 ? 'c0_focus' : 'strike0_head';
+          if (!visible.has(expected) || (visible.has('c0_focus') && visible.has('strike0_head')))
+            throw Error('双重面孔或丢失角色 ' + time);
+        }
+      }
+    }
+  }
+}
 /** @returns {Promise<void>} 检查动作册的手机布局、逐帧键和慢放倍率，并在离线环境回放全员觉醒。 */
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' });
@@ -84,9 +124,19 @@ async function main() {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href);
     await page.waitForSelector('#plates canvas');
+    await page.click('#clips [data-key="reel"]');
+    await page.click('#hit');
+    assert.equal(await page.textContent('#time'), '8.190 秒');
     for (const key of ['nav [data-key="10"]', '#clips [data-key="awaken"]', '#hit', '#back'])
       await page.locator(key).click();
     assert.equal(await page.textContent('#time'), '1.293 秒');
+    assert.deepEqual(await page.locator('#clips button:visible').allTextContents(), [
+      '对照',
+      '立绘',
+      '技能',
+      '觉醒',
+    ]);
+    assert.equal(await page.getAttribute('#awakeJson', 'href'), 'spine/awaken-10.json');
     for (const key of ['#forward', '#forward', '#speed', '#speed']) await page.locator(key).click();
     assert.equal(await page.textContent('#time'), '1.327 秒');
     assert.equal(await page.textContent('#toggle'), '播放');
@@ -110,13 +160,16 @@ async function main() {
       await page.evaluate(
         () =>
           document.body.scrollWidth <= innerWidth &&
-          [...document.querySelectorAll('button')].every((b) => b.offsetHeight >= 44 && b.offsetWidth >= 44),
+          [...document.querySelectorAll('button:not([hidden])')].every(
+            (b) => b.offsetHeight >= 44 && b.offsetWidth >= 44,
+          ),
       ),
     );
     const sources = ['duel.png', 'beasts.png'].map(
       (file) => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets', file), 'base64'),
     );
     const stats = await page.evaluate(inspect, sources);
+    await page.evaluate(checkSwitch, sources[0]);
     console.table(stats);
     assert.equal(stats.length, 14);
     for (const s of stats) {

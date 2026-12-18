@@ -32,18 +32,6 @@ const combatParts = [
 // the ball of the rear foot. The cuff-to-sole distance is 27.8 atlas units.
 const guardPoses = {
   //           front   rear  shin   torso  gaze   weapon arm   forearm  weapon    free arm and forearm
-  0: {
-    front: -58,
-    rear: 25,
-    shin: 34,
-    torso: 3,
-    gaze: -4,
-    arm: -31,
-    fore: -76,
-    edge: 16,
-    free: 68,
-    fist: 48,
-  },
   1: {
     front: -44,
     rear: 35,
@@ -144,7 +132,11 @@ const guardPoses = {
 for (const pose of Object.values(guardPoses)) {
   pose.height = 27.8 + 21 * Math.cos((pose.front * Math.PI) / 180);
 }
-function combatRig(id) {
+function combatRig(id, action = 'idle') {
+  if (id === 0) {
+    const make = typeof module !== 'undefined' ? require('./swordsmanRig') : swordsmanRig;
+    return make(id, action === 'awaken');
+  }
   const rig = {
     skeleton: { spine: '3.8.99', x: -80, y: 0, width: 160, height: 130, images: '../assets/' },
     bones: [],
@@ -221,7 +213,7 @@ function combatRig(id) {
     edge: guard.edge - guard.fore - 22 - (fan ? 43 : 0),
     offArm: guard.free - guard.torso + 53,
     offHand: guard.fist - guard.free + 51,
-    lock: guard.gaze - guard.torso + 12 + (id === 0 ? 26 : 0),
+    lock: guard.gaze - guard.torso + 12,
     sash: 12 - guard.torso + (id === 3 ? -20 : 0),
   };
   const carry = {
@@ -326,12 +318,9 @@ function combatRig(id) {
         offArm: angle((i) => free[i] - torso[i] + 53),
         offHand: angle((i) => fist[i] - free[i] + 51),
         sash: angle(
-          (i) =>
-            stance.sash + [0, 3, 9, 10, 13, 6, -6, -11, -8, 2, 3, 0][i] - (torso[i] - guard.torso) * 0.65,
+          (i) => stance.sash + [0, 3, 9, 10, 13, 6, -6, -11, -8, 2, 3, 0][i] - (torso[i] - guard.torso) * 0.65,
         ),
-        lock: angle(
-          (i) => stance.lock + [0, 3, 8, 7, 9, 5, -3, -8, -6, -3, 2, 0][i] - torso[i] + guard.torso,
-        ),
+        lock: angle((i) => stance.lock + [0, 3, 8, 7, 9, 5, -3, -8, -6, -3, 2, 0][i] - torso[i] + guard.torso),
       },
       [0, -0.6, -1.4, -1.1, -0.4, -0.2, -1.2, -2, -2, -1.4, -0.5, 0],
     );
@@ -429,7 +418,7 @@ function combatRig(id) {
         for (const frame of keys) frame.time = combatSeconds(name, frame.time);
   }
   const dress = typeof module === 'undefined' ? dressGuard : require('./boardRig').dressGuard;
-  return dress(id, rig);
+  return dress(id, rig, action === 'awaken');
 }
 const combatLayout = (() => {
   let x = 0;
@@ -455,14 +444,30 @@ function combatSeconds(clip, t) {
  */
 function createPuppet(id, atlas, realtime = false) {
   const beast = id >= 7 && id <= 11;
-  const data = beast ? spiritRig(id) : combatRig(id);
+  const make = beast ? spiritRig : combatRig;
+  const normal = bindPuppet(make(id, 'skill'), atlas, beast || realtime);
+  const awake = bindPuppet(make(id, 'awaken'), atlas, true);
+  const shot = { normal, awake, id };
+  return (ctx, clip, t, blend, hidden, reduced) => {
+    if (!beast && ctx && clip === 'awaken' && typeof reduced === 'boolean')
+      return playAwakening(shot, ctx, t, hidden, reduced);
+    return (clip === 'awaken' ? awake : normal)(ctx, clip, t, blend, hidden);
+  };
+}
+/**
+ * @param {object} data 当前形态的 Spine JSON
+ * @param {HTMLImageElement|null} atlas 当前角色的纹理
+ * @param {boolean} realtime 直接使用战斗秒数
+ * @returns {Function} 仅在本骨架内部混合姿势，跨骨架遮挡由演出层负责
+ */
+function bindPuppet(data, atlas, realtime) {
+  const solved = data.bones.some((bone) => bone.name === 'shin');
+  const chain = solved
+    ? data.bones.filter((b) => ['hip', 'body', 'arm', 'hand', 'grip', 'edge'].includes(b.name))
+    : [];
   const world = {};
-  const slots = data.slots.map(({ name, attachment }) => {
-    const region = data.skins[0].attachments[name][name];
-    const { x, y, w, h } = boardFrames[region.path];
-    return { name, x, y, w, h, region, visible: !!attachment };
-  });
-  const seconds = (clip, t) => (beast || realtime ? t : combatSeconds(clip, t));
+  const slots = data.slots;
+  const seconds = (clip, t) => (realtime ? t : combatSeconds(clip, t));
   const tracks = {};
   for (const b of data.bones) {
     b.x ??= 0;
@@ -515,7 +520,7 @@ function createPuppet(id, atlas, realtime = false) {
     return keys.at(-1)[prop];
   }
   // hidden 仅供动作册检查遮挡。隐藏附件不影响子骨骼的位置、动作时钟和运行时图集。
-  return (ctx, clip, time, blend, hidden) => {
+  return (ctx, clip, time, blend, hidden, layer) => {
     const { bones, duration } = tracks[clip],
       t = ['idle', 'run', 'walk'].includes(clip) ? time % duration : seconds(clip, time);
     const prev = blend && tracks[blend.clip];
@@ -523,7 +528,7 @@ function createPuppet(id, atlas, realtime = false) {
       const p = world[b.parent],
         k = bones[b.name],
         m = (world[b.name] ??= {});
-      const baked = b.name.startsWith('pose_');
+      const baked = solved || b.name.startsWith('pose_');
       let scale = k?.scale ? at(k.scale, t, 'x', baked) : 1;
       let angle = at(k?.rotate, t, 'angle', baked),
         x = b.x + at(k?.translate, t, 'x', baked),
@@ -546,15 +551,41 @@ function createPuppet(id, atlas, realtime = false) {
       m.r = r;
       m.size = (p?.size ?? 1) * scale;
     }
+    if (solved && prev) {
+      let blade;
+      if ((clip === 'run') !== (blend.clip === 'run')) {
+        // 疾跑时刀刃朝后。局部关节各走最短弧会让刀从脚底经过，改在世界坐标从肩上翻腕。
+        const direction = (tracks, sample, running) => {
+          const degrees = chain.reduce(
+            (sum, b) => sum - b.rotation - at(tracks[b.name]?.rotate, sample, 'angle', true),
+            0,
+          );
+          return ((degrees - 360 * Math.round((degrees + (running ? 180 : 0)) / 360)) * Math.PI) / 180;
+        };
+        const a = direction(
+          prev.bones,
+          blend.clip === 'idle' ? blend.t % prev.duration : seconds(blend.clip, blend.t),
+          blend.clip === 'run',
+        );
+        blade = a * blend.weight + direction(bones, t, clip === 'run') * (1 - blend.weight);
+      }
+      settleSwordsman(world, blade);
+    }
     if (!ctx) return world;
     const layers = data.animations[clip].slots;
-    for (const { name, x, y, w, h, region, visible } of slots) {
-      if (hidden?.has(name)) continue;
+    for (const { name, attachment } of slots) {
+      const key = solved && clip === 'awaken' ? 'pose_' + name : name;
+      if (hidden?.has(key)) continue;
+      if (layer && (name === 'cloud' ? !layer.cloud : !layer.alpha)) continue;
       const frames = layers?.[name];
-      if (frames ? !frames.attachment.findLast((key) => key.time <= t)?.name : !visible) continue;
+      const value = frames?.attachment ? frames.attachment.findLast((key) => key.time <= t)?.name : attachment;
+      if (!value) continue;
+      const region = data.skins[0].attachments[name][value];
+      const { x, y, w, h } = boardFrames[region.path];
       const m = world[name];
       if (m.size <= 0.001) continue;
       ctx.save();
+      if (layer && name !== 'cloud') ctx.globalAlpha *= layer.alpha;
       if (frames?.color) ctx.globalAlpha *= at(tracks[clip].alpha[name], t, 'alpha', true);
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
       if (m.size !== 1) ctx.scale(m.size, m.size);
