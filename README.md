@@ -4,7 +4,7 @@
 
 ## 03 机关工坊定稿
 
-[滑动对照原画和实机](Compare-03.html)　·　[直接进入游戏](index.html)
+[滑动对照原画和实机](Compare-03.html)　·　[直接进入游戏](https://linezuhaichao-debug.github.io/web-Ninja-NEW/)
 
 用浏览器打开 [index.html](index.html) 或单文件版 [NinjaWars.html](NinjaWars.html)。可对照[确认的原画](assets/master.png)与[双屏实机截图](output/Workshop-Preview.png)。双屏图按原图的 1254 × 1254 尺寸录制，左屏为首次打开，右屏用独立测试存档预设第五波赤鬼蓄力与赤影出刀的时点。正常战斗从第一波开始。
 
@@ -14,7 +14,7 @@
 - 另见[忍者列表](output/Workshop-Roster.png)、[赤影详情](output/Workshop-Hero.png)和[技能翻面](output/Workshop-Skill.png)。下方旧版录像展示玩法，线上版本可能与本地版本不同。
 
 
-**在线试玩：<https://linezuhaichao-debug.github.io/web-Ninja/>**
+**在线试玩：<https://linezuhaichao-debug.github.io/web-Ninja-NEW/>**
 
 这是手机竖版单机原型。桌面浏览器也采用同一套竖屏界面。[五兽觉醒实机演示](output/spirit-casts.mp4)依次展示炎虎扑击、白焰展尾、霜狼长啸、青岚降雨和金羽俯冲。[普攻半速回放](output/basic-attacks.mp4)展示重击、扇子飞弹、近身斩和次元斩。[连续战斗录像](output/continuous-battle.mp4)展示秘卷弹窗和赤影、岩藏、白焰在战场上施放觉醒技的过程。[收尾演示](output/battle-ending.mp4)依次展示选卷、胜利和败北三个场景。演示使用固定随机数和预设的战斗进度，正式游戏仍按原概率转动。
 
