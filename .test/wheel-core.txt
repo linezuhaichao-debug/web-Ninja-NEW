@@ -1,0 +1,76 @@
+// Row-major board. Each line pays exactly once even when it shares a wild.
+const WILD = 3;
+const symbolOdds = [32,32,32,4];
+const itemOdds = [[24,20,20,14,12,10],[35,30,20,15],[55,45]];
+const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function weighted(weights,rng){
+  let r=rng()*100;
+  for(let i=0;i<weights.length;i++){
+    r-=weights[i];
+    if(r<0)return i;
+  }
+  return weights.length-1;
+}
+function matchLine(board,line){
+  let match=WILD;
+  for(const index of line){
+    const cell=board[index];
+    if(cell===WILD)continue;
+    if(match!==WILD && match!==cell)return -1;
+    match=cell;
+  }
+  return match;
+}
+function award(s,group,id){
+  if(group===0){
+    if(s.roster[id]){s.roster[id].soul++;return '忍者之魂 ×1'}
+    s.roster[id]=newHero();
+  }else if(group===1){
+    if(s.pets[id]){s.pets[id].jade++;return '通灵玉 ×1'}
+    s.pets[id]=newPet();
+  }else{
+    if(s.equips[id]){s.equips[id].extra++;return '强化素材 ×1'}
+    s.equips[id]={lv:1,extra:0,owner:null};
+  }
+  return '首次获得';
+}
+function draw(s,n,rng=Math.random){
+  if(![1,10].includes(n)||s.tickets<n)return;
+  s.tickets-=n;
+  const results=[];
+  for(let i=0;i<n;i++){
+    const board=Array.from({length:9},()=>weighted(symbolOdds,rng));
+    const rewards=[];
+    lines.forEach((cells,line)=>{
+      const match=matchLine(board,cells);
+      if(match===-1)return;
+      const group=match===WILD?Math.floor(rng()*3):match;
+      const id=ids[group][weighted(itemOdds[group],rng)];
+      rewards.push({line,group,id,tag:award(s,group,id)});
+    });
+    results.push({board,rewards,num:++s.count});
+  }
+  s.history=[...results.slice().reverse(),...s.history].slice(0,60);
+  return results;
+}
+// Lines overlap, so multiplying independent miss rates would be incorrect.
+let oddsCache;
+function wheelOdds(){
+  if(oddsCache)return oddsCache;
+  const board=Array(9);
+  let miss=0;
+  function visit(index,p){
+    if(index===9){
+      if(lines.every(line=>matchLine(board,line)===-1))miss+=p;
+      return;
+    }
+    for(let i=0;i<4;i++){
+      board[index]=i;
+      visit(index+1,p*symbolOdds[i]/100);
+    }
+  }
+  visit(0,1);
+  const wild=symbolOdds[WILD]/100;
+  const perLine=ids.map((_,i)=>(symbolOdds[i]/100+wild)**3-wild**3*2/3);
+  return oddsCache={hit:1-miss,perLine};
+}

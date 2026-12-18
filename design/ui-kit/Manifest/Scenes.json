@@ -1,0 +1,886 @@
+[
+  {
+    "id": "bg.summon",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "01",
+      "07L",
+      "12L",
+      "14L",
+      "15L"
+    ],
+    "file": "bg.summon.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/summon.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 2520
+      }
+    ],
+    "edge": 9596,
+    "sha256": "a42a473c34908ff9c6d471b9adc2aa13b9d0b9001a72b9bd87698cc6fb7f544a"
+  },
+  {
+    "id": "bg.collection",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "02L",
+      "02C",
+      "16L"
+    ],
+    "file": "bg.collection.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/collection.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 2520
+      }
+    ],
+    "edge": 9596,
+    "sha256": "a451020892173b7d9edfddd03541b11c46eb95a4ea90fbb8d0dfaefdbb297ae6"
+  },
+  {
+    "id": "bg.bag",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "06L",
+      "17R"
+    ],
+    "file": "bg.bag.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/bag.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 2520
+      }
+    ],
+    "edge": 9596,
+    "sha256": "8d44845d828541974d3fe3612d90f73fad1c98af5ae93c1bcddc86c9e6ebee48"
+  },
+  {
+    "id": "bg.profile",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "05L",
+      "16C",
+      "16R"
+    ],
+    "file": "bg.profile.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/profile.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 2520
+      }
+    ],
+    "edge": 9596,
+    "sha256": "42801d90ccc141fbb6566b872e11d1e16ee86488b6e441de39b0473fa5cdb1be"
+  },
+  {
+    "id": "bg.river",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "08L",
+      "08C",
+      "08R"
+    ],
+    "file": "bg.river.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/river.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 2520
+      }
+    ],
+    "edge": 9596,
+    "sha256": "c130e385dfb5ada6ee94f6658864706846d3be5b83612ab8ac1ef4b46491a3a8"
+  },
+  {
+    "id": "bg.field",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "08L",
+      "09L",
+      "10L",
+      "11L"
+    ],
+    "file": "bg.field.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/field.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 2520
+      }
+    ],
+    "edge": 9596,
+    "sha256": "1949caa90cd80305275c39f4a464ae07377c48f4626da6da9d1f791f2b2bb123"
+  },
+  {
+    "id": "bg.dusk",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "11R"
+    ],
+    "file": "bg.dusk.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/dusk.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 2520
+      }
+    ],
+    "edge": 9596,
+    "sha256": "d165e8d777c9a1bb47ef99d93d8361adf443e2bed4977401ba827b8f87435821"
+  },
+  {
+    "id": "bg.stage.01",
+    "family": "chapter.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "07L"
+    ],
+    "file": "bg.stage.01.png",
+    "px": [
+      1024,
+      256
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/villages.png#0",
+    "sizes": [
+      {
+        "w": 944,
+        "h": 236
+      }
+    ],
+    "edge": 2556,
+    "sha256": "e3f866e57d6d56aa44629cf099c348606cc7260cede765c735199dd163abe89d"
+  },
+  {
+    "id": "bg.stage.02",
+    "family": "chapter.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "07L"
+    ],
+    "file": "bg.stage.02.png",
+    "px": [
+      1024,
+      256
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/villages.png#1",
+    "sizes": [
+      {
+        "w": 944,
+        "h": 236
+      }
+    ],
+    "edge": 2556,
+    "sha256": "a903b5ffa2f5c6c4649d7e0beeb15a990d533c91456ecee0f3b6ee05ea03785f"
+  },
+  {
+    "id": "bg.stage.03",
+    "family": "chapter.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "07L"
+    ],
+    "file": "bg.stage.03.png",
+    "px": [
+      1024,
+      256
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/villages.png#2",
+    "sizes": [
+      {
+        "w": 944,
+        "h": 236
+      }
+    ],
+    "edge": 2556,
+    "sha256": "fea61f64c7dfc5c69bf4f517464778c2120e7d54447187eb7b02244ba1778467"
+  },
+  {
+    "id": "bg.stage.04",
+    "family": "chapter.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "07L"
+    ],
+    "file": "bg.stage.04.png",
+    "px": [
+      1024,
+      256
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/villages.png#3",
+    "sizes": [
+      {
+        "w": 944,
+        "h": 236
+      }
+    ],
+    "edge": 2556,
+    "sha256": "c62de108d8dfe4a0acc185efe06b07002a5031385b86f20e09e320ad7202c4a5"
+  },
+  {
+    "id": "bg.stage.05",
+    "family": "chapter.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "07L"
+    ],
+    "file": "bg.stage.05.png",
+    "px": [
+      1024,
+      256
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/villages.png#4",
+    "sizes": [
+      {
+        "w": 944,
+        "h": 236
+      }
+    ],
+    "edge": 2556,
+    "sha256": "8dbb1627b17537893fbdcaa4e3dce21f88b4566694fe1a3e85f01a7a883c476a"
+  },
+  {
+    "id": "bg.stage.06",
+    "family": "chapter.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "07L"
+    ],
+    "file": "bg.stage.06.png",
+    "px": [
+      1024,
+      256
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "cover",
+    "source": "Illustration/villages.png#5",
+    "sizes": [
+      {
+        "w": 944,
+        "h": 236
+      }
+    ],
+    "edge": 2556,
+    "sha256": "b2a754cb6fdbc9b456b44b91b8d652fd0b6f1858573f0c182322c710a149f2e0"
+  },
+  {
+    "id": "scene.duo",
+    "family": "duo.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "01"
+    ],
+    "file": "scene.duo.png",
+    "px": [
+      1170,
+      792
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/duo.png",
+    "sizes": [
+      {
+        "w": 1170,
+        "h": 792
+      }
+    ],
+    "edge": 0,
+    "sha256": "000cdd886a156166c287131b63218f50faa7e84c092246aae5262a1d4aa4eba1"
+  },
+  {
+    "id": "scene.victory",
+    "family": "scene.end",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "11L"
+    ],
+    "file": "scene.victory.png",
+    "px": [
+      1170,
+      864
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/victory.png",
+    "sizes": [
+      {
+        "w": 1170,
+        "h": 864
+      }
+    ],
+    "edge": 0,
+    "sha256": "8c4ff7c1a8b48b4355c9fddb8fc47fedc648ccdf9362c7871efcd11f4c99547b"
+  },
+  {
+    "id": "scene.defeat",
+    "family": "scene.end",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "11R"
+    ],
+    "file": "scene.defeat.png",
+    "px": [
+      1170,
+      864
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/defeat.png",
+    "sizes": [
+      {
+        "w": 1170,
+        "h": 864
+      }
+    ],
+    "edge": 0,
+    "sha256": "cc1641230d9e7995e2f2cebeecdc5046c87ac16567098ec84680d5f7cb8348c5"
+  },
+  {
+    "id": "scene.boss",
+    "family": "boss.art",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "07L"
+    ],
+    "file": "scene.boss.png",
+    "px": [
+      978,
+      480
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/boss.png",
+    "sizes": [
+      {
+        "w": 978,
+        "h": 480
+      }
+    ],
+    "edge": 0,
+    "sha256": "323eb416fa892cffd3799099362bb7dd124f6fe3230a089ffdb89409ba03c6f4"
+  },
+  {
+    "id": "scene.empty",
+    "family": "scene.empty",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "10R"
+    ],
+    "file": "scene.empty.png",
+    "px": [
+      864,
+      648
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/empty.png",
+    "sizes": [
+      {
+        "w": 864,
+        "h": 648
+      }
+    ],
+    "edge": 0,
+    "sha256": "b8e83294273ed11b9b33813e2d63b6a7f077ca3341ea63dfef64e5d46dd3dd9c"
+  },
+  {
+    "id": "scene.leap",
+    "family": "scene.leap",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "14L"
+    ],
+    "file": "scene.leap.png",
+    "px": [
+      1170,
+      1584
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/leap.png",
+    "sizes": [
+      {
+        "w": 1170,
+        "h": 1584
+      }
+    ],
+    "edge": 0,
+    "sha256": "eb878092bdc44e2738b542ebe68cf3a3b8b36630f19cb24b36eb60e9890d7b78"
+  },
+  {
+    "id": "scene.pile",
+    "family": "scene.pile",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "15L"
+    ],
+    "file": "scene.pile.png",
+    "px": [
+      720,
+      408
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/pile.png",
+    "sizes": [
+      {
+        "w": 720,
+        "h": 408
+      }
+    ],
+    "edge": 0,
+    "sha256": "24f71dd11f566ea71c87a5a3ee94567b6004f156c01e6683f7490dc571c7179b"
+  },
+  {
+    "id": "scene.logo",
+    "family": "scene.logo",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "14L"
+    ],
+    "file": "scene.logo.png",
+    "px": [
+      1044,
+      504
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "art",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/logo.png",
+    "sizes": [
+      {
+        "w": 1044,
+        "h": 504
+      }
+    ],
+    "edge": 0,
+    "sha256": "25dd754f5d88920881fa04b4446a05a8828db7a235a319a0fc6ba9c02edbd22b"
+  },
+  {
+    "id": "scene.eaves",
+    "family": "roof.tiles",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "01",
+      "14L"
+    ],
+    "file": "scene.eaves.png",
+    "px": [
+      1170,
+      288
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/eaves.png",
+    "sizes": [
+      {
+        "w": 1170,
+        "h": 288
+      }
+    ],
+    "edge": 0,
+    "sha256": "f161e0ce603c689523f880178059fe4933ae84412871d917368507555ac43b7c"
+  },
+  {
+    "id": "scene.lantern",
+    "family": "prop.lantern",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "01"
+    ],
+    "file": "scene.lantern.png",
+    "px": [
+      180,
+      402
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/lantern.png",
+    "sizes": [
+      {
+        "w": 180,
+        "h": 402
+      }
+    ],
+    "edge": 0,
+    "sha256": "67d226eb4f337301a09ed659e3eadc578a1557aadc9c799e4e58d2bb06c8b651"
+  },
+  {
+    "id": "scene.bridge",
+    "family": "field.bridge",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "08L",
+      "08C",
+      "08R"
+    ],
+    "file": "scene.bridge.png",
+    "px": [
+      1536,
+      1024
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Scenes",
+    "method": "alpha",
+    "source": "Illustration/bridge.png",
+    "sizes": [
+      {
+        "w": 1080,
+        "h": 720
+      }
+    ],
+    "edge": 3223,
+    "sha256": "37c938bcfa38a9f4c4b54ba106d32199b08b0c3dff79dd115cb502cbcb635405"
+  }
+]

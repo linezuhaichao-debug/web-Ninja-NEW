@@ -1,0 +1,35 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "scale": 0.3611111111111111,
+    "minHitCss": 52,
+    "hits": 17,
+    "returnToStart": true,
+    "press": true,
+    "drag": true,
+    "offline": true
+  },
+  {
+    "width": 360,
+    "height": 640,
+    "scale": 0.3333333333333333,
+    "minHitCss": 48,
+    "hits": 17,
+    "returnToStart": true,
+    "press": true,
+    "drag": true,
+    "offline": true
+  },
+  {
+    "width": 1360,
+    "height": 910,
+    "scale": 0.3707320601851852,
+    "minHitCss": 53.385416666666664,
+    "hits": 17,
+    "returnToStart": true,
+    "press": true,
+    "drag": true,
+    "offline": true
+  }
+]

@@ -1,0 +1,54 @@
+ M ArtBible.html
+ M NinjaWars.html
+ M README.md
+ M art-book.js
+ M assets/combat.png
+ M assets/font.css
+ M battle.js
+ M battleUI.js
+ M battleView.js
+ M bundle.cjs
+ M cinematics.js
+ M combatArt.js
+ M combatRig.js
+ M comic.css
+ M game.js
+ M index.html
+ M output/Combat-Lineup.png
+ M output/basic-attacks.mp4
+ M output/continuous-battle.mp4
+ M output/pdf/NinjaWars-Art-Bible.pdf
+ M spine/combat-0.json
+ M spine/combat-1.json
+ M spine/combat-12.json
+ M spine/combat-2.json
+ M spine/combat-23.json
+ M spine/combat-3.json
+ M spine/combat-4.json
+ M spine/combat-5.json
+ M spine/combat-6.json
+ M style.css
+ M test-art.cjs
+ M test-field.cjs
+ M test.cjs
+ M ui.js
+?? assets/spirit-actions.png
+?? design/spirit-10.png
+?? design/spirit-11.png
+?? design/spirit-7.png
+?? design/spirit-8.png
+?? design/spirit-9.png
+?? design/spirit-concept.png
+?? design/spirit-prompts.txt
+?? design/ui-review/
+?? export-spirits.cjs
+?? output/battle-ending.mp4
+?? output/boss-health.png
+?? output/cut-frames.png
+?? output/guard-comparison.png
+?? output/guard-stage.mp4
+?? output/spirit-casts.mp4
+?? output/wave-health.png
+?? output/wave-intro.mp4
+?? spiritBattle.js
+?? test-spirits.cjs

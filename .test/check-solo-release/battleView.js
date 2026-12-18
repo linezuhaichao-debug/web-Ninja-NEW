@@ -1,0 +1,530 @@
+'use strict';
+const battleAtlas = new Image();
+battleAtlas.src = 'assets/combat.png';
+const battleSheets = [null, null, new Image()];
+battleSheets[2].src = portraitSheets.spirits;
+const puppets = new Map(combatIds.map((id) => [id, createPuppet(id, battleAtlas)]));
+const tint = (id) => combatTints[combatIds.indexOf(id)] || '#ffda83';
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+let combatNoise;
+function battleSound(heavy, ring) {
+  if (!audio || !s.sound) return;
+  const t = audio.currentTime;
+  if (!combatNoise) {
+    combatNoise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.32), audio.sampleRate);
+    const data = combatNoise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const duration = heavy ? 0.27 : 0.135;
+  function play(node, out, vol, d) {
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    out.connect(gain).connect(audio.destination);
+    node.start(t);
+    node.stop(t + d);
+  }
+  const noise = audio.createBufferSource(),
+    filter = audio.createBiquadFilter();
+  noise.buffer = combatNoise;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(heavy ? 1700 : 4900, t);
+  filter.frequency.exponentialRampToValueAtTime(340, t + duration);
+  noise.connect(filter);
+  play(noise, filter, heavy ? 0.44 : 0.22, duration);
+  for (const n of ring ? [1850, 2750, 3400, 110] : [heavy ? 147 : 260]) {
+    const o = audio.createOscillator();
+    o.frequency.setValueAtTime(n, t);
+    o.frequency.exponentialRampToValueAtTime(n > 1000 ? n * 0.98 : 48, t + duration);
+    play(o, o, n > 1000 ? 0.028 : heavy ? 0.19 : 0.09, ring ? 0.4 : duration);
+  }
+}
+function battlePainter(canvas, f) {
+  const ctx = canvas.getContext('2d'),
+    reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let height = 650,
+    scale = 1,
+    fx = [],
+    freeze = 0,
+    shake = 0,
+    zoom = 0,
+    lastSound = -1;
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    height = (400 * r.height) / r.width;
+    scale = Math.min(3, (r.width * devicePixelRatio) / 400);
+    canvas.width = Math.round(400 * scale);
+    canvas.height = Math.round(height * scale);
+  }
+  resize();
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  const tau = Math.PI * 2;
+  const vfx = inkEffects(ctx);
+  function ellipse(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, tau);
+    ctx.fill();
+  }
+  function label(str, x, y, size, color, font = 'Brush, KaiTi, serif') {
+    ctx.font = 'bold ' + size + 'px ' + font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3.4;
+    ctx.strokeStyle = '#130912e8';
+    ctx.strokeText(str, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(str, x, y);
+  }
+  function stroke(points, color, w) {
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.stroke();
+  }
+  function spot(u) {
+    const n = f.enemies.length,
+      boss = u.enemy && n === 1;
+    const lane = u.enemy ? (boss ? 1 : n === 2 ? u.slot * 2 : u.slot) : [1, 2, 0][u.slot];
+    return {
+      u,
+      x: u.enemy ? (boss ? 303 : [314, 262, 329][lane]) : [69, 127, 78][lane],
+      y: height * (0.675 + 0.126 * lane),
+      size: (boss ? 1.65 : u.enemy ? 0.92 : 1.03) * (0.93 + lane * 0.07) * Math.min(1.09, height / 585),
+      boss,
+    };
+  }
+  function actor(u) {
+    const p = spot(u),
+      a = u.action,
+      side = u.enemy ? -1 : 1,
+      now = f.time,
+      hurt = now - u.hurt,
+      broken = u.broken > now,
+      death = now - u.dead;
+    let x = p.x,
+      y = p.y,
+      clip = 'idle',
+      t = now + u.slot * 0.58,
+      travel = 0;
+    if (!u.hp) {
+      clip = 'down';
+      t = death;
+      x -= side * Math.min(31, death * 97);
+      y -= Math.sin(Math.min(1, death / 0.49) * Math.PI) * 26;
+    } else if (broken) {
+      clip = 'break';
+      t = 2.45 - (u.broken - now);
+      y -= Math.sin(Math.min(1, t / 0.61) * Math.PI) * 35;
+    } else if (a?.ult) {
+      const dest = spot(a.target),
+        dt = now - a.start;
+      const leap = easePhase(dt, 0.07, 0.29) - easePhase(dt, 0.33, 0.51);
+      travel = easePhase(dt, 0.13, 0.37) - easePhase(dt, 0.53, 0.81);
+      const forward = dest.x - p.x;
+      switch (u.id) {
+        case 0:
+          x += (forward - 62) * travel;
+          y += (dest.y - p.y) * travel - 15 * leap;
+          break;
+        case 1:
+          x += 21 * travel;
+          y -= 38 * leap;
+          break;
+        case 2:
+          x += (forward - 81) * travel;
+          y += (dest.y - p.y) * travel - 90 * (easePhase(dt, 0.04, 0.23) - easePhase(dt, 0.24, 0.38));
+          break;
+        case 3:
+          x += (forward + 18) * travel;
+          y += (dest.y - p.y - 15) * travel - 51 * leap;
+          break;
+        case 4:
+          x += (forward - 49) * (easePhase(dt, 0.27, 0.38) - easePhase(dt, 0.49, 0.8));
+          y += (dest.y - p.y) * travel - 61 * leap;
+          break;
+        case 5:
+          x += 32 * travel;
+          y -= 24 * leap;
+          break;
+      }
+      clip = 'skill';
+      t = (dt * 2) / SKILL_DURATION;
+    } else if (a) {
+      const dest = spot(a.target),
+        until = a.hit - now,
+        dt = now - a.start;
+      travel = until > 0 ? clamp01((0.26 - until) / 0.18) : clamp01(1 - (-until - 0.105) / 0.258);
+      travel = travel * travel * (3 - 2 * travel);
+      {
+        const lane = u.enemy ? u.slot - 1 : [0, 1, -1][u.slot];
+        const reach = dest.boss ? 93 : p.boss ? 108 : 74;
+        const other = a.target.action;
+        const passing = other && other.target === u && Math.abs(other.hit - now) < 0.225;
+        const tx = passing ? (p.x + dest.x - side * reach) / 2 : dest.x - side * reach;
+        x += (tx - p.x) * travel;
+        y +=
+          ((passing ? (dest.y + p.y) / 2 : dest.y) + lane * (dest.boss ? 32 : 14) - p.y) * travel -
+          Math.sin(travel * Math.PI) * 12;
+      }
+      clip = 'attack';
+      t = Math.max(0, dt - (a.hit - a.start) + 0.29);
+      if (until > 0.3) {
+        clip = 'attack';
+        t = (0.12 * dt) / (a.hit - a.start - 0.3);
+      }
+      if (until < -0.21) {
+        clip = 'run';
+        t = -until * 1.8;
+      }
+    } else if (hurt < 0.25) {
+      clip = 'hurt';
+      t = hurt;
+    } else if (f.phase === 'clear' && !f.lost) {
+      clip = 'win';
+      t = 1 + now - f.next;
+    } else if (now - f.waveStart < 0.48) {
+      clip = 'run';
+      t = now - f.waveStart;
+      x -= side * 135 * (1 - t / 0.48) ** 2;
+    }
+    if (u.enemy && u.hp && now - u.slam < 0.34 && !reduced) {
+      const bounce = Math.sin((Math.PI * (now - u.slam)) / 0.34);
+      x += bounce * 17;
+      y -= bounce * 18;
+    }
+    if (hurt < 0.19 && !reduced) x -= side * Math.sin((hurt / 0.19) * Math.PI) * 10;
+    if (clip === 'attack') t /= 0.66;
+    return { ...p, x, y, clip, t, side, hurt, travel, opacity: u.hp ? 1 : clamp01(1.1 - death) };
+  }
+  function puppet(id, x, y, sz, sy, clip, t, opacity) {
+    if (!battleAtlas.naturalWidth) return;
+    ctx.save();
+    ctx.globalAlpha *= opacity;
+    ctx.translate(x, y);
+    ctx.scale(sz, sy);
+    puppets.get(id)(ctx, clip, t);
+    ctx.restore();
+  }
+  function fighter(p) {
+    const { x, y, size, side, clip, t, u, opacity } = p;
+    if (opacity <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    ellipse(x, y + 1, 37 * size, 7 * size, '#080610aa');
+    const a = u.action;
+    if (u.enemy && a && !a.done) {
+      const r = clamp01((f.time - a.start) / (a.hit - a.start));
+      ellipse(x, y, 44 * size, 10 * size, '#ec240c45');
+      ctx.beginPath();
+      ctx.ellipse(x, y, 44 * size, 10 * size, 0, 0, tau * r);
+      ctx.strokeStyle = '#ff4821';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    if (!u.enemy && f.guard > f.time) {
+      ellipse(x, y - 49 * size, 43 * size, 60 * size, '#ffdb5944');
+      ctx.strokeStyle = '#ffd780';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    if (clip === 'skill') {
+      const pal = inkPalette[styleFor[u.id]];
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(1, 0.31);
+      ctx.globalAlpha *= Math.sin(clamp01(t / 2) * Math.PI);
+      vfx.seal(0, 0, size * 63, t, pal);
+      ctx.restore();
+      vfx.glow(x, y - 55 * size, 63, pal[0], 0.32);
+    }
+    if (clip === 'skill' && p.travel > 0.1 && !reduced) {
+      for (let i = 2; i >= 1; i--) puppet(u.id, x - i * side * 19, y, size * side, size, clip, t, 0.23 / i);
+    }
+    puppet(u.id, x, y, size * side, size, clip, t, 1);
+    if (u.enemy && u.hp) {
+      const yy = y - 119 * size;
+      if (!p.boss) {
+        ctx.fillStyle = '#160e17';
+        ctx.fillRect(x - 20, yy, 40, 5);
+        ctx.fillStyle = '#ff6147';
+        ctx.fillRect(x - 19, yy + 1, (38 * u.hp) / u.max, 3);
+      }
+      if (u.broken > f.time || f.freeze > f.time)
+        label(u.broken > f.time ? '破防' : '冰封', x, yy - 11, 17, '#ffe4a2');
+      if (u.burn > f.time)
+        for (let i = 0; i < 10; i++) {
+          const r = (f.time * 1.8 + i * 0.13) % 1;
+          ellipse(
+            x + Math.sin(i * 26 + r) * 23,
+            y - r * 50,
+            3 * (1 - r),
+            6 * (1 - r),
+            i % 2 ? '#ff481ac9' : '#ffc22fb3',
+          );
+        }
+    }
+    ctx.restore();
+  }
+  function showMove(e, t) {
+    if (t > SKILL_DURATION) return;
+    const { id, u } = e,
+      k = styleFor[id],
+      pal = inkPalette[k],
+      a = actor(u);
+    const q = clamp01(t / SKILL_DURATION),
+      hit = (t - SKILL_HIT) / 0.43;
+    const pet = e.type === 'summon';
+    ctx.save();
+    if (pet) {
+      const x = 69 + easePhase(t, 0, 0.44) * 126 + easePhase(t, 0.45, 0.83) * 225;
+      const y = height * 0.72 - Math.sin(q * Math.PI) * 46;
+      ctx.globalAlpha *= easePhase(t, 0, 0.11) * (1 - easePhase(t, 0.55, 0.82));
+      vfx.glow(x, y, 89, pal[0], 0.71);
+      drawSpirit(ctx, id, x, y, 152, t);
+    } else {
+      if (!u.hp) puppet(id, a.x, a.y - 0.08 * height, a.size, a.size, 'skill', q * 2, 0.61);
+      const x = a.x,
+        y = a.y - a.size * 58;
+      if (t < 0.52) {
+        const p = easePhase(t, 0.04, 0.38);
+        ctx.save();
+        ctx.globalAlpha *= 1 - easePhase(t, 0.39, 0.52);
+        if (id === 0 || id === 3) vfx.crescent(x, y, 109 * a.size, t * 6 - 2, 0.51, pal, p);
+        if (id === 4) vfx.bolt(x, y, 135, t, pal, 2.2);
+        if (id === 1 || id === 5) vfx.seal(x, y, 68 * p, t * 3, pal);
+        if (id === 2) vfx.crescent(x, y + 9, 73, 0.7, 1, pal, p);
+        ctx.restore();
+      }
+    }
+    if (hit >= 0) {
+      e.points ??= e.targets.map(actor);
+      for (const target of e.points) {
+        const { x, y, size } = id === 1 || id === 10 ? actor(target.u) : target;
+        vfx.burst(id, x, y - size * 51, Math.min(91, 66 * size), hit);
+      }
+    }
+    ctx.restore();
+  }
+  function effect(e) {
+    const t = f.time - e.at;
+    if (e.type === 'cast' || e.type === 'summon') {
+      showMove(e, t);
+      return;
+    }
+    if (e.type === 'wave' || e.type === 'finish') {
+      ctx.save();
+      ctx.globalAlpha = clamp01((1 - t) * 3);
+      const y = Math.max(144, height * 0.35);
+      const grd = ctx.createLinearGradient(0, 0, 400, 0);
+      grd.addColorStop(0, '#19081100');
+      grd.addColorStop(0.5, '#130916ef');
+      grd.addColorStop(1, '#19081100');
+      ctx.fillStyle = grd;
+      ctx.fillRect(0, y - 27, 400, 54);
+      label(e.title || (f.lost ? '败 北' : f.wave === 10 ? '斩 决' : '击 破'), 200, y, 32, '#ffda87');
+      ctx.restore();
+      return;
+    }
+    const { x, y, size } = e.pos,
+      cy = y - size * 55;
+    if (e.callout && t < 0.58) {
+      ctx.save();
+      ctx.globalAlpha = clamp01((0.58 - t) * 5);
+      label('连 携', 327, height * 0.46 - t * 22, 26, '#ffe184');
+      ctx.restore();
+    }
+    const bolt = ['bolt', 'storm'].includes(e.kind);
+    const strong = e.crit || ['link', 'ult', 'pet', 'storm', 'shadow', 'flame', 'awakening'].includes(e.kind);
+    const color =
+      e.kind === 'awakening'
+        ? '#ffbe30'
+        : bolt
+          ? '#70e3ff'
+          : ['flame', 'burn'].includes(e.kind)
+            ? '#ff6b24'
+            : e.kind === 'pet'
+              ? '#ffd452'
+              : tint(e.u?.id);
+    ctx.save();
+    if (e.kind === 'awakening' && t < 0.5) vfx.burst(e.school, x, cy, 91, t * 2);
+    if (e.type === 'break') {
+      ctx.globalAlpha = clamp01(1 - t);
+      ctx.translate(x, y);
+      ctx.scale(1, 0.35);
+      for (let j = 0; j < 10; j++) {
+        ctx.rotate(0.628);
+        stroke(
+          [
+            [0, 0],
+            [33, 12],
+            [48, 2],
+            [90, 13],
+          ],
+          '#ffd784',
+          2,
+        );
+      }
+    } else if (e.type === 'hit' && t < 0.36) {
+      if (['shadow', 'link'].includes(e.kind))
+        puppet(e.u.id, x - 100, y - 18 - (e.u.slot % 3) * 15, 1, 1, 'attack', 0.23 + t, 0.66 - t * 1.65);
+      ctx.globalAlpha = 1 - t / 0.36;
+      ctx.globalCompositeOperation = 'lighter';
+      if (bolt) {
+        const pts = [[x + 11, cy]];
+        for (let j = 1; j <= 12; j++) pts.push([x + Math.sin(j * 47 + t * 39) * 20, cy - j * 25]);
+        stroke(pts, '#226aff', 8);
+        stroke(pts, '#deffff', 2.5);
+      }
+      ctx.translate(x, cy);
+      ctx.rotate(e.angle);
+      if (e.kind === 'awakening') {
+        const count = 13;
+        for (let j = 0; j < count; j++) {
+          ctx.rotate(tau / count + 0.32);
+          const d = 86 + t * 135;
+          stroke(
+            [
+              [0, 0],
+              [d, -5],
+              [d * 1.4, -19],
+            ],
+            '#ffad37',
+            3.4,
+          );
+        }
+      }
+      const r = (e.kind === 'cut' || e.kind === 'enemy' ? 31 : strong ? 72 : 49) * Math.min(1, 0.45 + t * 11);
+      if (e.kind === 'flame') {
+        for (let i = 0; i < 17; i++) {
+          const k = ((i * 23) % 17) / 17,
+            dx = (k - 0.5) * 146,
+            dy = Math.sin(3 * k + 12 * t) * 14 - 96 * t;
+          ctx.fillStyle = i % 2 ? '#ff501e' : '#ec2817';
+          ctx.beginPath();
+          ctx.moveTo(dx - 14, dy + 25);
+          ctx.quadraticCurveTo(dx - 8, dy - 28, dx + 30, dy - 55 - k * 50);
+          ctx.quadraticCurveTo(dx, dy - 7, dx + 15, dy + 12);
+          ctx.fill();
+        }
+      }
+      if (!['burn', 'ult', 'pet'].includes(e.kind)) {
+        ctx.beginPath();
+        ctx.moveTo(-r, 20);
+        ctx.quadraticCurveTo(0, -29, r, -12);
+        ctx.quadraticCurveTo(4, -8, -r, 20);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-r, 20);
+        ctx.quadraticCurveTo(0, -20, r, -12);
+        ctx.strokeStyle = '#fff2b8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      for (let j = 0; j < (strong ? 23 : 9); j++) {
+        ctx.rotate(2.4);
+        const d = (10 + t * 220) * (0.42 + (j % 5) * 0.21);
+        ellipse(d, 0, 6 * (1 - t / 0.36), 1.5, j % 2 ? color : '#ffd873');
+      }
+    }
+    ctx.restore();
+    if (e.amount && t < 0.62) {
+      ctx.save();
+      ctx.globalAlpha = clamp01((0.62 - t) * 5);
+      const heal = e.type === 'heal',
+        bad = e.u.enemy;
+      const sz = (strong ? 26 : 17) * (1 + 0.33 * Math.max(0, 1 - t * 7));
+      label(
+        (heal ? '+' : bad ? '−' : '') + e.amount,
+        Math.max(31, Math.min(365, x + e.offset)),
+        cy - 29 - 64 * Math.sqrt(t),
+        sz,
+        heal ? '#8dffac' : bad ? '#ff7062' : strong ? '#ffda52' : '#fff5dc',
+        'Georgia,serif',
+      );
+      ctx.restore();
+    }
+  }
+  function handle() {
+    for (const e of f.events) {
+      if (e.type === 'wave') fx = [];
+      e.at = f.time;
+      if (e.type === 'cast' || e.type === 'summon') {
+        e.targets = living(e.id === 1 || e.id === 10 ? f.units : f.enemies);
+      }
+      if (e.target || e.type === 'heal') {
+        e.pos = actor(e.target || e.u);
+        if (e.kind === 'awakening') e.target.slam = f.time;
+        e.angle = (Math.random() - 0.5) * 2.7;
+        e.offset = ((fx.length * 37) % 86) - 43;
+      }
+      if (e.type === 'hit' && e.kind === 'link') {
+        const last = fx.find((x) => x.callout && e.at - x.at < 0.56);
+        if (!last) e.callout = true;
+      }
+      if (e.type === 'hit' || e.type === 'break') {
+        const heavy = e.type === 'break' || ['ult', 'pet', 'storm', 'awakening'].includes(e.kind);
+        if ((heavy && f.time > lastSound) || f.time - lastSound > 0.12) {
+          battleSound(heavy, e.type === 'break' || e.crit);
+          lastSound = f.time;
+        }
+        if (!reduced && e.kind !== 'burn') {
+          freeze = Math.max(freeze, heavy ? 0.066 : e.crit ? 0.033 : 0.014);
+          shake = Math.max(shake, heavy ? 6 : e.crit ? 3 : 1);
+        }
+      }
+      if (e.type === 'cast' || e.type === 'summon') {
+        fx = fx.filter((v) => v.type !== 'wave');
+        zoom = reduced ? 0 : 0.034;
+        battleSound(false, e.id === 4 || e.id === 1);
+      }
+
+      if (e.type === 'hit' && e.kind === 'awakening' && !reduced) {
+        freeze = 0.108;
+        shake = 9;
+        zoom = 0.092;
+      }
+      if (e.type === 'finish' && !reduced) {
+        zoom = 0.08;
+        freeze = 0.105;
+      }
+      fx.push(e);
+    }
+    f.events.length = 0;
+  }
+  function draw(dt) {
+    handle();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, 400, height);
+    ctx.lineJoin = 'round';
+    ctx.save();
+    ctx.translate(
+      (Math.random() - 0.5) * shake - 200 * zoom,
+      (Math.random() - 0.5) * shake - height * 0.72 * zoom,
+    );
+    ctx.scale(1 + zoom, 1 + zoom);
+    shake = Math.max(0, shake - dt * 32);
+    zoom = Math.max(0, zoom - dt * 0.15);
+    freeze = Math.max(0, freeze - dt);
+    if (!reduced)
+      for (let j = 0; j < 16; j++) {
+        const x = ((j * 171 + f.time * (19 + j)) % 440) - 20,
+          y = height * (0.22 + ((j * 0.323 + 0.066 * f.time) % 0.75));
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(j + f.time * 2);
+        ellipse(0, 0, 4, 1.65, j % 3 ? '#ce341b' : '#ffa849');
+        ctx.restore();
+      }
+    const actors = [...f.units, ...f.enemies].map(actor).sort((a, b) => a.y - b.y);
+    for (const p of actors) fighter(p);
+    fx = fx.filter((e) => f.time - e.at < 1);
+    for (const e of fx) if (!e.amount) effect(e);
+    for (const e of fx) if (e.amount) effect(e);
+    ctx.restore();
+  }
+  return { draw, frozen: () => freeze > 0, stop: () => observer.disconnect() };
+}

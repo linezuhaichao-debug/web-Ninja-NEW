@@ -1,0 +1,16 @@
+const fs=require('fs'),path=require('path');
+process.chdir(path.resolve(__dirname,'..'));
+const rows=require('../Manifest/sprites.json').sprites;
+const names={Common:'公共控件',Icons:'图标',Special:'专属组件',Scenes:'场景与插画'};
+const css=`*{box-sizing:border-box}body{font:15px/1.55 "Microsoft YaHei",sans-serif;background:#101328;color:#fff2cf;max-width:1500px;margin:auto;padding:0 3vw 60px}h1{margin:36px 0 0;font-size:clamp(23px,3vw,40px)}a{color:inherit;text-decoration:none}nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;position:sticky;top:0;background:#101328;z-index:1}nav a,label{display:inline-block;padding:10px 14px;background:#252c4e;border-radius:6px;cursor:pointer}a:hover,label:hover,input:checked+label{color:#101328;background:#ffca47}input{position:absolute;opacity:0}input:focus-visible+label{outline:3px solid white}h2{scroll-margin-top:150px;border-top:2px solid #485c86;padding-top:18px;font-size:23px}p,small{color:#93b8cd}em{font-style:normal;color:#ffca47;margin-right:15px}section{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr))}article{background:#252c4e;border-radius:8px;overflow:hidden}article a{display:block;background:#172040}article a img{width:100%;height:172px;object-fit:contain;padding:10px;display:block}#light:checked~main article a{background:#fff2cf}#grid:checked~main article a{background:repeating-conic-gradient(#8a97ac 0% 25%,#ced6de 0% 50%) 50% / 22px 22px}article div{padding:10px 13px;font-size:13px}strong{font-size:16px}main>img{display:block;width:100%;margin-top:18px;border-radius:6px}#Scenes+section img{height:260px}article a:focus,article a:hover{outline:3px solid #ffca47;outline-offset:-3px}@media(max-width:700px){nav{position:static}section{grid-template-columns:1fr 1fr}article div{padding:7px;font-size:12px;overflow-wrap:anywhere}strong{font-size:14px}article a img{height:125px}}`;
+let markup=`<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>月下召集 · 手机 UI 资源库</title><style>${css}</style><h1>忍战 · 月下召集　手机 UI 资源库</h1><p>163 张母图　/　点击查看原尺寸 PNG　/　九切顺序为左、下、右、上</p><nav>${Object.entries(names).map(([id,name])=>'<a href="#'+id+'">'+name+'</a>').join('')}<a href="Proof/reuse.png">弹窗复用</a><a href="Manifest/index.csv">资源清单</a></nav><input type="radio" name="bg" id="ink" checked><label for="ink">墨蓝底</label> <input type="radio" name="bg" id="light"><label for="light">纸白底</label> <input type="radio" name="bg" id="grid"><label for="grid">棋盘底</label><main><img src="Proof/phones.png" alt="召集、战斗、装配、载入的手机合成样张">`;
+for(const [cat,title] of Object.entries(names)){
+ const subset=rows.filter(r=>r.category===cat);
+ markup+='<h2 id="'+cat+'">'+title+'　<small>'+subset.length+'</small></h2><section>';
+ for(const r of subset){
+ let url='Unity/Assets/MoonriseUI/'+cat+'/'+r.file;
+ markup+='<article><a href="'+url+'"><img loading="lazy" alt="'+r.id+'" src="'+url+'"></a><div><strong>'+r.id+'</strong><br><em>'+r.px.join(' × ')+'</em>'+r.mode+'<br>'+(r.unityBorder?'九切　'+r.unityBorder.join(' / '):'枢轴　'+r.pivot.join(' / '))+'<br><small>参照　'+r.refs.join(' · ')+'</small></div></article>'
+ }
+ markup+='</section>'
+}
+fs.writeFileSync('index.html',markup+'</main></html>');

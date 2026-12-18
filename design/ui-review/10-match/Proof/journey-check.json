@@ -1,0 +1,62 @@
+[
+  {
+    "width": 360,
+    "id": "07L",
+    "layers": 29,
+    "hits": 16
+  },
+  {
+    "width": 360,
+    "id": "07C",
+    "layers": 20,
+    "hits": 6
+  },
+  {
+    "width": 360,
+    "id": "08L",
+    "layers": 32,
+    "hits": 4
+  },
+  {
+    "width": 360,
+    "id": "08C",
+    "layers": 38,
+    "hits": 4
+  },
+  {
+    "width": 360,
+    "id": "08R",
+    "layers": 34,
+    "hits": 4
+  },
+  {
+    "width": 390,
+    "id": "07L",
+    "layers": 29,
+    "hits": 16
+  },
+  {
+    "width": 390,
+    "id": "07C",
+    "layers": 20,
+    "hits": 6
+  },
+  {
+    "width": 390,
+    "id": "08L",
+    "layers": 32,
+    "hits": 4
+  },
+  {
+    "width": 390,
+    "id": "08C",
+    "layers": 38,
+    "hits": 4
+  },
+  {
+    "width": 390,
+    "id": "08R",
+    "layers": 34,
+    "hits": 4
+  }
+]

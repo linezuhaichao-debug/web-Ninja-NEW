@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月下召集  ·  原稿与切图拼装对比</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1523;color:#f8f1df;font:15px/1.55 "Microsoft YaHei",sans-serif;color-scheme:dark}button,select,a{font:inherit;color:#e5eef8;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#1c293c;border:1px solid #34465e;border-radius:8px;padding:0 14px;white-space:nowrap;text-decoration:none}button:hover,a:hover{border-color:#a9cfdd}select{width:225px;padding:0 5px}button.on{background:#174642;border-color:#55b5a3;color:#a5ffea}
+main{max-width:1470px;margin:auto;padding:0 28px}header,footer,.line,.h,.nav{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header{padding:14px 0;border-bottom:1px solid #253449;justify-content:space-between}.gold{color:#ffd280}h1{font-size:19px;margin:0;letter-spacing:.05em}.muted,small{font-size:14px;color:#b6c5dc}strong{font-size:17px}#counter{margin-left:6px;font-variant-numeric:tabular-nums}.line{padding:14px 0;justify-content:center}
+section{display:flex;align-items:flex-start;justify-content:center;gap:24px}figure{width:min(47%,(100svh - 282px) * .46);min-width:265px;margin:0}.h{font-weight:700;justify-content:space-between;padding-bottom:7px}.h small{font-weight:400}#assembled{color:#8fe5cb}img{display:block;width:100%;height:auto;cursor:zoom-in;outline:1px solid #384760}#screen{position:relative;overflow:hidden}#actualLive{position:absolute;top:0;left:0;width:100%;height:100%;border:0}#screen.safe #actualLive{top:-6.1599%;height:110.616%}#screen.safe{aspect-ratio:390/763;outline:1px solid #384760}#screen.safe img{margin-top:-12.051282%}body.zoom figure{width: min(48%,655px)}.zoom img{cursor:zoom-out}
+footer{border-top:1px solid #253449;margin:18px auto 0;max-width:1100px;padding:13px 0 19px;justify-content:space-between}p{margin:0;font-size:15px}#note{max-width:63%}#source{color:#9bb1cd;font-size:13px;margin-top:3px}#prev,#next{font-size:24px;min-width:48px}a.primary{color:#ffdb97;border-color:#8a7245}a.small{background:transparent;color:#c8dbed}#safe:disabled{opacity:.43;cursor:default}
+@media(max-width:800px){main{padding:0 10px}header{gap:6px}button,select,a{font-size:14px;padding:0 8px}section{gap:10px}figure{width:calc(50% - 5px);min-width:0}.h{font-size:14px;gap:3px}.h small{font-size:12px}#note{max-width:none}body.zoom section{display:block}body.zoom figure{width:100%;margin-bottom:15px}.line{justify-content:flex-start}header .nav{flex:1}.nav select{flex:1;min-width:0;width:130px}#counter{display:none}#source{overflow-wrap:anywhere}header,footer{padding:9px 0}footer{margin:10px auto}.line{padding:10px 0}}
+</style><main>
+<header><h1><span class="gold">月下召集</span>　逐屏对比 <small> / 10k.1</small></h1>
+<div class="nav"><button id="prev" aria-label="上一屏">‹</button><select id="pages" aria-label="选择界面"></select><button id="next" aria-label="下一屏">›</button><span id="counter" class="muted"></span></div>
+<a id="open" class="primary">查看独立图层 ↗</a></header>
+<div class="line"><button id="long">390 × 844</button><button id="short">360 × 640</button><button id="safe">只看安全区</button><button id="zoom">放大查看</button></div>
+<section><figure><div class="h">原设计稿 <small id="ref"></small></div><img id="original" alt="原设计稿"></figure>
+<figure><div class="h" id="assembled">切图拼装 <small id="size"></small></div><div id="screen"><img id="actual" alt="实际切图拼装"><iframe title="上下滑动奖励或记录列表" id="actualLive" hidden></iframe></div></figure></section>
+<footer><div id="note"><p id="desc"></p><p id="source"></p></div><div class="nav"><a class="small" id="jpg" target="_blank">并排大图</a><a id="png" class="small" target="_blank">完整拼装 PNG</a></div></footer></main>
+<script>
+const pages=/*DATA*/,by=k=>document.getElementById(k);let width=location.search==='?360'?360:390,safe=true;
+for(let e of pages)by('pages').add(new Option(e.id+'　'+e.title,e.id));
+let pendingPreview;
+function draw(){
+ const e=pages.find(x=>x.id===location.hash.slice(1))||pages.find(p=>p.id==='12L'),i=pages.indexOf(e),cut=width===390&&safe;
+ by('pages').value=e.id;by('counter').textContent=String(i+1).padStart(2,'0')+' / '+pages.length;
+ by('original').src='Proof/Original/'+e.id+'.png';by('actual').src='Proof/'+width+'/'+e.id+'.png';
+ by('actual').alt=e.title+'实际拼装';by('original').alt=e.title+'原稿';
+ by('ref').textContent=e.cols===1?'单幅':(e.cols===2?['左','右']:['左','中','右'])[e.index]+'幅';
+ by('size').textContent=width===360?'360 × 640':cut?'390 × 763':'390 × 844';
+ by('desc').textContent=e.note;by('source').textContent='05 原稿　'+e.source+'　 /　使用 '+e.count+' 种切图';
+ by('open').textContent=e.id==='12R'?'逐条查看奖励 ↗':e.id.startsWith('12')?'试滑奖励列表 ↗':['04L','04C'].includes(e.id)?'试排星级 ↗':e.id==='08L'?'切换五个波次 ↗':e.id==='08C'?'试填连击数字 ↗':e.id==='08R'?'试切转动消耗 ↗':'查看独立图层 ↗';by('open').href='index.html'+(width===360?'?360':'')+'#'+e.id;by('jpg').href='Proof/Pairs/'+e.id+'.jpg';by('png').href=by('actual').src;
+ const frame=by('actualLive'),live=e.id==='12L'||e.id==='12R';
+ clearTimeout(pendingPreview);
+ const target='index.html?embed&screen='+e.id+(width===360?'&360':'')+'#'+e.id;
+ frame.hidden=!live||frame.getAttribute('src')!==target;
+ if(live&&frame.hidden)pendingPreview=setTimeout(()=>{frame.src=target;frame.hidden=false},160);
+ if(!live&&frame.hasAttribute('src'))frame.removeAttribute('src');
+ by('screen').className=cut?'safe':'';
+ by('safe').disabled=width===360;by('safe').classList.toggle('on',cut);by('long').classList.toggle('on',width===390);by('short').classList.toggle('on',width===360)
+}
+function move(step){location.hash=pages[(by('pages').selectedIndex+step+pages.length)%pages.length].id}
+by('pages').onchange=e=>location.hash=e.target.value;by('prev').onclick=()=>move(-1);by('next').onclick=()=>move(1);
+by('long').onclick=()=>{width=390;draw()};by('short').onclick=()=>{width=360;draw()};by('safe').onclick=()=>{safe=!safe;draw()};
+by('zoom').onclick=by('original').onclick=by('actual').onclick=()=>{let big=document.body.classList.toggle('zoom');by('zoom').textContent=big?'缩回对比':'放大查看'};
+onhashchange=draw;onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)};draw()
+</script></html>

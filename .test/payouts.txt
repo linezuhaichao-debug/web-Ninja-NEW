@@ -1,0 +1,20 @@
+function record(r) {
+  if (!r.board) return `<div class="row">旧版 · ${r.num}${art(r.id)}<b>${names[r.id]}</b>${r.tag}</div>`;
+  const legacy=r.rewards.some(a=>!a.picks);
+  const linesText=r.rewards.map(({line,group,picks,id,tag})=>{
+    if(!picks)return `<div class="prize">${art(id)}<div><small>旧版 · ${lineNames[line]} · ${groups[group]}</small><b>${names[id]} ×${r.multiple||1}</b><small>${tag}</small></div></div>`;
+    return `<section class="drawLine"><h4>${lineNames[line]} · ${groups[group]}<span>独立抽取 ${picks.length} 次</span></h4>
+    <div class="picks">${picks.map(({id,first})=>`<div class="pick ${first?'fresh':''}">${art(id)}<b>${names[id]}</b><small>${first?'新获得':group===2?'强化石 +1':'碎片 +1'}</small></div>`).join('')}</div></section>`;
+  }).join('');
+  const totals=new Map();
+  for(const {group,picks} of r.rewards){
+    for(const {id,first} of picks||[]){
+      const label=first?'解锁'+names[id]:group===2?names[15]:names[id]+'碎片';
+      totals.set(label,(totals.get(label)||0)+1);
+    }
+  }
+  const summary=Array.from(totals,([label,n])=>`<span>${label} ×${n}</span>`).join('');
+  return `<div class="settlement"><div class="record"><div><b>第 ${r.num} 转 · ×${r.multiple || 1}</b><div class="mini">${r.board.map(type=>`<span title="${groups[type]}">${symbolArt(type)}</span>`).join('')}${marks(r.rewards)}</div></div>
+    <div class="totals">${legacy?linesText:summary?'<b>本次获得</b>'+summary:'<p>未连线，本次未获得奖励</p>'}</div></div>
+    ${legacy?'':linesText}</div>`;
+}

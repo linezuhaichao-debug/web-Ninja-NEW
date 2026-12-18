@@ -1,0 +1,70 @@
+// Only identical idle copies share a tile. Each still has its own key.
+function gearStacks(keys, preferred=null) {
+  const stacks=new Map();
+  for(const id of keys){
+    const {kind,lv,owner}=s.equips[id];
+    const group=owner==null ? kind+'-'+lv : 'worn-'+id;
+    if(!stacks.has(group)) stacks.set(group,{id,count:0});
+    const stack=stacks.get(group);
+    stack.count++;
+    if(id===preferred)stack.id=id;
+  }
+  return [...stacks.values()];
+}
+const slotOf=id=>gearSlots.findIndex(({type})=>type===gear[s.equips[id].kind-12][1]);
+function openSlot(slot){
+  const keys=slotItems(s,slot);
+  const bestIdle=keys.filter(key=>s.equips[key].owner==null).sort((a,b)=>s.equips[b].lv-s.equips[a].lv)[0];
+  const id=equippedItem(s,selected,slot) ?? bestIdle ?? keys[0];
+  if(id==null)return toast('暂无可用忍具，可通过转盘获得');
+  showGear(id);
+}
+function gearDetail(id) {
+  const {kind,lv,owner}=s.equips[id];
+  const [,type,base]=gear[kind-12];
+  const slot=slotOf(id);
+  const {stat}=gearSlots[slot];
+  const value=gearValue(s,id);
+  const u=gearUpgrade(s,id);
+  const next=u.full?'':`<span class="upgradeGain">→　+${value+base}</span>`;
+  let action='', choices='';
+  if(page===0){
+    const current=equippedItem(s,selected,slot);
+    const label=owner===selected?'卸下':(owner!=null?'转给':current==null?'装备给':'换给')+names[selected];
+    action=btn('wear',label,'action');
+    const stacks=gearStacks(slotItems(s,slot),id);
+    if(stacks.length>1)choices=`<div class="copyChoices"><b>选择${type}</b><div>${stacks.map(({id:key,count})=>{
+      const copy=s.equips[key];
+      const who=copy.owner===selected?'当前':names[copy.owner]||'闲置';
+      return btn('copy:'+key,who+' +'+copy.lv+(count>1?' ×'+count:''),'copyChoice'+(key===id?' current':''));
+    }).join('')}</div></div>`;
+  }
+  return `<div class="detail gearDetail">
+    <div class="portrait">${art(kind)}<div><b>${type}　强化 +${lv}</b>${stars(id)}</div></div>
+    <div class="desc">
+      <div>${stat} <b>+${value}</b> ${next}</div>
+      <p>装备者　${names[owner] || '无'}　·　可消耗同名忍具 ${u.have} 件</p>
+    </div>
+    ${choices}
+    <footer>${upgrade(id)+action}</footer>
+  </div>`;
+}
+function showGear(id) {
+  inspectedGear=id;
+  dialog('gear',names[s.equips[id].kind],gearDetail(id));
+}
+function chooseMaterial(key){
+  const target=s.equips[inspectedGear],u=gearUpgrade(s,inspectedGear);
+  if(u.missing)return toast(u.missing);
+  const stacks=gearStacks(u.candidates);
+  const chosen=key??stacks[0].id;
+  const material=s.equips[chosen];
+  dialog('consume','确认强化',`<div class="forge">
+    ${art(target.kind)}<h3>${names[target.kind]}　+${target.lv} → +${target.lv+1}</h3>
+    <p>选择要消耗的同名忍具</p>
+    <div class="copyChoices"><div>${stacks.map(({id,count})=>btn('material:'+id,'闲置 +'+s.equips[id].lv+' ×'+count,'copyChoice'+(id===chosen?' current':''))).join('')}</div></div>
+    <p>消耗 1 件 <b>${names[target.kind]} +${material.lv}</b> 和 ${fmt(u.gold)} 铜钱</p>
+    ${material.lv>1?'<p class="warning">这件忍具已强化，消耗后不会返还强化投入。</p>':''}
+    <footer>${btn('close','取消','action')}${btn('consume:'+chosen,'确认强化','action red')}</footer>
+    </div>`);
+}

@@ -1,0 +1,333 @@
+'use strict';
+const heroes = [
+  ['赤影', '强攻', '烈火斩', '造成 200% 攻击伤害', 43, 168],
+  ['雪樱', '治疗', '樱吹雪', '为全队恢复 125% 攻击的生命', 29, 166],
+  ['岩藏', '守护', '不动阵', '造成普通伤害，本回合全队减伤 65%', 26, 265],
+  ['夜蝶', '奇袭', '蝶毒', '造成 140% 伤害，敌人两回合内受到的伤害提高 45%', 36, 174],
+  ['雷牙', '爆发', '落雷', '造成 180% 伤害，敌人半血以下时改为 280%', 46, 143],
+  ['空山', '辅助', '明镜', '造成普通伤害，全队两回合内攻击提高 35%', 31, 195],
+];
+const pets = [
+  ['白焰', '狐火', '对敌人造成伤害', 105],
+  ['霜狼', '冰封', '造成伤害并抵消本回合的反击', 48],
+  ['青岚', '灵雨', '恢复全队生命', 64],
+  ['金羽', '破空', '造成伤害并使全队额外获得 1 点查克拉', 82],
+];
+const gear = [
+  ['风魔手里剑', '武器', 9],
+  ['赤胴甲', '护具', 45],
+];
+const ids = [
+  [0, 1, 2, 3, 4, 5],
+  [8, 9, 10, 11],
+  [12, 13],
+];
+const names = [
+  ...heroes.map((h) => h[0]),
+  '赤鬼',
+  '夜叉',
+  ...pets.map((p) => p[0]),
+  ...gear.map((g) => g[0]),
+  '修行卷轴',
+  '忍具强化石',
+];
+const chapter = ['月下山道', '枫林古寺', '迷雾渡口', '赤焰山门', '幽影回廊', '天守之巅'];
+const stages = chapter.map((name, i) => ({
+  name,
+  hp: [460, 780, 1150, 1620, 2110, 2860][i],
+  atk: [45, 62, 86, 112, 138, 168][i],
+  boss: 6 + (i % 2),
+}));
+const newHero = () => ({ lv: 1, star: 1, shards: 0 });
+const newPet = () => ({ rank: 1, shards: 0 });
+function migrateInventory(s) {
+  for (const [collection, oldKey] of [
+    [s.roster, 'soul'],
+    [s.pets, 'jade'],
+  ]) {
+    for (const unit of Object.values(collection)) {
+      unit.shards = (unit.shards ?? 0) + (unit[oldKey] ?? 0);
+      delete unit[oldKey];
+    }
+  }
+  s.stones ??= 0;
+  for (const gear of Object.values(s.equips)) {
+    s.stones += gear.extra ?? 0;
+    delete gear.extra;
+  }
+  return s;
+}
+function initial() {
+  return {
+    gold: 12800,
+    rubies: 680,
+    tickets: 30,
+    scrolls: 12,
+    count: 0,
+    history: [],
+    wins: 0,
+    cleared: 0,
+    daily: '',
+    sound: true,
+    roster: { 0: newHero(), 1: newHero(), 2: newHero() },
+    pets: { 8: newPet() },
+    stones: 0,
+    equips: { 12: { lv: 1, owner: 0 }, 13: { lv: 1, owner: 2 } },
+    team: [2, 0, 1],
+    pet: 8,
+    tasks: [],
+  };
+}
+// Each winning line determines one category, including a line of three wilds.
+const WILD = 3;
+const symbolOdds = [32, 32, 32, 4];
+const itemOdds = [
+  [24, 20, 20, 14, 12, 10],
+  [35, 30, 20, 15],
+  [55, 45],
+];
+const lines = [
+  [0, 1, 2],
+  [3, 4, 5],
+  [6, 7, 8],
+  [0, 3, 6],
+  [1, 4, 7],
+  [2, 5, 8],
+  [0, 4, 8],
+  [2, 4, 6],
+];
+function weighted(weights, rng) {
+  let r = rng() * 100;
+  for (let i = 0; i < weights.length; i++) {
+    r -= weights[i];
+    if (r < 0) return i;
+  }
+  return weights.length - 1;
+}
+function matchLine(board, line) {
+  let match = WILD;
+  for (const index of line) {
+    const cell = board[index];
+    if (cell === WILD) continue;
+    if (match !== WILD && match !== cell) return -1;
+    match = cell;
+  }
+  return match;
+}
+const multipliers = [1, 2, 5, 10];
+function award(s, group, id) {
+  const target = [s.roster, s.pets, s.equips][group];
+  const first = !target[id];
+  if (first) target[id] = group === 0 ? newHero() : group === 1 ? newPet() : { lv: 1, owner: null };
+  else if (group === 2) s.stones++;
+  else target[id].shards++;
+  return { id, first };
+}
+function draw(s, multiple, rng = Math.random) {
+  if (!multipliers.includes(multiple) || s.tickets < multiple) return;
+  s.tickets -= multiple;
+  const board = Array.from({ length: 9 }, () => weighted(symbolOdds, rng));
+  const rewards = [];
+  lines.forEach((cells, line) => {
+    const match = matchLine(board, cells);
+    if (match === -1) return;
+    const group = match === WILD ? Math.floor(rng() * 3) : match;
+    const picks = Array.from({ length: multiple }, () => {
+      const id = ids[group][weighted(itemOdds[group], rng)];
+      return award(s, group, id);
+    });
+    rewards.push({ line, group, picks });
+  });
+  const result = { board, rewards, multiple, num: ++s.count };
+  s.history = [result, ...s.history].slice(0, 60);
+  return result;
+}
+
+// Lines overlap, so multiplying independent miss rates would be incorrect.
+let oddsCache;
+function wheelOdds() {
+  if (oddsCache) return oddsCache;
+  const board = Array(9);
+  let miss = 0;
+  function visit(index, p) {
+    if (index === 9) {
+      if (lines.every((line) => matchLine(board, line) === -1)) miss += p;
+      return;
+    }
+    for (let i = 0; i < 4; i++) {
+      board[index] = i;
+      visit(index + 1, (p * symbolOdds[i]) / 100);
+    }
+  }
+  visit(0, 1);
+  const wild = symbolOdds[WILD] / 100;
+  const perLine = ids.map((_, i) => (symbolOdds[i] / 100 + wild) ** 3 - (wild ** 3 * 2) / 3);
+  return (oddsCache = { hit: 1 - miss, perLine });
+}
+
+function improvement(s, id, star = false) {
+  let obj, key, cost, stock, material, gold, max, title, source;
+  if (id < 6) {
+    obj = s.roster[id];
+    key = star ? 'star' : 'lv';
+    max = star ? 5 : 20;
+    cost = star ? obj.star : Math.ceil(obj.lv / 3);
+    source = star ? obj : s;
+    stock = star ? 'shards' : 'scrolls';
+    material = star ? names[id] + '碎片' : '修行卷轴';
+    gold = star ? 500 * obj.star : 100 * obj.lv;
+    title = star ? '进阶' : '升级';
+  } else if (id < 12) {
+    obj = source = s.pets[id];
+    key = 'rank';
+    max = 8;
+    stock = 'shards';
+    material = names[id] + '碎片';
+    cost = Math.ceil(obj.rank / 2);
+    gold = 300 * obj.rank;
+    title = '进阶';
+  } else {
+    obj = s.equips[id];
+    source = s;
+    key = 'lv';
+    max = 12;
+    stock = 'stones';
+    material = names[15];
+    cost = 1;
+    gold = 200 * obj.lv;
+    title = '强化';
+  }
+  const full = obj[key] >= max;
+  const missing = full
+    ? '已满级'
+    : source[stock] < cost
+      ? material + '不足'
+      : s.gold < gold
+        ? '铜钱不足'
+        : '';
+  return {
+    title,
+    full,
+    missing,
+    material,
+    cost,
+    have: source[stock],
+    gold,
+    apply() {
+      if (missing) return false;
+      source[stock] -= cost;
+      s.gold -= gold;
+      obj[key]++;
+      return true;
+    },
+  };
+}
+const gearValue = (s, id) => gear[id - 12][2] * s.equips[id].lv;
+const petValue = (s, id) => Math.round(pets[id - 8][3] * (1 + 0.35 * (s.pets[id].rank - 1)));
+function stats(s, id) {
+  const h = s.roster[id],
+    scale = 1 + 0.105 * (h.lv - 1) + 0.28 * (h.star - 1);
+  const bonus = (i) => (s.equips[i]?.owner === id ? gearValue(s, i) : 0);
+  const atk = Math.round(heroes[id][4] * scale) + bonus(12),
+    hp = Math.round(heroes[id][5] * scale) + bonus(13);
+  return { id, atk, hp, max: hp };
+}
+function power(s) {
+  return s.team.reduce(
+    (sum, id) => {
+      const u = stats(s, id);
+      return sum + u.atk * 5 + u.hp;
+    },
+    petValue(s, s.pet) * 2,
+  );
+}
+const tasks = [
+  ['初试身手', '累计转动 10 次', (s) => s.count, 10, 5],
+  ['集结同伴', '收集 5 名忍者', (s) => Object.keys(s.roster).length, 5, 6],
+  ['初入山门', '通关第三关', (s) => s.cleared, 3, 8],
+  ['夜行百里', '累计获胜 10 次', (s) => s.wins, 10, 10],
+  ['决战天守', '通关全部关卡', (s) => s.cleared, 6, 20],
+];
+function startFight(s, i) {
+  return {
+    index: i,
+    enemy: { ...stages[i], max: stages[i].hp },
+    units: s.team.map((id) => ({ ...stats(s, id), energy: 1 })),
+    round: 1,
+    charge: 1,
+    weak: 0,
+    buff: 0,
+    pet: s.pet,
+    value: petValue(s, s.pet),
+    over: '',
+    log: ['集结完毕，准备迎战'],
+  };
+}
+// A round resolves support skills first, then attacks and the enemy response.
+function turn(f, skills, summon) {
+  if (f.over) return;
+  const boss = f.enemy,
+    live = f.units.filter((u) => u.hp > 0),
+    log = [];
+  const hit = (n) => {
+    boss.hp = Math.max(0, boss.hp - n);
+  };
+  const heal = (n) => live.forEach((u) => (u.hp = Math.min(u.max, u.hp + n)));
+  const active = (id) => live.some((u) => u.id === id && u.energy >= 2 && skills.includes(id));
+  let freeze = false,
+    bonus = 0;
+  if (f.charge >= 3 && summon) {
+    f.charge = 0;
+    if (f.pet === 10) heal(f.value);
+    else hit(f.value);
+    freeze = f.pet === 9;
+    bonus = +(f.pet === 11);
+    log.push(names[f.pet] + '·' + pets[f.pet - 8][1] + ' ' + f.value);
+  }
+  if (active(5)) f.buff = 2;
+  if (active(3)) f.weak = 2;
+  const guard = active(2),
+    before = boss.hp;
+  for (const u of live) {
+    const use = active(u.id),
+      atk = Math.round(u.atk * (f.buff ? 1.35 : 1));
+    let scale = 1;
+    if (use) {
+      u.energy -= 2;
+      scale = [2, 0, 1, 1.4, boss.hp <= boss.max / 2 ? 2.8 : 1.8, 1][u.id];
+      if (u.id === 1) heal(Math.round(atk * 1.25));
+      log.push(heroes[u.id][2]);
+    }
+    hit(Math.round(atk * scale * (f.weak ? 1.45 : 1)));
+    u.energy = Math.min(3, u.energy + 1 + bonus);
+  }
+  log.push('合击 −' + (before - boss.hp));
+  if (!boss.hp) f.over = '胜利';
+  else if (!freeze) {
+    const aoe = f.round % 3 === 0;
+    const damage = Math.round(boss.atk * (guard ? 0.35 : 1) * (aoe ? 0.8 : 1));
+    for (const u of aoe ? live : [live[0]]) u.hp = Math.max(0, u.hp - damage);
+    log.push((aoe ? '全队' : '前排') + ' −' + damage);
+    if (!live.some((u) => u.hp)) f.over = '败北';
+  } else log.push('敌人被冻结');
+  f.log = log;
+  f.weak = Math.max(0, f.weak - 1);
+  f.buff = Math.max(0, f.buff - 1);
+  f.charge = Math.min(3, f.charge + 1);
+  if (!f.over) f.round++;
+}
+function settle(s, f) {
+  if (f.over !== '胜利' || f.paid) return;
+  f.paid = true;
+  const first = s.cleared === f.index;
+  if (first) s.cleared++;
+  const reward = {
+    tickets: first ? 6 : 1,
+    scrolls: 3 + f.index,
+    gold: 600 + 200 * f.index,
+    rubies: first ? 100 : 0,
+  };
+  for (const key in reward) s[key] += reward[key];
+  s.wins++;
+  return { first, ...reward };
+}

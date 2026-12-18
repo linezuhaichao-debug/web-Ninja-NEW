@@ -1,0 +1,10197 @@
+{
+ "sprites": [
+  {
+   "id": "cabinet.clean",
+   "category": "Cabinet",
+   "file": "cabinet.clean.png",
+   "px": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "group": "body",
+   "layer": 0,
+   "desc": "净柜体",
+   "rect": [
+    0,
+    0,
+    1254,
+    1254
+   ],
+   "anchor": [
+    627,
+    1228
+   ],
+   "pivot": [
+    0.5,
+    0.020733652312599715
+   ],
+   "source": "cab + restore",
+   "sizes": [
+    {
+     "w": 1254,
+     "h": 1254
+    }
+   ],
+   "sha256": "a1d705151f245cbcf984a08c44da232b2286c3990fc72f891c1eeaedf06b33c4",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "pool.plate",
+   "category": "Pendants",
+   "file": "pool.plate.png",
+   "px": [
+    202,
+    222
+   ],
+   "mode": "RGBA",
+   "group": "pool",
+   "layer": 32,
+   "desc": "概率吊牌空底",
+   "rect": [
+    70,
+    270,
+    202,
+    222
+   ],
+   "anchor": [
+    177,
+    316
+   ],
+   "pivot": [
+    0.5297029702970297,
+    0.7927927927927928
+   ],
+   "source": "cab + blank",
+   "sizes": [
+    {
+     "w": 202,
+     "h": 222
+    }
+   ],
+   "sha256": "340836e314f57fafaa34cd1d7474f177b7f6e1894392406320fb374af9464114",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "pool.cord",
+   "category": "Pendants",
+   "file": "pool.cord.png",
+   "px": [
+    94,
+    158
+   ],
+   "mode": "RGBA",
+   "group": "pool",
+   "layer": 34,
+   "desc": "左挂绳及红扣",
+   "rect": [
+    156,
+    173,
+    94,
+    158
+   ],
+   "anchor": [
+    206,
+    201
+   ],
+   "pivot": [
+    0.5319148936170213,
+    0.8227848101265822
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 94,
+     "h": 158
+    }
+   ],
+   "sha256": "9dff426298b0c0e3bdf25b132a24ed846485f15945c5b3aedbcd0e8792a864eb",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "pool.icon",
+   "category": "Pendants",
+   "file": "pool.icon.png",
+   "px": [
+    128,
+    126
+   ],
+   "mode": "RGBA",
+   "group": "pool",
+   "layer": 33,
+   "desc": "手里剑",
+   "rect": [
+    109,
+    325,
+    128,
+    126
+   ],
+   "anchor": [
+    173,
+    388
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 128,
+     "h": 126
+    }
+   ],
+   "sha256": "c1090add702f0d0234b529490df1a0565b0ef69b57b1de18a3ac206aa120f570",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "pool.shine",
+   "category": "Pendants",
+   "file": "pool.shine.png",
+   "px": [
+    202,
+    222
+   ],
+   "mode": "RGBA",
+   "group": "pool",
+   "layer": 35,
+   "desc": "吊牌按压亮边",
+   "rect": [
+    70,
+    270,
+    202,
+    222
+   ],
+   "anchor": [
+    177,
+    316
+   ],
+   "pivot": [
+    0.5297029702970297,
+    0.7927927927927928
+   ],
+   "source": "plate contour",
+   "sizes": [
+    {
+     "w": 202,
+     "h": 222
+    }
+   ],
+   "sha256": "68f73b5a726942c5c9373ef0598851f14438cfc37ade9b2dca19e6a2e6af2ab5",
+   "pack": "MoonriseSummon",
+   "refs": []
+  },
+  {
+   "id": "daily.plate",
+   "category": "Pendants",
+   "file": "daily.plate.png",
+   "px": [
+    204,
+    222
+   ],
+   "mode": "RGBA",
+   "group": "daily",
+   "layer": 32,
+   "desc": "补给吊牌空底",
+   "rect": [
+    982,
+    270,
+    204,
+    222
+   ],
+   "anchor": [
+    1077,
+    316
+   ],
+   "pivot": [
+    0.46568627450980393,
+    0.7927927927927928
+   ],
+   "source": "cab + blank",
+   "sizes": [
+    {
+     "w": 204,
+     "h": 222
+    }
+   ],
+   "sha256": "1b67183e97b706b7f3cc09a824b62da4d35a9c1a1ccf518c41b8d11ca50e3f70",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "daily.cord",
+   "category": "Pendants",
+   "file": "daily.cord.png",
+   "px": [
+    92,
+    158
+   ],
+   "mode": "RGBA",
+   "group": "daily",
+   "layer": 34,
+   "desc": "右挂绳及红扣",
+   "rect": [
+    1006,
+    173,
+    92,
+    158
+   ],
+   "anchor": [
+    1046,
+    201
+   ],
+   "pivot": [
+    0.43478260869565216,
+    0.8227848101265822
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 92,
+     "h": 158
+    }
+   ],
+   "sha256": "4f1a931c11329aa1fe2292d7e03710c3b9ba4d99f979350e711203d00376f0eb",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "daily.icon",
+   "category": "Pendants",
+   "file": "daily.icon.png",
+   "px": [
+    116,
+    118
+   ],
+   "mode": "RGBA",
+   "group": "daily",
+   "layer": 33,
+   "desc": "钱袋",
+   "rect": [
+    1026,
+    333,
+    116,
+    118
+   ],
+   "anchor": [
+    1084,
+    392
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 116,
+     "h": 118
+    }
+   ],
+   "sha256": "eb74fb83edf24d3524e972a91ad2cfef8cd9c3abac7de019a6d898dcdc50db59",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "daily.shine",
+   "category": "Pendants",
+   "file": "daily.shine.png",
+   "px": [
+    204,
+    222
+   ],
+   "mode": "RGBA",
+   "group": "daily",
+   "layer": 35,
+   "desc": "吊牌按压亮边",
+   "rect": [
+    982,
+    270,
+    204,
+    222
+   ],
+   "anchor": [
+    1077,
+    316
+   ],
+   "pivot": [
+    0.46568627450980393,
+    0.7927927927927928
+   ],
+   "source": "plate contour",
+   "sizes": [
+    {
+     "w": 204,
+     "h": 222
+    }
+   ],
+   "sha256": "95e126f826dbb0fca9589c2820c827e93824025cff92ecf4a18294ec7631d228",
+   "pack": "MoonriseSummon",
+   "refs": []
+  },
+  {
+   "id": "lantern",
+   "category": "Cabinet",
+   "file": "lantern.png",
+   "px": [
+    176,
+    414
+   ],
+   "mode": "RGBA",
+   "group": "lantern",
+   "layer": 20,
+   "desc": "左灯笼及穗子",
+   "rect": [
+    80,
+    466,
+    176,
+    414
+   ],
+   "anchor": [
+    168,
+    481
+   ],
+   "pivot": [
+    0.5,
+    0.9637681159420289
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 176,
+     "h": 414
+    }
+   ],
+   "sha256": "f4bdbc6d61c03483f2e83719ad951fb790480c84e46d5f346892617fc1532ce8",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "lever.socket",
+   "category": "Lever",
+   "file": "lever.socket.png",
+   "px": [
+    190,
+    364
+   ],
+   "mode": "RGBA",
+   "group": "mount",
+   "layer": 10,
+   "desc": "固定金框与补全的深槽",
+   "rect": [
+    988,
+    706,
+    190,
+    364
+   ],
+   "anchor": [
+    1071,
+    802
+   ],
+   "pivot": [
+    0.4368421052631579,
+    0.7362637362637363
+   ],
+   "source": "cab + rail",
+   "sizes": [
+    {
+     "w": 190,
+     "h": 364
+    }
+   ],
+   "sha256": "848069151284ae91595c274a6da883039efd03b57eea6a4aa49df4082b09696a",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "lever.stop",
+   "category": "Lever",
+   "file": "lever.stop.png",
+   "px": [
+    92,
+    92
+   ],
+   "mode": "RGBA",
+   "group": "mount",
+   "layer": 15,
+   "desc": "金铆钉前遮片",
+   "rect": [
+    949,
+    821,
+    92,
+    92
+   ],
+   "anchor": [
+    995,
+    867
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 92,
+     "h": 92
+    }
+   ],
+   "sha256": "03595fdf1a0632a427ac34c03d28a27792ef0584101b0c13e43a6a7b1d1d2e24",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "lever.axle",
+   "category": "Lever",
+   "file": "lever.axle.png",
+   "px": [
+    88,
+    116
+   ],
+   "mode": "RGBA",
+   "group": "mount",
+   "layer": 11,
+   "desc": "枢轴滚筒",
+   "rect": [
+    1028,
+    742,
+    88,
+    116
+   ],
+   "anchor": [
+    1071,
+    802
+   ],
+   "pivot": [
+    0.48863636363636365,
+    0.48275862068965514
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 88,
+     "h": 116
+    }
+   ],
+   "sha256": "5163c868a4e5f500f50cc794204cf08c080eed6d58e3cfffa56212187e36f0d7",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "lever.guard",
+   "category": "Lever",
+   "file": "lever.guard.png",
+   "px": [
+    96,
+    130
+   ],
+   "mode": "RGBA",
+   "group": "mount",
+   "layer": 13,
+   "desc": "轴套前挡片",
+   "rect": [
+    1024,
+    742,
+    96,
+    130
+   ],
+   "anchor": [
+    1071,
+    802
+   ],
+   "pivot": [
+    0.4895833333333333,
+    0.5384615384615384
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 96,
+     "h": 130
+    }
+   ],
+   "sha256": "bc9f623b16e9582072e6f55dc2c63ff77cca81d86ad062d386e3a15babfa0ff4",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "lever.arm",
+   "category": "Lever",
+   "file": "lever.arm.png",
+   "px": [
+    92,
+    164
+   ],
+   "mode": "RGBA",
+   "group": "lever",
+   "layer": 12,
+   "desc": "金杆，根部转轴",
+   "rect": [
+    1036,
+    627,
+    92,
+    164
+   ],
+   "anchor": [
+    1071,
+    766
+   ],
+   "pivot": [
+    0.3804347826086957,
+    0.15243902439024393
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 92,
+     "h": 164
+    }
+   ],
+   "sha256": "b1a9275ffa27a7c12b7f5725bdac034ab659f6980b6af3996a25628b4d5b0838",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "lever.ball",
+   "category": "Lever",
+   "file": "lever.ball.png",
+   "px": [
+    190,
+    182
+   ],
+   "mode": "RGBA",
+   "group": "lever",
+   "layer": 14,
+   "desc": "红球头",
+   "rect": [
+    993,
+    479,
+    190,
+    182
+   ],
+   "anchor": [
+    1087,
+    570
+   ],
+   "pivot": [
+    0.49473684210526314,
+    0.5
+   ],
+   "source": "cab",
+   "sizes": [
+    {
+     "w": 190,
+     "h": 182
+    }
+   ],
+   "sha256": "705e1e5a4cb911349eac3e4bccfc35befe90bece3c783d766923d5adfb90349b",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "rate.ivory",
+   "category": "Screen",
+   "file": "rate.ivory.png",
+   "px": [
+    168,
+    120
+   ],
+   "mode": "RGBA",
+   "group": "screen",
+   "layer": 40,
+   "desc": "普通倍率键",
+   "rect": [
+    0,
+    0,
+    168,
+    120
+   ],
+   "anchor": [
+    84,
+    60
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "keys",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 120
+    }
+   ],
+   "sha256": "2c775c00fb2c93638deb7b86933d61c0f3b01d9fcabbfd701c2f9739fdf3518f",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "rate.gold",
+   "category": "Screen",
+   "file": "rate.gold.png",
+   "px": [
+    168,
+    120
+   ],
+   "mode": "RGBA",
+   "group": "screen",
+   "layer": 40,
+   "desc": "选中倍率键",
+   "rect": [
+    0,
+    0,
+    168,
+    120
+   ],
+   "anchor": [
+    84,
+    60
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "keys",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 120
+    }
+   ],
+   "sha256": "f7a78fb2a219235c7230d3f779f9ed3317cacae6079facde13a8fcbefb7b4cfb",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "cell",
+   "category": "Screen",
+   "file": "cell.png",
+   "px": [
+    240,
+    216
+   ],
+   "mode": "RGBA",
+   "group": "screen",
+   "layer": 40,
+   "desc": "象牙格底",
+   "rect": [
+    0,
+    0,
+    240,
+    216
+   ],
+   "anchor": [
+    120,
+    108
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "tile",
+   "sizes": [
+    {
+     "w": 240,
+     "h": 216
+    }
+   ],
+   "sha256": "cdc1e9e540d65f0b912acd1b9da8ae84aa7d60f554a0496dab6627326e7bad44",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "nav.plinth",
+   "category": "Screen",
+   "file": "nav.plinth.png",
+   "px": [
+    1080,
+    288
+   ],
+   "mode": "RGBA",
+   "group": "screen",
+   "layer": 40,
+   "desc": "导航底台",
+   "rect": [
+    0,
+    0,
+    1080,
+    288
+   ],
+   "anchor": [
+    540,
+    144
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "nav",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 288
+    }
+   ],
+   "sha256": "86fc665f39a0d03337ab824819f63eae14feb3263fc1ef063fb5602560f00515",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "03L",
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "05L",
+    "05C",
+    "05R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "hud.wallet",
+   "category": "Screen",
+   "file": "hud.wallet.png",
+   "px": [
+    880,
+    112
+   ],
+   "mode": "RGBA",
+   "group": "hud",
+   "layer": 50,
+   "desc": "三资源共用底框",
+   "rect": [
+    0,
+    0,
+    880,
+    112
+   ],
+   "anchor": [
+    440,
+    56
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "06 layout",
+   "sizes": [
+    {
+     "w": 880,
+     "h": 112
+    }
+   ],
+   "sha256": "e252b0b2eccdaef8b51e57fad0ae2136c129d5023b8ec543fca6425bdc5cc2ca",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "hud.avatar",
+   "category": "Screen",
+   "file": "hud.avatar.png",
+   "px": [
+    176,
+    176
+   ],
+   "mode": "RGBA",
+   "group": "hud",
+   "layer": 51,
+   "desc": "顶栏外圈",
+   "rect": [
+    0,
+    0,
+    176,
+    176
+   ],
+   "anchor": [
+    88,
+    88
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "06 layout",
+   "sizes": [
+    {
+     "w": 176,
+     "h": 176
+    }
+   ],
+   "sha256": "3e03e3fe9d701e9f6ac97dd0e38f66198e79248b1d33688db131576057909b3e",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "05C",
+    "05R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "11R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "hud.settings",
+   "category": "Screen",
+   "file": "hud.settings.png",
+   "px": [
+    132,
+    132
+   ],
+   "mode": "RGBA",
+   "group": "hud",
+   "layer": 51,
+   "desc": "顶栏外圈",
+   "rect": [
+    0,
+    0,
+    132,
+    132
+   ],
+   "anchor": [
+    66,
+    66
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "06 layout",
+   "sizes": [
+    {
+     "w": 132,
+     "h": 132
+    }
+   ],
+   "sha256": "dfb6a63620014e9a01b84d9db9657f827b547766940ed6f0375935d194423a21",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "hud.plus",
+   "category": "Screen",
+   "file": "hud.plus.png",
+   "px": [
+    72,
+    72
+   ],
+   "mode": "RGBA",
+   "group": "hud",
+   "layer": 52,
+   "desc": "资源加号",
+   "rect": [
+    0,
+    0,
+    72,
+    72
+   ],
+   "anchor": [
+    36,
+    36
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "06 layout",
+   "sizes": [
+    {
+     "w": 72,
+     "h": 72
+    }
+   ],
+   "sha256": "6893c9ea63fe9fbd63183c8dabe70e85d22b5fcc248bc6175e9551d18c612c2a",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "rate.check",
+   "category": "Screen",
+   "file": "rate.check.png",
+   "px": [
+    48,
+    48
+   ],
+   "mode": "RGBA",
+   "group": "screen",
+   "layer": 41,
+   "desc": "倍率选中钩",
+   "rect": [
+    0,
+    0,
+    48,
+    48
+   ],
+   "anchor": [
+    24,
+    24
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "06 layout",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    }
+   ],
+   "sha256": "d0b58220562d49fb53466bc7df8cb4459fc81703df7a2aaa0b0486500d4bfae3",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "06R",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L"
+   ]
+  },
+  {
+   "id": "bg.summon",
+   "category": "Shared",
+   "file": "bg.summon.png",
+   "px": [
+    1440,
+    3360
+   ],
+   "mode": "RGB",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    1440,
+    3360
+   ],
+   "anchor": [
+    720,
+    1680
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Scenes/bg.summon.png",
+   "sizes": [
+    {
+     "w": 1440,
+     "h": 3360
+    }
+   ],
+   "sha256": "a42a473c34908ff9c6d471b9adc2aa13b9d0b9001a72b9bd87698cc6fb7f544a",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "13C",
+    "13R",
+    "14L",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L"
+   ]
+  },
+  {
+   "id": "scene.duo",
+   "category": "Shared",
+   "file": "scene.duo.png",
+   "px": [
+    1170,
+    792
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    1170,
+    792
+   ],
+   "anchor": [
+    585,
+    396
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Scenes/scene.duo.png",
+   "sizes": [
+    {
+     "w": 1170,
+     "h": 792
+    }
+   ],
+   "sha256": "000cdd886a156166c287131b63218f50faa7e84c092246aae5262a1d4aa4eba1",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "13L",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "nav.fox",
+   "category": "Shared",
+   "file": "nav.fox.png",
+   "px": [
+    192,
+    192
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    192,
+    192
+   ],
+   "anchor": [
+    96,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/nav.fox.png",
+   "sizes": [
+    {
+     "w": 192,
+     "h": 192
+    }
+   ],
+   "sha256": "e1a8cb21865798cb5beaf086b19f7cbb696a4a8cf481502174fed51d2dc5264e",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "nav.bag",
+   "category": "Shared",
+   "file": "nav.bag.png",
+   "px": [
+    192,
+    192
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    192,
+    192
+   ],
+   "anchor": [
+    96,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/nav.bag.png",
+   "sizes": [
+    {
+     "w": 192,
+     "h": 192
+    }
+   ],
+   "sha256": "42bd80252fdf7b13c732e0b7a7288197d3a58e0ed8c398621f79a55e8d2cfabc",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "nav.summon",
+   "category": "Shared",
+   "file": "nav.summon.png",
+   "px": [
+    192,
+    192
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    192,
+    192
+   ],
+   "anchor": [
+    96,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/nav.summon.png",
+   "sizes": [
+    {
+     "w": 192,
+     "h": 192
+    }
+   ],
+   "sha256": "b7c8ab1737143448e9bf98956b10eba90b5e4981b567b594470af1efc9467857",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "nav.battle",
+   "category": "Shared",
+   "file": "nav.battle.png",
+   "px": [
+    192,
+    192
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    192,
+    192
+   ],
+   "anchor": [
+    96,
+    96
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/nav.battle.png",
+   "sizes": [
+    {
+     "w": 192,
+     "h": 192
+    }
+   ],
+   "sha256": "37eacd91886b97c5579f38b70e5866c97fcf7587b73e38f6b4dcbe73cf863dbd",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "03L",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "symbol.ninja",
+   "category": "Shared",
+   "file": "symbol.ninja.png",
+   "px": [
+    240,
+    240
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    240,
+    240
+   ],
+   "anchor": [
+    120,
+    120
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/symbol.ninja.png",
+   "sizes": [
+    {
+     "w": 240,
+     "h": 240
+    }
+   ],
+   "sha256": "e84677c8bf25c6f826a4a7e57f1499e0e644f9069b8a6e5bf57664984151c75b",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "symbol.star",
+   "category": "Shared",
+   "file": "symbol.star.png",
+   "px": [
+    240,
+    240
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    240,
+    240
+   ],
+   "anchor": [
+    120,
+    120
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/symbol.star.png",
+   "sizes": [
+    {
+     "w": 240,
+     "h": 240
+    }
+   ],
+   "sha256": "4863c8d30ab1e856f8e1dd2a5be501892cc808a0b82883026d5bda584c24c49b",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "03L",
+    "03C",
+    "03R",
+    "05L",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "symbol.fox",
+   "category": "Shared",
+   "file": "symbol.fox.png",
+   "px": [
+    240,
+    240
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    240,
+    240
+   ],
+   "anchor": [
+    120,
+    120
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/symbol.fox.png",
+   "sizes": [
+    {
+     "w": 240,
+     "h": 240
+    }
+   ],
+   "sha256": "fc28d9369df5945068eea34c21858011d84fa4f0d54c57d912a92efbae5cdfdd",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "symbol.blade",
+   "category": "Shared",
+   "file": "symbol.blade.png",
+   "px": [
+    240,
+    240
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    240,
+    240
+   ],
+   "anchor": [
+    120,
+    120
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/symbol.blade.png",
+   "sizes": [
+    {
+     "w": 240,
+     "h": 240
+    }
+   ],
+   "sha256": "adca8b85c1cc9d761e301b0fa385e5ffdd71b41257bab72e5201a268e742f758",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "12L",
+    "12C",
+    "12R",
+    "13L",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "17L"
+   ]
+  },
+  {
+   "id": "face.00",
+   "category": "Shared",
+   "file": "face.00.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    360,
+    360
+   ],
+   "anchor": [
+    180,
+    180
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/face.00.png",
+   "sizes": [
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "sha256": "eeae35aa4001733ddedf5afe397b7b7c32478c0081fc33e8793d9823450b2974",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "03R",
+    "05C",
+    "05R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "money.ticket",
+   "category": "Shared",
+   "file": "money.ticket.png",
+   "px": [
+    480,
+    480
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    480,
+    480
+   ],
+   "anchor": [
+    240,
+    240
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/money.ticket.png",
+   "sizes": [
+    {
+     "w": 480,
+     "h": 480
+    }
+   ],
+   "sha256": "780b2316a0814a2c45fc87acf36b193077dc60300164da483f346c6419190e28",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "11L",
+    "12L",
+    "12C",
+    "12R",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "money.ruby",
+   "category": "Shared",
+   "file": "money.ruby.png",
+   "px": [
+    480,
+    480
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    480,
+    480
+   ],
+   "anchor": [
+    240,
+    240
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/money.ruby.png",
+   "sizes": [
+    {
+     "w": 480,
+     "h": 480
+    }
+   ],
+   "sha256": "1fd3052e439d332a67c60f168ccf458b89c702ccc7528d87bd5b096359efe791",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "11L",
+    "12L",
+    "12C",
+    "12R",
+    "13C",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "money.coin",
+   "category": "Shared",
+   "file": "money.coin.png",
+   "px": [
+    480,
+    480
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    480,
+    480
+   ],
+   "anchor": [
+    240,
+    240
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/money.coin.png",
+   "sizes": [
+    {
+     "w": 480,
+     "h": 480
+    }
+   ],
+   "sha256": "f7e32f1239021975e0852b555656ed5fc213b9e31afce627e97d654841e1787b",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "03C",
+    "03R",
+    "04C",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "11L",
+    "12L",
+    "12C",
+    "12R",
+    "13C",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "glyph.gear",
+   "category": "Shared",
+   "file": "glyph.gear.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "group": "shared",
+   "layer": 40,
+   "desc": "沿用公共资源",
+   "rect": [
+    0,
+    0,
+    96,
+    96
+   ],
+   "anchor": [
+    48,
+    48
+   ],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "source": "Icons/glyph.gear.png",
+   "sizes": [
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "sha256": "bf381978d00b0bd4d2f10def20103652580b5ad503baf2d8a2c5c1e73e423e66",
+   "pack": "MoonriseSummon",
+   "refs": [
+    "01",
+    "02L",
+    "02C",
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "12L",
+    "12C",
+    "12R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17L",
+    "17R"
+   ]
+  },
+  {
+   "id": "btn.round.ink",
+   "family": "round",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "btn.round.ink.png",
+   "px": [
+    144,
+    144
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Common",
+   "method": "fixed",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 96,
+     "h": 96
+    },
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 144,
+     "h": 144
+    }
+   ],
+   "edge": 0,
+   "sha256": "8cafe3cf16adc69c0fd584385b8b27e15dc55aa53046b057ecf22ba4de4c1530",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "btn.round.red",
+   "family": "round",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "btn.round.red.png",
+   "px": [
+    144,
+    144
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Common",
+   "method": "fixed",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 96,
+     "h": 96
+    },
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 144,
+     "h": 144
+    }
+   ],
+   "edge": 0,
+   "sha256": "5f383ba666fa62936cbbc0f2170e46439472547030320211ea7a6273b628557a",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "btn.round.gold",
+   "family": "round",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "btn.round.gold.png",
+   "px": [
+    144,
+    144
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Common",
+   "method": "fixed",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 96,
+     "h": 96
+    },
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 144,
+     "h": 144
+    }
+   ],
+   "edge": 0,
+   "sha256": "9b2a41f5d9114d5b8540dc634e4e3d59d9a55c6107fb876dff433ed18ec94089",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "btn.switch.off",
+   "family": "switch",
+   "tiers": [
+    "M"
+   ],
+   "file": "btn.switch.off.png",
+   "px": [
+    264,
+    108
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    48,
+    24,
+    48,
+    24
+   ],
+   "unityBorder": [
+    48,
+    24,
+    48,
+    24
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Common",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 264,
+     "h": 108
+    }
+   ],
+   "edge": 0,
+   "sha256": "c7f3279087c3100952f48e0f100b0fcb801736955100f0bedc30152dd34683c1",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "btn.switch.on",
+   "family": "switch",
+   "tiers": [
+    "M"
+   ],
+   "file": "btn.switch.on.png",
+   "px": [
+    264,
+    108
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    48,
+    24,
+    48,
+    24
+   ],
+   "unityBorder": [
+    48,
+    24,
+    48,
+    24
+   ],
+   "state": "selected",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Common",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 264,
+     "h": 108
+    }
+   ],
+   "edge": 0,
+   "sha256": "4b3f2a7b0c061a8c11463e77520f8299fdf72c6cfd365ec6161906a3d6a25edf",
+   "pack": "MoonriseUI",
+   "refs": [
+    "14R"
+   ]
+  },
+  {
+   "id": "btn.switch.thumb",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "btn.switch.thumb.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Common",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "e8d86436c74ad0bf36dd1c9d03dabccc6d62e14a7aaaa5b381562d697a620024",
+   "pack": "MoonriseUI",
+   "refs": [
+    "14R"
+   ]
+  },
+  {
+   "id": "skill.note",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.note.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/badges.png#12",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "946194105705ce412685a38a19074374e5ee94d940a2b6b5cb0b8f98feb497d5",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "skill.scroll",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.scroll.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/badges.png#13",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "ec5fa0c08043eface0970288a7a77d92ec3cca90b9f7b0f4f6541d80eb2dc727",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "skill.gift",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.gift.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/badges.png#14",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "038e1acf1d9e9d1416493ce8bdc25a4ef39d91b6e2130b40f79ef5e97004d5ff",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "skill.chest",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.chest.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/badges.png#15",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "75aeed03e138fbd94f488c690c3d132042804d613f11412fecac971cef4cd123",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "skill.00",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.00.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#0",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "ae7542ea22d933f07b29c77928b421a0b88d6a546d9c828dba6d93d074a4662e",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03L",
+    "09L",
+    "09C"
+   ]
+  },
+  {
+   "id": "face.01",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.01.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#1",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "070d946071b284d551bd7462c91162214e208eaeacddee8dc82cfc4b49c68d81",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "05C",
+    "05R",
+    "06L",
+    "06C",
+    "06R",
+    "07C",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "17R"
+   ]
+  },
+  {
+   "id": "skill.01",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.01.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#1",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "ca42ef72b399aa7c5dcf3be3453eb7e4fe03c017473c2b19f4eb98b91586b142",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03L",
+    "09L"
+   ]
+  },
+  {
+   "id": "face.02",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.02.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#2",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "94310658c01680aeb5422fcac726256700039cbf466ef4694fb752b6c1496021",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "07C",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "skill.02",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.02.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#2",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "1684854457282b157551ded309d53ee485816586e64c7f23168ae3550dd59d68",
+   "pack": "MoonriseUI",
+   "refs": [
+    "09L"
+   ]
+  },
+  {
+   "id": "face.03",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.03.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#3",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "07021ef2bdd43e3285e8d7f61c21d4f5ebbee82d4334258578cd9c4882ecaa05",
+   "pack": "MoonriseUI",
+   "refs": [
+    "06L"
+   ]
+  },
+  {
+   "id": "skill.03",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.03.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#3",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "52cd7253a4db3524f502f6879b62c4b324bf0bbfac1da3bc2e13361387178e0d",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "face.04",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.04.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#4",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "9637e25cdbeccfec3c589800bd2bf3fb302949eb77859937885fbc034824a6a8",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02L",
+    "07R"
+   ]
+  },
+  {
+   "id": "skill.04",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.04.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#4",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "10dd459af677a57d2c1dd197c691d6fce77b54ffe96a591f59b3e831521237d5",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "face.05",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.05.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#5",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "a76298f6a3bbcbccc407c7a3b347eb289c0cc217706486478009e4e8fe75c251",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02L",
+    "07R"
+   ]
+  },
+  {
+   "id": "skill.05",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.05.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#5",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "7a49912fd3f5a585dd5b97abbff54660f3110d228632932c9de4627e9fac00b4",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "face.06",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.06.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#6",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "b7194ffa99610aa29909eb1dde18c729f81f7b4b8c64a6cd50b8d0336631b337",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08R",
+    "09C",
+    "10L",
+    "10C",
+    "10R",
+    "11R"
+   ]
+  },
+  {
+   "id": "skill.08",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.08.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#6",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "729e479440007d4c41d89fd14a9f6a1abc9bca956cc6c3812756165733043907",
+   "pack": "MoonriseUI",
+   "refs": [
+    "04L",
+    "09L"
+   ]
+  },
+  {
+   "id": "face.07",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.07.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#7",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "318ef165c40f03e07a7d2f37de641975ee73220bb5642fb1f367ebfa2bc71e9e",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02C",
+    "09C"
+   ]
+  },
+  {
+   "id": "skill.09",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.09.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#7",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "8b01172e11378751c442ab80459d915f350f2612d9438f9a0ce0f8255be0bce9",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "face.08",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.08.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#8",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "15aeb9daf86d1b46293a42f0ca210cf7c4516c1f594172da0c8481e4a725b2ed",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02C",
+    "04C",
+    "06L",
+    "07C",
+    "09L",
+    "13R",
+    "16L"
+   ]
+  },
+  {
+   "id": "skill.10",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.10.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#8",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "e092bd7b2ecd04e89c4b7d4f704266465b5a4e45e12be36cab359ee4f36b5aa4",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "face.09",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.09.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#9",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "0c198e89859ad34456c4ef9c0a819f0efcf4a0b95554c671765eb1ccffb53753",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02C",
+    "06L",
+    "16L"
+   ]
+  },
+  {
+   "id": "skill.11",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.11.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#9",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "2f8cddafa859f405e8d85427d2afba9dbd36fce12a861b9564e8bfe6c77837c8",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "face.10",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.10.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#10",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "9fcc5135faaee2e0d6a13dcc6166daaa2b8f10a4b3edc772f1d60fb2a5d037a0",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02C",
+    "06L",
+    "16L"
+   ]
+  },
+  {
+   "id": "skill.07",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.07.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#10",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "a12197a514bbd3561623a3d3824af8d65846a7ebed140447d7cecca613b4870c",
+   "pack": "MoonriseUI",
+   "refs": [
+    "04R"
+   ]
+  },
+  {
+   "id": "face.11",
+   "family": "face",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "face.11.png",
+   "px": [
+    360,
+    360
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "mask",
+   "source": "assets/faces.png#11",
+   "sizes": [
+    {
+     "w": 120,
+     "h": 120
+    },
+    {
+     "w": 216,
+     "h": 216
+    },
+    {
+     "w": 360,
+     "h": 360
+    }
+   ],
+   "edge": 0,
+   "sha256": "db5df2bfdc2fd81aee51a30d971c1ecf84f6e08d3eea838dbc23fa3ffd5d7e9b",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02C",
+    "06L",
+    "16L"
+   ]
+  },
+  {
+   "id": "skill.arcane",
+   "family": "skill",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "skill.arcane.png",
+   "px": [
+    384,
+    384
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "assets/skills.png#11",
+   "sizes": [
+    {
+     "w": 144,
+     "h": 144
+    },
+    {
+     "w": 240,
+     "h": 240
+    },
+    {
+     "w": 384,
+     "h": 384
+    }
+   ],
+   "edge": 0,
+   "sha256": "a0fea066f9290ba35e574cc5b93addb99e939eff4ea1681caa692c6e4917868c",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "item.12",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.12.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items1.png#0",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "47d4917ade29d91201e269b3bcf6790400209ee2b8eda21ab1dc8f2e78e5a49c",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "05L",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "item.13",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.13.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items1.png#1",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "fdae922214f1b2be0ccf83a459de11d1fa8d3ed16a6b8a6d6bc2c725d344fbc4",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "06C",
+    "06R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "item.22",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.22.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items1.png#2",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "3e47244b3746a8f75554ba605777c339e1cb705d50c6f0adf2186b38606f4390",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03C",
+    "06L",
+    "07C",
+    "11L"
+   ]
+  },
+  {
+   "id": "item.jade",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.jade.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items1.png#3",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "3bd2e378fd8ae8af0972417ac1d9535c9518c7bb740ed58d86bb45bf31d89a50",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "item.14",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.14.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items2.png#0",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "23dec784e97ceceb473183ed06180ad26cd3373809f40752e9f3b1c216eae717",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "17R"
+   ]
+  },
+  {
+   "id": "item.15",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.15.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items2.png#1",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "54933f0a41c729857af1132102092907e17862e782ce467d05d73e919d85b421",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "05C",
+    "06C",
+    "06R",
+    "17R"
+   ]
+  },
+  {
+   "id": "item.16",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.16.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items2.png#2",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "95d75af7e57744802895bfff1e2a441346a436310c28b5df8b09d51d171e48e3",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "item.17",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.17.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items2.png#3",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "3670f78ffb6ab2ee38a0053cd768c636e5110b0a0341465ab81683b2d348c4c7",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "item.18",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.18.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items3.png#0",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "c17882bca51640308878272ecdb99ad75f39974c8de36623b684fff7fae3104a",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "06C",
+    "06R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "item.19",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.19.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items3.png#1",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "ec6633995aff1d6463900acbc4eaef8aa5abd17bfcb5d496e42497d4f84a5c13",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "06C",
+    "06R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "item.20",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.20.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items3.png#2",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "1a15b023a78f42f23945c52115ccc78e4e2268d0947c5cd89e7c729edc9fa773",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "item.21",
+   "family": "item",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "item.21.png",
+   "px": [
+    672,
+    672
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "Illustration/items3.png#3",
+   "sizes": [
+    {
+     "w": 168,
+     "h": 168
+    },
+    {
+     "w": 288,
+     "h": 288
+    },
+    {
+     "w": 672,
+     "h": 672
+    }
+   ],
+   "edge": 0,
+   "sha256": "25756f47e010803476c89bcc908681fb229220e3dbe55adc87124cfa1d009cdb",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "glyph.close",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.close.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "027fb9b086e56231c6e85a47d752596b351dcbc4900a41dbf45dc8699a3a1d2d",
+   "pack": "MoonriseUI",
+   "refs": [
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "07C",
+    "07R",
+    "09L",
+    "09C",
+    "09R",
+    "16L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "glyph.plus",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.plus.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "47ee3fa859f52cda323da7ededc8da22e74e8e00aba41ecce600ff5bc6fd8931",
+   "pack": "MoonriseUI",
+   "refs": [
+    "05L",
+    "05C",
+    "05R",
+    "17C"
+   ]
+  },
+  {
+   "id": "glyph.back",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.back.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "03e4aadb1b65f68a0bb0963fa3e94c813d30d74052cf853d5630ecfa6bb65ad0",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "05L",
+    "05C",
+    "05R",
+    "16C",
+    "16R",
+    "17C"
+   ]
+  },
+  {
+   "id": "glyph.next",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.next.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "3d1ecf6180ab7178a050cce98866b4c5096f7400bc69b0e5f69b3b82009fb271",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "16L"
+   ]
+  },
+  {
+   "id": "glyph.expand",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.expand.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "429e7f3e361b56a212f2e179de4177d45e21be5a19427493df03f1910d841aca",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "05L",
+    "05C",
+    "05R",
+    "14R",
+    "16C",
+    "16R",
+    "17C"
+   ]
+  },
+  {
+   "id": "glyph.minus",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.minus.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "d66d2d9b79de9adcb567370f31c6a43f87b1c0297da6518fabaf963bfd962982",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "glyph.pause",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.pause.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "78a74b9cc9555883687f0e8a58c1debccf86f3442a4e1814f9cefd66dd5f3e84",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "id": "glyph.play",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.play.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "2ba69508b59f75cc3d96375647171bafd93a9cbaadc9c26182e2f675ab5d0192",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "glyph.speed",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.speed.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "e86de37cb807d469227c3a674c72b715855950f907a631e159b3fe5f3be3d4c8",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "glyph.sound",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.sound.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "059c5572efa20a63140c6d02bb4cddf012de4d1aaa9fcc96ee0cf22a43b6734a",
+   "pack": "MoonriseUI",
+   "refs": [
+    "14R"
+   ]
+  },
+  {
+   "id": "glyph.warn",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.warn.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "902ba2cfcc6369168d31d4f9115ee53565e6fc6ebbf2af6af41acbfbb7a51eb4",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08C",
+    "09L",
+    "09C",
+    "09R",
+    "17L"
+   ]
+  },
+  {
+   "id": "glyph.info",
+   "family": "glyph",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "glyph.info.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "e14c4a0baccc94d29ddc22cb2f25660c4ab956435e19549b3cca4786e5ca72ab",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "status.lock",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "status.lock.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "914c06096d3dae748979b5e2f65ff06ad136c80ea953e5d953fb8130dfa5c976",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02L",
+    "02C",
+    "04R",
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "id": "status.dot",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "status.dot.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "3404de6c04d0c2eab9eb2ccb931353650469beea23e2cc3de4562a2f8f53f993",
+   "pack": "MoonriseUI",
+   "refs": [
+    "05L",
+    "05C",
+    "05R",
+    "17C"
+   ]
+  },
+  {
+   "id": "status.check",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "status.check.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "f83100dfc88f537e129761632db65df72113d850490b07485dfeb79accb7dbde",
+   "pack": "MoonriseUI",
+   "refs": [
+    "17R"
+   ]
+  },
+  {
+   "id": "status.star",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "status.star.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "7444fb92c1f0dfc1f4c1d42556df4c0357166560937b0b02f64d0bdcdd12e2d1",
+   "pack": "MoonriseUI",
+   "refs": [
+    "06L"
+   ]
+  },
+  {
+   "id": "status.cursor",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "status.cursor.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "ec818b7c848a4b83f0868b186fbd3f76f6e39cbc50e4c6d8adab0911c1bc0ee6",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08C",
+    "09L",
+    "09C",
+    "09R"
+   ]
+  },
+  {
+   "id": "status.spent",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "status.spent.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "e835071b5a1066306472447d2f6454d483987f8ebf15e8b8b5eb432bf2f61739",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08C",
+    "09L",
+    "09C",
+    "09R"
+   ]
+  },
+  {
+   "id": "status.energy",
+   "family": "status",
+   "tiers": [
+    "S",
+    "M",
+    "L"
+   ],
+   "file": "status.energy.png",
+   "px": [
+    96,
+    96
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Icons",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 48,
+     "h": 48
+    },
+    {
+     "w": 72,
+     "h": 72
+    },
+    {
+     "w": 96,
+     "h": 96
+    }
+   ],
+   "edge": 0,
+   "sha256": "f01cf5c44bfa18b60de55576eefac74f3602510f076f145e95185541a9f961d1",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "id": "bar.enemy.track",
+   "family": "bar.enemy",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.enemy.track.png",
+   "px": [
+    912,
+    48
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "unityBorder": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 912,
+     "h": 48
+    }
+   ],
+   "edge": 0,
+   "sha256": "e6779c2cbb733f5caf1e0eb42be7f457b4edb6e096f22ddb2506bd00d78c738b",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "11R"
+   ]
+  },
+  {
+   "id": "bar.enemy.hp",
+   "family": "bar.enemy",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.enemy.hp.png",
+   "px": [
+    912,
+    48
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "unityBorder": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 912,
+     "h": 48
+    }
+   ],
+   "edge": 0,
+   "sha256": "f53a8d7ea6c4630c4196745ba26007a8a2e2d8678c976256e5cfa27c83371bcb",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "11R"
+   ]
+  },
+  {
+   "id": "bar.enemy.guard",
+   "family": "bar.enemy",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.enemy.guard.png",
+   "px": [
+    912,
+    48
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "unityBorder": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 912,
+     "h": 48
+    }
+   ],
+   "edge": 0,
+   "sha256": "487097bc994480fbc28a851b5cc4595ad5b2c06716c39d446963405dd75e78ed",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "id": "bar.ally.track",
+   "family": "bar.ally",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.ally.track.png",
+   "px": [
+    240,
+    36
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    15,
+    9,
+    15,
+    9
+   ],
+   "unityBorder": [
+    15,
+    9,
+    15,
+    9
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 240,
+     "h": 36
+    }
+   ],
+   "edge": 0,
+   "sha256": "66b63b63816491213ed7bd5afe52f728e91e7318e03f2339dffc6dda15c71eae",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "13R"
+   ]
+  },
+  {
+   "id": "bar.ally.hp",
+   "family": "bar.ally",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.ally.hp.png",
+   "px": [
+    240,
+    36
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    15,
+    9,
+    15,
+    9
+   ],
+   "unityBorder": [
+    15,
+    9,
+    15,
+    9
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 240,
+     "h": 36
+    }
+   ],
+   "edge": 0,
+   "sha256": "80121a1131711992d9174dd75a46e6d98e739c58c0013cb02848ed6a03bae7ba",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "13R"
+   ]
+  },
+  {
+   "id": "bar.energy.track",
+   "family": "bar.energy",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.energy.track.png",
+   "px": [
+    744,
+    72
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    30,
+    18,
+    30,
+    18
+   ],
+   "unityBorder": [
+    30,
+    18,
+    30,
+    18
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 744,
+     "h": 72
+    }
+   ],
+   "edge": 0,
+   "sha256": "bf130b5121e93ff2cafb608b6fb23877169f67483c1d20e8faff9cb537279565",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "id": "bar.energy.charge",
+   "family": "bar.energy",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.energy.charge.png",
+   "px": [
+    744,
+    72
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    30,
+    18,
+    30,
+    18
+   ],
+   "unityBorder": [
+    30,
+    18,
+    30,
+    18
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 744,
+     "h": 72
+    }
+   ],
+   "edge": 0,
+   "sha256": "e0c2cbaf106c745f745b64d839c5df52a113e3dc3f195083f27961a47384fac4",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "id": "bar.load.track",
+   "family": "bar.load",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.load.track.png",
+   "px": [
+    1008,
+    48
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "unityBorder": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 1008,
+     "h": 48
+    }
+   ],
+   "edge": 0,
+   "sha256": "e42055a33009014d259239d319e19638022983062a90ae3bc890a5b964a75828",
+   "pack": "MoonriseUI",
+   "refs": [
+    "14L"
+   ]
+  },
+  {
+   "id": "bar.load.progress",
+   "family": "bar.load",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.load.progress.png",
+   "px": [
+    1008,
+    48
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "unityBorder": [
+    21,
+    15,
+    21,
+    15
+   ],
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 1008,
+     "h": 48
+    }
+   ],
+   "edge": 0,
+   "sha256": "34a8351933c35886af76a9857331e9f8ab7f7b51a5491fd6813a884f086736b4",
+   "pack": "MoonriseUI",
+   "refs": [
+    "14L"
+   ]
+  },
+  {
+   "id": "bar.energy.ticks",
+   "family": "piece.divisions",
+   "tiers": [
+    "L"
+   ],
+   "file": "bar.energy.ticks.png",
+   "px": [
+    744,
+    72
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 744,
+     "h": 72
+    }
+   ],
+   "edge": 0,
+   "sha256": "e54a0f13d8494bbea6fbc13097ed7e309589ecfb9778bcbecf87277ddecb6154",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "id": "fx.burst",
+   "family": "piece.burst",
+   "tiers": [
+    "L"
+   ],
+   "file": "fx.burst.png",
+   "px": [
+    216,
+    216
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 216,
+     "h": 216
+    }
+   ],
+   "edge": 0,
+   "sha256": "ee7b5245f5bd612371cb528921499c241a44b860e01a5b6701d12c5e2c991331",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08C",
+    "09L",
+    "09C",
+    "09R"
+   ]
+  },
+  {
+   "id": "fx.ink",
+   "family": "piece.slash",
+   "tiers": [
+    "L"
+   ],
+   "file": "fx.ink.png",
+   "px": [
+    864,
+    144
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 864,
+     "h": 144
+    }
+   ],
+   "edge": 0,
+   "sha256": "141b8c5e80506d6a14b3e62ad023b0f004ddce70b95fc557e22bac47a18a1050",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "05L",
+    "05C",
+    "05R",
+    "06L",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "11L",
+    "11R",
+    "17C"
+   ]
+  },
+  {
+   "id": "fx.warning",
+   "family": "fx.warn",
+   "tiers": [
+    "L"
+   ],
+   "file": "fx.warning.png",
+   "px": [
+    624,
+    216
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "fixed",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 624,
+     "h": 216
+    }
+   ],
+   "edge": 0,
+   "sha256": "601fd257a70e9194e0c46a993adc9f89479d5f7f1148aef5d462b632f8baa242",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "05L",
+    "05C",
+    "05R",
+    "07C",
+    "08C",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "17L",
+    "17C"
+   ]
+  },
+  {
+   "id": "fx.toast.ink",
+   "family": "fx.toast",
+   "tiers": [
+    "L"
+   ],
+   "file": "fx.toast.ink.png",
+   "px": [
+    936,
+    168
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": [
+    84,
+    36,
+    84,
+    36
+   ],
+   "unityBorder": [
+    84,
+    36,
+    84,
+    36
+   ],
+   "state": "normal",
+   "textLayer": "runtime",
+   "safeTextPx": [
+    87,
+    39,
+    87,
+    42
+   ],
+   "category": "Special",
+   "method": "nine",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 936,
+     "h": 168
+    }
+   ],
+   "edge": 0,
+   "sha256": "c8d05a1d9b22ebdbe1605ab7a3f154373bb81de4ab7e8ae98c2ba28108bab701",
+   "pack": "MoonriseUI",
+   "refs": [
+    "17R"
+   ]
+  },
+  {
+   "id": "fx.cast.base",
+   "family": "cast.ink",
+   "tiers": [
+    "L"
+   ],
+   "file": "fx.cast.base.png",
+   "px": [
+    1170,
+    468
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 1170,
+     "h": 468
+    }
+   ],
+   "edge": 0,
+   "sha256": "006a1658665b21d051053e044d0a863bbdcf8a9832ee29a6eecb0d1a82e022b1",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "fx.cast.speed",
+   "family": "cast.speed",
+   "tiers": [
+    "L"
+   ],
+   "file": "fx.cast.speed.png",
+   "px": [
+    1170,
+    468
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Special",
+   "method": "alpha",
+   "source": "SVG",
+   "sizes": [
+    {
+     "w": 1170,
+     "h": 468
+    }
+   ],
+   "edge": 0,
+   "sha256": "4ba7ca3b214e54b54afd04a205e1119a6b54ce78076d6d48cff694f7f52500b3",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "05L",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "id": "bg.collection",
+   "family": "bg.full",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.collection.png",
+   "px": [
+    1440,
+    3360
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/collection.png",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 2520
+    }
+   ],
+   "edge": 9596,
+   "sha256": "a451020892173b7d9edfddd03541b11c46eb95a4ea90fbb8d0dfaefdbb297ae6",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02L",
+    "02C"
+   ]
+  },
+  {
+   "id": "bg.bag",
+   "family": "bg.full",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.bag.png",
+   "px": [
+    1440,
+    3360
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/bag.png",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 2520
+    }
+   ],
+   "edge": 9596,
+   "sha256": "8d44845d828541974d3fe3612d90f73fad1c98af5ae93c1bcddc86c9e6ebee48",
+   "pack": "MoonriseUI",
+   "refs": [
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "17R"
+   ]
+  },
+  {
+   "id": "bg.profile",
+   "family": "bg.full",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.profile.png",
+   "px": [
+    1440,
+    3360
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/profile.png",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 2520
+    }
+   ],
+   "edge": 9596,
+   "sha256": "42801d90ccc141fbb6566b872e11d1e16ee86488b6e441de39b0473fa5cdb1be",
+   "pack": "MoonriseUI",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "05L",
+    "05C",
+    "05R",
+    "16C",
+    "17C"
+   ]
+  },
+  {
+   "id": "bg.river",
+   "family": "bg.full",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.river.png",
+   "px": [
+    1440,
+    3360
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/river.png",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 2520
+    }
+   ],
+   "edge": 9596,
+   "sha256": "c130e385dfb5ada6ee94f6658864706846d3be5b83612ab8ac1ef4b46491a3a8",
+   "pack": "MoonriseUI",
+   "refs": [
+    "04L",
+    "04C",
+    "04R",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "16R"
+   ]
+  },
+  {
+   "id": "bg.field",
+   "family": "bg.full",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.field.png",
+   "px": [
+    1440,
+    3360
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/field.png",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 2520
+    }
+   ],
+   "edge": 9596,
+   "sha256": "1949caa90cd80305275c39f4a464ae07377c48f4626da6da9d1f791f2b2bb123",
+   "pack": "MoonriseUI",
+   "refs": [
+    "11L"
+   ]
+  },
+  {
+   "id": "bg.dusk",
+   "family": "bg.full",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.dusk.png",
+   "px": [
+    1440,
+    3360
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/dusk.png",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 2520
+    }
+   ],
+   "edge": 9596,
+   "sha256": "d165e8d777c9a1bb47ef99d93d8361adf443e2bed4977401ba827b8f87435821",
+   "pack": "MoonriseUI",
+   "refs": [
+    "11R"
+   ]
+  },
+  {
+   "id": "bg.stage.01",
+   "family": "chapter.art",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.stage.01.png",
+   "px": [
+    1024,
+    256
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/villages.png#0",
+   "sizes": [
+    {
+     "w": 944,
+     "h": 236
+    }
+   ],
+   "edge": 2556,
+   "sha256": "e3f866e57d6d56aa44629cf099c348606cc7260cede765c735199dd163abe89d",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "13R",
+    "16L"
+   ]
+  },
+  {
+   "id": "bg.stage.02",
+   "family": "chapter.art",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.stage.02.png",
+   "px": [
+    1024,
+    256
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/villages.png#1",
+   "sizes": [
+    {
+     "w": 944,
+     "h": 236
+    }
+   ],
+   "edge": 2556,
+   "sha256": "a903b5ffa2f5c6c4649d7e0beeb15a990d533c91456ecee0f3b6ee05ea03785f",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "id": "bg.stage.03",
+   "family": "chapter.art",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.stage.03.png",
+   "px": [
+    1024,
+    256
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/villages.png#2",
+   "sizes": [
+    {
+     "w": 944,
+     "h": 236
+    }
+   ],
+   "edge": 2556,
+   "sha256": "fea61f64c7dfc5c69bf4f517464778c2120e7d54447187eb7b02244ba1778467",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "id": "bg.stage.04",
+   "family": "chapter.art",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.stage.04.png",
+   "px": [
+    1024,
+    256
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/villages.png#3",
+   "sizes": [
+    {
+     "w": 944,
+     "h": 236
+    }
+   ],
+   "edge": 2556,
+   "sha256": "c62de108d8dfe4a0acc185efe06b07002a5031385b86f20e09e320ad7202c4a5",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "id": "bg.stage.05",
+   "family": "chapter.art",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.stage.05.png",
+   "px": [
+    1024,
+    256
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/villages.png#4",
+   "sizes": [
+    {
+     "w": 944,
+     "h": 236
+    }
+   ],
+   "edge": 2556,
+   "sha256": "8dbb1627b17537893fbdcaa4e3dce21f88b4566694fe1a3e85f01a7a883c476a",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "id": "bg.stage.06",
+   "family": "chapter.art",
+   "tiers": [
+    "L"
+   ],
+   "file": "bg.stage.06.png",
+   "px": [
+    1024,
+    256
+   ],
+   "mode": "RGB",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "cover",
+   "source": "Illustration/villages.png#5",
+   "sizes": [
+    {
+     "w": 944,
+     "h": 236
+    }
+   ],
+   "edge": 2556,
+   "sha256": "b2a754cb6fdbc9b456b44b91b8d652fd0b6f1858573f0c182322c710a149f2e0",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "id": "scene.victory",
+   "family": "scene.end",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.victory.png",
+   "px": [
+    1170,
+    864
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/victory.png",
+   "sizes": [
+    {
+     "w": 1170,
+     "h": 864
+    }
+   ],
+   "edge": 0,
+   "sha256": "8c4ff7c1a8b48b4355c9fddb8fc47fedc648ccdf9362c7871efcd11f4c99547b",
+   "pack": "MoonriseUI",
+   "refs": [
+    "11L"
+   ]
+  },
+  {
+   "id": "scene.defeat",
+   "family": "scene.end",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.defeat.png",
+   "px": [
+    1170,
+    864
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/defeat.png",
+   "sizes": [
+    {
+     "w": 1170,
+     "h": 864
+    }
+   ],
+   "edge": 0,
+   "sha256": "cc1641230d9e7995e2f2cebeecdc5046c87ac16567098ec84680d5f7cb8348c5",
+   "pack": "MoonriseUI",
+   "refs": [
+    "11R"
+   ]
+  },
+  {
+   "id": "scene.boss",
+   "family": "boss.art",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.boss.png",
+   "px": [
+    978,
+    480
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/boss.png",
+   "sizes": [
+    {
+     "w": 978,
+     "h": 480
+    }
+   ],
+   "edge": 0,
+   "sha256": "323eb416fa892cffd3799099362bb7dd124f6fe3230a089ffdb89409ba03c6f4",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07C"
+   ]
+  },
+  {
+   "id": "scene.empty",
+   "family": "scene.empty",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.empty.png",
+   "px": [
+    864,
+    648
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/empty.png",
+   "sizes": [
+    {
+     "w": 864,
+     "h": 648
+    }
+   ],
+   "edge": 0,
+   "sha256": "b8e83294273ed11b9b33813e2d63b6a7f077ca3341ea63dfef64e5d46dd3dd9c",
+   "pack": "MoonriseUI",
+   "refs": [
+    "10R"
+   ]
+  },
+  {
+   "id": "scene.leap",
+   "family": "scene.leap",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.leap.png",
+   "px": [
+    1170,
+    1584
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/leap.png",
+   "sizes": [
+    {
+     "w": 1170,
+     "h": 1584
+    }
+   ],
+   "edge": 0,
+   "sha256": "eb878092bdc44e2738b542ebe68cf3a3b8b36630f19cb24b36eb60e9890d7b78",
+   "pack": "MoonriseUI",
+   "refs": [
+    "14L"
+   ]
+  },
+  {
+   "id": "scene.pile",
+   "family": "scene.pile",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.pile.png",
+   "px": [
+    720,
+    408
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/pile.png",
+   "sizes": [
+    {
+     "w": 720,
+     "h": 408
+    }
+   ],
+   "edge": 0,
+   "sha256": "24f71dd11f566ea71c87a5a3ee94567b6004f156c01e6683f7490dc571c7179b",
+   "pack": "MoonriseUI",
+   "refs": [
+    "15L"
+   ]
+  },
+  {
+   "id": "scene.logo",
+   "family": "scene.logo",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.logo.png",
+   "px": [
+    1044,
+    504
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "art",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/logo.png",
+   "sizes": [
+    {
+     "w": 1044,
+     "h": 504
+    }
+   ],
+   "edge": 0,
+   "sha256": "25dd754f5d88920881fa04b4446a05a8828db7a235a319a0fc6ba9c02edbd22b",
+   "pack": "MoonriseUI",
+   "refs": [
+    "14L"
+   ]
+  },
+  {
+   "id": "scene.eaves",
+   "family": "roof.tiles",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.eaves.png",
+   "px": [
+    1170,
+    288
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/eaves.png",
+   "sizes": [
+    {
+     "w": 1170,
+     "h": 288
+    }
+   ],
+   "edge": 0,
+   "sha256": "f161e0ce603c689523f880178059fe4933ae84412871d917368507555ac43b7c",
+   "pack": "MoonriseUI",
+   "refs": [
+    "07C",
+    "07R",
+    "09L",
+    "09C",
+    "09R",
+    "16L",
+    "16C"
+   ]
+  },
+  {
+   "id": "scene.lantern",
+   "family": "prop.lantern",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.lantern.png",
+   "px": [
+    180,
+    402
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    1
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/lantern.png",
+   "sizes": [
+    {
+     "w": 180,
+     "h": 402
+    }
+   ],
+   "edge": 0,
+   "sha256": "67d226eb4f337301a09ed659e3eadc578a1557aadc9c799e4e58d2bb06c8b651",
+   "pack": "MoonriseUI",
+   "refs": []
+  },
+  {
+   "id": "scene.bridge",
+   "family": "field.bridge",
+   "tiers": [
+    "L"
+   ],
+   "file": "scene.bridge.png",
+   "px": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0
+   ],
+   "slicePx": null,
+   "unityBorder": null,
+   "state": "normal",
+   "textLayer": "none",
+   "safeTextPx": null,
+   "category": "Scenes",
+   "method": "alpha",
+   "source": "Illustration/bridge.png",
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 720
+    }
+   ],
+   "edge": 3223,
+   "sha256": "37c938bcfa38a9f4c4b54ba106d32199b08b0c3dff79dd115cb502cbcb635405",
+   "pack": "MoonriseUI",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.deck",
+   "file": "art.deck.png",
+   "crop": [
+    8,
+    12,
+    1457,
+    1030
+   ],
+   "source": "Source/Paint/deck.png",
+   "px": [
+    1194,
+    845
+   ],
+   "desc": "战斗空台",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1080,
+     "h": 712
+    },
+    {
+     "w": 1080,
+     "h": 790
+    }
+   ],
+   "sha256": "00b30ea579ca493f06a30dacad69934028a019b669ec3aabb2d8200ec2c8c361",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.spin",
+   "file": "art.spin.png",
+   "crop": [
+    24,
+    13,
+    2124,
+    699
+   ],
+   "source": "Source/Paint/spin.png",
+   "px": [
+    954,
+    317
+   ],
+   "desc": "转动键",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 864,
+     "h": 288
+    }
+   ],
+   "sha256": "2dd2220de637ea6e7d1686fa4e886cc97acae12415f718f3cc350336dc8ac2ac",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.card",
+   "file": "art.card.png",
+   "crop": [
+    55,
+    52,
+    1143,
+    1148
+   ],
+   "source": "Source/Paint/card.png",
+   "px": [
+    564,
+    566
+   ],
+   "desc": "绘马空框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 564,
+     "h": 566
+    }
+   ],
+   "sha256": "1ee157398da29ecfe87ff793d9630dcd483ef787b89cb68b6334c3b1171dd9fb",
+   "refs": [
+    "02L",
+    "02C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.slot",
+   "file": "art.slot.png",
+   "crop": [
+    11,
+    12,
+    1228,
+    1230
+   ],
+   "source": "Source/Paint/slot.png",
+   "px": [
+    444,
+    445
+   ],
+   "desc": "战斗槽空框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 280,
+     "h": 272
+    },
+    {
+     "w": 350,
+     "h": 350
+    }
+   ],
+   "sha256": "a8698a20d9f28f2d9b9d5827e233434db8bfabfbcb32a7bcabe21103fcf255c5",
+   "refs": [
+    "02R",
+    "03L",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "05L",
+    "05C",
+    "05R",
+    "06L",
+    "06C",
+    "06R",
+    "07C",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "12L",
+    "12R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.modal",
+   "file": "art.modal.png",
+   "crop": [
+    13,
+    23,
+    998,
+    1490
+   ],
+   "source": "Source/Paint/modal.png",
+   "px": [
+    1002,
+    1494
+   ],
+   "desc": "净纸弹窗",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "nine",
+   "unityBorder": [
+    72,
+    90,
+    72,
+    88
+   ],
+   "sizes": [
+    {
+     "w": 1000,
+     "h": 1200
+    },
+    {
+     "w": 1000,
+     "h": 1510
+    },
+    {
+     "w": 1000,
+     "h": 1700
+    }
+   ],
+   "sha256": "209ed9579827a15537ef66206eecde1284a4fcedebfd60edcbdf658ddf81cde4",
+   "refs": [
+    "04L",
+    "04C",
+    "04R",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "07C",
+    "07R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "16L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.result",
+   "file": "art.result.png",
+   "crop": [
+    4,
+    13,
+    1502,
+    999
+   ],
+   "source": "Source/Paint/result.png",
+   "px": [
+    1084,
+    722
+   ],
+   "desc": "结算卷板",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1084,
+     "h": 722
+    }
+   ],
+   "sha256": "fbb02b55d2f2f981db9c7961415e640cee03df10fc4811100364699daf03051b",
+   "refs": [
+    "11L",
+    "11R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.page",
+   "file": "art.page.png",
+   "crop": [
+    19,
+    15,
+    1409,
+    1047
+   ],
+   "source": "Source/Paint/page.png",
+   "px": [
+    1324,
+    985
+   ],
+   "desc": "摊开书页",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1324,
+     "h": 985
+    }
+   ],
+   "sha256": "8fbc7b4ce11d9ccb3308b625004532aebd98873075bd6bec1365848969c8a7e3",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "05L",
+    "05C",
+    "05R",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.stage",
+   "file": "art.stage.png",
+   "crop": [
+    6,
+    0,
+    1012,
+    1524
+   ],
+   "source": "Source/Paint/stage.png",
+   "px": [
+    1016,
+    1528
+   ],
+   "desc": "背包木框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "nine",
+   "unityBorder": [
+    112,
+    90,
+    112,
+    301
+   ],
+   "sizes": [
+    {
+     "w": 1016,
+     "h": 1528
+    }
+   ],
+   "sha256": "36d23d915c6bb382601066185d844fbaf30b9503a4350f081dc168e00abed7d9",
+   "refs": [
+    "02R",
+    "06L",
+    "06C",
+    "06R",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.sign",
+   "file": "art.sign.png",
+   "crop": [
+    23,
+    37,
+    2038,
+    653
+   ],
+   "source": "Source/Paint/sign.png",
+   "px": [
+    964,
+    312
+   ],
+   "desc": "曲匾",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 964,
+     "h": 312
+    }
+   ],
+   "sha256": "b37e27cb337a68baf880e61080a64433164c0a4e91f4b47a2e8620a7fec033fb",
+   "refs": [
+    "02L",
+    "02C",
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.label",
+   "file": "art.label.png",
+   "crop": [
+    56,
+    126,
+    2060,
+    462
+   ],
+   "source": "Source/Paint/label.png",
+   "px": [
+    784,
+    179
+   ],
+   "desc": "纸签",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 784,
+     "h": 179
+    }
+   ],
+   "sha256": "884502489e571225791aecb99c576a7bf65e56970cccb0218693178fafdf8f08",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "05L",
+    "05C",
+    "05R",
+    "07C",
+    "07R",
+    "09L",
+    "09C",
+    "09R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.group",
+   "file": "art.group.png",
+   "crop": [
+    6,
+    124,
+    2161,
+    446
+   ],
+   "source": "Source/Paint/group.png",
+   "px": [
+    964,
+    202
+   ],
+   "desc": "云纹匾",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 964,
+     "h": 202
+    }
+   ],
+   "sha256": "7fc41953f310abc2140756494d9587cfb0212f227ecb130f65eeae96454006fa",
+   "refs": [
+    "02R",
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "05L",
+    "05C",
+    "05R",
+    "06L",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "11L",
+    "11R",
+    "16L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.inset",
+   "file": "art.inset.png",
+   "crop": [
+    18,
+    66,
+    2132,
+    593
+   ],
+   "source": "Source/Paint/inset.png",
+   "px": [
+    964,
+    271
+   ],
+   "desc": "纸质行底",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "nine",
+   "unityBorder": [
+    72,
+    39,
+    72,
+    39
+   ],
+   "sizes": [
+    {
+     "w": 964,
+     "h": 271
+    }
+   ],
+   "sha256": "a2ab064757ac07d652b2745840ce8ec7f36f93c5a04d4932b15535ef943e5273",
+   "refs": [
+    "03L",
+    "04L",
+    "04R",
+    "06R",
+    "07C",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.plate",
+   "file": "art.plate.png",
+   "crop": [
+    6,
+    133,
+    1911,
+    551
+   ],
+   "source": "Source/Paint/plate.png",
+   "px": [
+    1084,
+    315
+   ],
+   "desc": "关卡空框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "nine",
+   "unityBorder": [
+    92,
+    66,
+    92,
+    66
+   ],
+   "sizes": [
+    {
+     "w": 1084,
+     "h": 315
+    }
+   ],
+   "sha256": "b356c5929f5a4e303dce5c2771b2da8144d59ebef65b6ba831c4e979b2c494e6",
+   "refs": [
+    "07L",
+    "07C",
+    "07R",
+    "16L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.moon",
+   "file": "art.moon.png",
+   "crop": [
+    119,
+    90,
+    1014,
+    1061
+   ],
+   "source": "Source/Paint/moon.png",
+   "px": [
+    262,
+    274
+   ],
+   "desc": "月牙",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 262,
+     "h": 274
+    }
+   ],
+   "sha256": "024e5d8158c7d788ccc875c27d6dcfc11b9a51c08b70c378dcc070db22adf4a2",
+   "refs": [
+    "02L",
+    "02C",
+    "04L",
+    "04C",
+    "04R",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "11L",
+    "11R",
+    "12L",
+    "12C",
+    "16L",
+    "16C",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.crown",
+   "file": "art.crown.png",
+   "crop": [
+    32,
+    189,
+    2105,
+    350
+   ],
+   "source": "Source/Paint/crown.png",
+   "px": [
+    1084,
+    184
+   ],
+   "desc": "檐绳",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1084,
+     "h": 184
+    }
+   ],
+   "sha256": "6497e26a4c95e82ffe6ed8109974d872893df1da15adf4ae975782077de5aadc",
+   "refs": [
+    "04L",
+    "04C",
+    "04R",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "10L",
+    "10C",
+    "10R",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.tassel",
+   "file": "art.tassel.png",
+   "crop": [
+    38,
+    11,
+    635,
+    2145
+   ],
+   "source": "Source/Paint/tassel.png",
+   "px": [
+    146,
+    484
+   ],
+   "desc": "吊穗",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.94
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 146,
+     "h": 484
+    }
+   ],
+   "sha256": "13a5ac32d119782a906264fb103416b256824cc16d8f958068725da86ddd9b92",
+   "refs": [
+    "02L",
+    "02C",
+    "04L",
+    "04C",
+    "04R",
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "07L",
+    "07C",
+    "07R",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "11L",
+    "11R",
+    "16L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.cta",
+   "file": "art.cta.png",
+   "crop": [
+    49,
+    114,
+    2074,
+    494
+   ],
+   "source": "Source/Paint/cta.png",
+   "px": [
+    995,
+    240
+   ],
+   "desc": "云纹主键",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 504,
+     "h": 144
+    },
+    {
+     "w": 744,
+     "h": 180
+    }
+   ],
+   "sha256": "bdb58e0a64651667423ed33b2853a3369939c9c0c2a607c5ad631e7a1fdc9555",
+   "refs": [
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "06C",
+    "07C",
+    "07R",
+    "09R",
+    "10R",
+    "12L",
+    "12C",
+    "16L",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.pouch",
+   "file": "art.pouch.png",
+   "crop": [
+    141,
+    9,
+    1247,
+    1015
+   ],
+   "source": "Source/Paint/pouch.png",
+   "px": [
+    794,
+    647
+   ],
+   "desc": "pouch",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 794,
+     "h": 647
+    }
+   ],
+   "sha256": "9b5447a3bf48a10c2ccee1cad11a33fe20e00f34c1e60694b11fa20120756671",
+   "refs": []
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.token",
+   "file": "art.token.png",
+   "crop": [
+    272,
+    5,
+    988,
+    1012
+   ],
+   "source": "Source/Paint/token.png",
+   "px": [
+    244,
+    250
+   ],
+   "desc": "token",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 244,
+     "h": 250
+    }
+   ],
+   "sha256": "0853c5df9963ac73d08d5199590184ef8f55e75e0d3c3cc3915dae7ca636a7ad",
+   "refs": [
+    "05C",
+    "05R",
+    "06C",
+    "06R",
+    "07C",
+    "07R",
+    "09L",
+    "09C",
+    "09R",
+    "12R",
+    "13L",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R",
+    "16L",
+    "17C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.rockbase",
+   "file": "art.rockbase.png",
+   "crop": [
+    6,
+    56,
+    2087,
+    642
+   ],
+   "source": "Source/Paint/rockbase.png",
+   "px": [
+    1374,
+    425
+   ],
+   "desc": "rockbase",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1374,
+     "h": 425
+    }
+   ],
+   "sha256": "b9d2fb86a5847553732b8d50dc4306d17538817c527ea25e4c88759e644929d4",
+   "refs": [
+    "04L",
+    "04C",
+    "04R",
+    "16R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.seal",
+   "file": "art.seal.png",
+   "crop": [
+    25,
+    231,
+    1719,
+    463
+   ],
+   "source": "Source/Paint/seal.png",
+   "px": [
+    265,
+    74
+   ],
+   "desc": "seal",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 265,
+     "h": 74
+    }
+   ],
+   "sha256": "aec37519ebcd507ea275eb2e1414e64fb20d19ad7df5d093503b4e44f6d7a967",
+   "refs": [
+    "02L",
+    "02C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.ring",
+   "file": "art.ring.png",
+   "crop": [
+    18,
+    138,
+    1591,
+    686
+   ],
+   "source": "Source/Paint/ring.png",
+   "px": [
+    441,
+    192
+   ],
+   "desc": "ring",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 441,
+     "h": 192
+    }
+   ],
+   "sha256": "e8c0f99d65373090a7d2701bd13313f90b0494c0223b57864c925e75acce0ec1",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "04L",
+    "04C",
+    "04R",
+    "05L",
+    "05C",
+    "05R",
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R",
+    "16C",
+    "16R",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.hero",
+   "file": "art.hero.png",
+   "crop": [
+    1,
+    6,
+    1250,
+    1236
+   ],
+   "source": "Source/Paint/hero.png",
+   "px": [
+    1254,
+    1240
+   ],
+   "desc": "hero",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1254,
+     "h": 1240
+    }
+   ],
+   "sha256": "de22e59dc6942d1abaddce682a9b3716d73bf42c88595483e357ac7f09ebb746",
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "05L",
+    "05C",
+    "05R",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.fox",
+   "file": "art.fox.png",
+   "crop": [
+    51,
+    8,
+    1347,
+    1085
+   ],
+   "source": "Source/Paint/fox.png",
+   "px": [
+    1264,
+    1019
+   ],
+   "desc": "fox",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1264,
+     "h": 1019
+    }
+   ],
+   "sha256": "31cca097bec36b1e8523770a7d1c74691a2ad6f8e0a460591c2f37b8744e5e67",
+   "refs": [
+    "04L",
+    "04C",
+    "16R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.tiger",
+   "file": "art.tiger.png",
+   "crop": [
+    40,
+    0,
+    1487,
+    1024
+   ],
+   "source": "Source/Paint/tiger.png",
+   "px": [
+    1491,
+    1028
+   ],
+   "desc": "tiger",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1491,
+     "h": 1028
+    }
+   ],
+   "sha256": "fa92f8620ecbd56fbda8e1924b7b01b9cc0ee80763e4590d6c20b4554956a285",
+   "refs": [
+    "04R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.akafull",
+   "file": "art.akafull.png",
+   "crop": [
+    19,
+    2,
+    974,
+    1532
+   ],
+   "source": "Source/Paint/akafull.png",
+   "px": [
+    978,
+    1536
+   ],
+   "desc": "akafull",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 978,
+     "h": 1536
+    }
+   ],
+   "sha256": "416f5f8cced88846fad541d10b348a0653d7d5ed9ab3940a567cff9040ce6700",
+   "refs": [
+    "16C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.oni",
+   "file": "art.oni.png",
+   "crop": [
+    66,
+    0,
+    1253,
+    1120
+   ],
+   "source": "Source/Paint/oni.png",
+   "px": [
+    808,
+    723
+   ],
+   "desc": "oni",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 808,
+     "h": 723
+    }
+   ],
+   "sha256": "efd055558c8de38fc09d2f258486bcdaff23e3ba91f40d91a51095a014eb34ff",
+   "refs": [
+    "08R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.boost",
+   "file": "art.boost.png",
+   "crop": [
+    94,
+    7,
+    1335,
+    996
+   ],
+   "source": "Source/Paint/boost.png",
+   "px": [
+    904,
+    675
+   ],
+   "desc": "boost",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 904,
+     "h": 675
+    }
+   ],
+   "sha256": "acf3285bd4400b325fd7f8be5a71039cd11f6bb93f428e22a7721b5439e4b9cb",
+   "refs": [
+    "08R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.strip",
+   "file": "art.strip.png",
+   "crop": [
+    7,
+    5,
+    2124,
+    727
+   ],
+   "source": "Source/Paint/strip.png",
+   "px": [
+    1284,
+    442
+   ],
+   "desc": "strip",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1284,
+     "h": 442
+    }
+   ],
+   "sha256": "a13194ff008021997f520709d63d4987f915758766465d32a67661d47e740247",
+   "refs": [
+    "08R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.sun",
+   "file": "art.sun.png",
+   "crop": [
+    33,
+    141,
+    826,
+    278
+   ],
+   "source": "Source/Paint/buttons.png",
+   "px": [
+    714,
+    243
+   ],
+   "desc": "sun",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 432,
+     "h": 147
+    }
+   ],
+   "sha256": "513d4d420749c30c3c80db265155f462e14af31b879b242f70a5cecf80b45dd8",
+   "refs": [
+    "05R",
+    "06R",
+    "09L",
+    "09C",
+    "14C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.jade",
+   "file": "art.jade.png",
+   "crop": [
+    912,
+    141,
+    829,
+    277
+   ],
+   "source": "Source/Paint/buttons.png",
+   "px": [
+    714,
+    241
+   ],
+   "desc": "jade",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 396,
+     "h": 134
+    },
+    {
+     "w": 432,
+     "h": 146
+    }
+   ],
+   "sha256": "b0817e8c21c7fc7ab09c44a8ab620a92fd5336ea0efae81c01d23b4fd44738e3",
+   "refs": [
+    "11L",
+    "15C",
+    "15R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.sky",
+   "file": "art.sky.png",
+   "crop": [
+    33,
+    502,
+    831,
+    281
+   ],
+   "source": "Source/Paint/buttons.png",
+   "px": [
+    714,
+    244
+   ],
+   "desc": "sky",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 432,
+     "h": 148
+    }
+   ],
+   "sha256": "2a843706a9373b1c0dc19360439bc15eb58841e888de191662f0aa411628a4af",
+   "refs": [
+    "14C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.red",
+   "file": "art.red.png",
+   "crop": [
+    912,
+    502,
+    830,
+    281
+   ],
+   "source": "Source/Paint/buttons.png",
+   "px": [
+    714,
+    244
+   ],
+   "desc": "red",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 432,
+     "h": 148
+    }
+   ],
+   "sha256": "52ec43a1dc70bdfdc45ddd1ac17925ee134f0e1008354a55f82e3d91cdd27cfc",
+   "refs": []
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.idle",
+   "file": "art.idle.png",
+   "crop": [
+    20,
+    110,
+    1101,
+    442
+   ],
+   "source": "Source/Paint/tabs.png",
+   "px": [
+    642,
+    260
+   ],
+   "desc": "idle",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 404,
+     "h": 164
+    }
+   ],
+   "sha256": "a1fa9514bc95205955a878b81d18d5295c6f1d078f6bcbfd464fe8c550f825c4",
+   "refs": [
+    "02R",
+    "04L",
+    "04C",
+    "04R",
+    "06L",
+    "06C",
+    "06R",
+    "09L",
+    "09C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.active",
+   "file": "art.active.png",
+   "crop": [
+    20,
+    751,
+    1101,
+    515
+   ],
+   "source": "Source/Paint/tabs.png",
+   "px": [
+    642,
+    302
+   ],
+   "desc": "active",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 404,
+     "h": 190
+    }
+   ],
+   "sha256": "3a3267d8d21c6c473fe11bf668d32c25c309a4ebc9e595bf7c5807eddf0973fa",
+   "refs": [
+    "02R",
+    "04L",
+    "04C",
+    "04R",
+    "06L",
+    "06C",
+    "06R",
+    "09L",
+    "09C",
+    "17R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Tomes",
+   "id": "art.fire",
+   "file": "art.fire.png",
+   "crop": [
+    26,
+    47,
+    460,
+    445
+   ],
+   "source": "Source/Paint/scrolls.png",
+   "px": [
+    464,
+    449
+   ],
+   "desc": "fire",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 464,
+     "h": 449
+    }
+   ],
+   "sha256": "432cb25b6c81ab352cfd2fe42877a5744451f58a2ff092035412a20803f4230c",
+   "refs": [
+    "09R",
+    "10L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Tomes",
+   "id": "art.bolt",
+   "file": "art.bolt.png",
+   "crop": [
+    532,
+    46,
+    464,
+    449
+   ],
+   "source": "Source/Paint/scrolls.png",
+   "px": [
+    468,
+    453
+   ],
+   "desc": "bolt",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 468,
+     "h": 453
+    }
+   ],
+   "sha256": "c7be2c2d9fccc67adb983b4227472b67e305772895dacb21a5e7a2a9128f012e",
+   "refs": [
+    "09R",
+    "10L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Tomes",
+   "id": "art.ice",
+   "file": "art.ice.png",
+   "crop": [
+    19,
+    532,
+    464,
+    446
+   ],
+   "source": "Source/Paint/scrolls.png",
+   "px": [
+    468,
+    450
+   ],
+   "desc": "ice",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 468,
+     "h": 450
+    }
+   ],
+   "sha256": "f0fa4a1e65033cf8b55f8e53d5b9a5c793258b418f6822daf95984a11ee646c9",
+   "refs": [
+    "09R",
+    "10L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Tomes",
+   "id": "art.lotus",
+   "file": "art.lotus.png",
+   "crop": [
+    513,
+    540,
+    493,
+    427
+   ],
+   "source": "Source/Paint/scrolls.png",
+   "px": [
+    497,
+    431
+   ],
+   "desc": "lotus",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 497,
+     "h": 431
+    }
+   ],
+   "sha256": "e2f4b801e2f0a21d97abae19aa4486e124a30c63b46c8b05e68f4eadb0110e1c",
+   "refs": [
+    "09R",
+    "10C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Tomes",
+   "id": "art.luna",
+   "file": "art.luna.png",
+   "crop": [
+    16,
+    1042,
+    477,
+    426
+   ],
+   "source": "Source/Paint/scrolls.png",
+   "px": [
+    481,
+    430
+   ],
+   "desc": "luna",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 481,
+     "h": 430
+    }
+   ],
+   "sha256": "f0738ad96f95ed064c3886db500c7d98f45dfbbd8dc358cf0531c9af8e57951d",
+   "refs": [
+    "10C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Tomes",
+   "id": "art.demon",
+   "file": "art.demon.png",
+   "crop": [
+    518,
+    1019,
+    490,
+    451
+   ],
+   "source": "Source/Paint/scrolls.png",
+   "px": [
+    494,
+    455
+   ],
+   "desc": "demon",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 494,
+     "h": 455
+    }
+   ],
+   "sha256": "7173196fd85b8c57fd2fe4eb4ddd16364d26b62cd428b7ef2451d9a7a74f5835",
+   "refs": [
+    "10C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.dash",
+   "file": "art.dash.png",
+   "crop": [
+    25,
+    72,
+    622,
+    479
+   ],
+   "source": "Source/Paint/squad.png",
+   "px": [
+    626,
+    483
+   ],
+   "desc": "dash",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 626,
+     "h": 483
+    }
+   ],
+   "sha256": "f09f3872a79b21803746c7c3a40ebf41e914498793e81a7c21db2b00ecefb3e8",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.fan",
+   "file": "art.fan.png",
+   "crop": [
+    691,
+    43,
+    533,
+    519
+   ],
+   "source": "Source/Paint/squad.png",
+   "px": [
+    537,
+    523
+   ],
+   "desc": "fan",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 537,
+     "h": 523
+    }
+   ],
+   "sha256": "8ba9ca2080e5159e1ee25218906ebbe775cc078633ee9347e70eb606e3b5db24",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.tank",
+   "file": "art.tank.png",
+   "crop": [
+    19,
+    622,
+    600,
+    619
+   ],
+   "source": "Source/Paint/squad.png",
+   "px": [
+    604,
+    623
+   ],
+   "desc": "tank",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 604,
+     "h": 623
+    }
+   ],
+   "sha256": "4b3a6fc22ef8631a02483f41fc9114198c22d4a507d115d6da6f71cc1e722879",
+   "refs": [
+    "08L",
+    "08C",
+    "08R",
+    "09L",
+    "09C",
+    "09R",
+    "10L",
+    "10C",
+    "10R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.rogue",
+   "file": "art.rogue.png",
+   "crop": [
+    573,
+    720,
+    667,
+    514
+   ],
+   "source": "Source/Paint/squad.png",
+   "px": [
+    671,
+    518
+   ],
+   "desc": "rogue",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.025
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 671,
+     "h": 518
+    }
+   ],
+   "sha256": "450efc0157e69f62df8742a0bcd3a0ce50d26eb1d78ce484b0d6e85fa000560b",
+   "refs": [
+    "08L",
+    "08C",
+    "09L",
+    "09C",
+    "09R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Faces",
+   "id": "art.aka",
+   "file": "art.aka.png",
+   "crop": [
+    28,
+    0,
+    599,
+    627
+   ],
+   "source": "Source/Paint/roster.png",
+   "px": [
+    564,
+    590
+   ],
+   "desc": "aka",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 564,
+     "h": 590
+    }
+   ],
+   "sha256": "ae84e9385b6ec78d1c7b9137b3643c088ecc2ddf092e8f4104a1cff0dedfa2b6",
+   "refs": [
+    "02L",
+    "07R",
+    "09C",
+    "12L",
+    "13R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Faces",
+   "id": "art.snow",
+   "file": "art.snow.png",
+   "crop": [
+    627,
+    0,
+    599,
+    627
+   ],
+   "source": "Source/Paint/roster.png",
+   "px": [
+    564,
+    590
+   ],
+   "desc": "snow",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 564,
+     "h": 590
+    }
+   ],
+   "sha256": "fbc8b24a9714f07ce0077b80cf83a73b6f5389cf680d099164499ebd2ad370d1",
+   "refs": [
+    "02L",
+    "07R",
+    "12L",
+    "12R",
+    "13R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Faces",
+   "id": "art.rock",
+   "file": "art.rock.png",
+   "crop": [
+    28,
+    627,
+    599,
+    599
+   ],
+   "source": "Source/Paint/roster.png",
+   "px": [
+    564,
+    564
+   ],
+   "desc": "rock",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 564,
+     "h": 564
+    }
+   ],
+   "sha256": "473816826e0c4d8eec55efd64add8edc44ba2911c0aaa4ff9b9568609e9b11a9",
+   "refs": [
+    "02L",
+    "07R",
+    "12L",
+    "12R",
+    "13R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Faces",
+   "id": "art.yomi",
+   "file": "art.yomi.png",
+   "crop": [
+    627,
+    627,
+    599,
+    599
+   ],
+   "source": "Source/Paint/roster.png",
+   "px": [
+    564,
+    564
+   ],
+   "desc": "yomi",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 564,
+     "h": 564
+    }
+   ],
+   "sha256": "a7de3c7ef66a85256dbba6d92e14d53cbeaf7597eedc5cfa2cb172799aa163d6",
+   "refs": [
+    "02L",
+    "07R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.profilebox",
+   "file": "art.profilebox.png",
+   "crop": [
+    108,
+    11,
+    1003,
+    1265
+   ],
+   "source": "Source/Paint/profilebox.png",
+   "px": [
+    1007,
+    1269
+   ],
+   "desc": "资料与设置净框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1007,
+     "h": 1269
+    }
+   ],
+   "sha256": "ed0d47663fc9c4207f1725e51222a8caea0b537c23bcec3ea287fe60fed2d9da",
+   "refs": [
+    "14C",
+    "14R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.walletbox",
+   "file": "art.walletbox.png",
+   "crop": [
+    15,
+    5,
+    1092,
+    1391
+   ],
+   "source": "Source/Paint/walletbox.png",
+   "px": [
+    1096,
+    1395
+   ],
+   "desc": "资源说明净框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1096,
+     "h": 1395
+    }
+   ],
+   "sha256": "ecfdc93d1e2d297b00565934a8951b5b07a74b07dfde7fc5349453c88c8a4516",
+   "refs": [
+    "15L",
+    "15C",
+    "15R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.ruby",
+   "file": "art.ruby.png",
+   "crop": [
+    245,
+    19,
+    1106,
+    988
+   ],
+   "source": "Source/Paint/ruby.png",
+   "px": [
+    684,
+    611
+   ],
+   "desc": "红玉原石",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 684,
+     "h": 611
+    }
+   ],
+   "sha256": "04beb1e5a9cc291d4bd6dcd0f570640acb29bc6efc9a222b3a3708c6c31f6e40",
+   "refs": [
+    "15C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.voucher",
+   "file": "art.voucher.png",
+   "crop": [
+    56,
+    79,
+    1442,
+    915
+   ],
+   "source": "Source/Paint/voucher.png",
+   "px": [
+    700,
+    446
+   ],
+   "desc": "抽卡券束",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 700,
+     "h": 446
+    }
+   ],
+   "sha256": "28c5ddcec8eb0b49ca44b59c8d7805a3fd892ff22b4aabbc417a2107a525189a",
+   "refs": [
+    "15R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.ledger",
+   "file": "art.ledger.png",
+   "crop": [
+    11,
+    8,
+    1127,
+    1325
+   ],
+   "source": "Source/Paint/ledger.png",
+   "px": [
+    1131,
+    1329
+   ],
+   "desc": "记录与未连线净框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1131,
+     "h": 1329
+    }
+   ],
+   "sha256": "6282f5e5fe61ab85e56e0740eacba7f8e495a7227f606179072c2fa4f2e991fc",
+   "refs": [
+    "12C",
+    "12R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.prizeframe",
+   "file": "art.prizeframe.png",
+   "crop": [
+    3,
+    4,
+    1191,
+    1292
+   ],
+   "source": "Source/Paint/prizeframe.png",
+   "px": [
+    1195,
+    1296
+   ],
+   "desc": "命中净框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1195,
+     "h": 1296
+    }
+   ],
+   "sha256": "7f2bcad7ad953a5fa19db82df6b92dcfc25be95cdea82d74893f84f98732096e",
+   "refs": [
+    "12L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.chance",
+   "file": "art.chance.png",
+   "crop": [
+    4,
+    5,
+    958,
+    1605
+   ],
+   "source": "Source/Paint/chance.png",
+   "px": [
+    962,
+    1609
+   ],
+   "desc": "概率、补给与任务净框",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 962,
+     "h": 1609
+    }
+   ],
+   "sha256": "ff6ec7752479a930bd0869c347093375c0a65c3ba889529a3c9a8173a47114c0",
+   "refs": [
+    "13L",
+    "13C",
+    "13R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.pout",
+   "file": "art.pout.png",
+   "crop": [
+    262,
+    87,
+    1415,
+    702
+   ],
+   "source": "Source/Paint/pout.png",
+   "px": [
+    682,
+    340
+   ],
+   "desc": "趴伏白焰",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 682,
+     "h": 340
+    }
+   ],
+   "sha256": "76d05c468647f5bd9d904342b19603697bdbd94722aaf5893a324eef953d8305",
+   "refs": [
+    "12C",
+    "12R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.winners",
+   "file": "art.winners.png",
+   "crop": [
+    1,
+    0,
+    1860,
+    845
+   ],
+   "source": "Source/Paint/winners.png",
+   "px": [
+    1174,
+    536
+   ],
+   "desc": "召集命中双人插画",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1174,
+     "h": 536
+    }
+   ],
+   "sha256": "a8c8c680699a9da0a42d35dd723fc5ed7ee720037eb246856938a0dab7c60b91",
+   "refs": [
+    "12L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Actors",
+   "id": "art.welcome",
+   "file": "art.welcome.png",
+   "crop": [
+    51,
+    12,
+    1261,
+    1133
+   ],
+   "source": "Source/Paint/welcome.png",
+   "px": [
+    1174,
+    1055
+   ],
+   "desc": "补给白焰与福袋",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 1174,
+     "h": 1055
+    }
+   ],
+   "sha256": "1f58f225b4ad9a27b435a70e92e6e79138bbb2972cae5551c6100b7f537ace81",
+   "refs": [
+    "13C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.ledgerline",
+   "file": "art.ledgerline.png",
+   "crop": [
+    0,
+    62,
+    2170,
+    601
+   ],
+   "source": "Source/Paint/ledgerline.png",
+   "px": [
+    1084,
+    303
+   ],
+   "desc": "记录纸行",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "nine",
+   "unityBorder": [
+    60,
+    62,
+    60,
+    62
+   ],
+   "sizes": [
+    {
+     "w": 1084,
+     "h": 303
+    }
+   ],
+   "sha256": "71fe69306018500ade90a305999e5ef627cf68e445cdac6fa723cc37cc8c23b8",
+   "refs": [
+    "05C",
+    "12L",
+    "12R",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.stamp",
+   "file": "art.stamp.png",
+   "crop": [
+    71,
+    55,
+    1123,
+    1117
+   ],
+   "source": "Source/Paint/stamp.png",
+   "px": [
+    186,
+    185
+   ],
+   "desc": "碎片角标",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 186,
+     "h": 185
+    }
+   ],
+   "sha256": "3916faafc181f26023b59a9eb7cd09e29172d4b8188f30273a230342ad5f8bd5",
+   "refs": [
+    "12L",
+    "12R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Frames",
+   "id": "art.redpaint",
+   "file": "art.redpaint.png",
+   "crop": [
+    62,
+    113,
+    1818,
+    598
+   ],
+   "source": "Source/Paint/redpaint.png",
+   "px": [
+    628,
+    209
+   ],
+   "desc": "倍率笔刷",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 628,
+     "h": 209
+    }
+   ],
+   "sha256": "5a78445c81bc92e0c83328474dd30c9f12e0cc2b722d8fde7c36047d74a12946",
+   "refs": [
+    "12L",
+    "12R",
+    "13L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.goldedge",
+   "file": "art.goldedge.png",
+   "crop": [
+    32,
+    65,
+    2107,
+    592
+   ],
+   "source": "Source/Paint/goldedge.png",
+   "px": [
+    1036,
+    294
+   ],
+   "desc": "挑战云纹金键",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 587,
+     "h": 167
+    },
+    {
+     "w": 676,
+     "h": 192
+    }
+   ],
+   "sha256": "57ad81887bebbbf81c2130be3e489050c204e2a628d8461ff8236a745353cd0c",
+   "refs": [
+    "11L",
+    "15L",
+    "15C",
+    "15R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "art.summoncta",
+   "file": "art.summoncta.png",
+   "crop": [
+    17,
+    44,
+    2116,
+    642
+   ],
+   "source": "Source/Paint/summoncta.png",
+   "px": [
+    895,
+    274
+   ],
+   "desc": "召集黄铜圆头键",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 533,
+     "h": 163
+    },
+    {
+     "w": 585,
+     "h": 179
+    }
+   ],
+   "sha256": "37dd1939adbcadc1a8ccd5bab0cc53a4ea14d1cf0409e4864c4cf8ba28207bc6",
+   "refs": [
+    "13L",
+    "13C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "mini.jade",
+   "file": "mini.jade.png",
+   "crop": [
+    58,
+    97,
+    907,
+    379
+   ],
+   "source": "Source/Paint/stripkeys.png",
+   "px": [
+    432,
+    232
+   ],
+   "desc": "行内键 jade",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 216,
+     "h": 116
+    }
+   ],
+   "sha256": "c4558e15ef64f31ef6e577332d33cfbc2dfefdd5fc40d7342afc257fee2ac50c",
+   "refs": [
+    "05C",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "mini.red",
+   "file": "mini.red.png",
+   "crop": [
+    58,
+    576,
+    907,
+    380
+   ],
+   "source": "Source/Paint/stripkeys.png",
+   "px": [
+    432,
+    232
+   ],
+   "desc": "行内键 red",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 216,
+     "h": 116
+    }
+   ],
+   "sha256": "ecb1336ea223a8c6c61338b25dc8d9071daeea663a6248450e37fbb17b32fe25",
+   "refs": [
+    "05C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "mini.sun",
+   "file": "mini.sun.png",
+   "crop": [
+    58,
+    1058,
+    907,
+    379
+   ],
+   "source": "Source/Paint/stripkeys.png",
+   "px": [
+    432,
+    232
+   ],
+   "desc": "行内键 sun",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 190,
+     "h": 102
+    },
+    {
+     "w": 216,
+     "h": 116
+    }
+   ],
+   "sha256": "3562633341a689ade042295a736533d1df5f82b05467b82f65ce37652357e563",
+   "refs": [
+    "05C",
+    "13R",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "tab.four.idle",
+   "file": "tab.four.idle.png",
+   "source": "art.idle",
+   "px": [
+    488,
+    292
+   ],
+   "desc": "tab.four.idle",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 244,
+     "h": 146
+    }
+   ],
+   "sha256": "db4aeca42358ba27f1f4f42b7a54af4bc649ff660e32047ed42ded55af51b789",
+   "sideRatio": 0.43,
+   "pointerRatio": 0,
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "05L",
+    "05C",
+    "05R",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "tab.four.active",
+   "file": "tab.four.active.png",
+   "source": "art.active",
+   "px": [
+    488,
+    332
+   ],
+   "desc": "tab.four.active",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 244,
+     "h": 166
+    }
+   ],
+   "sha256": "a819a4c6c27d38c7161744b818dbdfdd1c0f0847ce47913b891920bea8edadd4",
+   "sideRatio": 0.36,
+   "pointerRatio": 0.31,
+   "refs": [
+    "03L",
+    "03C",
+    "03R",
+    "05L",
+    "05C",
+    "05R",
+    "17C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "mid.jade",
+   "file": "mid.jade.png",
+   "source": "art.jade",
+   "px": [
+    624,
+    272
+   ],
+   "desc": "mid.jade",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 312,
+     "h": 136
+    }
+   ],
+   "sha256": "6dc559cf682031b85e39e8a4e94b99f010c3bc67180e060ca94c3ae5eafbad26",
+   "sideRatio": 0.365,
+   "pointerRatio": 0,
+   "refs": [
+    "11R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "mid.sky",
+   "file": "mid.sky.png",
+   "source": "art.sky",
+   "px": [
+    624,
+    272
+   ],
+   "desc": "mid.sky",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 312,
+     "h": 136
+    }
+   ],
+   "sha256": "b966e0bd4fc48521d6e54160bbb0819d85e4a4c0d778511aed5593626370a713",
+   "sideRatio": 0.365,
+   "pointerRatio": 0,
+   "refs": [
+    "05R",
+    "06R",
+    "09L",
+    "09C",
+    "13C",
+    "14R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "mid.sun",
+   "file": "mid.sun.png",
+   "source": "art.sun",
+   "px": [
+    624,
+    272
+   ],
+   "desc": "mid.sun",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 312,
+     "h": 136
+    }
+   ],
+   "sha256": "3282710518901f6d5c858fbbe054e51378014e014cd355eb377c25003ba0b57d",
+   "sideRatio": 0.365,
+   "pointerRatio": 0,
+   "refs": []
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "mini.sky",
+   "file": "mini.sky.png",
+   "source": "art.sky",
+   "px": [
+    432,
+    232
+   ],
+   "desc": "mini.sky",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 190,
+     "h": 102
+    },
+    {
+     "w": 216,
+     "h": 116
+    }
+   ],
+   "sha256": "1d02ce4e6dd69be977c3e49ca0d122778bad2e0b82c654a400b6bf8fe390e869",
+   "sideRatio": 0.365,
+   "pointerRatio": 0,
+   "refs": [
+    "13R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.hit",
+   "file": "mark.hit.png",
+   "px": [
+    656,
+    204
+   ],
+   "mode": "RGBA",
+   "desc": "hit",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 328,
+     "h": 102
+    }
+   ],
+   "sha256": "f8be4c87df1e395347ecbcf0b13262ba5c32fb1e3db77d66e33589dfe2f40e90",
+   "refs": [
+    "12R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.chevron",
+   "file": "mark.chevron.png",
+   "px": [
+    120,
+    116
+   ],
+   "mode": "RGBA",
+   "desc": "chevron",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 60,
+     "h": 58
+    }
+   ],
+   "sha256": "1fe187aa4113b04279e4d7e9483e23f8e447bc1e7b23c465f1c5889b73b41474",
+   "refs": [
+    "12R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.cross",
+   "file": "mark.cross.png",
+   "px": [
+    144,
+    144
+   ],
+   "mode": "RGBA",
+   "desc": "cross",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 72,
+     "h": 72
+    }
+   ],
+   "sha256": "80ab764017f74267dda4e25e0d4c0383164a60f4d8f074580782b4bee651b93e",
+   "refs": [
+    "12R",
+    "13L",
+    "13C",
+    "13R",
+    "14C",
+    "14R",
+    "15L",
+    "15C",
+    "15R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.journal",
+   "file": "mark.journal.png",
+   "px": [
+    164,
+    164
+   ],
+   "mode": "RGBA",
+   "desc": "journal",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 82,
+     "h": 82
+    }
+   ],
+   "sha256": "be8d1de4a1eac47ed6dab78d8d08f3079b1e7e0fc1943b285d2485e69b95b1bd",
+   "refs": [
+    "13L",
+    "13C",
+    "14C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.gift",
+   "file": "mark.gift.png",
+   "px": [
+    188,
+    188
+   ],
+   "mode": "RGBA",
+   "desc": "gift",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 94,
+     "h": 94
+    }
+   ],
+   "sha256": "e9112b522e18618257a3c85fe1b03a80368390e6519088e80477a3e822d4836a",
+   "refs": [
+    "13C",
+    "14C"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.bar",
+   "file": "mark.bar.png",
+   "px": [
+    900,
+    156
+   ],
+   "mode": "RGBA",
+   "desc": "bar",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 450,
+     "h": 78
+    }
+   ],
+   "sha256": "07eb99ce577732885762d42ea444a0ffdfa2954d6284278f8fa406a18169d5d2",
+   "refs": [
+    "12R"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.burst",
+   "file": "mark.burst.png",
+   "px": [
+    696,
+    608
+   ],
+   "mode": "RGBA",
+   "desc": "burst",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 348,
+     "h": 304
+    }
+   ],
+   "sha256": "91181d6a9480408aab7d1782e2ff4ab25eb8a031bf099cb43537498156132b0f",
+   "refs": [
+    "12L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Marks",
+   "id": "mark.starline",
+   "file": "mark.starline.png",
+   "px": [
+    410,
+    34
+   ],
+   "mode": "RGBA",
+   "desc": "starline",
+   "source": "keycaps.cjs",
+   "method": "simple",
+   "unityBorder": [],
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "sizes": [
+    {
+     "w": 205,
+     "h": 17
+    }
+   ],
+   "sha256": "36063c9c50893a3660ae37486a8de657abd1fdefff71e0cce8693a60cb5750ff",
+   "refs": [
+    "13L"
+   ]
+  },
+  {
+   "pack": "MoonriseArt",
+   "category": "Keys",
+   "id": "finish.again",
+   "file": "finish.again.png",
+   "source": "art.goldedge",
+   "px": [
+    844,
+    322
+   ],
+   "desc": "finish.again",
+   "mode": "RGBA",
+   "pivot": [
+    0.5,
+    0.5
+   ],
+   "method": "simple",
+   "unityBorder": [],
+   "sizes": [
+    {
+     "w": 422,
+     "h": 161
+    }
+   ],
+   "sha256": "9d009721cc48c91a38c4cfdc4b08ff159e88fe80e6a5f37a1e66353ad900bbdb",
+   "sideRatio": 0.67,
+   "pointerRatio": 0,
+   "refs": [
+    "11R"
+   ]
+  }
+ ]
+}

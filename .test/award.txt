@@ -1,0 +1,26 @@
+const multipliers=[1,2,5,10];
+function award(s,group,id,multiple){
+  const target=[s.roster,s.pets,s.equips][group];
+  const first=!target[id];
+  if(first)target[id]=group===0?newHero():group===1?newPet():{lv:1,extra:0,owner:null};
+  const copies=multiple-Number(first);
+  target[id][['soul','jade','extra'][group]]+=copies;
+  const material=['忍者之魂','通灵玉','强化素材'][group];
+  return [first?'新获得':'',copies?material+' ×'+copies:''].filter(Boolean).join(' + ');
+}
+function draw(s,multiple,rng=Math.random){
+  if(!multipliers.includes(multiple)||s.tickets<multiple)return;
+  s.tickets-=multiple;
+  const board=Array.from({length:9},()=>weighted(symbolOdds,rng));
+  const rewards=[];
+  lines.forEach((cells,line)=>{
+    const match=matchLine(board,cells);
+    if(match===-1)return;
+    const group=match===WILD?Math.floor(rng()*3):match;
+    const id=ids[group][weighted(itemOdds[group],rng)];
+    rewards.push({line,group,id,tag:award(s,group,id,multiple)});
+  });
+  const result={board,rewards,multiple,num:++s.count};
+  s.history=[result,...s.history].slice(0,60);
+  return result;
+}

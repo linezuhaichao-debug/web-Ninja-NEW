@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>《忍战 · 月下召集》美术手册</title>
+  <link rel="stylesheet" href="assets/font.css">
+  <link rel="stylesheet" href="art-book.css">
+</head>
+<body>
+<script src="art.js"></script>
+<script src="panels.js"></script>
+<script src="combatRig.js"></script>
+<script src="cinematics.js"></script>
+<main>
+  <section id="palette">
+    <header><span>美术手册 <b>/</b> 忍战 · 月下召集</span><span>第一版 <b>/</b> 第 1 页，共 4 页</span></header>
+    <div class="splash">
+      <div class="burst"></div><div class="disc"></div>
+      <div class="brushCut"></div>
+      <div class="hero print" role="img" aria-label="赤影侧身望向右方，红围巾掠过月轮"></div>
+      <div class="topCut"></div>
+      <div class="title">
+        <h1>忍<em>战</em></h1>
+        <div class="subtitle">月下召集</div>
+      </div>
+    </div>
+    <div class="lead">
+      <h2>固定色板</h2>
+      <p>用清晰的剪影、成片的硬边阴影和一种主强调色引导视线。让玩家先看懂动作，再看清表情，最后留意环境。</p>
+    </div>
+    <div id="chips" aria-label="固定色板，共 12 个 sRGB 色值"></div>
+    <div class="three notes">
+      <p><strong>明暗层次</strong>接触阴影用墨黑，背光面用夜蓝。远景用石板蓝和雾蓝分出层次。纸白留给高光和文字。</p>
+      <p><strong>主强调色</strong>主强调色占画面的 5%～15%。朱红的暗部用酒红，选中状态用金黄，生命恢复用翠绿。</p>
+      <p><strong>辅助色</strong>天蓝、藤紫和琥珀橙用于品质、专属技能和材质高光。每格只选一种，面积小于 5%。</p>
+    </div>
+  </section>
+
+  <section id="cast">
+    <header><span>角色与道具</span><span>忍战 <b>/</b> 第 2 页，共 4 页</span></header>
+    <h2>先看剪影，再画细节</h2>
+    <div class="pair">
+      <figure class="turn">
+        <div class="castRow" role="img" aria-label="赤影的红围巾、雪樱的花饰和岩藏的厚肩甲形成三种轮廓">
+          <div class="body print"></div><div class="body print"></div><div class="body print"></div>
+        </div>
+        <div class="inkRow"><canvas width="900" height="202" id="shapes" aria-label="三名忍者的战斗剪影"></canvas></div>
+        <figcaption><span>赤影 · 长巾</span><span>雪樱 · 折扇</span><span>岩藏 · 双角</span></figcaption>
+      </figure>
+      <div class="stack">
+        <div><h3>缩小角色，保留辨识特征</h3>
+          <p>立绘用 7～8 头身，战斗形象用 3～3.5 头身。两者至少保留两个共同特征。别遮住脸。待机时，前手和躯干之间至少留出 3 像素的空隙。</p></div>
+        <div><h3>用体态区分战斗定位</h3>
+          <p>强攻型重心前倾，轮廓呈楔形。守护型下盘要稳，肩宽至少是头宽的两倍。治疗型姿态像折扇一样展开。通灵兽用耳、翼或尾巴打破躯干的椭圆轮廓。</p></div>
+        <div><h3>外轮廓重，内部线条轻</h3>
+          <p>以画面中高 100 像素的角色为例，外轮廓用 2 像素，遮挡线用 1 像素，暗部内部省去描线。道具只留一个主体、一个缺口和一个标志。缩至 64 像素，涂成纯色后仍应能认出。</p></div>
+        <div><h3>主光从左上方照入</h3>
+          <p>主光从左上方 45° 照入，右下方的暗面连成一片夜蓝。下巴、手握处和脚底压一笔墨黑。最亮的边缘留给脸部或命中点。</p></div>
+      </div>
+    </div>
+    <div class="materials">
+      <figure>
+        <svg viewBox="0 0 300 82" aria-label="红色布带的折面">
+          <path fill="var(--ink)" d="M0 5Q65 2 115 28T240 16L304 2V64Q236 43 184 72T47 48L-6 76Z"/>
+          <path fill="var(--wine)" d="M0 10Q65 7 111 31T240 21L304 7V60Q245 39 180 68T48 43L0 69Z"/>
+          <path fill="var(--red)" d="M0 10Q65 7 111 31T240 21L304 7V24Q218 27 188 53L207 37Q139 79 65 30L101 59Q55 24 0 45Z"/>
+        </svg>
+        <figcaption><strong>布料</strong>画一道宽褶，末端分出一长一短两条飘带。</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 300 82" aria-label="带金边的漆甲叠片">
+          <path fill="var(--ink)" d="M0 0H300V82H0Z"/>
+          <path fill="var(--night)" d="M0 8 252 0 300 33 47 54ZM0 55 38 59 298 42 300 82H0Z"/>
+          <path fill="var(--slate)" d="M0 9 160 3 54 21 72 39ZM40 61 226 47 116 68 86 82Z"/>
+          <path fill="var(--gold)" d="M0 38 48 48 294 31 300 35 44 55 0 46ZM0 73 33 82H0Z"/>
+          <path fill="var(--paper)" d="M28 9 90 6 60 14ZM65 56 111 53 90 61Z"/>
+        </svg>
+        <figcaption><strong>漆甲</strong>深色甲片层层叠压，挑出一道金边和一小段亮斑。</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 300 82" aria-label="带切面的金属扣">
+          <path fill="var(--ink)" d="M0 30 92 21 131 -8 186 0 207 14 300 5V53L212 62 171 91 109 86 90 70 0 81Z"/>
+          <path fill="var(--mist)" d="M0 36 104 26 133 0H181L206 20 300 10V48L208 57 175 82H113L91 63 0 75Z"/>
+          <path fill="var(--slate)" d="M0 52 94 41 145 51 212 36 300 26V48L208 57 175 82H113L91 63 0 75Z"/>
+          <path fill="var(--paper)" d="M0 36 104 26 133 0 158 0 114 32 0 44ZM200 20 300 10 222 29Z"/>
+          <path fill="var(--ink)" d="M116 43 151 12 187 37 149 69Z"/>
+          <path fill="var(--gold)" d="M133 42 152 22 173 37 148 57Z"/>
+        </svg>
+        <figcaption><strong>钢材</strong>用雾蓝和石板蓝切出明暗面，再加一道逐渐收尖的纸白反光。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="play">
+    <header><span>场景与界面</span><span>忍战 <b>/</b> 第 3 页，共 4 页</span></header>
+    <h2>让战斗一眼看懂</h2>
+    <div class="playGrid">
+      <figure class="screen">
+        <div class="field">
+          <div class="hud" lang="zh-CN"><span>月下山道</span><b>第 1 / 10 波</b></div>
+          <canvas width="720" height="728" id="fight" aria-label="固定侧视战场，三名队友面对两名敌人，前排出现预警"></canvas>
+          <span class="warning" lang="zh-CN">前排遇袭</span>
+        </div>
+        <div class="readout"><span lang="zh-CN">查克拉</span><div></div><b>75 / 100</b></div>
+        <div class="cells" lang="zh-CN"><div><span>岩藏</span></div><div><span>赤影</span></div><div><span>雪樱</span></div></div>
+        <div class="spin" lang="zh-CN">转动　×1</div>
+        <figcaption>战斗界面示意图 · 基准宽度 360 像素</figcaption>
+      </figure>
+      <div class="stack">
+        <div><h3>镜头与视线顺序</h3>
+          <p>保留手机浏览器的竖屏布局。召集转盘正面展示 3×3 盘面，战斗采用固定侧视镜头。三名忍者迎击陆续进场的敌人，前排接敌，后方远攻。下方转盘只有一排三格，技能从左向右释放。</p></div>
+        <div><h3>远景、中景与战斗区</h3>
+          <p>远山只分两档冷色明暗，中景用山门框住焦点。从战场顶部往下 56% 处开始简化地面。三条站位线分别位于战场高度的 67.5%、80.1% 和 92.7%，角色脚底对齐站位线。细节集中在地标、面部和命中点。</p></div>
+        <div><h3>每格只突出一个图形</h3>
+          <div class="icons" aria-label="转盘图案与资源图标"></div>
+          <p>图标使用 48 × 48 的 SVG 画布，四边各留 2 个单位，轮廓粗 2～3 个单位。缩到 24 像素时，内部留白仍要清楚。各类奖励靠轮廓区分，品质色旁加上“白、绿、蓝、紫、橙”对应的字。</p></div>
+        <div><h3>灰度下也能分清状态</h3>
+          <p>墨黑面板用切角。当前技能用金黄边框和角标，已释放的技能加斜线。朱红色预警弧要配文字提示。键盘焦点用 3 像素宽的纸白外框，内侧加深色细边。</p></div>
+        <div><h3>按实际显示尺寸验收</h3>
+          <p>正文用系统黑体，字号至少 14 像素，短标签至少 12 像素。标题用项目自带的马善政毛笔楷书。点击区域至少 44 × 44 CSS 像素。文字对比度至少 4.5∶1，关键图形至少 3∶1。</p>
+          <div class="ratios"><span>纸白 / 墨黑　16.45∶1</span><span>纸白 / 酒红　7.34∶1</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="delivery">
+    <header><span>动作与交付</span><span>忍战 <b>/</b> 第 4 页，共 4 页</span></header>
+    <h2>命中瞬间，停两帧</h2>
+    <div class="strip">
+      <figure><canvas width="660" height="300" data-frame="0.225" aria-label="压低重心蓄力"></canvas><figcaption>01　蓄力 <b>225 毫秒</b></figcaption></figure>
+      <figure><canvas width="660" height="300" data-frame="0.29" aria-label="命中时划出月牙形斩痕"></canvas><figcaption>02　命中 <b>290 毫秒</b></figcaption></figure>
+      <figure><canvas width="660" height="300" data-frame="0.51" aria-label="收势回稳"></canvas><figcaption>03　收势 <b>510 毫秒</b></figcaption></figure>
+    </div>
+    <div class="three beats">
+      <p>先收肩蓄力，再沿对角线迅速出招。整段攻击动作长 660 毫秒，命中姿势与游戏原有的伤害判定时刻对齐。</p>
+      <p>按每秒 60 帧计，命中姿势停 2 帧。让月牙形斩痕穿过纸白色的星芒。命中后，星芒在 100 毫秒内消失，拖尾在 360 毫秒内收尽。</p>
+      <p>觉醒横幅亮起 1 秒后，角色在战场出招 2 秒，第 1.31 秒命中。二倍速下仍按原速出招，队友和敌人持续行动。减少动态效果时保留提示，去掉震屏和翻转。</p>
+    </div>
+    <div class="production">
+      <div>
+        <h3>素材尺寸与导出规格</h3>
+        <dl>
+          <dt>立绘</dt><dd>RGBA 图集为 1536 × 1024。人物每张 512 × 1024，横排 3 张。通灵兽每格 512 × 512，排成 3 列 2 行。保留原编号和贴图坐标。</dd>
+          <dt>战斗</dt><dd>使用 Spine 3.8，15 根骨骼、13 个部件，绑定范围 160 × 130。按 3 倍导出，图集为 1827 × 1890，每个部件左右各留 6 像素。</dd>
+          <dt>图标</dt><dd>物品与品质图集均为 1254 × 1254，分别排成 4 × 4 和 3 × 3。分格时保留小数。技能图集为 1448 × 1086，排成 4 列 3 行。</dd>
+          <dt>场景</dt><dd>战场宽 400 个逻辑单位，设备像素比上限为 3。章节图集 1024 × 1536，纵排 6 张 1024 × 256 的图，地标居中防裁切。</dd>
+        </dl>
+      </div>
+      <div class="stack">
+        <div><h3>加载画面与宣传图</h3>
+          <p>加载时，月亮与标题居中，底部 15% 留给进度提示。横版宣传图为 1920 × 1080，标题在左，人物面部在右。标题和面部都要避开四周 8% 的裁切区。</p></div>
+        <div><h3>每批交付前检查</h3>
+          <p>使用 sRGB 色彩空间，导出 PNG 或 SVG。在 390 × 844 和 360 × 640 下按原尺寸查看，再分别检查灰度和减少动态效果模式。对照上一批素材，核对文字、点击区域、锚点和战斗提示。</p></div>
+      </div>
+    </div>
+    <p class="reject"><strong>避免</strong>喷枪式柔光、照片纹理、浑浊的中间色、过密的黑色描边和遮挡预警的光晕。角色、标志和构图必须原创。单件素材和三维渲染也按这套规范验收。</p>
+  </section>
+</main>
+<script src="art-book.js"></script>
+</body>
+</html>

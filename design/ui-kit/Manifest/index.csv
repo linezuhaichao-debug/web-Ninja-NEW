@@ -1,0 +1,164 @@
+﻿资源 ID,目录,分类,参考屏,母稿 px,通道,处理,档位 U,美术 LTRB,Unity LBRT,枢轴 XY,文字安全 LTRB,状态,来源,原始文件 px,SHA256
+btn.cta.gold,Common,cta,03C 04C 07C 12L,744×180,RGBA,nine,M 504×144 / L 744×180,60/36/60/48,60/48/60/36,0.5/0.5,72/36/72/48,normal,SVG,SVG,17769326c75a7b4593801907a6059af11e891ed7c4236575bac51926584733ed
+btn.cta.locked,Common,cta,17R,744×180,RGBA,nine,M 504×144 / L 744×180,60/36/60/48,60/48/60/36,0.5/0.5,72/36/72/48,disabled,SVG,SVG,c7c138a447d9f2407bbc0a116e9c1e95933850060322c55fb97ac649bc0ca33d
+btn.action.primary,Common,action,05C 05R 09L 11R 13R,432×144,RGBA,nine,S 216×132 / M 312×144 / L 432×144,30/30/30/36,30/36/30/30,0.5/0.5,31/20/31/25,normal,SVG,SVG,eea0428e84553420d9434b91265c58dd634187251cdbe30d43eb2b20024a9641
+btn.action.jade,Common,action,05C 05R 09L 11R 13R,432×144,RGBA,nine,S 216×132 / M 312×144 / L 432×144,30/30/30/36,30/36/30/30,0.5/0.5,31/20/31/25,normal,SVG,SVG,a8995b0a8593380c00f7e19ca5d56016f20b776e45fcc98048cc257b9e3030cc
+btn.action.cancel,Common,action,05C 05R 09L 11R 13R,432×144,RGBA,nine,S 216×132 / M 312×144 / L 432×144,30/30/30/36,30/36/30/30,0.5/0.5,31/20/31/25,normal,SVG,SVG,5cd9c1bd905efa28d4f5c0258aa800996953a1cc9ad454e8963246b44330a063
+btn.action.danger,Common,action,05C 05R 09L 11R 13R,432×144,RGBA,nine,S 216×132 / M 312×144 / L 432×144,30/30/30/36,30/36/30/30,0.5/0.5,31/20/31/25,normal,SVG,SVG,8613cc2be4d8e08c18455a4acc57198da214cc65fbac0bbbe3aed6bd37d83f67
+btn.action.locked,Common,action,05C 05R 09L 11R 13R,432×144,RGBA,nine,S 216×132 / M 312×144 / L 432×144,30/30/30/36,30/36/30/30,0.5/0.5,31/20/31/25,disabled,SVG,SVG,924f9a68ab3ad3bde40b0e1338cb2823e364e668a3867c1a518b99cde6117edb
+btn.tab.idle,Common,tab,03L 03C 03R 05L 04L 04C,432×156,RGBA,nine,S 240×156 / L 432×144,30/24/30/36,30/36/30/24,0.5/0.5,36/24/36/36,normal,SVG,SVG,c4ebf13436d92ad20b560117fffc609d31d50379ccd1691948eb54297bd066b9
+btn.tab.active,Common,tab,03L 03C 03R 05L 04L 04C,432×156,RGBA,nine,S 240×156 / L 432×144,30/24/30/36,30/36/30/24,0.5/0.5,36/24/36/36,selected,SVG,SVG,16b234131ee7705479527373e608c9746e4fb133b8fcbbe386acd47ee4e4597c
+btn.tab.point,Common,status,03C 05L,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,selected,SVG,SVG,a643b827f6610eab8a970c327afd505c9cd79c0ba001d3bf0f14a50b524e5a00
+btn.utility.ink,Common,utility,03L 16R,264×132,RGBA,nine,S 168×132 / M 264×132,30/24/30/30,30/30/30/24,0.5/0.5,31/20/31/25,normal,SVG,SVG,36a15bea63972ef736dfe75e1891dbe9f804313251ab9ce88431eabcb4f62e83
+btn.hud.ink,Common,hud,08L,312×96,RGBA,nine,S 144×96 / M 216×96 / L 312×96,27/21/27/24,27/24/27/21,0.5/0.5,27/15/27/18,normal,SVG,SVG,b5e5e48c020428a485298a49a32d100a32d501ed1c3e0e93c8b9acc8beaef816
+btn.round.ink,Common,round,05R 06C 14R,144×144,RGBA,fixed,S 96×96 / M 120×120 / L 144×144,,,0.5/0.5,,normal,SVG,SVG,8cafe3cf16adc69c0fd584385b8b27e15dc55aa53046b057ecf22ba4de4c1530
+btn.round.red,Common,round,05R 06C 14R,144×144,RGBA,fixed,S 96×96 / M 120×120 / L 144×144,,,0.5/0.5,,normal,SVG,SVG,5f383ba666fa62936cbbc0f2170e46439472547030320211ea7a6273b628557a
+btn.round.gold,Common,round,05R 06C 14R,144×144,RGBA,fixed,S 96×96 / M 120×120 / L 144×144,,,0.5/0.5,,normal,SVG,SVG,9b2a41f5d9114d5b8540dc634e4e3d59d9a55c6107fb876dff433ed18ec94089
+btn.switch.off,Common,switch,14R,264×108,RGBA,nine,M 264×108,48/24/48/24,48/24/48/24,0.5/0.5,,normal,SVG,SVG,c7f3279087c3100952f48e0f100b0fcb801736955100f0bedc30152dd34683c1
+btn.switch.on,Common,switch,14R,264×108,RGBA,nine,M 264×108,48/24/48/24,48/24/48/24,0.5/0.5,,selected,SVG,SVG,4b3f2a7b0c061a8c11463e77520f8299fdf72c6cfd365ec6161906a3d6a25edf
+btn.switch.thumb,Common,status,14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,e8d86436c74ad0bf36dd1c9d03dabccc6d62e14a7aaaa5b381562d697a620024
+panel.dialog.paper,Common,panel.dialog,05R 06C 06R 09L 09C 12C 13R 15L,984×1920,RGBA,nine,L 984×1920,54/54/54/54,54/54/54/54,0.5/0.5,,normal,SVG,SVG,62d4c57cddae37681e4f4dd91e2328396008771733baa1cfdffc13b33b52ce9b
+panel.dialog.night,Common,panel.dialog,10C,984×1920,RGBA,nine,L 984×1920,54/54/54/54,54/54/54/54,0.5/0.5,,normal,SVG,SVG,8f95388768742aa49ac6193e1e17fbb1479f1495d6336a0b083400a37a7d5022
+plate.title.night,Common,plate.title,05R 14C,864×168,RGBA,nine,L 864×168,72/36/72/36,72/36/72/36,0.5/0.5,84/30/84/36,normal,SVG,SVG,8f4cd700e045ab264d406a4c053aef512a6543ddcc961790941fb617c9d8c41e
+plate.title.red,Common,plate.title,10C,864×168,RGBA,nine,L 864×168,72/36/72/36,72/36/72/36,0.5/0.5,84/30/84/36,normal,SVG,SVG,d1ad4053af48a0e66802accd402e7dbf80d269789d0485ae63e4e636fc0abde9
+deco.moon,Common,knob,01 05L 09L,192×192,RGBA,alpha,M 192×192,,,0.5/0.5,,normal,SVG,SVG,9c24a0746bfb665b7d8341c8a44bd5e09f507e26aad28c780a79952d18b5bc25
+deco.tassel,Common,charm,05R 09L,180×180,RGBA,alpha,M 180×180,,,0.5/1,,normal,SVG,SVG,f6fc98a529be1b2ae960cb347329af1f5a506e232763834462c36e3ef96aa0b3
+symbol.ninja,Icons,symbol,01 12L 12C 12R 13L,240×240,RGBA,alpha,S 72×72 / M 168×168 / L 240×240,,,0.5/0.5,,normal,assets/badges.png#0,1254×1254,e84677c8bf25c6f826a4a7e57f1499e0e644f9069b8a6e5bf57664984151c75b
+symbol.fox,Icons,symbol,01 12L 12C 12R 13L,240×240,RGBA,alpha,S 72×72 / M 168×168 / L 240×240,,,0.5/0.5,,normal,assets/badges.png#1,1254×1254,fc28d9369df5945068eea34c21858011d84fa4f0d54c57d912a92efbae5cdfdd
+symbol.blade,Icons,symbol,01 12L 12C 12R 13L,240×240,RGBA,alpha,S 72×72 / M 168×168 / L 240×240,,,0.5/0.5,,normal,assets/badges.png#2,1254×1254,adca8b85c1cc9d761e301b0fa385e5ffdd71b41257bab72e5201a268e742f758
+symbol.star,Icons,symbol,01 12L 12C 12R 13L,240×240,RGBA,alpha,S 72×72 / M 168×168 / L 240×240,,,0.5/0.5,,normal,assets/badges.png#3,1254×1254,4863c8d30ab1e856f8e1dd2a5be501892cc808a0b82883026d5bda584c24c49b
+nav.fox,Icons,nav,01 02L 07L,192×192,RGBA,alpha,S 132×132 / M 156×156 / L 192×192,,,0.5/0.5,,normal,assets/badges.png#4,1254×1254,e1a8cb21865798cb5beaf086b19f7cbb696a4a8cf481502174fed51d2dc5264e
+nav.summon,Icons,nav,01 02L 07L,192×192,RGBA,alpha,S 132×132 / M 156×156 / L 192×192,,,0.5/0.5,,normal,assets/badges.png#5,1254×1254,b7c8ab1737143448e9bf98956b10eba90b5e4981b567b594470af1efc9467857
+nav.bag,Icons,nav,01 02L 07L,192×192,RGBA,alpha,S 132×132 / M 156×156 / L 192×192,,,0.5/0.5,,normal,assets/badges.png#6,1254×1254,42bd80252fdf7b13c732e0b7a7288197d3a58e0ed8c398621f79a55e8d2cfabc
+nav.battle,Icons,nav,01 02L 07L,192×192,RGBA,alpha,S 132×132 / M 156×156 / L 192×192,,,0.5/0.5,,normal,assets/badges.png#7,1254×1254,37eacd91886b97c5579f38b70e5866c97fcf7587b73e38f6b4dcbe73cf863dbd
+money.coin,Icons,money,01 15L 15C 15R,480×480,RGBA,alpha,S 72×72 / M 192×192 / L 480×480,,,0.5/0.5,,normal,assets/badges.png#8,1254×1254,f7e32f1239021975e0852b555656ed5fc213b9e31afce627e97d654841e1787b
+money.ruby,Icons,money,01 15L 15C 15R,480×480,RGBA,alpha,S 72×72 / M 192×192 / L 480×480,,,0.5/0.5,,normal,assets/badges.png#9,1254×1254,1fd3052e439d332a67c60f168ccf458b89c702ccc7528d87bd5b096359efe791
+money.ticket,Icons,money,01 15L 15C 15R,480×480,RGBA,alpha,S 72×72 / M 192×192 / L 480×480,,,0.5/0.5,,normal,assets/badges.png#10,1254×1254,780b2316a0814a2c45fc87acf36b193077dc60300164da483f346c6419190e28
+glyph.gear,Icons,glyph,01 15L 15C 15R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,assets/badges.png#11,1254×1254,bf381978d00b0bd4d2f10def20103652580b5ad503baf2d8a2c5c1e73e423e66
+skill.note,Icons,skill,14R 09R 13C 13R,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/badges.png#12,1254×1254,946194105705ce412685a38a19074374e5ee94d940a2b6b5cb0b8f98feb497d5
+skill.scroll,Icons,skill,14R 09R 13C 13R,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/badges.png#13,1254×1254,ec5fa0c08043eface0970288a7a77d92ec3cca90b9f7b0f4f6541d80eb2dc727
+skill.gift,Icons,skill,14R 09R 13C 13R,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/badges.png#14,1254×1254,038e1acf1d9e9d1416493ce8bdc25a4ef39d91b6e2130b40f79ef5e97004d5ff
+skill.chest,Icons,skill,14R 09R 13C 13R,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/badges.png#15,1254×1254,75aeed03e138fbd94f488c690c3d132042804d613f11412fecac971cef4cd123
+face.00,Icons,face,02L 07C 08L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#0,1448×1086,eeae35aa4001733ddedf5afe397b7b7c32478c0081fc33e8793d9823450b2974
+skill.00,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#0,1448×1086,ae7542ea22d933f07b29c77928b421a0b88d6a546d9c828dba6d93d074a4662e
+face.01,Icons,face,02L 07C 08L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#1,1448×1086,070d946071b284d551bd7462c91162214e208eaeacddee8dc82cfc4b49c68d81
+skill.01,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#1,1448×1086,ca42ef72b399aa7c5dcf3be3453eb7e4fe03c017473c2b19f4eb98b91586b142
+face.02,Icons,face,02L 07C 08L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#2,1448×1086,94310658c01680aeb5422fcac726256700039cbf466ef4694fb752b6c1496021
+skill.02,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#2,1448×1086,1684854457282b157551ded309d53ee485816586e64c7f23168ae3550dd59d68
+face.03,Icons,face,02L 07C 08L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#3,1448×1086,07021ef2bdd43e3285e8d7f61c21d4f5ebbee82d4334258578cd9c4882ecaa05
+skill.03,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#3,1448×1086,52cd7253a4db3524f502f6879b62c4b324bf0bbfac1da3bc2e13361387178e0d
+face.04,Icons,face,02L 07C 08L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#4,1448×1086,9637e25cdbeccfec3c589800bd2bf3fb302949eb77859937885fbc034824a6a8
+skill.04,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#4,1448×1086,10dd459af677a57d2c1dd197c691d6fce77b54ffe96a591f59b3e831521237d5
+face.05,Icons,face,02L 07C 08L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#5,1448×1086,a76298f6a3bbcbccc407c7a3b347eb289c0cc217706486478009e4e8fe75c251
+skill.05,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#5,1448×1086,7a49912fd3f5a585dd5b97abbff54660f3110d228632932c9de4627e9fac00b4
+face.06,Icons,face,08L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#6,1448×1086,b7194ffa99610aa29909eb1dde18c729f81f7b4b8c64a6cd50b8d0336631b337
+skill.08,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#6,1448×1086,729e479440007d4c41d89fd14a9f6a1abc9bca956cc6c3812756165733043907
+face.07,Icons,face,02C 16L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#7,1448×1086,318ef165c40f03e07a7d2f37de641975ee73220bb5642fb1f367ebfa2bc71e9e
+skill.09,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#7,1448×1086,8b01172e11378751c442ab80459d915f350f2612d9438f9a0ce0f8255be0bce9
+face.08,Icons,face,02C 16L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#8,1448×1086,15aeb9daf86d1b46293a42f0ca210cf7c4516c1f594172da0c8481e4a725b2ed
+skill.10,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#8,1448×1086,e092bd7b2ecd04e89c4b7d4f704266465b5a4e45e12be36cab359ee4f36b5aa4
+face.09,Icons,face,02C 16L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#9,1448×1086,0c198e89859ad34456c4ef9c0a819f0efcf4a0b95554c671765eb1ccffb53753
+skill.11,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#9,1448×1086,2f8cddafa859f405e8d85427d2afba9dbd36fce12a861b9564e8bfe6c77837c8
+face.10,Icons,face,02C 16L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#10,1448×1086,9fcc5135faaee2e0d6a13dcc6166daaa2b8f10a4b3edc772f1d60fb2a5d037a0
+skill.07,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#10,1448×1086,a12197a514bbd3561623a3d3824af8d65846a7ebed140447d7cecca613b4870c
+face.11,Icons,face,02C 16L,360×360,RGBA,mask,S 120×120 / M 216×216 / L 360×360,,,0.5/0.5,,normal,assets/faces.png#11,1448×1086,db5df2bfdc2fd81aee51a30d971c1ecf84f6e08d3eea838dbc23fa3ffd5d7e9b
+skill.arcane,Icons,skill,03L 04L 09R 10L,384×384,RGBA,alpha,S 144×144 / M 240×240 / L 384×384,,,0.5/0.5,,normal,assets/skills.png#11,1448×1086,a0fea066f9290ba35e574cc5b93addb99e939eff4ea1681caa692c6e4917868c
+item.12,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items1.png#0,1254×1254,47d4917ade29d91201e269b3bcf6790400209ee2b8eda21ab1dc8f2e78e5a49c
+item.13,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items1.png#1,1254×1254,fdae922214f1b2be0ccf83a459de11d1fa8d3ed16a6b8a6d6bc2c725d344fbc4
+item.22,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items1.png#2,1254×1254,3e47244b3746a8f75554ba605777c339e1cb705d50c6f0adf2186b38606f4390
+item.jade,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items1.png#3,1254×1254,3bd2e378fd8ae8af0972417ac1d9535c9518c7bb740ed58d86bb45bf31d89a50
+item.14,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items2.png#0,1254×1254,23dec784e97ceceb473183ed06180ad26cd3373809f40752e9f3b1c216eae717
+item.15,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items2.png#1,1254×1254,54933f0a41c729857af1132102092907e17862e782ce467d05d73e919d85b421
+item.16,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items2.png#2,1254×1254,95d75af7e57744802895bfff1e2a441346a436310c28b5df8b09d51d171e48e3
+item.17,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items2.png#3,1254×1254,3670f78ffb6ab2ee38a0053cd768c636e5110b0a0341465ab81683b2d348c4c7
+item.18,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items3.png#0,1254×1254,c17882bca51640308878272ecdb99ad75f39974c8de36623b684fff7fae3104a
+item.19,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items3.png#1,1254×1254,ec6633995aff1d6463900acbc4eaef8aa5abd17bfcb5d496e42497d4f84a5c13
+item.20,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items3.png#2,1254×1254,1a15b023a78f42f23945c52115ccc78e4e2268d0947c5cd89e7c729edc9fa773
+item.21,Icons,item,02R 05L 05C 06C 17C,672×672,RGBA,alpha,S 168×168 / M 288×288 / L 672×672,,,0.5/0.5,,normal,Illustration/items3.png#3,1254×1254,25756f47e010803476c89bcc908681fb229220e3dbe55adc87124cfa1d009cdb
+glyph.close,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,027fb9b086e56231c6e85a47d752596b351dcbc4900a41dbf45dc8699a3a1d2d
+glyph.plus,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,47ee3fa859f52cda323da7ededc8da22e74e8e00aba41ecce600ff5bc6fd8931
+glyph.back,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,03e4aadb1b65f68a0bb0963fa3e94c813d30d74052cf853d5630ecfa6bb65ad0
+glyph.next,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,3d1ecf6180ab7178a050cce98866b4c5096f7400bc69b0e5f69b3b82009fb271
+glyph.expand,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,429e7f3e361b56a212f2e179de4177d45e21be5a19427493df03f1910d841aca
+glyph.minus,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,d66d2d9b79de9adcb567370f31c6a43f87b1c0297da6518fabaf963bfd962982
+glyph.pause,Icons,glyph,08L,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,78a74b9cc9555883687f0e8a58c1debccf86f3442a4e1814f9cefd66dd5f3e84
+glyph.play,Icons,glyph,09L,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,2ba69508b59f75cc3d96375647171bafd93a9cbaadc9c26182e2f675ab5d0192
+glyph.speed,Icons,glyph,08L,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,e86de37cb807d469227c3a674c72b715855950f907a631e159b3fe5f3be3d4c8
+glyph.sound,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,059c5572efa20a63140c6d02bb4cddf012de4d1aaa9fcc96ee0cf22a43b6734a
+glyph.warn,Icons,glyph,08C,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,902ba2cfcc6369168d31d4f9115ee53565e6fc6ebbf2af6af41acbfbb7a51eb4
+glyph.info,Icons,glyph,01 09L 14R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,e14c4a0baccc94d29ddc22cb2f25660c4ab956435e19549b3cca4786e5ca72ab
+status.lock,Icons,status,01 02L 04R 07L 08L 13R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,914c06096d3dae748979b5e2f65ff06ad136c80ea953e5d953fb8130dfa5c976
+status.dot,Icons,status,01 02L 04R 07L 08L 13R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,3404de6c04d0c2eab9eb2ccb931353650469beea23e2cc3de4562a2f8f53f993
+status.check,Icons,status,01 02L 04R 07L 08L 13R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,f83100dfc88f537e129761632db65df72113d850490b07485dfeb79accb7dbde
+status.star,Icons,status,01 02L 04R 07L 08L 13R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,7444fb92c1f0dfc1f4c1d42556df4c0357166560937b0b02f64d0bdcdd12e2d1
+status.cursor,Icons,status,01 02L 04R 07L 08L 13R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,ec818b7c848a4b83f0868b186fbd3f76f6e39cbc50e4c6d8adab0911c1bc0ee6
+status.spent,Icons,status,01 02L 04R 07L 08L 13R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,e835071b5a1066306472447d2f6454d483987f8ebf15e8b8b5eb432bf2f61739
+status.energy,Icons,status,01 02L 04R 07L 08L 13R,96×96,RGBA,alpha,S 48×48 / M 72×72 / L 96×96,,,0.5/0.5,,normal,SVG,SVG,f01cf5c44bfa18b60de55576eefac74f3602510f076f145e95185541a9f961d1
+btn.rate.idle,Special,rate,01,168×120,RGBA,nine,M 168×120,24/21/24/30,24/30/24/21,0.5/0.5,22/18/22/24,normal,SVG,SVG,e7eee3465820ead68a124ee403999c105e81c40530224296feaeb3d19dc90f26
+btn.rate.active,Special,rate,01,168×120,RGBA,nine,M 168×120,24/21/24/30,24/30/24/21,0.5/0.5,22/18/22/24,selected,SVG,SVG,50f9b9e84eef5b531b91333511963eaac9482620a22034558eef3b30e3c0b27f
+plate.cost.base,Special,plate.cost,01 17L,432×108,RGBA,nine,L 432×108,54/27/54/30,54/30/54/27,0.5/0.5,34/17/34/20,normal,SVG,SVG,a29a811bfd7f9dce1472d24fb5ceeb032509fc143dcea869e9e5390fa5f1a5a0
+plate.wallet.base,Special,plate.wallet,01 02L 15L,252×84,RGBA,nine,L 252×84,36/18/36/18,36/18/36/18,0.5/0.5,34/17/34/20,normal,SVG,SVG,e9d674633b34a117e6e85620b7364daa90ba115d42e5e8ee5645d46dbc97b906
+mark.flag.base,Special,mark.flag,02L 07C,216×96,RGBA,nine,L 216×96,30/18/30/18,30/18/30/18,0.5/0.5,34/17/34/20,normal,SVG,SVG,007643d3e8af88331c97aab228135b66f3af7f2e4fa8fa32ca39502132e00de2
+panel.nav.base,Special,panel.nav,01 02L 02R 07L,1080×288,RGBA,nine,L 1080×288,72/36/72/36,72/36/72/36,0.5/0,,normal,SVG,SVG,03c7bf96826a0d0b91c693d42c03b091f7c3ff872e10e39696a082808af64a54
+card.hero.base,Special,card.hero,02L 02C,480×528,RGBA,nine,L 480×528,42/48/42/42,42/42/42/48,0.5/0.5,,normal,SVG,SVG,1582c7657e46c33a1668e07a020d8fa47eb3ab4327923bf37ff188d28392913f
+card.item.base,Special,card.item,02R,312×432,RGBA,nine,L 312×432,30/30/30/30,30/30/30/30,0.5/0.5,,normal,SVG,SVG,23305dac8b8f31e27eca5b47dbe824803123e66a2109854bd7fbd72b3dc5e739
+card.slot.base,Special,card.slot,05L,444×456,RGBA,nine,L 444×456,48/48/48/48,48/48/48/48,0.5/0.5,,normal,SVG,SVG,c399f5adcc14af67a795f8b96c10bd25ccc097095c6d1031862b214e7f97c126
+card.candidate.base,Special,card.candidate,07R 16L,444×360,RGBA,nine,L 444×360,36/36/36/36,36/36/36/36,0.5/0.5,,normal,SVG,SVG,bc9d3dd500cf150822bcc6caebc39a25e9e813caf5a093a3265b38000351ccb4
+card.row.base,Special,card.row,06L 13R,912×240,RGBA,nine,L 912×240,24/24/24/24,24/24/24/24,0.5/0.5,,normal,SVG,SVG,3691ebc7f6681a03f39324a96c724982cca6f054de616b73d2e25fea45b32806
+card.scroll.base,Special,card.scroll,09R 10L,912×324,RGBA,nine,L 912×324,30/30/30/30,30/30/30/30,0.5/0.5,,normal,SVG,SVG,64a33769d25e81588ac7fca2586d3c4b84609ad2ca06e30bcc6fcdc2e8827b83
+card.stage.base,Special,card.stage,07L,984×264,RGBA,nine,L 984×264,42/36/42/36,42/36/42/36,0.5/0.5,,normal,SVG,SVG,e844db45f6e6bbb42d212e7566cc6f490ac988cb3be582b1e25e63dce51f507e
+card.spirit.eave,Special,spirit.top,02C,444×624,RGBA,alpha,L 444×624,,,0.5/1,,normal,SVG,SVG,b82f081cf07d2be1447df7eea346b011a890119beeaf7196dbbd0fe750e061ae
+slot.cell.paper,Special,slot.cell,01,240×216,RGBA,nine,L 240×216,30/30/30/30,30/30/30/30,0.5/0.5,,normal,SVG,SVG,4b82ded95b4121f95d7743ddc5e580f036f73e104afb5eef412246c0686fa23f
+slot.battle.frame,Special,slot.battle,08L 08R,288×288,RGBA,nine,L 288×288,36/36/36/36,36/36/36/36,0.5/0.5,,normal,SVG,SVG,e27409fbbfd9d20d0dc954545c3fdf72b51e8e7c99fd4fa201fc79428288cfb4
+bar.enemy.track,Special,bar.enemy,08L 08C,912×48,RGBA,nine,L 912×48,21/15/21/15,21/15/21/15,0.5/0.5,,normal,SVG,SVG,e6779c2cbb733f5caf1e0eb42be7f457b4edb6e096f22ddb2506bd00d78c738b
+bar.enemy.hp,Special,bar.enemy,08L 08C,912×48,RGBA,nine,L 912×48,21/15/21/15,21/15/21/15,0.5/0.5,,normal,SVG,SVG,f53a8d7ea6c4630c4196745ba26007a8a2e2d8678c976256e5cfa27c83371bcb
+bar.enemy.guard,Special,bar.enemy,08L 08C,912×48,RGBA,nine,L 912×48,21/15/21/15,21/15/21/15,0.5/0.5,,normal,SVG,SVG,487097bc994480fbc28a851b5cc4595ad5b2c06716c39d446963405dd75e78ed
+bar.ally.track,Special,bar.ally,08L,240×36,RGBA,nine,L 240×36,15/9/15/9,15/9/15/9,0.5/0.5,,normal,SVG,SVG,66b63b63816491213ed7bd5afe52f728e91e7318e03f2339dffc6dda15c71eae
+bar.ally.hp,Special,bar.ally,08L,240×36,RGBA,nine,L 240×36,15/9/15/9,15/9/15/9,0.5/0.5,,normal,SVG,SVG,80121a1131711992d9174dd75a46e6d98e739c58c0013cb02848ed6a03bae7ba
+bar.energy.track,Special,bar.energy,08L 08R,744×72,RGBA,nine,L 744×72,30/18/30/18,30/18/30/18,0.5/0.5,,normal,SVG,SVG,bf130b5121e93ff2cafb608b6fb23877169f67483c1d20e8faff9cb537279565
+bar.energy.charge,Special,bar.energy,08L 08R,744×72,RGBA,nine,L 744×72,30/18/30/18,30/18/30/18,0.5/0.5,,normal,SVG,SVG,e0c2cbaf106c745f745b64d839c5df52a113e3dc3f195083f27961a47384fac4
+bar.load.track,Special,bar.load,14L,1008×48,RGBA,nine,L 1008×48,21/15/21/15,21/15/21/15,0.5/0.5,,normal,SVG,SVG,e42055a33009014d259239d319e19638022983062a90ae3bc890a5b964a75828
+bar.load.progress,Special,bar.load,14L,1008×48,RGBA,nine,L 1008×48,21/15/21/15,21/15/21/15,0.5/0.5,,normal,SVG,SVG,34a8351933c35886af76a9857331e9f8ab7f7b51a5491fd6813a884f086736b4
+bar.energy.ticks,Special,piece.divisions,08L,744×72,RGBA,alpha,L 744×72,,,0.5/0.5,,normal,SVG,SVG,e54a0f13d8494bbea6fbc13097ed7e309589ecfb9778bcbecf87277ddecb6154
+btn.spin.gold,Special,spin,08L 08R,864×288,RGBA,fixed,M 756×252 / L 864×288,,,0.5/0.5,183/27/183/69,normal,SVG,SVG,313f40237788ce80bcd97f7b7b09599bcaf05371b20782dc6795eb2546180df5
+slot.knob,Special,knob,01,192×192,RGBA,alpha,M 192×192,,,0.5/0.5,,normal,SVG,SVG,c81b6cc45adfa167c16ade0adc112d9d7e4801517a1117d8d6a656c7dda2aa60
+slot.rail,Special,piece.rail,01,144×504,RGBA,alpha,L 144×504,,,0.5/0.5,,normal,SVG,SVG,0ec38f100d5839d63d050f31ab7b48ea85dffd17bbfb816b422a06b7a2bd2b24
+slot.handle,Special,piece.handle,01,108×456,RGBA,alpha,L 108×456,,,0.5/0.09,,normal,SVG,SVG,7d7c1bdc5b867aa15c98bc5c4de9c49bd918d654db01f1f1cf0b3c7311400a60
+slot.line,Special,piece.line,12L,720×72,RGBA,alpha,L 720×72,,,0.5/0.5,,normal,SVG,SVG,1a31c3bb47a1a3ed9c99d8345d8990a3bbc422b5815e64e2d5d461cfcf8a63e7
+deco.charm,Special,charm,01,180×180,RGBA,alpha,M 180×180,,,0.5/1,,normal,SVG,SVG,c665196c91fd2ebad32c6329a3439ff5e9cddbde9c6856167740d342b5869990
+deco.chain,Special,piece.chain,01,72×240,RGBA,alpha,L 72×240,,,0.5/1,,normal,SVG,SVG,43b8d594ec6eeb623f6a00e3d1cd41fde832df6f9be4a57644093e9796010291
+slot.cabinet,Special,piece.cabinet,01,1080×1080,RGBA,alpha,L 1080×1080,,,0.5/0.5,,normal,SVG,SVG,61e9297c1d4da2735e7fc15d9cf7481f9547ebc08584d966973ba979cc5816b3
+battle.deck,Special,deck.base,08L,1080×864,RGBA,alpha,L 1080×864,,,0.5/0,,normal,SVG,SVG,c40d651d9a23b4791e0c4328ca3b580063fadbf60faa8034ad5b9a49db788d58
+slot.roof,Special,roof.tiles,01,1170×288,RGBA,alpha,L 1170×288,,,0.5/0.5,,normal,SVG,SVG,224ecf4c878f08d893158fc6adc83683f7bad4c437050bbb41e5954b31f6b3f8
+deco.curls,Special,knob,01 08L,192×192,RGBA,alpha,M 192×192,,,0.5/0.5,,normal,SVG,SVG,c1601497973541d5599fa4940d64c385d6a959f8193b939d5eb9599357485a71
+deco.crest,Special,piece.crest,01,540×180,RGBA,alpha,L 540×180,,,0.5/0.5,,normal,SVG,SVG,5153ea639f0e21322b898606e1dce2f4640180f5928bb18ffa7fef1743d62ec9
+fx.burst,Special,piece.burst,08R 12L,216×216,RGBA,alpha,L 216×216,,,0.5/0.5,,normal,SVG,SVG,ee7b5245f5bd612371cb528921499c241a44b860e01a5b6701d12c5e2c991331
+fx.ink,Special,piece.slash,08L 11L,864×144,RGBA,alpha,L 864×144,,,0.5/0.5,,normal,SVG,SVG,141b8c5e80506d6a14b3e62ad023b0f004ddce70b95fc557e22bac47a18a1050
+fx.warning,Special,fx.warn,08C,624×216,RGBA,fixed,L 624×216,,,0.5/0.5,,normal,SVG,SVG,601fd257a70e9194e0c46a993adc9f89479d5f7f1148aef5d462b632f8baa242
+fx.toast.ink,Special,fx.toast,06C 13R,936×168,RGBA,nine,L 936×168,84/36/84/36,84/36/84/36,0.5/0.5,87/39/87/42,normal,SVG,SVG,c8d05a1d9b22ebdbe1605ab7a3f154373bb81de4ab7e8ae98c2ba28108bab701
+fx.cast.base,Special,cast.ink,08R,1170×468,RGBA,alpha,L 1170×468,,,0.5/0.5,,normal,SVG,SVG,006a1658665b21d051053e044d0a863bbdcf8a9832ee29a6eecb0d1a82e022b1
+fx.cast.speed,Special,cast.speed,08R,1170×468,RGBA,alpha,L 1170×468,,,0.5/0.5,,normal,SVG,SVG,4ba7ca3b214e54b54afd04a205e1119a6b54ce78076d6d48cff694f7f52500b3
+bg.summon,Scenes,bg.full,01 07L 12L 14L 15L,1440×3360,RGB,cover,L 1080×2520,,,0.5/0.5,,normal,Illustration/summon.png,841×1870,a42a473c34908ff9c6d471b9adc2aa13b9d0b9001a72b9bd87698cc6fb7f544a
+bg.collection,Scenes,bg.full,02L 02C 16L,1440×3360,RGB,cover,L 1080×2520,,,0.5/0.5,,normal,Illustration/collection.png,841×1870,a451020892173b7d9edfddd03541b11c46eb95a4ea90fbb8d0dfaefdbb297ae6
+bg.bag,Scenes,bg.full,02R 06L 17R,1440×3360,RGB,cover,L 1080×2520,,,0.5/0.5,,normal,Illustration/bag.png,841×1870,8d44845d828541974d3fe3612d90f73fad1c98af5ae93c1bcddc86c9e6ebee48
+bg.profile,Scenes,bg.full,03L 04L 05L 16C 16R,1440×3360,RGB,cover,L 1080×2520,,,0.5/0.5,,normal,Illustration/profile.png,841×1870,42801d90ccc141fbb6566b872e11d1e16ee86488b6e441de39b0473fa5cdb1be
+bg.river,Scenes,bg.full,08L 08C 08R,1440×3360,RGB,cover,L 1080×2520,,,0.5/0.5,,normal,Illustration/river.png,841×1870,c130e385dfb5ada6ee94f6658864706846d3be5b83612ab8ac1ef4b46491a3a8
+bg.field,Scenes,bg.full,08L 09L 10L 11L,1440×3360,RGB,cover,L 1080×2520,,,0.5/0.5,,normal,Illustration/field.png,841×1870,1949caa90cd80305275c39f4a464ae07377c48f4626da6da9d1f791f2b2bb123
+bg.dusk,Scenes,bg.full,11R,1440×3360,RGB,cover,L 1080×2520,,,0.5/0.5,,normal,Illustration/dusk.png,841×1870,d165e8d777c9a1bb47ef99d93d8361adf443e2bed4977401ba827b8f87435821
+bg.stage.01,Scenes,chapter.art,07L,1024×256,RGB,cover,L 944×236,,,0.5/0.5,,normal,Illustration/villages.png#0,1024×1536,e3f866e57d6d56aa44629cf099c348606cc7260cede765c735199dd163abe89d
+bg.stage.02,Scenes,chapter.art,07L,1024×256,RGB,cover,L 944×236,,,0.5/0.5,,normal,Illustration/villages.png#1,1024×1536,a903b5ffa2f5c6c4649d7e0beeb15a990d533c91456ecee0f3b6ee05ea03785f
+bg.stage.03,Scenes,chapter.art,07L,1024×256,RGB,cover,L 944×236,,,0.5/0.5,,normal,Illustration/villages.png#2,1024×1536,fea61f64c7dfc5c69bf4f517464778c2120e7d54447187eb7b02244ba1778467
+bg.stage.04,Scenes,chapter.art,07L,1024×256,RGB,cover,L 944×236,,,0.5/0.5,,normal,Illustration/villages.png#3,1024×1536,c62de108d8dfe4a0acc185efe06b07002a5031385b86f20e09e320ad7202c4a5
+bg.stage.05,Scenes,chapter.art,07L,1024×256,RGB,cover,L 944×236,,,0.5/0.5,,normal,Illustration/villages.png#4,1024×1536,8dbb1627b17537893fbdcaa4e3dce21f88b4566694fe1a3e85f01a7a883c476a
+bg.stage.06,Scenes,chapter.art,07L,1024×256,RGB,cover,L 944×236,,,0.5/0.5,,normal,Illustration/villages.png#5,1024×1536,b2a754cb6fdbc9b456b44b91b8d652fd0b6f1858573f0c182322c710a149f2e0
+scene.duo,Scenes,duo.art,01,1170×792,RGBA,alpha,L 1170×792,,,0.5/0,,normal,Illustration/duo.png,1536×1024,000cdd886a156166c287131b63218f50faa7e84c092246aae5262a1d4aa4eba1
+scene.victory,Scenes,scene.end,11L,1170×864,RGBA,alpha,L 1170×864,,,0.5/0,,normal,Illustration/victory.png,1536×1024,8c4ff7c1a8b48b4355c9fddb8fc47fedc648ccdf9362c7871efcd11f4c99547b
+scene.defeat,Scenes,scene.end,11R,1170×864,RGBA,alpha,L 1170×864,,,0.5/0,,normal,Illustration/defeat.png,1536×1024,cc1641230d9e7995e2f2cebeecdc5046c87ac16567098ec84680d5f7cb8348c5
+scene.boss,Scenes,boss.art,07L,978×480,RGBA,alpha,L 978×480,,,0.5/0,,normal,Illustration/boss.png,1774×887,323eb416fa892cffd3799099362bb7dd124f6fe3230a089ffdb89409ba03c6f4
+scene.empty,Scenes,scene.empty,10R,864×648,RGBA,alpha,L 864×648,,,0.5/0.5,,normal,Illustration/empty.png,1448×1086,b8e83294273ed11b9b33813e2d63b6a7f077ca3341ea63dfef64e5d46dd3dd9c
+scene.leap,Scenes,scene.leap,14L,1170×1584,RGBA,alpha,L 1170×1584,,,0.5/0.5,,normal,Illustration/leap.png,1086×1448,eb878092bdc44e2738b542ebe68cf3a3b8b36630f19cb24b36eb60e9890d7b78
+scene.pile,Scenes,scene.pile,15L,720×408,RGBA,alpha,L 720×408,,,0.5/0.5,,normal,Illustration/pile.png,1672×941,24f71dd11f566ea71c87a5a3ee94567b6004f156c01e6683f7490dc571c7179b
+scene.logo,Scenes,scene.logo,14L,1044×504,RGBA,alpha,L 1044×504,,,0.5/0.5,,normal,Illustration/logo.png,1774×887,25dd754f5d88920881fa04b4446a05a8828db7a235a319a0fc6ba9c02edbd22b
+scene.eaves,Scenes,roof.tiles,01 14L,1170×288,RGBA,alpha,L 1170×288,,,0.5/0.5,,normal,Illustration/eaves.png,2172×724,f161e0ce603c689523f880178059fe4933ae84412871d917368507555ac43b7c
+scene.lantern,Scenes,prop.lantern,01,180×402,RGBA,alpha,L 180×402,,,0.5/1,,normal,Illustration/lantern.png,887×1774,67d226eb4f337301a09ed659e3eadc578a1557aadc9c799e4e58d2bb06c8b651
+scene.bridge,Scenes,field.bridge,08L 08C 08R,1536×1024,RGBA,alpha,L 1080×720,,,0.5/0,,normal,Illustration/bridge.png,1536×1024,37c938bcfa38a9f4c4b54ba106d32199b08b0c3dff79dd115cb502cbcb635405

@@ -1,0 +1,191 @@
+[
+  {
+    "id": "btn.cta.gold",
+    "family": "cta",
+    "tiers": [
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03C",
+      "04C"
+    ],
+    "file": "btn.cta.gold.png",
+    "px": [
+      744,
+      180
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      60,
+      36,
+      60,
+      48
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      72,
+      36,
+      72,
+      48
+    ],
+    "unityBorder": [
+      60,
+      48,
+      60,
+      36
+    ]
+  },
+  {
+    "id": "btn.tab.active",
+    "family": "tab",
+    "tiers": [
+      "S",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "05L"
+    ],
+    "file": "btn.tab.active.png",
+    "px": [
+      432,
+      156
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      24,
+      30,
+      36
+    ],
+    "state": "selected",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      36,
+      24,
+      36,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      24
+    ]
+  },
+  {
+    "id": "icon.symbol.fox",
+    "family": "symbol",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "12R",
+      "13L"
+    ],
+    "file": "icon.symbol.fox.png",
+    "px": [
+      240,
+      240
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null
+  },
+  {
+    "id": "icon.money.ruby",
+    "family": "money",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "13C",
+      "15C"
+    ],
+    "file": "icon.money.ruby.png",
+    "px": [
+      480,
+      480
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null
+  },
+  {
+    "id": "icon.charm.purse",
+    "family": "charm",
+    "tiers": [
+      "M"
+    ],
+    "refs": [
+      "01"
+    ],
+    "file": "icon.charm.purse.png",
+    "px": [
+      180,
+      180
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "slicePx": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null
+  },
+  {
+    "id": "bg.summon",
+    "family": "bg.full",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "01",
+      "12L"
+    ],
+    "file": "bg.summon.png",
+    "px": [
+      1440,
+      3360
+    ],
+    "mode": "RGB",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null
+  }
+]

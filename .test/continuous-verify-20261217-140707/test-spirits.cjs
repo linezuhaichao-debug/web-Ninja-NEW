@@ -1,0 +1,117 @@
+// Exercise both reel outcomes through the game's own clock, UI and canvas painter.
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(
+  require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }),
+);
+
+async function check(browser, width, height, reduced) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    offline: true,
+    reducedMotion: reduced ? 'reduce' : 'no-preference',
+  });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || 'NinjaWars.html')).href);
+  await page.evaluate(async (reduced) => {
+    await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode()]);
+    if (reduced) document.documentElement.style.filter = 'grayscale(1)';
+    window.requestAnimationFrame = (callback) => {
+      window.stepUI = callback;
+      return 1;
+    };
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    const keys = new Set();
+    CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
+      if (img === spiritAtlas) {
+        const [sx, sy, w, h] = args;
+        if (w !== 400 || h !== 348 || sx % w || sy % h) throw Error('Bad spirit frame');
+        keys.add((sy / h) * 6 + sx / w);
+      }
+      return draw.call(this, img, ...args);
+    };
+    window.testCast = (id, big) => {
+      keys.clear();
+      s = initial();
+      s.sound = false;
+      s.pet = id;
+      s.pets[id] = { rank: 1, shards: 0 };
+      const f = startFight(s, 0, () => 0.75);
+      f.chances = 1;
+      f.units.forEach((u) => (u.hp -= 50));
+      modal = 'fight';
+      raidAction = battleUI(f, () => {});
+      let time = 1;
+      stepUI(time);
+      const run = (n) => {
+        for (let j = 0; j < n; j++) stepUI((time += 1000 / 60));
+      };
+      run(60);
+      const roll = big ? [0.9, 0.9, 0.9] : [0.9, 0.3, 0.5];
+      f.rng = () => roll.shift() ?? 0.75;
+      raidAction('battleSpin');
+      run(big ? 160 : 111);
+      const casting = big ? f.awake?.cast : f.pending;
+      if (casting?.id !== id || f.casts || !keys.size) throw Error('Wrong cast before contact ' + id);
+      const cue = document.querySelector('.castCue');
+      const alert = document.querySelector('.forecast');
+      if (
+        cue.hidden ||
+        cue.firstElementChild.textContent !== (big ? finisher(id) : slotSkill(id)) ||
+        !cue.lastElementChild.textContent ||
+        cue.getBoundingClientRect().right > alert.getBoundingClientRect().left + 1
+      )
+        throw Error('Unreadable cue ' + cue.textContent);
+      const held = f.time,
+        poseCount = keys.size;
+      raidAction('pause');
+      run(36);
+      if (f.time !== held || keys.size !== poseCount || f.casts) throw Error('Cast advanced while paused');
+      raidAction('resume');
+      run(1);
+      run(big ? 35 : 10);
+      if (f.casts) throw Error('Early impact');
+      run(7);
+      if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');
+      if (id === 9 && f.freeze <= f.time) throw Error('Missing freeze');
+      if (id === 10 && !f.units.some((u) => u.hp === u.max)) throw Error('Missing healing');
+      run(big ? 42 : 20);
+      if (f.casts !== 1) throw Error('Duplicate impact');
+      raidAction('pause');
+      raidAction('retreat');
+      return Array.from(keys).sort((a, b) => a - b);
+    };
+  }, reduced);
+  for (const id of [7, 8, 9, 10, 11]) {
+    for (const big of [false, true]) {
+      const frames = await page.evaluate(([id, big]) => testCast(id, big), [id, big]);
+      const expected = reduced ? [7, 9] : Array.from({ length: 12 }, (_, i) => i);
+      assert.deepEqual(
+        frames,
+        expected.map((key) => (id - 7) * 12 + key),
+        'spirit ' + id + ' big=' + big,
+      );
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    width +
+      ' × ' +
+      height +
+      (reduced ? ' grayscale, reduced motion' : ' full motion') +
+      ' passed 5 spirits, both casts, cues, pause, single impact and atlas keys',
+  );
+  await page.close();
+}
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    await check(browser, 390, 844, false);
+    await check(browser, 360, 640, true);
+    await check(browser, 360, 640, false);
+  } finally {
+    await browser.close();
+  }
+})();

@@ -1,0 +1,417 @@
+// Run with node test-art.cjs [index.html|NinjaWars.html] after an art batch.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(
+  require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }),
+);
+const { pigment } = require('./art');
+const local = (name) => pathToFileURL(path.join(__dirname, name)).href;
+
+function luminance(hex) {
+  const rgb = hex
+    .slice(1)
+    .match(/../g)
+    .map((value) => parseInt(value, 16) / 255);
+  return rgb.reduce(
+    (sum, x, i) =>
+      sum + [0.2126, 0.7152, 0.0722][i] * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4),
+    0,
+  );
+}
+for (const [light, dark, min] of [
+  ['paper', 'ink', 4.5],
+  ['paper', 'night', 4.5],
+  ['paper', 'wine', 4.5],
+  ['gold', 'wine', 4.5],
+  ['mist', 'night', 4.5],
+  ['red', 'ink', 3],
+  ['jade', 'night', 3],
+  ['sky', 'ink', 3],
+]) {
+  const ratio = (luminance(pigment[light]) + 0.05) / (luminance(pigment[dark]) + 0.05);
+  assert.ok(ratio >= min, light + '/' + dark + ' contrast ' + ratio);
+}
+for (const [name, size] of Object.entries({
+  legends: [1536, 1024],
+  wanderers: [1536, 1024],
+  spirits: [1536, 1024],
+  'spirit-actions': [2400, 3480],
+  combat: [1827, 1890],
+  items: [1254, 1254],
+  rarities: [1254, 1254],
+  skills: [1448, 1086],
+  stages: [1024, 1536],
+})) {
+  const png = fs.readFileSync(path.join(__dirname, 'assets', name + '.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, name);
+  if (['legends', 'wanderers', 'spirits', 'combat', 'spirit-actions'].includes(name))
+    assert.equal(png[25], 6, name + ' RGBA');
+}
+for (const id of ['concept', 7, 8, 9, 10, 11]) {
+  const png = fs.readFileSync(path.join(__dirname, 'design', 'spirit-' + id + '.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1536, 1024], 'spirit-' + id);
+  if (id !== 'concept') assert.equal(png[25], 6, 'spirit-' + id + ' RGBA');
+}
+
+// Sample the same bones and paint as the battlefield. A fixed hip alone
+// doesn't guarantee contact if the sandal was packed above its anchor.
+async function checkStances(page) {
+  const png = fs.readFileSync(path.join(__dirname, 'assets', 'combat.png')).toString('base64');
+  await page.evaluate(async (src) => {
+    const atlas = Object.assign(new Image(), { src });
+    await atlas.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = 540;
+    canvas.height = 402;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.setTransform(3, 0, 0, 3, 270, 390);
+    for (const id of combatIds) {
+      const draw = createPuppet(id, atlas);
+      ctx.clearRect(-90, -130, 180, 134);
+      const guard = structuredClone(draw(ctx, 'idle', 0));
+      if (id !== 1 && id !== 5) {
+        // Screen Y increases downwards. Check the painted tip, not just the wrist.
+        const [dx, dy] = bladeOffsets[id] ?? [id === 12 ? 34 : 60, 0];
+        const tip = (clip, time) => {
+          const edge = draw(null, clip, time).edge;
+          return edge.y + edge.s * dx + edge.c * dy;
+        };
+        const above = tip('attack', 0.22 / 0.66);
+        const hit = tip('attack', 0.29 / 0.66);
+        const below = tip('attack', 0.35 / 0.66);
+        if (hit - above < 30 || below - hit < 16) throw Error('Reversed cut on ' + id);
+        for (let ms = 225; ms <= 345; ms += 5) {
+          if (tip('attack', ms / 660) < tip('attack', (ms - 5) / 660) - 0.25)
+            throw Error('Blade reversal on ' + id + ' at ' + ms);
+        }
+        if (id < 6) {
+          for (const [clip, lift, strike, follow] of [
+            ['skill', 0.81, 0.93, 1.18],
+            ['awaken', 1.18, 1.31, 1.52],
+          ]) {
+            const contact = tip(clip, strike);
+            if (contact - tip(clip, lift) < 30 || tip(clip, follow) < contact - 1 || contact > 0)
+              throw Error('Invalid ' + clip + ' contact on ' + id);
+          }
+        }
+      }
+      for (const x of [0, 270]) {
+        const pixels = ctx.getImageData(x, 378, 270, 24).data;
+        let bottom = -1;
+        for (let i = 3; i < pixels.length; i += 4)
+          if (pixels[i] > 127) bottom = Math.floor(i / (270 * 4)) + 1;
+        if (Math.abs(bottom - 12) > 2) throw Error('Sole off ground ' + id + ' side ' + x);
+      }
+      for (const [clip, length] of [
+        ['idle', 2.08],
+        ['attack', 1],
+        ['hurt', 0.28],
+        ['win', 1.2],
+      ]) {
+        for (let i = 0; i <= 64; i++) {
+          const current = draw(ctx, clip, (i * length) / 64);
+          for (const name of ['foot', 'backFoot']) {
+            const a = current[name],
+              b = guard[name];
+            const drift = Math.hypot(a.x - b.x, a.y - b.y);
+            if (drift > (clip === 'attack' ? 0.5 : 0.001) || Math.abs(a.s - b.s) > 0.001)
+              throw Error([id, clip, i, name, 'drift', drift].join(' '));
+          }
+        }
+      }
+    }
+  }, 'data:image/png;base64,' + png);
+}
+
+// Ignore inactive layers behind dialogs and ornamental overhangs on the tab ink.
+async function inspect(page, screen) {
+  const failures = await page.evaluate(() => {
+    const scope =
+      document.querySelector('.decision:not([hidden]),#overlay .panel,#overlay .profile') ||
+      document.querySelector('#overlay .raid') ||
+      document.querySelector('#app');
+    const errors = [];
+    for (const el of scope.querySelectorAll('*')) {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height || rect.top >= innerHeight || rect.bottom <= 0) continue;
+      if (
+        el.matches('button') &&
+        (rect.width < 43.99 || rect.height < 43.99 || rect.left < -1 || rect.right > innerWidth + 1)
+      ) {
+        errors.push([el.dataset.do || el.className, rect.width, rect.height, rect.left]);
+      }
+      if (!el.matches('svg *') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) {
+        const size = parseFloat(getComputedStyle(el).fontSize);
+        const minimum = el.matches('.content p,.skillLine p,.ruleList li,.moveInfo,.scrollRow small')
+          ? 14
+          : 12;
+        if (size < minimum) errors.push([el.className, el.textContent.slice(0, 10), size]);
+      }
+      if (
+        el.matches('.row,.slotMessage,.content,.book,.candidate,header,.raidTools,.stageList') &&
+        el.scrollWidth > el.clientWidth + 1
+      )
+        errors.push([el.className, 'overflow']);
+    }
+    return errors;
+  });
+  assert.deepEqual(failures, [], screen);
+}
+
+async function check(browser, width, height, reducedMotion) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    offline: true,
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion,
+  });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.setDefaultTimeout(8000);
+  await page.goto(local('ArtBible.html'));
+  const proof = await page.evaluate(async () => {
+    await readyForPrint;
+    if (
+      document.documentElement.lang !== 'zh-CN' ||
+      !document.querySelector('h1').textContent.includes('忍战')
+    )
+      throw Error('手册需使用简体中文');
+    return {
+      width: document.body.scrollWidth,
+      chips: [...document.querySelectorAll('#chips code')].map((el) => el.textContent),
+    };
+  });
+  assert.deepEqual(proof, { width, chips: Object.values(pigment) });
+  await page.goto(local(process.argv[2] || 'index.html'));
+  await page.evaluate(() => document.fonts.ready);
+  if (width === 390) await checkStances(page);
+  const tap = (a) =>
+    page
+      .locator('button[data-do="' + a + '"]')
+      .last()
+      .tap();
+  const view = async (a) => {
+    await tap(a);
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector('#overlay .panel,.profile,.raidSheet')
+          ?.getAnimations()
+          .some((anim) => anim.playState === 'running'),
+    );
+    await inspect(page, a);
+  };
+  assert.equal(await page.locator('#opening').count(), 0);
+  assert.equal(await page.locator('.face').count(), 9);
+  await inspect(page, 'summon');
+  for (const a of ['pool', 'daily', 'tasks', 'settings']) {
+    await view(a);
+    await tap('close');
+  }
+  for (const a of ['nav:0', 'select:0', 'profile:1', 'profile:3', 'slot:0']) await view(a);
+  await tap('close');
+  await tap('backProfile');
+  for (const a of ['nav:1', 'nav:3', 'bag:1', 'nav:4', 'stage:0']) await view(a);
+  // Seed only this browser context. Check the same visible cues with and without motion.
+  await page.evaluate(() => {
+    const original = startFight;
+    startFight = (...args) => {
+      const f = original(...args);
+      window.testFight = f;
+      f.chances = 2;
+      f.scrolls.push('trio');
+      return f;
+    };
+  });
+  await view('start');
+  async function checkWaveBar(wave, solo) {
+    const data = await page.evaluate(() => {
+      const f = window.testFight;
+      const wave = f.wave;
+      const hp = [...f.enemies, ...f.incoming].reduce((sum, e) => sum + (e.wave === wave ? e.hp : 0), 0);
+      const total = waveHealth(f.index, wave);
+      const bar = document.querySelector('.foeHp');
+      const [left, center, right] = ['.waveInfo span', '.waveTarget', '.waveInfo small'].map((selector) =>
+        document.querySelector(selector).getBoundingClientRect(),
+      );
+      return {
+        wave,
+        fits: left.right < center.left && center.right < right.left,
+        hp,
+        total,
+        fraction: new DOMMatrix(getComputedStyle(bar.firstElementChild).transform).a,
+        health: fmt(hp) + ' / ' + fmt(total),
+        label: document.querySelector('.waveInfo small').textContent,
+        numbers: document.querySelector('.waveTarget em').textContent,
+        poise: !document.querySelector('.poise').hidden,
+      };
+    });
+    assert.equal(data.wave, wave);
+    assert.equal(data.fits, true);
+    assert.ok(Math.abs(data.fraction - data.hp / data.total) < 0.00001);
+    assert.equal(data.poise, solo);
+    assert.equal(data.numbers, solo ? '' : data.health);
+    const progress = Math.floor((100 * (data.total - data.hp)) / data.total);
+    assert.equal(data.label, solo ? data.health : '守关 ' + progress + '%');
+  }
+  assert.equal(await page.locator('.waveInfo span').textContent(), '第 1 / 5 波');
+  await checkWaveBar(1, false);
+  await view('pause');
+  await view('inspect:rules');
+  assert.match(await page.locator('#rulesView').textContent(), /第 3 波结束后可选禁术/);
+  await tap('resume');
+  const spin = async (values) => {
+    await page.evaluate((nums) => {
+      // A damage roll can consume a value before the tap reaches the reel.
+      let index = 0;
+      window.testFight.rng = () => nums[index++ % nums.length];
+    }, values);
+    await tap('battleSpin');
+  };
+  await spin([0.3, 0.5, 0.7]);
+  await page.locator('.slotWindow.litReel .skillFace:visible').waitFor();
+  assert.equal(await page.evaluate(() => window.testFight.result.trio), true);
+  await page.locator('.spent').first().waitFor();
+  assert.equal(await page.locator('.spent .reelTape').first().isVisible(), false);
+  assert.equal(await page.locator('.spent .skillFace b').first().isVisible(), true);
+  await inspect(page, 'in combat');
+  await page.evaluate(() => window.testFight.scrolls.splice(0, 1));
+  await page.locator('.spinKey:enabled').waitFor();
+  await spin([0.3, 0.3, 0.3]);
+  await page.locator('.awakeStrip:visible').waitFor();
+  await page.locator('.casting .duel canvas:visible').waitFor();
+  assert.equal(await page.locator('.raid canvas').count(), 1);
+  const start = await page.evaluate(() => window.testFight.time);
+  await view('pause');
+  await tap('resume');
+  await page.waitForFunction(() => window.testFight.awake?.landed);
+  assert.ok((await page.evaluate(() => window.testFight.time)) > start);
+  await inspect(page, 'live awakening');
+  await checkWaveBar(1, false);
+  assert.equal(await page.evaluate(() => window.testFight.awakenings), 1);
+  // Time, movement, skills and reels must all hold until the player chooses.
+  await page.evaluate(() => (window.testFight.rng = () => 0.75));
+  const choices = page.locator('.decision [role="dialog"] .choices');
+  // The longer opening wave can take several more basic attack cycles after awakening.
+  await page.waitForFunction(() => window.testFight.phase === 'fall', null, { timeout: 45000 });
+  assert.equal(await choices.count(), 0);
+  const landing = await page.evaluate(() => window.testFight.time);
+  await choices.waitFor();
+  assert.equal(await page.evaluate(() => window.testFight.time), landing);
+  await checkWaveBar(1, false);
+  assert.equal(await page.locator('.waveInfo small').textContent(), '守关 100%');
+  assert.equal(await page.evaluate(() => window.testFight.enemies.some((e) => !e.hp)), false);
+  assert.equal(await choices.locator('button small').count(), 3);
+  assert.equal(await page.locator('.raid > [inert]').count(), 2);
+  assert.match(await page.locator('#draftHint').textContent(), /已暂停/);
+  await inspect(page, 'scroll choices');
+  const snapshot = () =>
+    page.evaluate(() => {
+      const f = window.testFight;
+      return [
+        f.time,
+        f.activeTime,
+        f.awake?.elapsed,
+        f.spins,
+        f.spin?.index,
+        f.combo,
+        f.chakra,
+        f.enemies.map((e) => [e.x, e.hp]),
+        f.units.map((u) => [u.x, u.hp]),
+      ];
+    });
+  const held = await snapshot();
+  await page.keyboard.press('Escape');
+  await page.touchscreen.tap(8, 8);
+  await page.waitForTimeout(350);
+  assert.deepEqual(await snapshot(), held);
+  const chosen = await choices.locator('button').first().getAttribute('data-do');
+  await tap(chosen);
+  assert.equal(await page.evaluate(() => window.testFight.scrolls[0]), chosen.split(':')[1]);
+  assert.equal(await page.evaluate(() => window.testFight.phase), 'transition');
+  assert.equal(await page.locator('.decision').isVisible(), false);
+  assert.equal(await page.locator('.raid > [inert]').count(), 0);
+  await page.waitForFunction(() => window.testFight.transition?.elapsed > 0.25);
+  assert.equal(await page.locator('.waveIntro').isVisible(), true);
+  assert.equal(await page.locator('.waveHeading b').textContent(), '第 2 波');
+  assert.equal(await page.locator('.waveHeading strong').textContent(), '夜行众');
+  assert.equal(await page.locator('.castCue').isVisible(), false);
+  assert.equal(await page.locator('.spinKey').isDisabled(), true);
+  assert.equal(await page.evaluate(() => window.testFight.enemies.length + window.testFight.incoming.length), 0);
+  assert.deepEqual(await snapshot(), held);
+  await inspect(page, 'next wave');
+  await view('pause');
+  const stoppedAt = await page.evaluate(() => window.testFight.transition.elapsed);
+  await page.waitForTimeout(180);
+  assert.equal(await page.evaluate(() => window.testFight.transition.elapsed), stoppedAt);
+  await tap('resume');
+  await page.waitForFunction((time) => window.testFight.time > time, held[0]);
+  assert.equal(await page.locator('.waveIntro').isVisible(), false);
+  assert.equal(await page.evaluate(() => window.testFight.phase), 'battle');
+  await checkWaveBar(2, false);
+  await view('scrolls');
+  assert.ok((await page.locator('.scrollEntry').count()) >= 1);
+  await tap('resume');
+  // Exercise the last strike, both result panels and the real retry button.
+  for (const lost of [true, false]) {
+    if (width === 360) await tap('speed');
+    await page.evaluate((lost) => {
+      const f = window.testFight;
+      f.wave = f.cleared = FINAL_WAVE - 1;
+      f.scrolls = ['guard', 'crit', 'moon', 'nova'];
+      f.enemies = [];
+      f.incoming = [];
+      f.queue = [];
+      f.pending = f.spin = f.awake = f.banner = null;
+      f.freeze = 0;
+      sendReinforcements(f);
+      const boss = f.enemies[0];
+      boss.hp = lost ? 1000 : 1;
+      boss.x = 265;
+      for (const u of f.units) {
+        u.action = null;
+        u.hp = lost ? 1 : u.max;
+        u.cd = f.time + 10;
+      }
+      const attacker = lost ? boss : f.units[0];
+      attacker.action = {
+        target: lost ? f.units[0] : boss, basic: 'close', all: lost,
+        start: f.time - 0.28, hit: f.time + 0.01, end: f.time + 0.38,
+      };
+    }, lost);
+    const panel = page.locator('[data-modal=end]');
+    await page.waitForFunction(() => window.testFight.outro?.elapsed > 1);
+    await checkWaveBar(5, true);
+    assert.equal(await panel.count(), 0);
+    assert.equal(await page.evaluate(() => s.wins), 0);
+    await page.waitForFunction(() => window.testFight.outro?.elapsed > 1.9);
+    assert.equal(await panel.count(), 0);
+    await panel.waitFor();
+    await page.waitForFunction(() => !document.querySelector('[data-modal=end]').getAnimations().length);
+    assert.equal(await panel.locator('h2').textContent(), lost ? '战斗败北' : '战斗胜利');
+    assert.equal(await page.evaluate(() => s.wins), lost ? 0 : 1);
+    await inspect(page, lost ? 'defeat' : 'victory');
+    if (lost) {
+      await tap('start');
+      assert.equal(await page.evaluate(() => window.testFight.wave), 1);
+    } else {
+      assert.equal(await panel.locator('.stageLoot > div').count(), 4);
+      await tap('nextRaid');
+      assert.equal(await page.evaluate(() => stage), 1);
+    }
+  }
+  assert.deepEqual(errors, []);
+  console.log(width + ' × ' + height, reducedMotion, 'passed');
+  await page.close();
+}
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    await Promise.all([check(browser, 360, 640, 'reduce'), check(browser, 390, 844, 'no-preference')]);
+  } finally {
+    await browser.close();
+  }
+})();

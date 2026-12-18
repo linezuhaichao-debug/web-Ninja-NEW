@@ -1,0 +1,154 @@
+{
+  "units": "1080-wide",
+  "baseline": "center",
+  "prefix": "battle.digit",
+  "height": 202,
+  "labelHeight": 136,
+  "tuckLabel": 37,
+  "space": 33,
+  "spaceOne": 44,
+  "widthSingle": 398,
+  "widthMulti": 457,
+  "digits": [
+    {
+      "digit": "0",
+      "id": "battle.digit0",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit0.png",
+      "px": [
+        324,
+        377
+      ],
+      "width": 173.6021220159151,
+      "advance": 140.6021220159151
+    },
+    {
+      "digit": "1",
+      "id": "battle.digit1",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit1.png",
+      "px": [
+        287,
+        387
+      ],
+      "width": 149.80361757105942,
+      "advance": 105.80361757105942
+    },
+    {
+      "digit": "2",
+      "id": "battle.digit2",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit2.png",
+      "px": [
+        334,
+        369
+      ],
+      "width": 182.84010840108402,
+      "advance": 149.84010840108402
+    },
+    {
+      "digit": "3",
+      "id": "battle.digit3",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit3.png",
+      "px": [
+        332,
+        365
+      ],
+      "width": 183.73698630136985,
+      "advance": 150.73698630136985
+    },
+    {
+      "digit": "4",
+      "id": "battle.digit4",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit4.png",
+      "px": [
+        342,
+        388
+      ],
+      "width": 178.05154639175257,
+      "advance": 145.05154639175257
+    },
+    {
+      "digit": "5",
+      "id": "battle.digit5",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit5.png",
+      "px": [
+        343,
+        377
+      ],
+      "width": 183.78249336870027,
+      "advance": 150.78249336870027
+    },
+    {
+      "digit": "6",
+      "id": "battle.digit6",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit6.png",
+      "px": [
+        326,
+        376
+      ],
+      "width": 175.13829787234042,
+      "advance": 142.13829787234042
+    },
+    {
+      "digit": "7",
+      "id": "battle.digit7",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit7.png",
+      "px": [
+        327,
+        382
+      ],
+      "width": 172.91623036649216,
+      "advance": 139.91623036649216
+    },
+    {
+      "digit": "8",
+      "id": "battle.digit8",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit8.png",
+      "px": [
+        345,
+        383
+      ],
+      "width": 181.95822454308095,
+      "advance": 148.95822454308095
+    },
+    {
+      "digit": "9",
+      "id": "battle.digit9",
+      "file": "Assets/MoonriseArt/Lettering/battle.digit9.png",
+      "px": [
+        324,
+        379
+      ],
+      "width": 172.68601583113457,
+      "advance": 139.68601583113457
+    }
+  ],
+  "waves": [
+    "battle.wave1",
+    "battle.wave2",
+    "battle.wave3",
+    "battle.wave4",
+    "battle.boss"
+  ],
+  "level": "trim.levelUp",
+  "attack": "nav.battle",
+  "life": "trim.heart",
+  "spin": {
+    "base": "art.spin",
+    "word": "battle.spinword",
+    "badge": "detail.counter",
+    "buttonW": 792,
+    "labelCenter": [
+      396,
+      76
+    ],
+    "badgeCenter": [
+      396,
+      161
+    ],
+    "textMaxWidth": 140,
+    "allowedPreview": [
+      "1",
+      "5",
+      "10"
+    ]
+  }
+}

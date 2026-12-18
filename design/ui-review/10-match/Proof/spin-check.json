@@ -1,0 +1,1829 @@
+{
+ "cases": [
+  {
+   "name": "交叉双线 · ×5",
+   "w": 360,
+   "num": 60,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 6,
+   "seen": 10
+  },
+  {
+   "name": "八线全中 · ×10",
+   "w": 360,
+   "num": 1,
+   "lines": 8,
+   "multiple": 10,
+   "count": 80,
+   "types": 28,
+   "seen": 80
+  },
+  {
+   "name": "三星随机类别",
+   "w": 360,
+   "num": 57,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "name": "上横",
+   "w": 360,
+   "num": 49,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 5,
+   "seen": 5
+  },
+  {
+   "name": "中横",
+   "w": 360,
+   "num": 50,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "name": "下横",
+   "w": 360,
+   "num": 51,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "name": "左竖",
+   "w": 360,
+   "num": 52,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "name": "中竖",
+   "w": 360,
+   "num": 53,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "name": "右竖",
+   "w": 360,
+   "num": 54,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "name": "左上斜线",
+   "w": 360,
+   "num": 55,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "name": "右上斜线",
+   "w": 360,
+   "num": 56,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "name": "未连线",
+   "w": 360,
+   "num": 59,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "name": "单条斜线 · ×5",
+   "w": 360,
+   "num": 1,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 2,
+   "seen": 5
+  },
+  {
+   "name": "同名忍具 ×80",
+   "w": 360,
+   "num": 1,
+   "lines": 8,
+   "multiple": 10,
+   "count": 80,
+   "types": 1,
+   "seen": 80
+  },
+  {
+   "name": "交叉双线 · ×5",
+   "w": 390,
+   "num": 60,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 6,
+   "seen": 10
+  },
+  {
+   "name": "八线全中 · ×10",
+   "w": 390,
+   "num": 1,
+   "lines": 8,
+   "multiple": 10,
+   "count": 80,
+   "types": 28,
+   "seen": 80
+  },
+  {
+   "name": "三星随机类别",
+   "w": 390,
+   "num": 57,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "name": "上横",
+   "w": 390,
+   "num": 49,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 5,
+   "seen": 5
+  },
+  {
+   "name": "中横",
+   "w": 390,
+   "num": 50,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "name": "下横",
+   "w": 390,
+   "num": 51,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "name": "左竖",
+   "w": 390,
+   "num": 52,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "name": "中竖",
+   "w": 390,
+   "num": 53,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "name": "右竖",
+   "w": 390,
+   "num": 54,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "name": "左上斜线",
+   "w": 390,
+   "num": 55,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "name": "右上斜线",
+   "w": 390,
+   "num": 56,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "name": "未连线",
+   "w": 390,
+   "num": 59,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "name": "单条斜线 · ×5",
+   "w": 390,
+   "num": 1,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 2,
+   "seen": 5
+  },
+  {
+   "name": "同名忍具 ×80",
+   "w": 390,
+   "num": 1,
+   "lines": 8,
+   "multiple": 10,
+   "count": 80,
+   "types": 1,
+   "seen": 80
+  }
+ ],
+ "history": [
+  {
+   "w": 360,
+   "num": 60,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 6,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 59,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 58,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 57,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 56,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 55,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 54,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 53,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 52,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 51,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 50,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 49,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 5,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 48,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 3,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 47,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 46,
+   "lines": 2,
+   "multiple": 2,
+   "count": 4,
+   "types": 1,
+   "seen": 4
+  },
+  {
+   "w": 360,
+   "num": 45,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 44,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 43,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 4,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 42,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 41,
+   "lines": 2,
+   "multiple": 1,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 40,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 3,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 39,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 38,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 37,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 36,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 35,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 34,
+   "lines": 2,
+   "multiple": 2,
+   "count": 4,
+   "types": 3,
+   "seen": 4
+  },
+  {
+   "w": 360,
+   "num": 33,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 32,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 31,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 30,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 29,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 28,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 27,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 26,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 25,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 24,
+   "lines": 2,
+   "multiple": 10,
+   "count": 20,
+   "types": 1,
+   "seen": 20
+  },
+  {
+   "w": 360,
+   "num": 23,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 22,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 21,
+   "lines": 2,
+   "multiple": 1,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 20,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 19,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 18,
+   "lines": 0,
+   "multiple": 2,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 17,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 16,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 15,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 14,
+   "lines": 0,
+   "multiple": 2,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 13,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 12,
+   "lines": 2,
+   "multiple": 10,
+   "count": 20,
+   "types": 8,
+   "seen": 20
+  },
+  {
+   "w": 360,
+   "num": 11,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 3,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 10,
+   "lines": 0,
+   "multiple": 2,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 9,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 8,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 360,
+   "num": 7,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 360,
+   "num": 6,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 5,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 360,
+   "num": 4,
+   "lines": 2,
+   "multiple": 10,
+   "count": 20,
+   "types": 3,
+   "seen": 20
+  },
+  {
+   "w": 360,
+   "num": 3,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 360,
+   "num": 2,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 360,
+   "num": 1,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 60,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 6,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 59,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 58,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 57,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 56,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 55,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 54,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 53,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 52,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 51,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 50,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 49,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 5,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 48,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 3,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 47,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 46,
+   "lines": 2,
+   "multiple": 2,
+   "count": 4,
+   "types": 1,
+   "seen": 4
+  },
+  {
+   "w": 390,
+   "num": 45,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 44,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 43,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 4,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 42,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 41,
+   "lines": 2,
+   "multiple": 1,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 40,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 3,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 39,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 38,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 37,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 36,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 35,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 34,
+   "lines": 2,
+   "multiple": 2,
+   "count": 4,
+   "types": 3,
+   "seen": 4
+  },
+  {
+   "w": 390,
+   "num": 33,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 32,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 31,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 30,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 29,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 28,
+   "lines": 1,
+   "multiple": 10,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 27,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 4,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 26,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 25,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 24,
+   "lines": 2,
+   "multiple": 10,
+   "count": 20,
+   "types": 1,
+   "seen": 20
+  },
+  {
+   "w": 390,
+   "num": 23,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 22,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 21,
+   "lines": 2,
+   "multiple": 1,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 20,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 19,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 18,
+   "lines": 0,
+   "multiple": 2,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 17,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 16,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 15,
+   "lines": 0,
+   "multiple": 5,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 14,
+   "lines": 0,
+   "multiple": 2,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 13,
+   "lines": 0,
+   "multiple": 1,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 12,
+   "lines": 2,
+   "multiple": 10,
+   "count": 20,
+   "types": 8,
+   "seen": 20
+  },
+  {
+   "w": 390,
+   "num": 11,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 3,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 10,
+   "lines": 0,
+   "multiple": 2,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 9,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 8,
+   "lines": 0,
+   "multiple": 10,
+   "count": 0,
+   "types": 0,
+   "seen": 0
+  },
+  {
+   "w": 390,
+   "num": 7,
+   "lines": 2,
+   "multiple": 5,
+   "count": 10,
+   "types": 1,
+   "seen": 10
+  },
+  {
+   "w": 390,
+   "num": 6,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 2,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 5,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  },
+  {
+   "w": 390,
+   "num": 4,
+   "lines": 2,
+   "multiple": 10,
+   "count": 20,
+   "types": 3,
+   "seen": 20
+  },
+  {
+   "w": 390,
+   "num": 3,
+   "lines": 1,
+   "multiple": 5,
+   "count": 5,
+   "types": 3,
+   "seen": 5
+  },
+  {
+   "w": 390,
+   "num": 2,
+   "lines": 1,
+   "multiple": 2,
+   "count": 2,
+   "types": 1,
+   "seen": 2
+  },
+  {
+   "w": 390,
+   "num": 1,
+   "lines": 1,
+   "multiple": 1,
+   "count": 1,
+   "types": 1,
+   "seen": 1
+  }
+ ],
+ "routes": [
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 0,
+   "centres": [
+    [
+     432.6666666666667,
+     773.6666666666666
+    ],
+    [
+     540,
+     773.6666666666666
+    ],
+    [
+     647.3333333333333,
+     773.6666666666666
+    ]
+   ]
+  },
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 1,
+   "centres": [
+    [
+     432.6666666666667,
+     881
+    ],
+    [
+     540,
+     881
+    ],
+    [
+     647.3333333333333,
+     881
+    ]
+   ]
+  },
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 2,
+   "centres": [
+    [
+     432.6666666666667,
+     988.3333333333333
+    ],
+    [
+     540,
+     988.3333333333333
+    ],
+    [
+     647.3333333333333,
+     988.3333333333333
+    ]
+   ]
+  },
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 3,
+   "centres": [
+    [
+     432.6666666666667,
+     773.6666666666666
+    ],
+    [
+     432.6666666666667,
+     881
+    ],
+    [
+     432.6666666666667,
+     988.3333333333333
+    ]
+   ]
+  },
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 4,
+   "centres": [
+    [
+     540,
+     773.6666666666666
+    ],
+    [
+     540,
+     881
+    ],
+    [
+     540,
+     988.3333333333333
+    ]
+   ]
+  },
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 5,
+   "centres": [
+    [
+     647.3333333333333,
+     773.6666666666666
+    ],
+    [
+     647.3333333333333,
+     881
+    ],
+    [
+     647.3333333333333,
+     988.3333333333333
+    ]
+   ]
+  },
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 6,
+   "centres": [
+    [
+     432.6666666666667,
+     773.6666666666666
+    ],
+    [
+     540,
+     881
+    ],
+    [
+     647.3333333333333,
+     988.3333333333333
+    ]
+   ]
+  },
+  {
+   "w": 360,
+   "strokeWidths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ],
+   "line": 7,
+   "centres": [
+    [
+     647.3333333333333,
+     773.6666666666666
+    ],
+    [
+     540,
+     881
+    ],
+    [
+     432.6666666666667,
+     988.3333333333333
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 0,
+   "centres": [
+    [
+     415.3333333333333,
+     971.3333333333334
+    ],
+    [
+     540,
+     971.3333333333334
+    ],
+    [
+     664.6666666666667,
+     971.3333333333334
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 1,
+   "centres": [
+    [
+     415.3333333333333,
+     1096
+    ],
+    [
+     540,
+     1096
+    ],
+    [
+     664.6666666666667,
+     1096
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 2,
+   "centres": [
+    [
+     415.3333333333333,
+     1220.6666666666667
+    ],
+    [
+     540,
+     1220.6666666666667
+    ],
+    [
+     664.6666666666667,
+     1220.6666666666667
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 3,
+   "centres": [
+    [
+     415.3333333333333,
+     971.3333333333334
+    ],
+    [
+     415.3333333333333,
+     1096
+    ],
+    [
+     415.3333333333333,
+     1220.6666666666667
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 4,
+   "centres": [
+    [
+     540,
+     971.3333333333334
+    ],
+    [
+     540,
+     1096
+    ],
+    [
+     540,
+     1220.6666666666667
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 5,
+   "centres": [
+    [
+     664.6666666666667,
+     971.3333333333334
+    ],
+    [
+     664.6666666666667,
+     1096
+    ],
+    [
+     664.6666666666667,
+     1220.6666666666667
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 6,
+   "centres": [
+    [
+     415.3333333333333,
+     971.3333333333334
+    ],
+    [
+     540,
+     1096
+    ],
+    [
+     664.6666666666667,
+     1220.6666666666667
+    ]
+   ]
+  },
+  {
+   "w": 390,
+   "strokeWidths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ],
+   "line": 7,
+   "centres": [
+    [
+     664.6666666666667,
+     971.3333333333334
+    ],
+    [
+     540,
+     1096
+    ],
+    [
+     415.3333333333333,
+     1220.6666666666667
+    ]
+   ]
+  }
+ ],
+ "interactions": [
+  "drag",
+  "drag",
+  "drag",
+  "drag",
+  "drag",
+  "drag",
+  "ok",
+  "ok",
+  "ok",
+  "drag",
+  "drag",
+  "drag",
+  "drag",
+  "drag",
+  "drag",
+  "ok",
+  "ok",
+  "ok",
+  "compare-12L",
+  "compare-12R"
+ ],
+ "metrics": 424,
+ "checkedBars": 380,
+ "minDiamondGap": 21.88178168402777,
+ "scrollStarts": [
+  {
+   "width": 390,
+   "part": "text",
+   "dy": 115.69007196618975
+  },
+  {
+   "width": 390,
+   "part": "grid",
+   "dy": 115.68997453090992
+  },
+  {
+   "width": 390,
+   "part": "rewards",
+   "dy": 115.6899745309097
+  },
+  {
+   "width": 360,
+   "part": "text",
+   "dy": 103.0399946732955
+  },
+  {
+   "width": 360,
+   "part": "grid",
+   "dy": 103.0399946732955
+  },
+  {
+   "width": 360,
+   "part": "rewards",
+   "dy": 103.0399946732955
+  }
+ ],
+ "widths": [
+  {
+   "w": 360,
+   "widths": [
+    18.461333333333332,
+    12.879999999999999,
+    9.531199999999998,
+    3.7351999999999994
+   ]
+  },
+  {
+   "w": 390,
+   "widths": [
+    21.442666666666668,
+    14.96,
+    11.070400000000001,
+    4.3384
+   ]
+  }
+ ]
+}

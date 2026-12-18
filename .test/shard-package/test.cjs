@@ -1,0 +1,205 @@
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const {
+  migrateInventory,
+  initial,
+  draw,
+  improvement,
+  stats,
+  startFight,
+  turn,
+  settle,
+  stages,
+  petValue,
+  matchLine,
+  lines,
+  itemOdds,
+  symbolOdds,
+  wheelOdds,
+  weighted,
+} = vm.runInNewContext(
+  fs.readFileSync(__dirname + '/game.js', 'utf8') +
+    '\n({migrateInventory,initial,draw,improvement,stats,startFight,turn,settle,stages,petValue,matchLine,lines,itemOdds,symbolOdds,wheelOdds,weighted})',
+);
+for (const weights of [symbolOdds, ...itemOdds]) {
+  const observed = weights.map(() => 0);
+  for (let i = 0; i < 100; i++) observed[weighted(weights, () => (i + 0.5) / 100)]++;
+  assert.deepEqual([...observed], [...weights]);
+}
+for (const line of lines)
+  for (let a = 0; a < 4; a++)
+    for (let b = 0; b < 4; b++)
+      for (let c = 0; c < 4; c++) {
+        const board = Array(9).fill(3);
+        const trio = [a, b, c];
+        line.forEach((x, i) => (board[x] = trio[i]));
+        const distinct = [...new Set(trio.filter((x) => x !== 3))];
+        assert.equal(matchLine(board, line), distinct.length > 1 ? -1 : (distinct[0] ?? 3));
+      }
+assert.equal(new Set(lines.map((line) => line.join(''))).size, 8);
+assert.ok(Math.abs(wheelOdds().hit - 0.698030676303413) < 1e-10);
+assert.ok(wheelOdds().perLine.every((p) => Math.abs(p - 0.0466133333333333) < 1e-10));
+const s = initial();
+function spin(board, extra = []) {
+  const stream = [...board.map((i) => [0, 0.32, 0.64, 0.96][i]), ...extra];
+  return draw(s, 1, () => stream.shift() ?? 0).rewards;
+}
+assert.equal(spin([1, 2, 0, 0, 3, 1, 2, 0, 2]).length, 0);
+assert.equal(s.scrolls, 12);
+const cross = spin([0, 2, 1, 1, 3, 2, 1, 2, 0]);
+assert.deepEqual(
+  Array.from(cross, (r) => r.line),
+  [4, 6, 7],
+);
+assert.equal(s.roster[0].shards, 1);
+assert.equal(s.pets[8].shards, 1);
+assert.equal(s.stones, 1);
+assert.ok(improvement(s, 0, true).apply());
+assert.equal(s.roster[0].star, 2);
+assert.equal(s.roster[0].shards, 0);
+assert.ok(!improvement(s, 0, true).apply());
+const atk = stats(s, 0).atk;
+assert.ok(improvement(s, 0).apply());
+assert.ok(stats(s, 0).atk > atk);
+assert.ok(improvement(s, 8).apply());
+assert.equal(s.pets[8].shards, 0);
+assert.ok(petValue(s, 8) > petValue(initial(), 8));
+assert.ok(improvement(s, 12).apply());
+assert.equal(s.stones, 0);
+assert.equal(s.equips[12].lv, 2);
+assert.equal(s.equips[12].owner, 0);
+assert.equal(s.gold, 11700);
+const wild = spin(Array(9).fill(3), [0.1, 0.99, 0.5, 0.99, 0.9, 0.99]);
+assert.equal(wild.length, 8);
+assert.deepEqual(
+  Array.from(wild.slice(0, 3), (r) => r.picks[0].id),
+  [5, 11, 13],
+);
+const before = s.roster[0].shards;
+const ten = draw(s, 10, () => 0.15);
+assert.equal(ten.multiple, 10);
+assert.equal(ten.rewards.length, 8);
+assert.equal(s.roster[0].shards, before + 80);
+assert.equal(s.scrolls, 11);
+assert.equal(s.tickets, 17);
+assert.equal(s.history[0].num, 4);
+for (const m of [1, 2, 5, 10]) {
+  const data = initial();
+  const cross = [0, 0.66, 0.45, 0.4, 0.99, 0.77, 0.5, 0.71, 0];
+  const r = draw(data, m, () => cross.shift() ?? 0.99);
+  assert.equal(r.rewards.length, 3);
+  assert.equal(data.count, 1);
+  assert.equal(data.tickets, 30 - m);
+  assert.equal(data.roster[5].shards, m - 1);
+  assert.equal(data.pets[11].shards, m - 1);
+  assert.equal(data.stones, m);
+  const miss = [0.4, 0.7, 0, 0, 0.96, 0.4, 0.7, 0, 0.7];
+  assert.equal(draw(data, m, () => miss.shift()).rewards.length, 0);
+  assert.equal(data.tickets, 30 - 2 * m);
+  assert.equal(data.count, 2);
+  data.tickets = m - 1;
+  const snapshot = JSON.stringify(data);
+  assert.equal(draw(data, m), undefined);
+  assert.equal(JSON.stringify(data), snapshot);
+}
+assert.equal(draw(s, 3), undefined);
+assert.equal(s.count, 4);
+
+function fight(state, i) {
+  const f = startFight(state, i);
+  for (let r = 0; r < 100 && !f.over; r++) turn(f, state.team, true);
+  return f;
+}
+const base = initial();
+const first = fight(base, 0);
+assert.equal(first.over, '胜利');
+assert.ok(settle(base, first).first);
+assert.equal(settle(base, first), undefined);
+assert.equal(base.tickets, 36);
+assert.equal(settle(base, fight(base, 0)).tickets, 1);
+assert.equal(base.cleared, 1);
+const lost = fight(base, 5);
+assert.equal(lost.over, '败北');
+assert.equal(settle(base, lost), undefined);
+assert.equal(base.cleared, 1);
+const all = initial();
+for (const hero of Object.values(all.roster)) hero.lv = 12;
+for (const i of stages.keys()) {
+  const f = fight(all, i);
+  assert.equal(f.over, '胜利');
+  assert.ok(settle(all, f).first);
+  console.log('Stage ' + (i + 1) + ' cleared in ' + f.round + ' rounds with level 12 starters');
+}
+assert.equal(all.cleared, 6);
+console.log('All checks passed');
+
+// One board, one winning ninja line, five independent choices.
+const many = initial();
+const oneLine = [0, 0, 0, 0.34, 0.65, 0.65, 0.65, 0.34, 0.34];
+const randoms = [...oneLine, 0, 0.3, 0.85, 0.85, 0.5];
+const five = draw(many, 5, () => randoms.shift());
+assert.equal(randoms.length, 0);
+assert.equal(five.rewards.length, 1);
+assert.deepEqual(
+  Array.from(five.rewards[0].picks, (x) => x.id),
+  [0, 1, 4, 4, 2],
+);
+assert.deepEqual(
+  Array.from(five.rewards[0].picks, (x) => x.first),
+  [false, false, true, false, false],
+);
+assert.equal(many.roster[4].shards, 1);
+assert.equal(many.tickets, 25);
+assert.equal(many.count, 1);
+assert.ok(improvement(many, 4, true).apply());
+assert.equal(many.roster[4].shards, 0);
+assert.equal(many.roster[0].shards, 1);
+assert.ok(!improvement(many, 4, true).apply());
+const beasts = [...oneLine.map((x) => (x === 0 ? 0.38 : x === 0.34 ? 0.1 : x)), 0.01, 0.42, 0.42, 0.79, 0.91];
+const petRoll = draw(many, 5, () => beasts.shift());
+assert.deepEqual(
+  Array.from(petRoll.rewards[0].picks, (x) => x.id),
+  [8, 9, 9, 10, 11],
+);
+assert.equal(many.pets[9].shards, 1);
+assert.equal(many.pets[10].shards, 0);
+assert.ok(!improvement(many, 10).apply());
+assert.ok(improvement(many, 9).apply());
+assert.equal(many.pets[8].shards, 1);
+assert.equal(many.pets[9].shards, 0);
+// All wilds choose one group per line. Each line still draws five times.
+const stars = [
+  ...Array(9).fill(0.98),
+  ...Array.from({ length: 8 }, (_, i) => [(i % 3) * 0.4, 0.1, 0.3, 0.5, 0.7, 0.9]).flat(),
+];
+const multi = draw(many, 5, () => stars.shift());
+assert.equal(stars.length, 0);
+assert.equal(multi.rewards.length, 8);
+for (const reward of multi.rewards) {
+  assert.equal(reward.picks.length, 5);
+  assert.ok(reward.picks.every(({ id }) => [id < 6, id >= 8 && id < 12, id >= 12][reward.group]));
+}
+assert.equal(many.stones, 10);
+assert.equal(many.tickets, 15);
+// Legacy conversion must be repeatable, and all gear consumes the same stock.
+const old = initial();
+old.roster[0] = { lv: 7, star: 2, soul: 4 };
+old.pets[8] = { rank: 3, jade: 2 };
+old.equips[12].extra = 2;
+old.equips[13].extra = 1;
+delete old.stones;
+migrateInventory(old);
+migrateInventory(old);
+assert.equal(old.stones, 3);
+assert.equal(old.roster[0].shards, 4);
+assert.equal(old.pets[8].shards, 2);
+assert.equal(old.roster[0].lv, 7);
+assert.equal(old.pets[8].rank, 3);
+assert.equal(old.equips[12].owner, 0);
+assert.ok(!improvement(old, 1, true).apply());
+for (let i = 0; i < 3; i++) assert.ok(improvement(old, 13).apply());
+assert.equal(old.stones, 0);
+assert.ok(!improvement(old, 12).apply());
+assert.equal(old.equips[13].lv, 4);
+console.log('Independent picks, dedicated fragments, shared gear stones and migration passed');

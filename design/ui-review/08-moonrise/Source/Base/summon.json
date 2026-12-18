@@ -1,0 +1,1404 @@
+{
+  "sprites": [
+    {
+      "id": "cabinet.clean",
+      "category": "Cabinet",
+      "file": "cabinet.clean.png",
+      "px": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA",
+      "group": "body",
+      "layer": 0,
+      "desc": "净柜体",
+      "rect": [
+        0,
+        0,
+        1254,
+        1254
+      ],
+      "anchor": [
+        627,
+        1228
+      ],
+      "pivot": [
+        0.5,
+        0.020733652312599715
+      ],
+      "source": "cab + restore",
+      "sizes": [
+        {
+          "w": 1254,
+          "h": 1254
+        }
+      ],
+      "sha256": "a1d705151f245cbcf984a08c44da232b2286c3990fc72f891c1eeaedf06b33c4"
+    },
+    {
+      "id": "pool.plate",
+      "category": "Pendants",
+      "file": "pool.plate.png",
+      "px": [
+        202,
+        222
+      ],
+      "mode": "RGBA",
+      "group": "pool",
+      "layer": 32,
+      "desc": "概率吊牌空底",
+      "rect": [
+        70,
+        270,
+        202,
+        222
+      ],
+      "anchor": [
+        177,
+        316
+      ],
+      "pivot": [
+        0.5297029702970297,
+        0.7927927927927928
+      ],
+      "source": "cab + blank",
+      "sizes": [
+        {
+          "w": 202,
+          "h": 222
+        }
+      ],
+      "sha256": "340836e314f57fafaa34cd1d7474f177b7f6e1894392406320fb374af9464114"
+    },
+    {
+      "id": "pool.cord",
+      "category": "Pendants",
+      "file": "pool.cord.png",
+      "px": [
+        94,
+        158
+      ],
+      "mode": "RGBA",
+      "group": "pool",
+      "layer": 34,
+      "desc": "左挂绳及红扣",
+      "rect": [
+        156,
+        173,
+        94,
+        158
+      ],
+      "anchor": [
+        206,
+        201
+      ],
+      "pivot": [
+        0.5319148936170213,
+        0.8227848101265822
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 94,
+          "h": 158
+        }
+      ],
+      "sha256": "9dff426298b0c0e3bdf25b132a24ed846485f15945c5b3aedbcd0e8792a864eb"
+    },
+    {
+      "id": "pool.icon",
+      "category": "Pendants",
+      "file": "pool.icon.png",
+      "px": [
+        128,
+        126
+      ],
+      "mode": "RGBA",
+      "group": "pool",
+      "layer": 33,
+      "desc": "手里剑",
+      "rect": [
+        109,
+        325,
+        128,
+        126
+      ],
+      "anchor": [
+        173,
+        388
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 128,
+          "h": 126
+        }
+      ],
+      "sha256": "c1090add702f0d0234b529490df1a0565b0ef69b57b1de18a3ac206aa120f570"
+    },
+    {
+      "id": "pool.shine",
+      "category": "Pendants",
+      "file": "pool.shine.png",
+      "px": [
+        202,
+        222
+      ],
+      "mode": "RGBA",
+      "group": "pool",
+      "layer": 35,
+      "desc": "吊牌按压亮边",
+      "rect": [
+        70,
+        270,
+        202,
+        222
+      ],
+      "anchor": [
+        177,
+        316
+      ],
+      "pivot": [
+        0.5297029702970297,
+        0.7927927927927928
+      ],
+      "source": "plate contour",
+      "sizes": [
+        {
+          "w": 202,
+          "h": 222
+        }
+      ],
+      "sha256": "68f73b5a726942c5c9373ef0598851f14438cfc37ade9b2dca19e6a2e6af2ab5"
+    },
+    {
+      "id": "daily.plate",
+      "category": "Pendants",
+      "file": "daily.plate.png",
+      "px": [
+        204,
+        222
+      ],
+      "mode": "RGBA",
+      "group": "daily",
+      "layer": 32,
+      "desc": "补给吊牌空底",
+      "rect": [
+        982,
+        270,
+        204,
+        222
+      ],
+      "anchor": [
+        1077,
+        316
+      ],
+      "pivot": [
+        0.46568627450980393,
+        0.7927927927927928
+      ],
+      "source": "cab + blank",
+      "sizes": [
+        {
+          "w": 204,
+          "h": 222
+        }
+      ],
+      "sha256": "1b67183e97b706b7f3cc09a824b62da4d35a9c1a1ccf518c41b8d11ca50e3f70"
+    },
+    {
+      "id": "daily.cord",
+      "category": "Pendants",
+      "file": "daily.cord.png",
+      "px": [
+        92,
+        158
+      ],
+      "mode": "RGBA",
+      "group": "daily",
+      "layer": 34,
+      "desc": "右挂绳及红扣",
+      "rect": [
+        1006,
+        173,
+        92,
+        158
+      ],
+      "anchor": [
+        1046,
+        201
+      ],
+      "pivot": [
+        0.43478260869565216,
+        0.8227848101265822
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 92,
+          "h": 158
+        }
+      ],
+      "sha256": "4f1a931c11329aa1fe2292d7e03710c3b9ba4d99f979350e711203d00376f0eb"
+    },
+    {
+      "id": "daily.icon",
+      "category": "Pendants",
+      "file": "daily.icon.png",
+      "px": [
+        116,
+        118
+      ],
+      "mode": "RGBA",
+      "group": "daily",
+      "layer": 33,
+      "desc": "钱袋",
+      "rect": [
+        1026,
+        333,
+        116,
+        118
+      ],
+      "anchor": [
+        1084,
+        392
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 116,
+          "h": 118
+        }
+      ],
+      "sha256": "eb74fb83edf24d3524e972a91ad2cfef8cd9c3abac7de019a6d898dcdc50db59"
+    },
+    {
+      "id": "daily.shine",
+      "category": "Pendants",
+      "file": "daily.shine.png",
+      "px": [
+        204,
+        222
+      ],
+      "mode": "RGBA",
+      "group": "daily",
+      "layer": 35,
+      "desc": "吊牌按压亮边",
+      "rect": [
+        982,
+        270,
+        204,
+        222
+      ],
+      "anchor": [
+        1077,
+        316
+      ],
+      "pivot": [
+        0.46568627450980393,
+        0.7927927927927928
+      ],
+      "source": "plate contour",
+      "sizes": [
+        {
+          "w": 204,
+          "h": 222
+        }
+      ],
+      "sha256": "95e126f826dbb0fca9589c2820c827e93824025cff92ecf4a18294ec7631d228"
+    },
+    {
+      "id": "lantern",
+      "category": "Cabinet",
+      "file": "lantern.png",
+      "px": [
+        176,
+        414
+      ],
+      "mode": "RGBA",
+      "group": "lantern",
+      "layer": 20,
+      "desc": "左灯笼及穗子",
+      "rect": [
+        80,
+        466,
+        176,
+        414
+      ],
+      "anchor": [
+        168,
+        481
+      ],
+      "pivot": [
+        0.5,
+        0.9637681159420289
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 176,
+          "h": 414
+        }
+      ],
+      "sha256": "f4bdbc6d61c03483f2e83719ad951fb790480c84e46d5f346892617fc1532ce8"
+    },
+    {
+      "id": "lever.socket",
+      "category": "Lever",
+      "file": "lever.socket.png",
+      "px": [
+        190,
+        364
+      ],
+      "mode": "RGBA",
+      "group": "mount",
+      "layer": 10,
+      "desc": "固定金框与补全的深槽",
+      "rect": [
+        988,
+        706,
+        190,
+        364
+      ],
+      "anchor": [
+        1071,
+        802
+      ],
+      "pivot": [
+        0.4368421052631579,
+        0.7362637362637363
+      ],
+      "source": "cab + rail",
+      "sizes": [
+        {
+          "w": 190,
+          "h": 364
+        }
+      ],
+      "sha256": "848069151284ae91595c274a6da883039efd03b57eea6a4aa49df4082b09696a"
+    },
+    {
+      "id": "lever.stop",
+      "category": "Lever",
+      "file": "lever.stop.png",
+      "px": [
+        92,
+        92
+      ],
+      "mode": "RGBA",
+      "group": "mount",
+      "layer": 15,
+      "desc": "金铆钉前遮片",
+      "rect": [
+        949,
+        821,
+        92,
+        92
+      ],
+      "anchor": [
+        995,
+        867
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 92,
+          "h": 92
+        }
+      ],
+      "sha256": "03595fdf1a0632a427ac34c03d28a27792ef0584101b0c13e43a6a7b1d1d2e24"
+    },
+    {
+      "id": "lever.axle",
+      "category": "Lever",
+      "file": "lever.axle.png",
+      "px": [
+        88,
+        116
+      ],
+      "mode": "RGBA",
+      "group": "mount",
+      "layer": 11,
+      "desc": "枢轴滚筒",
+      "rect": [
+        1028,
+        742,
+        88,
+        116
+      ],
+      "anchor": [
+        1071,
+        802
+      ],
+      "pivot": [
+        0.48863636363636365,
+        0.48275862068965514
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 88,
+          "h": 116
+        }
+      ],
+      "sha256": "5163c868a4e5f500f50cc794204cf08c080eed6d58e3cfffa56212187e36f0d7"
+    },
+    {
+      "id": "lever.guard",
+      "category": "Lever",
+      "file": "lever.guard.png",
+      "px": [
+        96,
+        130
+      ],
+      "mode": "RGBA",
+      "group": "mount",
+      "layer": 13,
+      "desc": "轴套前挡片",
+      "rect": [
+        1024,
+        742,
+        96,
+        130
+      ],
+      "anchor": [
+        1071,
+        802
+      ],
+      "pivot": [
+        0.4895833333333333,
+        0.5384615384615384
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 96,
+          "h": 130
+        }
+      ],
+      "sha256": "bc9f623b16e9582072e6f55dc2c63ff77cca81d86ad062d386e3a15babfa0ff4"
+    },
+    {
+      "id": "lever.arm",
+      "category": "Lever",
+      "file": "lever.arm.png",
+      "px": [
+        92,
+        164
+      ],
+      "mode": "RGBA",
+      "group": "lever",
+      "layer": 12,
+      "desc": "金杆，根部转轴",
+      "rect": [
+        1036,
+        627,
+        92,
+        164
+      ],
+      "anchor": [
+        1071,
+        766
+      ],
+      "pivot": [
+        0.3804347826086957,
+        0.15243902439024393
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 92,
+          "h": 164
+        }
+      ],
+      "sha256": "b1a9275ffa27a7c12b7f5725bdac034ab659f6980b6af3996a25628b4d5b0838"
+    },
+    {
+      "id": "lever.ball",
+      "category": "Lever",
+      "file": "lever.ball.png",
+      "px": [
+        190,
+        182
+      ],
+      "mode": "RGBA",
+      "group": "lever",
+      "layer": 14,
+      "desc": "红球头",
+      "rect": [
+        993,
+        479,
+        190,
+        182
+      ],
+      "anchor": [
+        1087,
+        570
+      ],
+      "pivot": [
+        0.49473684210526314,
+        0.5
+      ],
+      "source": "cab",
+      "sizes": [
+        {
+          "w": 190,
+          "h": 182
+        }
+      ],
+      "sha256": "705e1e5a4cb911349eac3e4bccfc35befe90bece3c783d766923d5adfb90349b"
+    },
+    {
+      "id": "rate.ivory",
+      "category": "Screen",
+      "file": "rate.ivory.png",
+      "px": [
+        168,
+        120
+      ],
+      "mode": "RGBA",
+      "group": "screen",
+      "layer": 40,
+      "desc": "普通倍率键",
+      "rect": [
+        0,
+        0,
+        168,
+        120
+      ],
+      "anchor": [
+        84,
+        60
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "keys",
+      "sizes": [
+        {
+          "w": 168,
+          "h": 120
+        }
+      ],
+      "sha256": "2c775c00fb2c93638deb7b86933d61c0f3b01d9fcabbfd701c2f9739fdf3518f"
+    },
+    {
+      "id": "rate.gold",
+      "category": "Screen",
+      "file": "rate.gold.png",
+      "px": [
+        168,
+        120
+      ],
+      "mode": "RGBA",
+      "group": "screen",
+      "layer": 40,
+      "desc": "选中倍率键",
+      "rect": [
+        0,
+        0,
+        168,
+        120
+      ],
+      "anchor": [
+        84,
+        60
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "keys",
+      "sizes": [
+        {
+          "w": 168,
+          "h": 120
+        }
+      ],
+      "sha256": "f7a78fb2a219235c7230d3f779f9ed3317cacae6079facde13a8fcbefb7b4cfb"
+    },
+    {
+      "id": "cell",
+      "category": "Screen",
+      "file": "cell.png",
+      "px": [
+        240,
+        216
+      ],
+      "mode": "RGBA",
+      "group": "screen",
+      "layer": 40,
+      "desc": "象牙格底",
+      "rect": [
+        0,
+        0,
+        240,
+        216
+      ],
+      "anchor": [
+        120,
+        108
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "tile",
+      "sizes": [
+        {
+          "w": 240,
+          "h": 216
+        }
+      ],
+      "sha256": "cdc1e9e540d65f0b912acd1b9da8ae84aa7d60f554a0496dab6627326e7bad44"
+    },
+    {
+      "id": "nav.plinth",
+      "category": "Screen",
+      "file": "nav.plinth.png",
+      "px": [
+        1080,
+        288
+      ],
+      "mode": "RGBA",
+      "group": "screen",
+      "layer": 40,
+      "desc": "导航底台",
+      "rect": [
+        0,
+        0,
+        1080,
+        288
+      ],
+      "anchor": [
+        540,
+        144
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "nav",
+      "sizes": [
+        {
+          "w": 1080,
+          "h": 288
+        }
+      ],
+      "sha256": "86fc665f39a0d03337ab824819f63eae14feb3263fc1ef063fb5602560f00515"
+    },
+    {
+      "id": "hud.wallet",
+      "category": "Screen",
+      "file": "hud.wallet.png",
+      "px": [
+        880,
+        112
+      ],
+      "mode": "RGBA",
+      "group": "hud",
+      "layer": 50,
+      "desc": "三资源共用底框",
+      "rect": [
+        0,
+        0,
+        880,
+        112
+      ],
+      "anchor": [
+        440,
+        56
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "06 layout",
+      "sizes": [
+        {
+          "w": 880,
+          "h": 112
+        }
+      ],
+      "sha256": "e252b0b2eccdaef8b51e57fad0ae2136c129d5023b8ec543fca6425bdc5cc2ca"
+    },
+    {
+      "id": "hud.avatar",
+      "category": "Screen",
+      "file": "hud.avatar.png",
+      "px": [
+        176,
+        176
+      ],
+      "mode": "RGBA",
+      "group": "hud",
+      "layer": 51,
+      "desc": "顶栏外圈",
+      "rect": [
+        0,
+        0,
+        176,
+        176
+      ],
+      "anchor": [
+        88,
+        88
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "06 layout",
+      "sizes": [
+        {
+          "w": 176,
+          "h": 176
+        }
+      ],
+      "sha256": "3e03e3fe9d701e9f6ac97dd0e38f66198e79248b1d33688db131576057909b3e"
+    },
+    {
+      "id": "hud.settings",
+      "category": "Screen",
+      "file": "hud.settings.png",
+      "px": [
+        132,
+        132
+      ],
+      "mode": "RGBA",
+      "group": "hud",
+      "layer": 51,
+      "desc": "顶栏外圈",
+      "rect": [
+        0,
+        0,
+        132,
+        132
+      ],
+      "anchor": [
+        66,
+        66
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "06 layout",
+      "sizes": [
+        {
+          "w": 132,
+          "h": 132
+        }
+      ],
+      "sha256": "dfb6a63620014e9a01b84d9db9657f827b547766940ed6f0375935d194423a21"
+    },
+    {
+      "id": "hud.plus",
+      "category": "Screen",
+      "file": "hud.plus.png",
+      "px": [
+        72,
+        72
+      ],
+      "mode": "RGBA",
+      "group": "hud",
+      "layer": 52,
+      "desc": "资源加号",
+      "rect": [
+        0,
+        0,
+        72,
+        72
+      ],
+      "anchor": [
+        36,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "06 layout",
+      "sizes": [
+        {
+          "w": 72,
+          "h": 72
+        }
+      ],
+      "sha256": "6893c9ea63fe9fbd63183c8dabe70e85d22b5fcc248bc6175e9551d18c612c2a"
+    },
+    {
+      "id": "rate.check",
+      "category": "Screen",
+      "file": "rate.check.png",
+      "px": [
+        48,
+        48
+      ],
+      "mode": "RGBA",
+      "group": "screen",
+      "layer": 41,
+      "desc": "倍率选中钩",
+      "rect": [
+        0,
+        0,
+        48,
+        48
+      ],
+      "anchor": [
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "06 layout",
+      "sizes": [
+        {
+          "w": 48,
+          "h": 48
+        }
+      ],
+      "sha256": "d0b58220562d49fb53466bc7df8cb4459fc81703df7a2aaa0b0486500d4bfae3"
+    },
+    {
+      "id": "bg.summon",
+      "category": "Shared",
+      "file": "bg.summon.png",
+      "px": [
+        1440,
+        3360
+      ],
+      "mode": "RGB",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        1440,
+        3360
+      ],
+      "anchor": [
+        720,
+        1680
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Scenes/bg.summon.png",
+      "sizes": [
+        {
+          "w": 1440,
+          "h": 3360
+        }
+      ],
+      "sha256": "a42a473c34908ff9c6d471b9adc2aa13b9d0b9001a72b9bd87698cc6fb7f544a"
+    },
+    {
+      "id": "scene.duo",
+      "category": "Shared",
+      "file": "scene.duo.png",
+      "px": [
+        1170,
+        792
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        1170,
+        792
+      ],
+      "anchor": [
+        585,
+        396
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Scenes/scene.duo.png",
+      "sizes": [
+        {
+          "w": 1170,
+          "h": 792
+        }
+      ],
+      "sha256": "000cdd886a156166c287131b63218f50faa7e84c092246aae5262a1d4aa4eba1"
+    },
+    {
+      "id": "nav.fox",
+      "category": "Shared",
+      "file": "nav.fox.png",
+      "px": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/nav.fox.png",
+      "sizes": [
+        {
+          "w": 192,
+          "h": 192
+        }
+      ],
+      "sha256": "e1a8cb21865798cb5beaf086b19f7cbb696a4a8cf481502174fed51d2dc5264e"
+    },
+    {
+      "id": "nav.bag",
+      "category": "Shared",
+      "file": "nav.bag.png",
+      "px": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/nav.bag.png",
+      "sizes": [
+        {
+          "w": 192,
+          "h": 192
+        }
+      ],
+      "sha256": "42bd80252fdf7b13c732e0b7a7288197d3a58e0ed8c398621f79a55e8d2cfabc"
+    },
+    {
+      "id": "nav.summon",
+      "category": "Shared",
+      "file": "nav.summon.png",
+      "px": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/nav.summon.png",
+      "sizes": [
+        {
+          "w": 192,
+          "h": 192
+        }
+      ],
+      "sha256": "b7c8ab1737143448e9bf98956b10eba90b5e4981b567b594470af1efc9467857"
+    },
+    {
+      "id": "nav.battle",
+      "category": "Shared",
+      "file": "nav.battle.png",
+      "px": [
+        192,
+        192
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "anchor": [
+        96,
+        96
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/nav.battle.png",
+      "sizes": [
+        {
+          "w": 192,
+          "h": 192
+        }
+      ],
+      "sha256": "37eacd91886b97c5579f38b70e5866c97fcf7587b73e38f6b4dcbe73cf863dbd"
+    },
+    {
+      "id": "symbol.ninja",
+      "category": "Shared",
+      "file": "symbol.ninja.png",
+      "px": [
+        240,
+        240
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        240,
+        240
+      ],
+      "anchor": [
+        120,
+        120
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/symbol.ninja.png",
+      "sizes": [
+        {
+          "w": 240,
+          "h": 240
+        }
+      ],
+      "sha256": "e84677c8bf25c6f826a4a7e57f1499e0e644f9069b8a6e5bf57664984151c75b"
+    },
+    {
+      "id": "symbol.star",
+      "category": "Shared",
+      "file": "symbol.star.png",
+      "px": [
+        240,
+        240
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        240,
+        240
+      ],
+      "anchor": [
+        120,
+        120
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/symbol.star.png",
+      "sizes": [
+        {
+          "w": 240,
+          "h": 240
+        }
+      ],
+      "sha256": "4863c8d30ab1e856f8e1dd2a5be501892cc808a0b82883026d5bda584c24c49b"
+    },
+    {
+      "id": "symbol.fox",
+      "category": "Shared",
+      "file": "symbol.fox.png",
+      "px": [
+        240,
+        240
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        240,
+        240
+      ],
+      "anchor": [
+        120,
+        120
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/symbol.fox.png",
+      "sizes": [
+        {
+          "w": 240,
+          "h": 240
+        }
+      ],
+      "sha256": "fc28d9369df5945068eea34c21858011d84fa4f0d54c57d912a92efbae5cdfdd"
+    },
+    {
+      "id": "symbol.blade",
+      "category": "Shared",
+      "file": "symbol.blade.png",
+      "px": [
+        240,
+        240
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        240,
+        240
+      ],
+      "anchor": [
+        120,
+        120
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/symbol.blade.png",
+      "sizes": [
+        {
+          "w": 240,
+          "h": 240
+        }
+      ],
+      "sha256": "adca8b85c1cc9d761e301b0fa385e5ffdd71b41257bab72e5201a268e742f758"
+    },
+    {
+      "id": "face.00",
+      "category": "Shared",
+      "file": "face.00.png",
+      "px": [
+        360,
+        360
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        360,
+        360
+      ],
+      "anchor": [
+        180,
+        180
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/face.00.png",
+      "sizes": [
+        {
+          "w": 360,
+          "h": 360
+        }
+      ],
+      "sha256": "eeae35aa4001733ddedf5afe397b7b7c32478c0081fc33e8793d9823450b2974"
+    },
+    {
+      "id": "money.ticket",
+      "category": "Shared",
+      "file": "money.ticket.png",
+      "px": [
+        480,
+        480
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        480,
+        480
+      ],
+      "anchor": [
+        240,
+        240
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/money.ticket.png",
+      "sizes": [
+        {
+          "w": 480,
+          "h": 480
+        }
+      ],
+      "sha256": "780b2316a0814a2c45fc87acf36b193077dc60300164da483f346c6419190e28"
+    },
+    {
+      "id": "money.ruby",
+      "category": "Shared",
+      "file": "money.ruby.png",
+      "px": [
+        480,
+        480
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        480,
+        480
+      ],
+      "anchor": [
+        240,
+        240
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/money.ruby.png",
+      "sizes": [
+        {
+          "w": 480,
+          "h": 480
+        }
+      ],
+      "sha256": "1fd3052e439d332a67c60f168ccf458b89c702ccc7528d87bd5b096359efe791"
+    },
+    {
+      "id": "money.coin",
+      "category": "Shared",
+      "file": "money.coin.png",
+      "px": [
+        480,
+        480
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        480,
+        480
+      ],
+      "anchor": [
+        240,
+        240
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/money.coin.png",
+      "sizes": [
+        {
+          "w": 480,
+          "h": 480
+        }
+      ],
+      "sha256": "f7e32f1239021975e0852b555656ed5fc213b9e31afce627e97d654841e1787b"
+    },
+    {
+      "id": "glyph.gear",
+      "category": "Shared",
+      "file": "glyph.gear.png",
+      "px": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "group": "shared",
+      "layer": 40,
+      "desc": "沿用公共资源",
+      "rect": [
+        0,
+        0,
+        96,
+        96
+      ],
+      "anchor": [
+        48,
+        48
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "source": "Icons/glyph.gear.png",
+      "sizes": [
+        {
+          "w": 96,
+          "h": 96
+        }
+      ],
+      "sha256": "bf381978d00b0bd4d2f10def20103652580b5ad503baf2d8a2c5c1e73e423e66"
+    }
+  ]
+}

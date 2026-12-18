@@ -1,0 +1,3711 @@
+{
+ "lines": [
+  [
+   0,
+   1,
+   2
+  ],
+  [
+   3,
+   4,
+   5
+  ],
+  [
+   6,
+   7,
+   8
+  ],
+  [
+   0,
+   3,
+   6
+  ],
+  [
+   1,
+   4,
+   7
+  ],
+  [
+   2,
+   5,
+   8
+  ],
+  [
+   0,
+   4,
+   8
+  ],
+  [
+   2,
+   4,
+   6
+  ]
+ ],
+ "lineNames": [
+  "上横",
+  "中横",
+  "下横",
+  "左竖",
+  "中竖",
+  "右竖",
+  "左上斜线",
+  "右上斜线"
+ ],
+ "groups": [
+  "忍者",
+  "通灵兽",
+  "忍具",
+  "万能星"
+ ],
+ "names": [
+  "赤影",
+  "雪樱",
+  "岩藏",
+  "夜蝶",
+  "雷牙",
+  "空山",
+  "赤鬼",
+  "炎虎",
+  "白焰",
+  "霜狼",
+  "青岚",
+  "金羽",
+  "风魔手里剑",
+  "赤胴甲",
+  "翠竹扇",
+  "鸣雷刀",
+  "幽月双镰",
+  "天焰凤枪",
+  "青枫披风",
+  "霜华兜",
+  "鬼面护腕",
+  "金凰战甲",
+  "修行卷轴",
+  "夜叉"
+ ],
+ "odds": 0.6980306763034474,
+ "history": [
+  {
+   "board": [
+    0,
+    1,
+    2,
+    2,
+    3,
+    0,
+    1,
+    1,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 4,
+     "group": 1,
+     "picks": [
+      {
+       "id": 9,
+       "first": true
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 9,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 6,
+     "group": 0,
+     "picks": [
+      {
+       "id": 3,
+       "first": true
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 60
+  },
+  {
+   "board": [
+    2,
+    0,
+    1,
+    1,
+    2,
+    0,
+    0,
+    1,
+    0
+   ],
+   "rewards": [],
+   "multiple": 1,
+   "num": 59
+  },
+  {
+   "board": [
+    2,
+    1,
+    0,
+    1,
+    0,
+    2,
+    0,
+    2,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 58
+  },
+  {
+   "board": [
+    3,
+    3,
+    3,
+    1,
+    0,
+    2,
+    2,
+    2,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 0,
+     "group": 2,
+     "picks": [
+      {
+       "id": 16,
+       "copy": 57
+      },
+      {
+       "id": 18,
+       "copy": 58
+      },
+      {
+       "id": 18,
+       "copy": 59
+      },
+      {
+       "id": 19,
+       "copy": 60
+      },
+      {
+       "id": 15,
+       "copy": 61
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 57
+  },
+  {
+   "board": [
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 56
+  },
+  {
+   "board": [
+    0,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 6,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 55
+  },
+  {
+   "board": [
+    2,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 5,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 54
+  },
+  {
+   "board": [
+    2,
+    0,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 4,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 53
+  },
+  {
+   "board": [
+    1,
+    2,
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 3,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 52
+  },
+  {
+   "board": [
+    2,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 2,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 51
+  },
+  {
+   "board": [
+    2,
+    1,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 50
+  },
+  {
+   "board": [
+    2,
+    2,
+    2,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 0,
+     "group": 2,
+     "picks": [
+      {
+       "id": 17,
+       "copy": 52
+      },
+      {
+       "id": 16,
+       "copy": 53
+      },
+      {
+       "id": 19,
+       "copy": 54
+      },
+      {
+       "id": 18,
+       "copy": 55
+      },
+      {
+       "id": 12,
+       "copy": 56
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 49
+  },
+  {
+   "board": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 0,
+     "picks": [
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 48
+  },
+  {
+   "board": [
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    0,
+    1,
+    1
+   ],
+   "rewards": [],
+   "multiple": 5,
+   "num": 47
+  },
+  {
+   "board": [
+    1,
+    1,
+    0,
+    1,
+    1,
+    1,
+    2,
+    1,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 46
+  },
+  {
+   "board": [
+    0,
+    0,
+    1,
+    0,
+    2,
+    1,
+    2,
+    2,
+    0
+   ],
+   "rewards": [],
+   "multiple": 1,
+   "num": 45
+  },
+  {
+   "board": [
+    0,
+    1,
+    1,
+    2,
+    2,
+    0,
+    0,
+    1,
+    0
+   ],
+   "rewards": [],
+   "multiple": 10,
+   "num": 44
+  },
+  {
+   "board": [
+    1,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    1,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 4,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 43
+  },
+  {
+   "board": [
+    1,
+    1,
+    2,
+    1,
+    2,
+    2,
+    2,
+    2,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 2,
+     "picks": [
+      {
+       "id": 20,
+       "copy": 50
+      },
+      {
+       "id": 17,
+       "copy": 51
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 42
+  },
+  {
+   "board": [
+    2,
+    0,
+    1,
+    2,
+    2,
+    2,
+    2,
+    1,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 2,
+     "picks": [
+      {
+       "id": 21,
+       "copy": 48
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "group": 2,
+     "picks": [
+      {
+       "id": 15,
+       "copy": 49
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 41
+  },
+  {
+   "board": [
+    0,
+    2,
+    2,
+    0,
+    0,
+    0,
+    2,
+    2,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 0,
+     "picks": [
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 40
+  },
+  {
+   "board": [
+    0,
+    2,
+    1,
+    2,
+    1,
+    0,
+    2,
+    2,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 2,
+     "group": 2,
+     "picks": [
+      {
+       "id": 12,
+       "copy": 43
+      },
+      {
+       "id": 19,
+       "copy": 44
+      },
+      {
+       "id": 18,
+       "copy": 45
+      },
+      {
+       "id": 13,
+       "copy": 46
+      },
+      {
+       "id": 13,
+       "copy": 47
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 39
+  },
+  {
+   "board": [
+    1,
+    0,
+    0,
+    1,
+    1,
+    2,
+    0,
+    1,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 6,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 38
+  },
+  {
+   "board": [
+    0,
+    2,
+    0,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 37
+  },
+  {
+   "board": [
+    1,
+    1,
+    1,
+    0,
+    2,
+    1,
+    2,
+    2,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 0,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 36
+  },
+  {
+   "board": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 2,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 35
+  },
+  {
+   "board": [
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    1,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 4,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 34
+  },
+  {
+   "board": [
+    0,
+    0,
+    0,
+    1,
+    1,
+    2,
+    0,
+    0,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 0,
+     "group": 0,
+     "picks": [
+      {
+       "id": 1,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 33
+  },
+  {
+   "board": [
+    1,
+    0,
+    2,
+    0,
+    0,
+    2,
+    0,
+    1,
+    1
+   ],
+   "rewards": [],
+   "multiple": 10,
+   "num": 32
+  },
+  {
+   "board": [
+    2,
+    0,
+    0,
+    2,
+    1,
+    1,
+    1,
+    0,
+    2
+   ],
+   "rewards": [],
+   "multiple": 5,
+   "num": 31
+  },
+  {
+   "board": [
+    1,
+    1,
+    0,
+    0,
+    2,
+    1,
+    0,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 2,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 30
+  },
+  {
+   "board": [
+    1,
+    0,
+    1,
+    0,
+    2,
+    1,
+    0,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 5,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 29
+  },
+  {
+   "board": [
+    2,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    1,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 4,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 28
+  },
+  {
+   "board": [
+    2,
+    2,
+    1,
+    2,
+    0,
+    2,
+    2,
+    1,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 3,
+     "group": 2,
+     "picks": [
+      {
+       "id": 21,
+       "copy": 38
+      },
+      {
+       "id": 18,
+       "copy": 39
+      },
+      {
+       "id": 19,
+       "copy": 40
+      },
+      {
+       "id": 20,
+       "copy": 41
+      },
+      {
+       "id": 18,
+       "copy": 42
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 27
+  },
+  {
+   "board": [
+    1,
+    1,
+    2,
+    0,
+    2,
+    2,
+    2,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 2,
+     "picks": [
+      {
+       "id": 17,
+       "copy": 36
+      },
+      {
+       "id": 17,
+       "copy": 37
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 26
+  },
+  {
+   "board": [
+    2,
+    0,
+    1,
+    1,
+    2,
+    2,
+    2,
+    1,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 6,
+     "group": 2,
+     "picks": [
+      {
+       "id": 20,
+       "copy": 35
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 25
+  },
+  {
+   "board": [
+    1,
+    0,
+    2,
+    1,
+    1,
+    1,
+    2,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 6,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 24
+  },
+  {
+   "board": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    2,
+    0,
+    1,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 23
+  },
+  {
+   "board": [
+    0,
+    2,
+    0,
+    2,
+    0,
+    2,
+    2,
+    2,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 2,
+     "group": 2,
+     "picks": [
+      {
+       "id": 21,
+       "copy": 33
+      },
+      {
+       "id": 17,
+       "copy": 34
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 22
+  },
+  {
+   "board": [
+    0,
+    2,
+    0,
+    2,
+    2,
+    2,
+    0,
+    2,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 2,
+     "picks": [
+      {
+       "id": 16,
+       "copy": 31
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "group": 2,
+     "picks": [
+      {
+       "id": 18,
+       "copy": 32
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 21
+  },
+  {
+   "board": [
+    0,
+    1,
+    2,
+    1,
+    2,
+    1,
+    0,
+    1,
+    2
+   ],
+   "rewards": [],
+   "multiple": 10,
+   "num": 20
+  },
+  {
+   "board": [
+    0,
+    0,
+    1,
+    2,
+    0,
+    1,
+    2,
+    1,
+    2
+   ],
+   "rewards": [],
+   "multiple": 5,
+   "num": 19
+  },
+  {
+   "board": [
+    0,
+    1,
+    1,
+    2,
+    2,
+    1,
+    0,
+    2,
+    2
+   ],
+   "rewards": [],
+   "multiple": 2,
+   "num": 18
+  },
+  {
+   "board": [
+    2,
+    0,
+    2,
+    0,
+    2,
+    0,
+    2,
+    1,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 2,
+     "picks": [
+      {
+       "id": 19,
+       "copy": 30
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 17
+  },
+  {
+   "board": [
+    2,
+    1,
+    1,
+    1,
+    0,
+    0,
+    1,
+    2,
+    2
+   ],
+   "rewards": [],
+   "multiple": 10,
+   "num": 16
+  },
+  {
+   "board": [
+    2,
+    1,
+    1,
+    1,
+    2,
+    1,
+    1,
+    0,
+    0
+   ],
+   "rewards": [],
+   "multiple": 5,
+   "num": 15
+  },
+  {
+   "board": [
+    2,
+    0,
+    1,
+    0,
+    0,
+    1,
+    2,
+    1,
+    0
+   ],
+   "rewards": [],
+   "multiple": 2,
+   "num": 14
+  },
+  {
+   "board": [
+    2,
+    0,
+    2,
+    2,
+    1,
+    2,
+    0,
+    0,
+    1
+   ],
+   "rewards": [],
+   "multiple": 1,
+   "num": 13
+  },
+  {
+   "board": [
+    2,
+    1,
+    0,
+    2,
+    1,
+    1,
+    2,
+    1,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 3,
+     "group": 2,
+     "picks": [
+      {
+       "id": 18,
+       "copy": 20
+      },
+      {
+       "id": 21,
+       "copy": 21
+      },
+      {
+       "id": 15,
+       "copy": 22
+      },
+      {
+       "id": 14,
+       "copy": 23
+      },
+      {
+       "id": 13,
+       "copy": 24
+      },
+      {
+       "id": 21,
+       "copy": 25
+      },
+      {
+       "id": 17,
+       "copy": 26
+      },
+      {
+       "id": 20,
+       "copy": 27
+      },
+      {
+       "id": 13,
+       "copy": 28
+      },
+      {
+       "id": 13,
+       "copy": 29
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 12
+  },
+  {
+   "board": [
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    2,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 1,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 4,
+     "group": 0,
+     "picks": [
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 11
+  },
+  {
+   "board": [
+    1,
+    2,
+    1,
+    2,
+    2,
+    0,
+    1,
+    0,
+    1
+   ],
+   "rewards": [],
+   "multiple": 2,
+   "num": 10
+  },
+  {
+   "board": [
+    0,
+    2,
+    0,
+    1,
+    0,
+    0,
+    0,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 9
+  },
+  {
+   "board": [
+    0,
+    2,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1
+   ],
+   "rewards": [],
+   "multiple": 10,
+   "num": 8
+  },
+  {
+   "board": [
+    1,
+    1,
+    1,
+    2,
+    0,
+    1,
+    2,
+    2,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 0,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 5,
+     "group": 1,
+     "picks": [
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      },
+      {
+       "id": 8,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 7
+  },
+  {
+   "board": [
+    2,
+    1,
+    2,
+    2,
+    1,
+    0,
+    2,
+    2,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 3,
+     "group": 2,
+     "picks": [
+      {
+       "id": 21,
+       "copy": 18
+      },
+      {
+       "id": 15,
+       "copy": 19
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 6
+  },
+  {
+   "board": [
+    2,
+    1,
+    0,
+    0,
+    2,
+    2,
+    0,
+    1,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 6,
+     "group": 2,
+     "picks": [
+      {
+       "id": 16,
+       "copy": 17
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 5
+  },
+  {
+   "board": [
+    0,
+    1,
+    0,
+    0,
+    2,
+    2,
+    0,
+    0,
+    0
+   ],
+   "rewards": [
+    {
+     "line": 2,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    },
+    {
+     "line": 3,
+     "group": 0,
+     "picks": [
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 10,
+   "num": 4
+  },
+  {
+   "board": [
+    1,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    2,
+    2
+   ],
+   "rewards": [
+    {
+     "line": 7,
+     "group": 0,
+     "picks": [
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 1,
+       "first": false
+      },
+      {
+       "id": 0,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 5,
+   "num": 3
+  },
+  {
+   "board": [
+    0,
+    0,
+    0,
+    2,
+    1,
+    2,
+    1,
+    0,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 0,
+     "group": 0,
+     "picks": [
+      {
+       "id": 2,
+       "first": false
+      },
+      {
+       "id": 2,
+       "first": false
+      }
+     ]
+    }
+   ],
+   "multiple": 2,
+   "num": 2
+  },
+  {
+   "board": [
+    2,
+    1,
+    0,
+    2,
+    2,
+    0,
+    2,
+    2,
+    1
+   ],
+   "rewards": [
+    {
+     "line": 3,
+     "group": 2,
+     "picks": [
+      {
+       "id": 18,
+       "copy": 16
+      }
+     ]
+    }
+   ],
+   "multiple": 1,
+   "num": 1
+  }
+ ],
+ "cases": [
+  [
+   "交叉双线 · ×5",
+   {
+    "board": [
+     0,
+     1,
+     2,
+     2,
+     3,
+     0,
+     1,
+     1,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 4,
+      "group": 1,
+      "picks": [
+       {
+        "id": 9,
+        "first": true
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 9,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       }
+      ]
+     },
+     {
+      "line": 6,
+      "group": 0,
+      "picks": [
+       {
+        "id": 3,
+        "first": true
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 2,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 2,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 5,
+    "num": 60
+   }
+  ],
+  [
+   "八线全中 · ×10",
+   {
+    "board": [
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3,
+     3
+    ],
+    "rewards": [
+     {
+      "line": 0,
+      "group": 0,
+      "picks": [
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 1,
+        "first": false
+       },
+       {
+        "id": 2,
+        "first": false
+       },
+       {
+        "id": 3,
+        "first": true
+       },
+       {
+        "id": 4,
+        "first": true
+       },
+       {
+        "id": 5,
+        "first": true
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 1,
+        "first": false
+       },
+       {
+        "id": 2,
+        "first": false
+       },
+       {
+        "id": 3,
+        "first": false
+       }
+      ]
+     },
+     {
+      "line": 1,
+      "group": 1,
+      "picks": [
+       {
+        "id": 9,
+        "first": true
+       },
+       {
+        "id": 10,
+        "first": true
+       },
+       {
+        "id": 11,
+        "first": true
+       },
+       {
+        "id": 7,
+        "first": true
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 9,
+        "first": false
+       },
+       {
+        "id": 10,
+        "first": false
+       },
+       {
+        "id": 11,
+        "first": false
+       },
+       {
+        "id": 7,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       }
+      ]
+     },
+     {
+      "line": 2,
+      "group": 2,
+      "picks": [
+       {
+        "id": 14,
+        "copy": 16
+       },
+       {
+        "id": 18,
+        "copy": 17
+       },
+       {
+        "id": 15,
+        "copy": 18
+       },
+       {
+        "id": 19,
+        "copy": 19
+       },
+       {
+        "id": 16,
+        "copy": 20
+       },
+       {
+        "id": 20,
+        "copy": 21
+       },
+       {
+        "id": 17,
+        "copy": 22
+       },
+       {
+        "id": 21,
+        "copy": 23
+       },
+       {
+        "id": 12,
+        "copy": 24
+       },
+       {
+        "id": 13,
+        "copy": 25
+       }
+      ]
+     },
+     {
+      "line": 3,
+      "group": 0,
+      "picks": [
+       {
+        "id": 3,
+        "first": false
+       },
+       {
+        "id": 4,
+        "first": false
+       },
+       {
+        "id": 5,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 1,
+        "first": false
+       },
+       {
+        "id": 2,
+        "first": false
+       },
+       {
+        "id": 3,
+        "first": false
+       },
+       {
+        "id": 4,
+        "first": false
+       },
+       {
+        "id": 5,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       }
+      ]
+     },
+     {
+      "line": 4,
+      "group": 1,
+      "picks": [
+       {
+        "id": 7,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 9,
+        "first": false
+       },
+       {
+        "id": 10,
+        "first": false
+       },
+       {
+        "id": 11,
+        "first": false
+       },
+       {
+        "id": 7,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 9,
+        "first": false
+       },
+       {
+        "id": 10,
+        "first": false
+       },
+       {
+        "id": 11,
+        "first": false
+       }
+      ]
+     },
+     {
+      "line": 5,
+      "group": 2,
+      "picks": [
+       {
+        "id": 19,
+        "copy": 26
+       },
+       {
+        "id": 16,
+        "copy": 27
+       },
+       {
+        "id": 20,
+        "copy": 28
+       },
+       {
+        "id": 17,
+        "copy": 29
+       },
+       {
+        "id": 21,
+        "copy": 30
+       },
+       {
+        "id": 12,
+        "copy": 31
+       },
+       {
+        "id": 13,
+        "copy": 32
+       },
+       {
+        "id": 14,
+        "copy": 33
+       },
+       {
+        "id": 18,
+        "copy": 34
+       },
+       {
+        "id": 15,
+        "copy": 35
+       }
+      ]
+     },
+     {
+      "line": 6,
+      "group": 2,
+      "picks": [
+       {
+        "id": 16,
+        "copy": 36
+       },
+       {
+        "id": 20,
+        "copy": 37
+       },
+       {
+        "id": 17,
+        "copy": 38
+       },
+       {
+        "id": 21,
+        "copy": 39
+       },
+       {
+        "id": 12,
+        "copy": 40
+       },
+       {
+        "id": 13,
+        "copy": 41
+       },
+       {
+        "id": 14,
+        "copy": 42
+       },
+       {
+        "id": 18,
+        "copy": 43
+       },
+       {
+        "id": 15,
+        "copy": 44
+       },
+       {
+        "id": 19,
+        "copy": 45
+       }
+      ]
+     },
+     {
+      "line": 7,
+      "group": 2,
+      "picks": [
+       {
+        "id": 20,
+        "copy": 46
+       },
+       {
+        "id": 17,
+        "copy": 47
+       },
+       {
+        "id": 21,
+        "copy": 48
+       },
+       {
+        "id": 12,
+        "copy": 49
+       },
+       {
+        "id": 13,
+        "copy": 50
+       },
+       {
+        "id": 14,
+        "copy": 51
+       },
+       {
+        "id": 18,
+        "copy": 52
+       },
+       {
+        "id": 15,
+        "copy": 53
+       },
+       {
+        "id": 19,
+        "copy": 54
+       },
+       {
+        "id": 16,
+        "copy": 55
+       }
+      ]
+     }
+    ],
+    "multiple": 10,
+    "num": 1
+   }
+  ],
+  [
+   "三星随机类别",
+   {
+    "board": [
+     3,
+     3,
+     3,
+     1,
+     0,
+     2,
+     2,
+     2,
+     1
+    ],
+    "rewards": [
+     {
+      "line": 0,
+      "group": 2,
+      "picks": [
+       {
+        "id": 16,
+        "copy": 57
+       },
+       {
+        "id": 18,
+        "copy": 58
+       },
+       {
+        "id": 18,
+        "copy": 59
+       },
+       {
+        "id": 19,
+        "copy": 60
+       },
+       {
+        "id": 15,
+        "copy": 61
+       }
+      ]
+     }
+    ],
+    "multiple": 5,
+    "num": 57
+   }
+  ],
+  [
+   "上横",
+   {
+    "board": [
+     2,
+     2,
+     2,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 0,
+      "group": 2,
+      "picks": [
+       {
+        "id": 17,
+        "copy": 52
+       },
+       {
+        "id": 16,
+        "copy": 53
+       },
+       {
+        "id": 19,
+        "copy": 54
+       },
+       {
+        "id": 18,
+        "copy": 55
+       },
+       {
+        "id": 12,
+        "copy": 56
+       }
+      ]
+     }
+    ],
+    "multiple": 5,
+    "num": 49
+   }
+  ],
+  [
+   "中横",
+   {
+    "board": [
+     2,
+     1,
+     1,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 1,
+      "group": 0,
+      "picks": [
+       {
+        "id": 2,
+        "first": false
+       },
+       {
+        "id": 1,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 2,
+    "num": 50
+   }
+  ],
+  [
+   "下横",
+   {
+    "board": [
+     2,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 2,
+      "group": 0,
+      "picks": [
+       {
+        "id": 2,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 1,
+    "num": 51
+   }
+  ],
+  [
+   "左竖",
+   {
+    "board": [
+     1,
+     2,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 3,
+      "group": 1,
+      "picks": [
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 10,
+    "num": 52
+   }
+  ],
+  [
+   "中竖",
+   {
+    "board": [
+     2,
+     0,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 4,
+      "group": 0,
+      "picks": [
+       {
+        "id": 2,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 1,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 5,
+    "num": 53
+   }
+  ],
+  [
+   "右竖",
+   {
+    "board": [
+     2,
+     1,
+     0,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 5,
+      "group": 0,
+      "picks": [
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 2,
+    "num": 54
+   }
+  ],
+  [
+   "左上斜线",
+   {
+    "board": [
+     0,
+     1,
+     1,
+     1,
+     0,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 6,
+      "group": 0,
+      "picks": [
+       {
+        "id": 0,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 1,
+    "num": 55
+   }
+  ],
+  [
+   "右上斜线",
+   {
+    "board": [
+     0,
+     0,
+     1,
+     0,
+     1,
+     0,
+     1,
+     0,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 7,
+      "group": 1,
+      "picks": [
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       },
+       {
+        "id": 8,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 10,
+    "num": 56
+   }
+  ],
+  [
+   "未连线",
+   {
+    "board": [
+     2,
+     0,
+     1,
+     1,
+     2,
+     0,
+     0,
+     1,
+     0
+    ],
+    "rewards": [],
+    "multiple": 1,
+    "num": 59
+   }
+  ],
+  [
+   "单条斜线 · ×5",
+   {
+    "board": [
+     0,
+     1,
+     2,
+     2,
+     0,
+     1,
+     1,
+     2,
+     0
+    ],
+    "rewards": [
+     {
+      "line": 6,
+      "group": 0,
+      "picks": [
+       {
+        "id": 1,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 0,
+        "first": false
+       },
+       {
+        "id": 1,
+        "first": false
+       },
+       {
+        "id": 1,
+        "first": false
+       }
+      ]
+     }
+    ],
+    "multiple": 5,
+    "num": 1
+   }
+  ],
+  [
+   "同名忍具 ×80",
+   {
+    "board": [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "rewards": [
+     {
+      "line": 0,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 16
+       },
+       {
+        "id": 12,
+        "copy": 17
+       },
+       {
+        "id": 12,
+        "copy": 18
+       },
+       {
+        "id": 12,
+        "copy": 19
+       },
+       {
+        "id": 12,
+        "copy": 20
+       },
+       {
+        "id": 12,
+        "copy": 21
+       },
+       {
+        "id": 12,
+        "copy": 22
+       },
+       {
+        "id": 12,
+        "copy": 23
+       },
+       {
+        "id": 12,
+        "copy": 24
+       },
+       {
+        "id": 12,
+        "copy": 25
+       }
+      ]
+     },
+     {
+      "line": 1,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 26
+       },
+       {
+        "id": 12,
+        "copy": 27
+       },
+       {
+        "id": 12,
+        "copy": 28
+       },
+       {
+        "id": 12,
+        "copy": 29
+       },
+       {
+        "id": 12,
+        "copy": 30
+       },
+       {
+        "id": 12,
+        "copy": 31
+       },
+       {
+        "id": 12,
+        "copy": 32
+       },
+       {
+        "id": 12,
+        "copy": 33
+       },
+       {
+        "id": 12,
+        "copy": 34
+       },
+       {
+        "id": 12,
+        "copy": 35
+       }
+      ]
+     },
+     {
+      "line": 2,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 36
+       },
+       {
+        "id": 12,
+        "copy": 37
+       },
+       {
+        "id": 12,
+        "copy": 38
+       },
+       {
+        "id": 12,
+        "copy": 39
+       },
+       {
+        "id": 12,
+        "copy": 40
+       },
+       {
+        "id": 12,
+        "copy": 41
+       },
+       {
+        "id": 12,
+        "copy": 42
+       },
+       {
+        "id": 12,
+        "copy": 43
+       },
+       {
+        "id": 12,
+        "copy": 44
+       },
+       {
+        "id": 12,
+        "copy": 45
+       }
+      ]
+     },
+     {
+      "line": 3,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 46
+       },
+       {
+        "id": 12,
+        "copy": 47
+       },
+       {
+        "id": 12,
+        "copy": 48
+       },
+       {
+        "id": 12,
+        "copy": 49
+       },
+       {
+        "id": 12,
+        "copy": 50
+       },
+       {
+        "id": 12,
+        "copy": 51
+       },
+       {
+        "id": 12,
+        "copy": 52
+       },
+       {
+        "id": 12,
+        "copy": 53
+       },
+       {
+        "id": 12,
+        "copy": 54
+       },
+       {
+        "id": 12,
+        "copy": 55
+       }
+      ]
+     },
+     {
+      "line": 4,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 56
+       },
+       {
+        "id": 12,
+        "copy": 57
+       },
+       {
+        "id": 12,
+        "copy": 58
+       },
+       {
+        "id": 12,
+        "copy": 59
+       },
+       {
+        "id": 12,
+        "copy": 60
+       },
+       {
+        "id": 12,
+        "copy": 61
+       },
+       {
+        "id": 12,
+        "copy": 62
+       },
+       {
+        "id": 12,
+        "copy": 63
+       },
+       {
+        "id": 12,
+        "copy": 64
+       },
+       {
+        "id": 12,
+        "copy": 65
+       }
+      ]
+     },
+     {
+      "line": 5,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 66
+       },
+       {
+        "id": 12,
+        "copy": 67
+       },
+       {
+        "id": 12,
+        "copy": 68
+       },
+       {
+        "id": 12,
+        "copy": 69
+       },
+       {
+        "id": 12,
+        "copy": 70
+       },
+       {
+        "id": 12,
+        "copy": 71
+       },
+       {
+        "id": 12,
+        "copy": 72
+       },
+       {
+        "id": 12,
+        "copy": 73
+       },
+       {
+        "id": 12,
+        "copy": 74
+       },
+       {
+        "id": 12,
+        "copy": 75
+       }
+      ]
+     },
+     {
+      "line": 6,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 76
+       },
+       {
+        "id": 12,
+        "copy": 77
+       },
+       {
+        "id": 12,
+        "copy": 78
+       },
+       {
+        "id": 12,
+        "copy": 79
+       },
+       {
+        "id": 12,
+        "copy": 80
+       },
+       {
+        "id": 12,
+        "copy": 81
+       },
+       {
+        "id": 12,
+        "copy": 82
+       },
+       {
+        "id": 12,
+        "copy": 83
+       },
+       {
+        "id": 12,
+        "copy": 84
+       },
+       {
+        "id": 12,
+        "copy": 85
+       }
+      ]
+     },
+     {
+      "line": 7,
+      "group": 2,
+      "picks": [
+       {
+        "id": 12,
+        "copy": 86
+       },
+       {
+        "id": 12,
+        "copy": 87
+       },
+       {
+        "id": 12,
+        "copy": 88
+       },
+       {
+        "id": 12,
+        "copy": 89
+       },
+       {
+        "id": 12,
+        "copy": 90
+       },
+       {
+        "id": 12,
+        "copy": 91
+       },
+       {
+        "id": 12,
+        "copy": 92
+       },
+       {
+        "id": 12,
+        "copy": 93
+       },
+       {
+        "id": 12,
+        "copy": 94
+       },
+       {
+        "id": 12,
+        "copy": 95
+       }
+      ]
+     }
+    ],
+    "multiple": 10,
+    "num": 1
+   }
+  ]
+ ]
+}

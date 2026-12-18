@@ -1,0 +1,1288 @@
+[
+  {
+    "id": "btn.cta.gold",
+    "family": "cta",
+    "tiers": [
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03C",
+      "04C",
+      "07C",
+      "12L"
+    ],
+    "file": "btn.cta.gold.png",
+    "px": [
+      744,
+      180
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      60,
+      36,
+      60,
+      48
+    ],
+    "unityBorder": [
+      60,
+      48,
+      60,
+      36
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      72,
+      36,
+      72,
+      48
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 504,
+        "h": 144
+      },
+      {
+        "w": 744,
+        "h": 180
+      }
+    ],
+    "edge": 0,
+    "sha256": "17769326c75a7b4593801907a6059af11e891ed7c4236575bac51926584733ed"
+  },
+  {
+    "id": "btn.cta.locked",
+    "family": "cta",
+    "tiers": [
+      "M",
+      "L"
+    ],
+    "refs": [
+      "17R"
+    ],
+    "file": "btn.cta.locked.png",
+    "px": [
+      744,
+      180
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      60,
+      36,
+      60,
+      48
+    ],
+    "unityBorder": [
+      60,
+      48,
+      60,
+      36
+    ],
+    "state": "disabled",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      72,
+      36,
+      72,
+      48
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 504,
+        "h": 144
+      },
+      {
+        "w": 744,
+        "h": 180
+      }
+    ],
+    "edge": 0,
+    "sha256": "c7c138a447d9f2407bbc0a116e9c1e95933850060322c55fb97ac649bc0ca33d"
+  },
+  {
+    "id": "btn.action.primary",
+    "family": "action",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05C",
+      "05R",
+      "09L",
+      "11R",
+      "13R"
+    ],
+    "file": "btn.action.primary.png",
+    "px": [
+      432,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      30,
+      30,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      30
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      31,
+      20,
+      31,
+      25
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 216,
+        "h": 132
+      },
+      {
+        "w": 312,
+        "h": 144
+      },
+      {
+        "w": 432,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "eea0428e84553420d9434b91265c58dd634187251cdbe30d43eb2b20024a9641"
+  },
+  {
+    "id": "btn.action.jade",
+    "family": "action",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05C",
+      "05R",
+      "09L",
+      "11R",
+      "13R"
+    ],
+    "file": "btn.action.jade.png",
+    "px": [
+      432,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      30,
+      30,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      30
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      31,
+      20,
+      31,
+      25
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 216,
+        "h": 132
+      },
+      {
+        "w": 312,
+        "h": 144
+      },
+      {
+        "w": 432,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "a8995b0a8593380c00f7e19ca5d56016f20b776e45fcc98048cc257b9e3030cc"
+  },
+  {
+    "id": "btn.action.cancel",
+    "family": "action",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05C",
+      "05R",
+      "09L",
+      "11R",
+      "13R"
+    ],
+    "file": "btn.action.cancel.png",
+    "px": [
+      432,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      30,
+      30,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      30
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      31,
+      20,
+      31,
+      25
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 216,
+        "h": 132
+      },
+      {
+        "w": 312,
+        "h": 144
+      },
+      {
+        "w": 432,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "5cd9c1bd905efa28d4f5c0258aa800996953a1cc9ad454e8963246b44330a063"
+  },
+  {
+    "id": "btn.action.danger",
+    "family": "action",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05C",
+      "05R",
+      "09L",
+      "11R",
+      "13R"
+    ],
+    "file": "btn.action.danger.png",
+    "px": [
+      432,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      30,
+      30,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      30
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      31,
+      20,
+      31,
+      25
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 216,
+        "h": 132
+      },
+      {
+        "w": 312,
+        "h": 144
+      },
+      {
+        "w": 432,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "8613cc2be4d8e08c18455a4acc57198da214cc65fbac0bbbe3aed6bd37d83f67"
+  },
+  {
+    "id": "btn.action.locked",
+    "family": "action",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05C",
+      "05R",
+      "09L",
+      "11R",
+      "13R"
+    ],
+    "file": "btn.action.locked.png",
+    "px": [
+      432,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      30,
+      30,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      30
+    ],
+    "state": "disabled",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      31,
+      20,
+      31,
+      25
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 216,
+        "h": 132
+      },
+      {
+        "w": 312,
+        "h": 144
+      },
+      {
+        "w": 432,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "924f9a68ab3ad3bde40b0e1338cb2823e364e668a3867c1a518b99cde6117edb"
+  },
+  {
+    "id": "btn.tab.idle",
+    "family": "tab",
+    "tiers": [
+      "S",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "03C",
+      "03R",
+      "05L",
+      "04L",
+      "04C"
+    ],
+    "file": "btn.tab.idle.png",
+    "px": [
+      432,
+      156
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      24,
+      30,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      24
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      36,
+      24,
+      36,
+      36
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 240,
+        "h": 156
+      },
+      {
+        "w": 432,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "c4ebf13436d92ad20b560117fffc609d31d50379ccd1691948eb54297bd066b9"
+  },
+  {
+    "id": "btn.tab.active",
+    "family": "tab",
+    "tiers": [
+      "S",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "03C",
+      "03R",
+      "05L",
+      "04L",
+      "04C"
+    ],
+    "file": "btn.tab.active.png",
+    "px": [
+      432,
+      156
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      24,
+      30,
+      36
+    ],
+    "unityBorder": [
+      30,
+      36,
+      30,
+      24
+    ],
+    "state": "selected",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      36,
+      24,
+      36,
+      36
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 240,
+        "h": 156
+      },
+      {
+        "w": 432,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "16b234131ee7705479527373e608c9746e4fb133b8fcbbe386acd47ee4e4597c"
+  },
+  {
+    "id": "btn.tab.point",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03C",
+      "05L"
+    ],
+    "file": "btn.tab.point.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "selected",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "a643b827f6610eab8a970c327afd505c9cd79c0ba001d3bf0f14a50b524e5a00"
+  },
+  {
+    "id": "btn.utility.ink",
+    "family": "utility",
+    "tiers": [
+      "S",
+      "M"
+    ],
+    "refs": [
+      "03L",
+      "16R"
+    ],
+    "file": "btn.utility.ink.png",
+    "px": [
+      264,
+      132
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      30,
+      24,
+      30,
+      30
+    ],
+    "unityBorder": [
+      30,
+      30,
+      30,
+      24
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      31,
+      20,
+      31,
+      25
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 132
+      },
+      {
+        "w": 264,
+        "h": 132
+      }
+    ],
+    "edge": 0,
+    "sha256": "36a15bea63972ef736dfe75e1891dbe9f804313251ab9ce88431eabcb4f62e83"
+  },
+  {
+    "id": "btn.hud.ink",
+    "family": "hud",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "08L"
+    ],
+    "file": "btn.hud.ink.png",
+    "px": [
+      312,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      27,
+      21,
+      27,
+      24
+    ],
+    "unityBorder": [
+      27,
+      24,
+      27,
+      21
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      27,
+      15,
+      27,
+      18
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 96
+      },
+      {
+        "w": 216,
+        "h": 96
+      },
+      {
+        "w": 312,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "b5e5e48c020428a485298a49a32d100a32d501ed1c3e0e93c8b9acc8beaef816"
+  },
+  {
+    "id": "btn.round.ink",
+    "family": "round",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05R",
+      "06C",
+      "14R"
+    ],
+    "file": "btn.round.ink.png",
+    "px": [
+      144,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "fixed",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 96,
+        "h": 96
+      },
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 144,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "8cafe3cf16adc69c0fd584385b8b27e15dc55aa53046b057ecf22ba4de4c1530"
+  },
+  {
+    "id": "btn.round.red",
+    "family": "round",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05R",
+      "06C",
+      "14R"
+    ],
+    "file": "btn.round.red.png",
+    "px": [
+      144,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "fixed",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 96,
+        "h": 96
+      },
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 144,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "5f383ba666fa62936cbbc0f2170e46439472547030320211ea7a6273b628557a"
+  },
+  {
+    "id": "btn.round.gold",
+    "family": "round",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "05R",
+      "06C",
+      "14R"
+    ],
+    "file": "btn.round.gold.png",
+    "px": [
+      144,
+      144
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "fixed",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 96,
+        "h": 96
+      },
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 144,
+        "h": 144
+      }
+    ],
+    "edge": 0,
+    "sha256": "9b2a41f5d9114d5b8540dc634e4e3d59d9a55c6107fb876dff433ed18ec94089"
+  },
+  {
+    "id": "btn.switch.off",
+    "family": "switch",
+    "tiers": [
+      "M"
+    ],
+    "refs": [
+      "14R"
+    ],
+    "file": "btn.switch.off.png",
+    "px": [
+      264,
+      108
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      48,
+      24,
+      48,
+      24
+    ],
+    "unityBorder": [
+      48,
+      24,
+      48,
+      24
+    ],
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 264,
+        "h": 108
+      }
+    ],
+    "edge": 0,
+    "sha256": "c7f3279087c3100952f48e0f100b0fcb801736955100f0bedc30152dd34683c1"
+  },
+  {
+    "id": "btn.switch.on",
+    "family": "switch",
+    "tiers": [
+      "M"
+    ],
+    "refs": [
+      "14R"
+    ],
+    "file": "btn.switch.on.png",
+    "px": [
+      264,
+      108
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      48,
+      24,
+      48,
+      24
+    ],
+    "unityBorder": [
+      48,
+      24,
+      48,
+      24
+    ],
+    "state": "selected",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 264,
+        "h": 108
+      }
+    ],
+    "edge": 0,
+    "sha256": "4b3f2a7b0c061a8c11463e77520f8299fdf72c6cfd365ec6161906a3d6a25edf"
+  },
+  {
+    "id": "btn.switch.thumb",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "14R"
+    ],
+    "file": "btn.switch.thumb.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "e8d86436c74ad0bf36dd1c9d03dabccc6d62e14a7aaaa5b381562d697a620024"
+  },
+  {
+    "id": "panel.dialog.paper",
+    "family": "panel.dialog",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "05R",
+      "06C",
+      "06R",
+      "09L",
+      "09C",
+      "12C",
+      "13R",
+      "15L"
+    ],
+    "file": "panel.dialog.paper.png",
+    "px": [
+      984,
+      1920
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      54,
+      54,
+      54,
+      54
+    ],
+    "unityBorder": [
+      54,
+      54,
+      54,
+      54
+    ],
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 984,
+        "h": 1920
+      }
+    ],
+    "edge": 0,
+    "sha256": "62d4c57cddae37681e4f4dd91e2328396008771733baa1cfdffc13b33b52ce9b"
+  },
+  {
+    "id": "panel.dialog.night",
+    "family": "panel.dialog",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "10C"
+    ],
+    "file": "panel.dialog.night.png",
+    "px": [
+      984,
+      1920
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      54,
+      54,
+      54,
+      54
+    ],
+    "unityBorder": [
+      54,
+      54,
+      54,
+      54
+    ],
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 984,
+        "h": 1920
+      }
+    ],
+    "edge": 0,
+    "sha256": "8f95388768742aa49ac6193e1e17fbb1479f1495d6336a0b083400a37a7d5022"
+  },
+  {
+    "id": "plate.title.night",
+    "family": "plate.title",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "05R",
+      "14C"
+    ],
+    "file": "plate.title.night.png",
+    "px": [
+      864,
+      168
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      72,
+      36,
+      72,
+      36
+    ],
+    "unityBorder": [
+      72,
+      36,
+      72,
+      36
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      84,
+      30,
+      84,
+      36
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 864,
+        "h": 168
+      }
+    ],
+    "edge": 0,
+    "sha256": "8f4cd700e045ab264d406a4c053aef512a6543ddcc961790941fb617c9d8c41e"
+  },
+  {
+    "id": "plate.title.red",
+    "family": "plate.title",
+    "tiers": [
+      "L"
+    ],
+    "refs": [
+      "10C"
+    ],
+    "file": "plate.title.red.png",
+    "px": [
+      864,
+      168
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": [
+      72,
+      36,
+      72,
+      36
+    ],
+    "unityBorder": [
+      72,
+      36,
+      72,
+      36
+    ],
+    "state": "normal",
+    "textLayer": "runtime",
+    "safeTextPx": [
+      84,
+      30,
+      84,
+      36
+    ],
+    "category": "Common",
+    "method": "nine",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 864,
+        "h": 168
+      }
+    ],
+    "edge": 0,
+    "sha256": "d1ad4053af48a0e66802accd402e7dbf80d269789d0485ae63e4e636fc0abde9"
+  },
+  {
+    "id": "deco.moon",
+    "family": "knob",
+    "tiers": [
+      "M"
+    ],
+    "refs": [
+      "01",
+      "05L",
+      "09L"
+    ],
+    "file": "deco.moon.png",
+    "px": [
+      192,
+      192
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 192,
+        "h": 192
+      }
+    ],
+    "edge": 0,
+    "sha256": "9c24a0746bfb665b7d8341c8a44bd5e09f507e26aad28c780a79952d18b5bc25"
+  },
+  {
+    "id": "deco.tassel",
+    "family": "charm",
+    "tiers": [
+      "M"
+    ],
+    "refs": [
+      "05R",
+      "09L"
+    ],
+    "file": "deco.tassel.png",
+    "px": [
+      180,
+      180
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      1
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Common",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 180,
+        "h": 180
+      }
+    ],
+    "edge": 0,
+    "sha256": "f6fc98a529be1b2ae960cb347329af1f5a506e232763834462c36e3ef96aa0b3"
+  }
+]

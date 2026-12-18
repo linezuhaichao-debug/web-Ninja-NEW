@@ -1,0 +1,86 @@
+let multiple=1;
+function controls(){
+  return `<div class="cost"><span>转盘倍率</span><span>本次消耗 ${icon(10)}<b>×${multiple}</b></span></div>
+    <div class="rates">${multipliers.map(n=>`<button data-do="rate:${n}" aria-pressed="${multiple===n}" class="action ${multiple===n?'red':''}">×${n}</button>`).join('')}</div>
+    <div class="wheelHint">${multiple>s.tickets?'抽卡券不足，降低倍率或补充抽卡券':`下拉右侧摇杆　每条中奖线奖励 <b>×${multiple}</b>`}</div>`;
+}
+function home(){
+  const side=(i,t,a,dot)=>btn(a,icon(i)+'<span>'+t+'</span>'+(dot?'<em></em>':''),'shortcut');
+  const last=s.history[0];
+  return `<div class="machine">
+    <div class="windows">${[0,1,2].map(i=>`<div class="reel">${column(last?.board||sample,i)}</div>`).join('')}${marks(last?.rewards||[])}</div>
+    <button class="lever" aria-label="下拉摇杆转动一次"><span class="socket"></span><span class="rail"></span><span class="grip"></span><span class="pull">下<br>拉<i></i><i></i></span></button>
+    <div class="controls">${controls()}</div>
+  </div>
+  <aside>${side(6,'概率说明','pool')}${side(13,'转盘记录','history')}${side(14,'每日补给','daily',s.daily!==day())}${side(7,'任务奖励','tasks',tasks.some((_,i)=>ready(i)))}</aside>`;
+}
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const handle=e.target.closest('.lever');
+  if(!handle||busy||modal||drag||!e.isPrimary||e.button!==0)return;
+  handle.setPointerCapture(e.pointerId);
+  drag={handle,id:e.pointerId,start:e.clientY,height:handle.getBoundingClientRect().height};
+  handle.classList.add('dragging');
+});
+function progress(e){return Math.max(0,Math.min(1,(e.clientY-drag.start)/(.72*drag.height)))}
+document.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const distance=progress(e);
+  drag.handle.style.setProperty('--pull',distance);
+  drag.handle.classList.toggle('ready',distance>=.45);
+});
+function finishDrag(e){
+  if(!drag||e.pointerId!==drag.id)return;
+  const {handle}=drag;
+  const valid=e.type==='pointerup'&&progress(e)>=.45;
+  drag=null;
+  handle.classList.remove('dragging','ready');
+  handle.style.removeProperty('--pull');
+  if(valid)spin();
+  else if(e.type==='pointerup')toast('按住红色摇杆，向下拉过箭头再松手');
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(type,finishDrag);
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('.lever')&&e.key==='ArrowDown'&&!e.repeat){
+    e.preventDefault();spin();
+  }
+});
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function spin(){
+  if(busy||modal||page!==2||drag)return;
+  if(s.tickets<multiple){wallet(2);toast('抽卡券不足');return}
+  busy=true;
+  const result=draw(s,multiple);
+  save();header();sound(2);
+  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#app').classList.add('rolling');
+  const reels=[...document.querySelectorAll('.reel')];
+  const {board,rewards}=result;
+  $('.windows .marks').remove();
+  $('.wheelHint').textContent='转动中…';
+  await Promise.all(reels.map(async(el,i)=>{
+    const final=column(board,i);
+    if(!fast){
+      const filler=Array.from({length:3},(_,k)=>column(sample,(i+k)%3)).join('');
+      el.innerHTML='<div class="strip">'+el.innerHTML+filler+final+'</div>';
+      await el.firstChild.animate([{transform:'translateY(0)'},{transform:'translateY(-400%)'}],{
+        duration:560+i*165,easing:'cubic-bezier(.32,.04,.22,1)',fill:'forwards'
+      }).finished;
+    }
+    el.innerHTML=final;
+    sound(3);
+  }));
+  $('.windows').insertAdjacentHTML('beforeend',marks(rewards));
+  $('.wheelHint').textContent=rewards.length?`命中 ${rewards.length} 条线　奖励 ×${multiple}`:'未连线';
+  await delay(650);
+  busy=false;$('#app').classList.remove('rolling');
+  if(rewards.length)sound(1);
+  dialog('result',rewards.length?`命中 ${rewards.length} 条线`:'未连线',
+    `<div class="summary">消耗 ${multiple} 张抽卡券　·　奖励倍率 ×${multiple}</div>
+      ${record(result)}<footer>${btn('close',rewards.length?'收下':'返回转盘','action red')}</footer>`,true);
+}
+function record(r){
+  if(!r.board)return `<div class="row">旧版 · ${r.num}${art(r.id)}<b>${names[r.id]}</b>${r.tag}</div>`;
+  return `<div class="record"><div><b>第 ${r.num} 转 · ×${r.multiple||1}</b><div class="mini">${r.board.map(type=>`<span title="${groups[type]}">${symbolArt(type)}</span>`).join('')}${marks(r.rewards)}</div></div>
+    <div>${r.rewards.map(({line,id,tag,group})=>`<div class="prize">${art(id)}<div><small>${lineNames[line]} · ${groups[group]}</small><b>${names[id]} ×${r.multiple||1}</b><small>${tag}</small></div></div>`).join('')||'<p>未连线，本次未获得奖励</p>'}</div></div>`;
+}

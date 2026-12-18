@@ -1,0 +1,127 @@
+  // One cause and one result per cast. Bursts are emitted by damage events,
+  // never by a second scan for nearby enemies after the hit.
+  function castHit(id, x, y, size, t, big, reduced) {
+    const p=clamp01(t/(big?0.48:0.37));
+    if(p>=1)return;
+    const pal=inkPalette[styleFor[id]];
+    const r=Math.min(1.14,Math.max(0.78,size))*(big?1.27:1);
+    const k=reduced?1:0.46+0.54*easePhase(p,0,0.24);
+    c.save();
+    c.globalAlpha*=1-easePhase(p,0.42,1);
+    c.translate(x,y);
+    c.scale(r,r);
+    if(id===0||id===8) {
+      // The ninja ignites a rising sweep. Foxfire folds into a white flame.
+      const fox=id===8;
+      if(!fox) {
+        c.rotate(-0.46);
+        for(let i=0;i<3;i++){
+          const xx=(i-1)*17;
+          const h=k*(i===1?69:43);
+          c.beginPath();c.moveTo(xx-10,29);
+          c.quadraticCurveTo(xx-18,11,xx+11,22-h);
+          c.lineTo(xx+7,29-h*0.45);
+          c.lineTo(xx+18,20-h*0.61);
+          c.quadraticCurveTo(xx+13,22,xx-10,29);
+          c.fillStyle=i===1?gold:red;c.fill();
+        }
+      } else {
+        c.scale(k,k);
+        for(let i=0;i<3;i++){
+          c.rotate(fullTurn/3+(reduced?0:p*0.57));
+          c.beginPath();c.moveTo(4,3);c.bezierCurveTo(-28,-11,-8,-22,-25,-44);
+          c.quadraticCurveTo(19,-20,4,3);
+          c.fillStyle=wine;c.fill();c.strokeStyle=red;c.lineWidth=3;c.stroke();
+          c.beginPath();c.moveTo(3,2);c.quadraticCurveTo(-12,-15,-9,-24);
+          c.quadraticCurveTo(4,-12,3,2);c.fillStyle=paper;c.fill();
+        }
+      }
+    } else if(id===1||id===3){
+      flower(0,0,29*k,reduced?0:p*0.52,pal,id===3);
+    } else if(id===2||id===9){
+      spires(0,48*size/r,42,k,pal,id===9);
+    } else if(id===4){
+      bolt(0,25,135+40*k,reduced?0:Math.min(t,0.12),pal,3.8);
+    } else if(id===5){
+      ring(0,0,40*k,pal[1],3);ring(0,0,34*k,paper,1.5);
+      rays(0,0,64,k*0.77,pal,10);
+    } else if(id===7||id===11){
+      // Three curved claws vs. two straight feather edges.
+      c.rotate(id===7?-0.95:0.58);
+      for(let i=0;i<(id===7?3:2);i++){
+        const h=(i===1?62:49)*k, off=(i-1)*14;
+        const bend=id===7?19:0;
+        for(let j=0;j<3;j++){
+          const w=[13,9,3][j];
+          c.fillStyle=[ink,id===7?red:gold,paper][j];
+          c.beginPath();c.moveTo(-h,off);
+          c.quadraticCurveTo(0,off-bend-w,h,off);
+          c.quadraticCurveTo(-8,off-bend+w,-h,off);c.fill();
+        }
+      }
+    } else if(id===10){
+      c.scale(k,0.56*k);
+      ring(0,0,46,jade,5,-2.8,1.6);
+      ring(0,0,37,paper,2,0.1,3.7);
+    }
+    c.restore();
+  }
+  function recovery(p,t,reduced) {
+    const progress=clamp01(t/0.43);
+    if(progress>=1)return;
+    c.save();c.translate(p.x,p.y-p.size*55-(reduced?0:progress*34));
+    c.globalAlpha*=1-easePhase(progress,0.46,1);
+    c.fillStyle=pigment.jade;c.strokeStyle=pigment.ink;c.lineWidth=3;
+    c.beginPath();c.rect(-4,-13,8,26);c.rect(-13,-4,26,8);
+    c.stroke();c.fill();
+    ring(0,0,18+progress*6,pigment.paper,1.5,-2.2,1.3);
+    c.restore();
+  }
+  function ninjaMove(id,from,foes,allies,v,big,reduced) {
+    const pal=inkPalette[styleFor[id]];
+    const {x,y}=from.hand;
+    const phase=reduced?0:v;
+    const q=easePhase(v,0.57,1);
+    const reach=from.size*(big?100:74);
+    c.save();
+    c.globalAlpha*=easePhase(v,0.12,0.53)*(1-easePhase(v,1.04,1.33));
+    if(id===0||id===3){
+      if(id===3)flower(x,y,17,phase,pal,true);
+      c.save();c.translate(x,y);c.scale(1,-1);
+      crescent(0,0,reach,-0.33,0.64,pal,reduced?0.77:q*0.89);c.restore();
+    }
+    if(id===1)flower(x,y,21,phase,pal);
+    if(id===5)seal(x,y,(big?47:32)*from.size,phase,pal);
+    if(id===4)bolt(x,y,28+q*62,phase,pal,1.7);
+    if(id===2&&v>0.8){
+      c.save();c.translate(from.x+48*from.size,from.y);c.scale(1,0.23);
+      ring(0,0,reach*q,pigment.gold,4);c.restore();
+    }
+    if(q>0){
+      const amount=reduced?1:q;
+      if(id===1)for(const p of allies) {
+        const px=x+(p.x-x)*amount;
+        const py=y+(p.y-54*p.size-y)*amount-Math.sin(amount*Math.PI)*32;
+        flower(px,py,13,phase*2,pal);
+      }
+      if(id!==1||big)for(const p of foes){
+        const tx=p.x,ty=p.y-p.size*51;
+        const ex=x+(tx-x)*amount,ey=y+(ty-y)*amount;
+        if(id===3||id===1)flower(ex,ey-Math.sin(amount*Math.PI)*14,16,phase,pal,id===3);
+        else if(id===2&&v>0.84){
+          const start=from.x+43*from.size;
+          const crack=[[start,from.y],[(start+tx)/2,from.y+(p.y-from.y)*0.6],[start+(tx-start)*amount,from.y+(p.y-from.y)*amount]];
+          line(crack,pigment.ink,6);line(crack,pigment.amber,2);
+        }else if(id===4&&v>0.78)bolt(tx,ty-160*(1-amount),60,phase,pal,2);
+        else if(id===5||id===0){
+          const bend=id===5?0:-22;
+          c.beginPath();c.moveTo(x,y);c.quadraticCurveTo((ex+x)/2,(ey+y)/2+bend,ex,ey);
+          c.lineWidth=big?8:5;c.strokeStyle=id===0?pal[0]:pal[1];c.stroke();
+          c.lineWidth=2;c.strokeStyle=paper;c.stroke();
+        }
+      }
+    }
+    c.restore();
+  }
+  return { oval,line,shape,glow,ring,seal,crescent,meleeSweep,meleeImpact,flower,bolt,spires,rays,castHit,recovery,ninjaMove };
+}

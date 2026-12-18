@@ -1,0 +1,29 @@
+const before=s.roster[0].soul;
+const ten=draw(s,10,()=>.15);
+assert.equal(ten.multiple,10);
+assert.equal(ten.rewards.length,8);
+assert.equal(s.roster[0].soul,before+80);
+assert.equal(s.scrolls,11);
+assert.equal(s.tickets,17);
+assert.equal(s.history[0].num,4);
+for(const m of [1,2,5,10]){
+  const data=initial();
+  const cross=[0,.66,.45,.4,.99,.77,.5,.71,0];
+  const r=draw(data,m,()=>cross.shift()??.99);
+  assert.equal(r.rewards.length,3);
+  assert.equal(data.count,1);
+  assert.equal(data.tickets,30-m);
+  assert.equal(data.roster[5].soul,m-1);
+  assert.equal(data.pets[11].jade,m-1);
+  assert.equal(data.equips[13].extra,m);
+  const miss=[.4,.7,0,0,.96,.4,.7,0,.7];
+  assert.equal(draw(data,m,()=>miss.shift()).rewards.length,0);
+  assert.equal(data.tickets,30-2*m);
+  assert.equal(data.count,2);
+  data.tickets=m-1;
+  const snapshot=JSON.stringify(data);
+  assert.equal(draw(data,m),undefined);
+  assert.equal(JSON.stringify(data),snapshot);
+}
+assert.equal(draw(s,3),undefined);
+assert.equal(s.count,4);

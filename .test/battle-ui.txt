@@ -1,0 +1,49 @@
+const stageNumerals = ['一','二','三','四','五','六'];
+const stageNumber = (index) => '第' + stageNumerals[index] + '关';
+const landscape = (index) => `<span aria-hidden="true" class="landscape" style="--scene-y:${index * 20}%"></span>`;
+function battlePage() {
+  const cards = stages.map(({name},i)=>{
+    const locked = i > s.cleared;
+    const passed = i < s.cleared;
+    const mark = locked
+      ? '<path d="M6 10V7a6 6 0 0 1 12 0v3h-2V7a4 4 0 1 0-8 0v3Z"/><path fill-rule="evenodd" d="M4 10h16v12H4ZM11 14v4h2v-4Z"/>'
+      : passed
+        ? '<path d="M2 12l7 8L23 5l-2-2L9 15l-5-5Z"/>'
+        : '<path d="M4 2l13 10L4 22l5-10Z"/>';
+    return btn('stage:'+i, `${landscape(i)}
+      <span class="stageName"><small>${stageNumber(i)}</small><strong>${name}</strong></span>
+      <span class="stageState"><svg aria-hidden="true" viewBox="0 0 24 24">${mark}</svg>${locked?'未解锁':passed?'已通关':'可挑战'}</span>`,
+      'stageCard '+(locked?'sealed':passed?'passed':'nextStage'),locked);
+  }).join('');
+  return `<div class="book chapters"><section class="roster stages">
+    <h1>月隐之境 <small>已通关　<b>${s.cleared}</b> / ${stages.length}</small></h1>
+    <div class="stageList">${cards}</div>
+  </section></div>`;
+}
+
+function showFormation(index) {
+  if (!stages[index] || index > s.cleared) return;
+  stage = index;
+  const enemy = stages[index];
+  const rewards = stageRewards(s,index);
+  const loot = [
+    [icon(10),'抽卡券',rewards.tickets],
+    [art(scrollId),'修行卷轴',rewards.scrolls],
+    [icon(8),'铜钱',rewards.gold],
+    [icon(9),'红玉',rewards.rubies],
+  ].filter(([, ,amount])=>amount).map(([pic,label,amount])=>`<div>${pic}<span>${label}</span><b>×${fmt(amount)}</b></div>`).join('');
+  const team = [...s.team,s.pet].map((id,i)=>`<div>${tile(id,'swap')}<span>${['前排','中排','后排','通灵兽'][i]}</span></div>`).join('');
+  dialog('formation',enemy.name,`<div class="briefing">
+    <div class="enemyStrip">${landscape(index)}${art(enemy.boss)}
+      <div><small>${stageNumber(index)} · 守关敌人</small><h3>${names[enemy.boss]}</h3>
+      <span>生命 <b>${fmt(enemy.hp)}</b>　攻击 <b>${enemy.atk}</b></span></div>
+    </div>
+    <div class="smithLine"><h3>出战小队</h3><span>战力 <b>${fmt(power(s))}</b></span></div>
+    <div class="squad">${team}</div>
+    <p>点击头像更换成员或交换站位，前排优先承伤</p>
+    <div class="smithLine"><h3>${index===s.cleared?'首通奖励':'通关奖励'}</h3></div>
+    <div class="stageLoot">${loot}</div>
+    <footer>${btn('start','开始战斗','action red')}</footer>
+  </div>`);
+}
+

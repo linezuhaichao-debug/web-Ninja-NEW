@@ -1,0 +1,306 @@
+{
+  "deck.base": {
+    "id": "deck.base",
+    "parent": "panel.deck",
+    "method": "alpha",
+    "master": [
+      1080,
+      864
+    ],
+    "slots": {
+      "L": {
+        "w": 1080,
+        "h": 864
+      }
+    },
+    "cut": null
+  },
+  "roof.tiles": {
+    "id": "roof.tiles",
+    "parent": "panel.roof",
+    "method": "alpha",
+    "master": [
+      1170,
+      288
+    ],
+    "slots": {
+      "L": {
+        "w": 1170,
+        "h": 288
+      }
+    },
+    "cut": null
+  },
+  "spirit.top": {
+    "id": "spirit.top",
+    "parent": "card.spirit",
+    "method": "alpha",
+    "master": [
+      444,
+      624
+    ],
+    "slots": {
+      "L": {
+        "w": 444,
+        "h": 624
+      }
+    },
+    "cut": null
+  },
+  "cast.ink": {
+    "id": "cast.ink",
+    "parent": "fx.cast",
+    "method": "alpha",
+    "master": [
+      1170,
+      468
+    ],
+    "slots": {
+      "L": {
+        "w": 1170,
+        "h": 468
+      }
+    },
+    "cut": null
+  },
+  "cast.speed": {
+    "id": "cast.speed",
+    "parent": "fx.cast",
+    "method": "alpha",
+    "master": [
+      1170,
+      468
+    ],
+    "slots": {
+      "L": {
+        "w": 1170,
+        "h": 468
+      }
+    },
+    "cut": null
+  },
+  "piece.cabinet": {
+    "id": "piece.cabinet",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      1080,
+      1080
+    ],
+    "slots": {
+      "L": {
+        "w": 1080,
+        "h": 1080
+      }
+    },
+    "cut": null
+  },
+  "piece.handle": {
+    "id": "piece.handle",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      108,
+      456
+    ],
+    "slots": {
+      "L": {
+        "w": 108,
+        "h": 456
+      }
+    },
+    "cut": null
+  },
+  "piece.rail": {
+    "id": "piece.rail",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      144,
+      504
+    ],
+    "slots": {
+      "L": {
+        "w": 144,
+        "h": 504
+      }
+    },
+    "cut": null
+  },
+  "piece.chain": {
+    "id": "piece.chain",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      72,
+      240
+    ],
+    "slots": {
+      "L": {
+        "w": 72,
+        "h": 240
+      }
+    },
+    "cut": null
+  },
+  "piece.line": {
+    "id": "piece.line",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      720,
+      72
+    ],
+    "slots": {
+      "L": {
+        "w": 720,
+        "h": 72
+      }
+    },
+    "cut": null
+  },
+  "piece.divisions": {
+    "id": "piece.divisions",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      744,
+      72
+    ],
+    "slots": {
+      "L": {
+        "w": 744,
+        "h": 72
+      }
+    },
+    "cut": null
+  },
+  "piece.crest": {
+    "id": "piece.crest",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      540,
+      180
+    ],
+    "slots": {
+      "L": {
+        "w": 540,
+        "h": 180
+      }
+    },
+    "cut": null
+  },
+  "piece.burst": {
+    "id": "piece.burst",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      216,
+      216
+    ],
+    "slots": {
+      "L": {
+        "w": 216,
+        "h": 216
+      }
+    },
+    "cut": null
+  },
+  "piece.slash": {
+    "id": "piece.slash",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      864,
+      144
+    ],
+    "slots": {
+      "L": {
+        "w": 864,
+        "h": 144
+      }
+    },
+    "cut": null
+  },
+  "chapter.art": {
+    "id": "chapter.art",
+    "parent": "card.stage",
+    "method": "cover",
+    "master": [
+      1024,
+      256
+    ],
+    "slots": {
+      "L": {
+        "w": 944,
+        "h": 236
+      }
+    },
+    "cut": null
+  },
+  "duo.art": {
+    "id": "duo.art",
+    "parent": "scene.duo",
+    "method": "alpha",
+    "master": [
+      1170,
+      792
+    ],
+    "slots": {
+      "L": {
+        "w": 1170,
+        "h": 792
+      }
+    },
+    "cut": null
+  },
+  "boss.art": {
+    "id": "boss.art",
+    "parent": "scene.boss",
+    "method": "alpha",
+    "master": [
+      978,
+      480
+    ],
+    "slots": {
+      "L": {
+        "w": 978,
+        "h": 480
+      }
+    },
+    "cut": null
+  },
+  "prop.lantern": {
+    "id": "prop.lantern",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      180,
+      402
+    ],
+    "slots": {
+      "L": {
+        "w": 180,
+        "h": 402
+      }
+    },
+    "cut": null
+  },
+  "field.bridge": {
+    "id": "field.bridge",
+    "parent": null,
+    "method": "alpha",
+    "master": [
+      1536,
+      1024
+    ],
+    "slots": {
+      "L": {
+        "w": 1080,
+        "h": 720
+      }
+    },
+    "cut": null
+  }
+}

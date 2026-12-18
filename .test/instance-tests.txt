@@ -1,0 +1,45 @@
+// Each of six heroes can wear the same pair of item types independently.
+const army=initial();
+for(let i=3;i<6;i++)army.roster[i]={star:1,lv:1,shards:0};
+for(let i=0;i<6;i++){
+  assert.ok(setEquipment(army,i,0,i===0?12:addGear(army,12)));
+  assert.ok(setEquipment(army,i,1,i===2?13:addGear(army,13)));
+}
+for(const slot of [0,1]){
+ const copies=Array.from({length:6},(_,i)=>equippedItem(army,i,slot));
+ assert.equal(new Set(copies).size,6);
+ assert.ok(copies.every(key=>army.equips[key].kind===12+slot));
+}
+assert.equal(improvement(army,12).have,0);
+const spare=addGear(army,12);
+const armor=addGear(army,13);
+const item=equippedItem(army,1,0);
+const upgrade=improvement(army,item);
+const snap=JSON.stringify(army);
+for(const invalid of [undefined,item,armor,12])assert.equal(upgrade.apply(invalid),false);
+assert.equal(JSON.stringify(army),snap);
+assert.ok(upgrade.apply(spare));
+assert.equal(army.equips[spare],undefined);
+assert.equal(army.equips[12].lv,1);
+assert.equal(army.equips[item].lv,2);
+assert.equal(stats(army,1).atk,47);
+assert.equal(stats(army,0).atk,52);
+assert.equal(army.gold,12600);
+assert.equal(improvement(army,armor).have,0);
+assert.ok(setEquipment(army,1,1,armor));
+assert.equal(improvement(army,armor).have,1);
+const other=addGear(army,12);
+const stale=improvement(army,item);
+setEquipment(army,0,0,other);
+assert.ok(!stale.apply(other));
+assert.equal(army.equips[other].owner,0);
+assert.ok(improvement(army,item).apply(12));
+assert.equal(stats(army,1).atk,56);
+assert.equal(army.equips[other].lv,1);
+const saved=JSON.parse(JSON.stringify(army));
+assert.equal(stats(saved,1).atk,56);
+assert.equal(equippedItem(saved,1,1),armor);
+assert.ok(addGear(saved,12)>other);
+saved.gold=0;
+assert.ok(!improvement(saved,item).apply(saved.nextGear-1));
+console.log('Six independent loadouts, matching spare consumption and persistence passed');

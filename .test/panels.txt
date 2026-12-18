@@ -1,0 +1,76 @@
+// The same preview is used while inspecting an item and choosing its material.
+function gearPreview(id) {
+  const {kind, lv, owner} = s.equips[id];
+  const [, type, base] = gear[kind - 12];
+  const {stat} = gearSlots[slotOf(id)];
+  const value = gearValue(s,id);
+  const max = lv >= 12;
+  return `<div class="smithHero q${quality[kind]}">
+    <div class="smithArt">${icon(kind,true)}</div>
+    <div class="smithInfo">
+      <span>${grade(kind)} ${type}　·　${owner == null ? '闲置' : names[owner] + '装备中'}</span>
+      <h3>${names[kind]}</h3>
+      <div class="smithLevel">强化 <b>+${lv}</b>${max ? '　已满级' : `<i class="smithArrow"></i><strong>+${lv+1}</strong>`}</div>
+    </div>
+  </div>
+  <div class="smithStat">
+    <span>${stat}加成</span><b>+${value}</b>
+    ${max ? '' : `<i class="smithArrow"></i><strong>+${value+base}</strong><small>↑ ${base}</small>`}
+  </div>`;
+}
+function coinCost(cost) {
+  return `<div class="smithCost">${icon(8)}<span>消耗铜钱</span><b>${fmt(cost)}</b><small>持有 ${fmt(s.gold)}</small></div>`;
+}
+function gearDetail(id) {
+  const u = gearUpgrade(s,id);
+  return `<div class="smith gearDetail">${gearPreview(id)}
+    <div class="smithLine">强化进度${stars(id)}</div>
+    ${u.full ? '' : `<div class="smithLine">闲置同名忍具<span class="${u.have ? '' : 'shortage'}">${u.have} / 1 件</span></div>${coinCost(u.gold)}`}
+    <footer>${btn('upgrade:0',u.full ? '已满级' : '强化','action red',u.full)}</footer>
+  </div>`;
+}
+function showGear(id) {
+  inspectedGear = id;
+  dialog('gear', '忍具养成', gearDetail(id));
+}
+function chooseMaterial() {
+  const target = s.equips[inspectedGear], u = gearUpgrade(s, inspectedGear);
+  if (u.missing) return toast(u.missing);
+  const stacks = gearStacks(u.candidates);
+  const choices = stacks.map(({id,count},index)=>{
+    const material=s.equips[id];
+    return `<button class="ingredient q${quality[target.kind]}" data-do="material:${id}" aria-pressed="${index===0}">
+      ${art(target.kind)}
+      <span><b>${names[target.kind]} +${material.lv}</b><small>闲置 ${count} 件</small></span>
+      <span class="takeOne">×1</span><span class="tick" aria-hidden="true"></span>
+    </button>`;
+  }).join('');
+  dialog('consume','确认强化',`<div class="smith forge">
+    ${gearPreview(inspectedGear)}
+    <div class="smithLine"><h3>强化材料</h3><small>${stacks.length>1?'选择 1 件同名忍具':'消耗 1 件同名忍具'}</small></div>
+    <div class="ingredients">${choices}</div>
+    <div class="warning" ${s.equips[stacks[0].id].lv===1 ? 'hidden':''}>所选材料已强化，消耗后不会返还强化投入。</div>
+    ${coinCost(u.gold)}
+    <footer>${btn('close','取消','action secondary')}${btn('consume:'+stacks[0].id,'确认强化','action red')}</footer>
+  </div>`);
+}
+function selectMaterial(id) {
+  if(modal!=='consume')return;
+  const choice=$('.ingredient[data-do="material:'+id+'"]');
+  if(!choice)return;
+  $('.ingredient[aria-pressed="true"]').setAttribute('aria-pressed','false');
+  choice.setAttribute('aria-pressed','true');
+  $('.forge .warning').hidden = s.equips[id].lv===1;
+  $('.forge footer .red').dataset.do='consume:'+id;
+}
+function confirmTransfer(id) {
+  const {kind,lv,owner}=s.equips[id];
+  const previous=equippedItem(s,selected,slotOf(id));
+  dialog('transfer','转移忍具',`<div class="smith transfer">
+    <div class="movingItem q${quality[kind]}">${art(kind)}<h3>${names[kind]} +${lv}</h3></div>
+    <div class="owners"><div>${art(owner)}${names[owner]}</div><i class="smithArrow"></i><div>${art(selected)}${names[selected]}</div></div>
+    ${previous==null?'':`<p>${names[selected]}原有的${names[s.equips[previous].kind]}将放回背包。</p>`}
+    <footer>${btn('close','取消','action secondary')}${btn('wear:'+id,'确认转移','action red')}</footer>
+  </div>`);
+}
+

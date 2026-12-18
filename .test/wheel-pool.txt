@@ -1,0 +1,13 @@
+function pool(){
+  const {hit,perLine}=wheelOdds();
+  dialog('pool','转盘概率说明',`<div class="odds">
+    <p>每格独立出现以下图案。横、竖各 3 条，斜向 2 条。每条同类三连独立发 1 份奖励，交叉线可共用格子。</p>
+    <div class="symbols">${groups.map((name,i)=>`<div>${symbolArt(i)}${name} <b>${symbolOdds[i]}%</b></div>`).join('')}</div>
+    <p>万能星可代替任意类别，三颗星成线时三类各占 1/3。每转至少命中一线约 <b>${(hit*100).toFixed(2)}%</b>，未中约 ${((1-hit)*100).toFixed(2)}%。十转逐次结算，无保底。</p>
+    <p>下表左侧是指定一条线命中该类的概率，右侧是命中后获得各项的概率。</p>
+    ${ids.map((a,i)=>`<div class="row"><b>${groups[i]}<small>约 ${(perLine[i]*100).toFixed(3)}%</small></b><div class="preview">${a.map((x,j)=>`<div>${art(x)}${names[x]}<b>${itemOdds[i][j]}%</b></div>`).join('')}</div></div>`).join('')}
+    <p>重复忍者转为专属忍者之魂，重复通灵兽转为专属通灵玉，重复忍具可用于强化。</p></div>`,true);
+}
+function historyList(){
+  dialog('history','转盘记录',`<p>累计 ${s.count} 次 · 显示最近 60 次</p>${s.history.map(record).join('')||'<p>还没有转盘记录</p>'}`,true);
+}

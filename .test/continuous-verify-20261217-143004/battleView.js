@@ -1,0 +1,639 @@
+'use strict';
+const battleAtlas = new Image();
+battleAtlas.src = 'assets/combat.png';
+const puppets = new Map(combatIds.map((id) => [id, createPuppet(id, battleAtlas)]));
+const tint = (id) => combatTints[combatIds.indexOf(id)] || pigment.gold;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+let combatNoise;
+function battleSound(heavy, ring) {
+  if (!audio || !s.sound) return;
+  const t = audio.currentTime;
+  if (!combatNoise) {
+    combatNoise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.32), audio.sampleRate);
+    const data = combatNoise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  }
+  const duration = heavy ? 0.27 : 0.135;
+  function play(node, out, vol, d) {
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    out.connect(gain).connect(audio.destination);
+    node.start(t);
+    node.stop(t + d);
+  }
+  const noise = audio.createBufferSource(),
+    filter = audio.createBiquadFilter();
+  noise.buffer = combatNoise;
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(heavy ? 1700 : 4900, t);
+  filter.frequency.exponentialRampToValueAtTime(340, t + duration);
+  noise.connect(filter);
+  play(noise, filter, heavy ? 0.44 : 0.22, duration);
+  for (const n of ring ? [1850, 2750, 3400, 110] : [heavy ? 147 : 260]) {
+    const o = audio.createOscillator();
+    o.frequency.setValueAtTime(n, t);
+    o.frequency.exponentialRampToValueAtTime(n > 1000 ? n * 0.98 : 48, t + duration);
+    play(o, o, n > 1000 ? 0.028 : heavy ? 0.19 : 0.09, ring ? 0.4 : duration);
+  }
+}
+function battlePainter(canvas, f) {
+  const ctx = canvas.getContext('2d'),
+    reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let height = 650,
+    scale = 1,
+    fx = [],
+    shake = 0,
+    zoom = 0,
+    lastSound = -1;
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    height = (400 * r.height) / r.width;
+    scale = Math.min(3, (r.width * devicePixelRatio) / 400);
+    if (canvas.width === Math.round(400 * scale) && canvas.height === Math.round(height * scale)) return;
+    canvas.width = Math.round(400 * scale);
+    canvas.height = Math.round(height * scale);
+  }
+  resize();
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  const tau = Math.PI * 2;
+  const vfx = inkEffects(ctx);
+  const spirit = spiritPainter(ctx, vfx, reduced);
+  function ellipse(x, y, w, h, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.ellipse(x, y, w, h, 0, 0, tau);
+    ctx.fill();
+  }
+  function label(str, x, y, size, color, font = 'Brush, KaiTi, serif') {
+    ctx.font = 'bold ' + size + 'px ' + font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 3.4;
+    ctx.strokeStyle = pigment.ink + 'e8';
+    ctx.strokeText(str, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(str, x, y);
+  }
+  function stroke(points, color, w) {
+    ctx.beginPath();
+    for (const [x, y] of points) ctx.lineTo(x, y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.stroke();
+  }
+  function spot(u) {
+    const { boss, lane } = u;
+    return {
+      u,
+      x: u.x,
+      y: height * (0.675 + 0.126 * lane),
+      size:
+        (boss ? 1.44 : u.enemy ? 0.76 : u.id === 2 ? 1.01 : 0.94) *
+        (0.94 + lane * 0.05) *
+        Math.min(1, height / 500),
+      boss,
+    };
+  }
+  const history = new WeakMap();
+  function castTime(dt, hit, end, contact) {
+    // A fallen ally's double shares the same two contact frames as a living caster.
+    return dt < hit ? (dt / hit) * contact : contact + (2 - contact) * easePhase(dt, hit + 2 / 60, end);
+  }
+  function swingTime(t) {
+    // Only pin the rig sample. Damage and actor movement run on the battle clock.
+    if (t >= 0.29) t = 0.29 + 0.37 * clamp01((t - 0.29 - 2 / 60) / (0.37 - 2 / 60));
+    return t / 0.66;
+  }
+  // A wind-up waits for the player's choice. Only actions that have
+  // connected get to finish, and those poses must never play twice.
+  function recovery(action) {
+    return action?.hitOffset == null ? 0 : f.extraTime - action.hitOffset;
+  }
+  function awakeningTime() {
+    return f.awake ? f.awake.elapsed + recovery(f.awake.cast) : Infinity;
+  }
+  function actor(u) {
+    const p = spot(u),
+      now = f.time + recovery(u.action),
+      a = u.action && now < u.action.end ? u.action : null,
+      side = u.enemy ? -1 : 1,
+      hurt = f.sceneTime - u.hurt,
+      broken = u.broken > f.time,
+      death = f.sceneTime - u.dead;
+    let x = p.x,
+      y = p.y,
+      clip = 'idle',
+      t = f.sceneTime + u.slot * 0.58,
+      air = 0;
+    const awake = awakeningTime() < AWAKEN_DURATION && f.awake.cast.u === u && f.awake.cast.slot !== 3;
+    if (awake || (u.hp && a?.ult)) {
+      const move = awake ? f.awake.cast : a;
+      const dt = awake ? awakeningTime() : now - a.start;
+      const hit = awake ? AWAKEN_HIT : SKILL_HIT,
+        end = awake ? AWAKEN_DURATION : SKILL_DURATION;
+      const progress = dt / hit;
+      const follow = clamp01((dt - hit) / (end - hit));
+      clip = awake ? 'awaken' : 'skill';
+      const contact = awake ? AWAKEN_HIT : 0.93;
+      t = castTime(dt, hit, end, contact);
+      if (!reduced) {
+        const dest = spot(move.target || u);
+        const close = u.id !== 1 && u.id !== 5;
+        const reach = [75, 0, 86, 62, 76, 0][u.id] * p.size;
+        const launch = u.id === 4 ? 0.68 : u.id === 3 ? 0.46 : 0.29;
+        const dash = easePhase(progress, launch, 1);
+        const retreat = easePhase(follow, 0.24, 0.99);
+        const travel = dash - retreat;
+        const dx = close ? dest.x - p.x - reach : 13;
+        x += travel * dx;
+        if (close) y += travel * (dest.y - p.y);
+        const jump = clamp01((progress - 0.22) / 0.78);
+        const heightLimit = Math.min(height * 0.16, [13, 12, 70, 32, 62, 7][u.id] * (awake ? 1.18 : 0.84));
+        air = 4 * jump * (1 - jump) * heightLimit;
+        if (close) air += Math.min(21, Math.abs(dx) * 0.22 + 7) * 4 * retreat * (1 - retreat);
+        y -= air;
+      }
+    } else if (!u.hp) {
+      clip = 'down';
+      t = death;
+      // A reinforcement can fall right at the edge of the screen.
+      const room = 83 * p.size;
+      const landing = Math.max(room, Math.min(400 - room, p.x - side * (reduced ? 0 : 31)));
+      x += (landing - p.x) * easePhase(death, 0, 0.42);
+      if (!reduced) {
+        air = Math.sin(Math.min(1, death / 0.47) * Math.PI) * 24;
+        y -= air;
+      }
+    } else if (broken) {
+      clip = 'break';
+      t = 2.45 - (u.broken - f.time);
+      y -= Math.sin(Math.min(1, t / 0.61) * Math.PI) * 35;
+    } else if (a) {
+      const dest = spot(a.target),
+        until = a.hit - now,
+        dt = now - a.start;
+      let travel = until > 0 ? clamp01((0.26 - until) / 0.18) : clamp01(1 - (-until - 0.105) / 0.258);
+      travel = travel * travel * (3 - 2 * travel);
+      if (a.basic === 'close' && !reduced) {
+        const reach = (dest.boss || p.boss ? 88 : u.enemy ? 65 : 80) * Math.min(1, height / 490);
+        const step = Math.max(0, side * (dest.x - p.x) - reach);
+        x += side * Math.min(58, step) * travel;
+        const laneShift = !u.enemy && dest.y > p.y ? 1 : 0.72;
+        air = Math.sin(travel * Math.PI) * 6;
+        y += (dest.y - p.y) * travel * laneShift - air;
+      }
+      clip = 'attack';
+      // Enemy warnings stretch only the anticipation, never restart it.
+      const windup = a.hit - a.start - 0.17;
+      t = until > 0.17 ? (0.12 * dt) / windup : 0.29 - until;
+    } else if (hurt < 0.25) {
+      clip = 'hurt';
+      t = hurt;
+    } else if (f.outro && !u.enemy && !f.lost && f.time >= f.outro.titleAt) {
+      clip = 'win';
+      t = f.time - f.outro.titleAt;
+    } else if (u.moving && !reduced) {
+      clip = 'run';
+      t = now + u.slot * 0.12;
+    }
+    if (u.enemy && u.hp && f.sceneTime - u.slam < 0.34 && !reduced) {
+      const bounce = Math.sin((Math.PI * (f.sceneTime - u.slam)) / 0.34);
+      air += bounce * 18;
+      y -= bounce * 18;
+    }
+    if (hurt < 0.19 && !reduced) x -= side * Math.sin((hurt / 0.19) * Math.PI) * 10;
+    if (clip === 'attack') t = swingTime(t);
+    return {
+      ...p,
+      x,
+      y,
+      clip,
+      t,
+      side,
+      hurt,
+      air,
+      opacity: u.hp ? 1 : awake ? 0.72 : 1 - easePhase(death, DOWN_HOLD, DOWN_DURATION),
+    };
+  }
+  function puppet(id, x, y, sz, sy, clip, t, opacity, blend) {
+    if (!battleAtlas.naturalWidth) return;
+    ctx.save();
+    ctx.globalAlpha *= opacity;
+    ctx.translate(x, y);
+    ctx.scale(sz, sy);
+    const { edge } = puppets.get(id)(ctx, clip, t, blend);
+    ctx.restore();
+    return { x: x + edge.x * sz, y: y + edge.y * sy, c: edge.c, s: edge.s };
+  }
+  function transition(p) {
+    const prev = history.get(p.u);
+    if (prev) {
+      if (p.clip === 'run')
+        p.t = prev.clip === 'run' ? (prev.t + ((p.x - prev.x) * p.side) / (132 * p.size) + 0.52) % 0.52 : 0;
+      if (p.u.enemy && f.freeze > f.time && p.clip === 'idle') p.t = prev.clip === 'idle' ? prev.t : 0;
+      if (prev.clip !== p.clip) {
+        prev.blend = { clip: prev.clip, t: prev.t, dx: prev.x - p.x, dy: prev.y - p.y, start: f.sceneTime };
+      }
+      if (prev.blend) {
+        const b = prev.blend;
+        b.weight = 1 - easePhase(f.sceneTime - b.start, 0, 0.095);
+        if (b.weight > 0) {
+          p.x += b.dx * b.weight;
+          p.y += b.dy * b.weight;
+          p.blend = b;
+        } else prev.blend = null;
+      }
+      prev.x = p.x;
+      prev.y = p.y;
+      prev.t = p.t;
+      prev.clip = p.clip;
+    } else history.set(p.u, { x: p.x, y: p.y, t: p.t, clip: p.clip });
+    return p;
+  }
+  function fighter(p) {
+    const { x, y, size, side, clip, t, u, opacity } = p;
+    if (opacity <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    const footprint = 1 - 0.38 * clamp01(p.air / 70);
+    ellipse(x, y + p.air + 1, 37 * size * footprint, 7 * size * footprint, pigment.ink + 'aa');
+    const a = u.action;
+    if (u.enemy && a && !a.done) {
+      const r = clamp01((f.time - a.start) / (a.hit - a.start));
+      ellipse(x, y, 44 * size, 10 * size, pigment.red + '45');
+      ctx.beginPath();
+      ctx.ellipse(x, y, 44 * size, 10 * size, 0, 0, tau * r);
+      ctx.strokeStyle = pigment.ink;
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.strokeStyle = pigment.red;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+    if (!u.enemy && u.hp && f.guard > f.time) {
+      ellipse(x, y - 49 * size, 43 * size, 60 * size, pigment.gold + '44');
+      ctx.strokeStyle = pigment.gold;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    if (!u.enemy && u.hp && f.buff > f.time) {
+      const tip = y - 77 * size;
+      for (let i = 0; i < 2; i++) {
+        const off = tip + i * 6;
+        vfx.shape(
+          [
+            [x - 37, off],
+            [x - 29, off - 6],
+            [x - 21, off],
+            [x - 21, off + 4],
+            [x - 29, off - 1],
+            [x - 37, off + 4],
+          ],
+          pigment.gold,
+        );
+      }
+    }
+    p.hand = puppet(u.id, x, y, size * side, size, clip, t, 1, p.blend) || { x, y: y - 50 * size };
+    if (clip === 'attack' && a.basic === 'fan' && !a.done) {
+      const q = easePhase(f.time, a.hit - 0.19, a.hit);
+      const target = spot(a.target);
+      if (q > 0) {
+        const px = p.hand.x + (target.x - p.hand.x) * q;
+        const py = p.hand.y + (target.y - 52 * target.size - p.hand.y) * q;
+        vfx.shape(
+          [
+            [px - 23, py + 2],
+            [px, py - 5],
+            [px + 9, py],
+            [px, py + 4],
+          ],
+          tint(u.id),
+        );
+        vfx.line(
+          [
+            [px - 15, py + 1],
+            [px + 6, py],
+          ],
+          pigment.paper,
+          1.6,
+        );
+      }
+    }
+    if (u.enemy && u.hp && f.phase !== 'fall') {
+      if (f.freeze > f.time) vfx.spires(x, y, 31 * size, 1, inkPalette[7], true);
+      const yy = y - 119 * size;
+      if (!p.boss) {
+        ctx.fillStyle = pigment.ink;
+        ctx.fillRect(x - 20, yy, 40, 5);
+        ctx.fillStyle = pigment.red;
+        ctx.fillRect(x - 19, yy + 1, (38 * u.hp) / u.max, 3);
+      }
+      if (u.broken > f.time || f.freeze > f.time)
+        label(u.broken > f.time ? '破防' : '冰封', x, yy - 11, 17, pigment.paper);
+      if (u.burn > f.time)
+        for (let i = 0; i < 10; i++) {
+          const r = (f.time * 1.8 + i * 0.13) % 1;
+          ellipse(
+            x + Math.sin(i * 26 + r) * 23,
+            y - r * 50,
+            3 * (1 - r),
+            6 * (1 - r),
+            i % 2 ? pigment.red + 'c9' : pigment.gold + 'b3',
+          );
+        }
+    }
+    ctx.restore();
+  }
+  function showMove(cast, t, actors) {
+    const big = cast.super,
+      hit = big ? AWAKEN_HIT : SKILL_HIT,
+      end = big ? AWAKEN_DURATION : SKILL_DURATION;
+    if (t < 0 || t >= end) return;
+    const { id, u } = cast;
+    const allies = actors.filter((p) => !p.u.enemy && p.u.hp);
+    const foes = actors.filter((p) => p.u.enemy && p.u.hp);
+    const focus = foes.find((p) => p.u === cast.target) || foes[0];
+    if (cast.slot === 3) {
+      spirit(cast, t, height, foes, allies, focus);
+    } else {
+      const caster = actors.find((p) => p.u === u);
+      const phase = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
+      if (!u.hp && !big) {
+        const ghost = { ...caster, x: u.x, y: spot(u).y - 0.08 * height, t: castTime(t, hit, end, 0.93) };
+        ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68);
+        if (ghost.hand) vfx.ninjaMove(id, ghost, foes, allies, phase, big, reduced);
+      } else if (caster?.hand) vfx.ninjaMove(id, caster, foes, allies, phase, big, reduced);
+    }
+    if (t >= hit && (id === 1 || id === 10)) for (const p of allies) vfx.recovery(p, t - hit, reduced);
+  }
+  function effectTime(e) {
+    return (e.cast ? f.time + recovery(e.cast) : f.sceneTime) - e.at;
+  }
+  function effect(e, actors) {
+    const t = effectTime(e);
+    if (e.type === 'cast' || e.type === 'summon') {
+      if (!f.outro || e.cast.hitOffset != null) showMove(e.cast, t, actors);
+      return;
+    }
+    if (e.type === 'finish') {
+      ctx.save();
+      const accent = f.lost ? pigment.red : pigment.gold;
+      const y = Math.max(148, height * 0.35);
+      ctx.globalAlpha = easePhase(t, 0, 0.1) * easePhase(RESULT_HOLD - t, 0, 0.15);
+      ctx.translate(200, y);
+      if (!reduced) ctx.scale(0.78 + 0.22 * easePhase(t, 0, 0.15), 1);
+      ctx.translate(-200, -y);
+      vfx.shape(
+        [
+          [60, y - 21],
+          [357, y - 26],
+          [330, y - 9],
+          [350, y - 10],
+          [321, y + 24],
+          [51, y + 21],
+          [76, y + 5],
+          [47, y + 6],
+        ],
+        pigment.ink,
+      );
+      vfx.shape([[60, y - 21], [202, y - 27], [357, y - 26], [175, y - 21]], accent);
+      vfx.shape([[51, y + 21], [321, y + 24], [270, y + 27]], accent);
+      for (const x of [128, 272]) {
+        vfx.shape([[x - 6, y], [x, y - 6], [x + 6, y], [x, y + 6]], accent);
+      }
+      label(f.lost ? '败 北' : '胜 利', 200, y, 36, f.lost ? pigment.paper : pigment.gold);
+      ctx.restore();
+      return;
+    }
+    const { x, y, size } = e.pos,
+      cy = y - size * 55;
+    if (e.callout && t < 0.58) {
+      ctx.save();
+      ctx.globalAlpha = clamp01((0.58 - t) * 5);
+      label('连 携', 327, height * 0.46 - t * 22, 26, pigment.gold);
+      ctx.restore();
+    }
+    const bolt = ['bolt', 'storm'].includes(e.kind);
+    const strong = e.crit || ['link', 'ult', 'pet', 'storm', 'shadow', 'flame', 'awakening'].includes(e.kind);
+    const color =
+      e.kind === 'awakening'
+        ? pigment.gold
+        : bolt
+          ? pigment.sky
+          : ['flame', 'burn'].includes(e.kind)
+            ? pigment.red
+            : e.kind === 'pet'
+              ? pigment.gold
+              : tint(e.u?.id);
+    ctx.save();
+    const technique = e.kind === 'pet' || e.kind === 'ult' || e.kind === 'awakening';
+    if (technique && t < 0.48) {
+      const hit = actors.find((p) => p.u === e.target) || e.pos;
+      vfx.castHit(e.school, hit.x, hit.y - 55 * hit.size, hit.size, t, e.kind === 'awakening', reduced);
+    }
+    if (e.type === 'break') {
+      ctx.globalAlpha = clamp01(0.8 - t * 1.5);
+      ctx.translate(x, y);
+      ctx.scale(size * 0.68, size * 0.24);
+      for (let j = 0; j < 10; j++) {
+        ctx.rotate(0.628);
+        stroke(
+          [
+            [0, 0],
+            [33, 12],
+            [48, 2],
+            [90, 13],
+          ],
+          pigment.gold,
+          2,
+        );
+      }
+    } else if (!technique && e.type === 'hit' && t < 0.36) {
+      if (['shadow', 'link'].includes(e.kind))
+        puppet(
+          e.u.id,
+          x - 100,
+          y - 18 - (e.u.slot % 3) * 15,
+          1,
+          1,
+          'attack',
+          swingTime(0.29 + t),
+          0.66 - t * 1.65,
+        );
+      ctx.globalAlpha = 1 - t / 0.36;
+      if (t < 0.1) {
+        ctx.save();
+        ctx.translate(x, cy);
+        ctx.rotate(e.angle);
+        const k = (strong ? 0.8 : 0.55) * Math.min(1, size);
+        ctx.scale(k, k);
+        const impact = [
+          [-48, 16],
+          [-17, -2],
+          [-22, -25],
+          [-4, -13],
+          [9, -42],
+          [11, -12],
+          [48, -19],
+          [18, 1],
+          [26, 23],
+          [6, 11],
+          [-9, 38],
+          [-12, 10],
+        ];
+        vfx.shape(impact, pigment.ink);
+        ctx.scale(0.75, 0.75);
+        vfx.shape(impact, pigment.paper);
+        ctx.restore();
+      }
+      if (bolt) {
+        const pts = [[x + 11, cy]];
+        for (let j = 1; j <= 12; j++) pts.push([x + Math.sin(j * 47 + t * 39) * 20, cy - j * 25]);
+        stroke(pts, pigment.slate, 8);
+        stroke(pts, pigment.paper, 2.5);
+      }
+      ctx.translate(x, cy);
+      const melee = e.basic === 'close' || e.basic === 'distant';
+      if (melee) vfx.meleeImpact(e.school, size, t, e.basic === 'distant', reduced);
+      ctx.rotate(e.angle);
+      const r = (e.kind === 'cut' || e.kind === 'enemy' ? 31 : strong ? 72 : 49) * Math.min(1, 0.45 + t * 11);
+      if (e.kind === 'flame') {
+        for (let i = 0; i < 17; i++) {
+          const k = ((i * 23) % 17) / 17,
+            dx = (k - 0.5) * 146,
+            dy = Math.sin(3 * k + 12 * t) * 14 - 96 * t;
+          ctx.fillStyle = i % 2 ? pigment.red : pigment.wine;
+          ctx.beginPath();
+          ctx.moveTo(dx - 14, dy + 25);
+          ctx.quadraticCurveTo(dx - 8, dy - 28, dx + 30, dy - 55 - k * 50);
+          ctx.quadraticCurveTo(dx, dy - 7, dx + 15, dy + 12);
+          ctx.fill();
+        }
+      }
+      if (!melee && e.kind !== 'burn') {
+        ctx.beginPath();
+        ctx.moveTo(-r, 20);
+        ctx.quadraticCurveTo(0, -29, r, -12);
+        ctx.quadraticCurveTo(4, -8, -r, 20);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(-r, 20);
+        ctx.quadraticCurveTo(0, -20, r, -12);
+        ctx.strokeStyle = pigment.paper;
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+      for (let j = 0; j < (strong ? 8 : 4); j++) {
+        ctx.rotate(2.4);
+        const d = (10 + t * 220) * (0.42 + (j % 5) * 0.21);
+        ellipse(d, 0, 6 * (1 - t / 0.36), 1.5, j % 2 ? color : pigment.gold);
+      }
+    }
+    ctx.restore();
+    if (e.amount && t < 0.62) {
+      ctx.save();
+      ctx.globalAlpha = clamp01((0.62 - t) * 5);
+      const heal = e.type === 'heal',
+        bad = e.u.enemy;
+      const sz = (strong ? 21 : 16) * (1 + 0.2 * Math.max(0, 1 - t * 7));
+      label(
+        (heal ? '+' : bad ? '−' : '') + e.amount,
+        Math.max(31, Math.min(365, x + e.offset)),
+        cy - 29 - 64 * Math.sqrt(t),
+        sz,
+        heal ? pigment.jade : bad ? pigment.amber : strong ? pigment.gold : pigment.paper,
+        'Georgia,serif',
+      );
+      ctx.restore();
+    }
+  }
+  function handle() {
+    for (const e of f.events) {
+      if (e.type === 'awaken') {
+        battleSound(true, true);
+        continue;
+      }
+      e.at ??= f.sceneTime;
+      if (e.target || e.type === 'heal') {
+        e.pos = actor(e.target || e.u);
+        e.angle = (Math.random() - 0.5) * 2.7;
+        e.offset = ((fx.length * 37) % 86) - 43;
+      }
+      if (e.type === 'hit' && e.kind === 'link') {
+        const last = fx.find((x) => x.callout && e.at - x.at < 0.56);
+        if (!last) e.callout = true;
+      }
+      if (e.type === 'hit' || e.type === 'break') {
+        const heavy = e.type === 'break' || ['ult', 'pet', 'storm', 'awakening'].includes(e.kind);
+        if ((heavy && f.sceneTime > lastSound) || f.sceneTime - lastSound > 0.12) {
+          battleSound(heavy, e.type === 'break' || e.crit);
+          lastSound = f.sceneTime;
+        }
+        if (!reduced && e.kind !== 'burn') {
+          shake = Math.max(shake, heavy ? 6 : e.crit ? 3 : 1);
+        }
+      }
+      if (e.type === 'cast' || e.type === 'summon') {
+        zoom = reduced ? 0 : 0.034;
+        battleSound(false, e.id === 4 || e.id === 1);
+      }
+
+      if (e.type === 'hit' && e.kind === 'awakening' && !reduced) {
+        shake = 5;
+        zoom = 0.04;
+      }
+      fx.push(e);
+    }
+    f.events.length = 0;
+  }
+  function draw(dt) {
+    handle();
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, 400, height);
+    ctx.lineJoin = 'round';
+    ctx.save();
+    ctx.translate(
+      (Math.random() - 0.5) * shake - 200 * zoom,
+      (Math.random() - 0.5) * shake - height * 0.72 * zoom,
+    );
+    ctx.scale(1 + zoom, 1 + zoom);
+    shake = Math.max(0, shake - dt * 32);
+    zoom = Math.max(0, zoom - dt * 0.15);
+    if (!reduced)
+      for (let j = 0; j < 16; j++) {
+        const x = ((j * 171 + f.sceneTime * (19 + j)) % 440) - 20,
+          y = height * (0.22 + ((j * 0.323 + 0.066 * f.sceneTime) % 0.75));
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(j + f.sceneTime * 2);
+        ellipse(0, 0, 4, 1.65, j % 3 ? pigment.red : pigment.amber);
+        ctx.restore();
+      }
+    const actors = [...f.units, ...f.enemies]
+      .map(actor)
+      .map(transition)
+      .sort((a, b) => a.y - b.y);
+    const awake = awakeningTime() < AWAKEN_DURATION && f.awake;
+    const caster = awake && awake.cast.slot !== 3 && actors.find((p) => p.u === awake.cast.u);
+    // An incoming column can share a lane with the falling enemy.
+    const foreground = (p) => f.phase === 'fall' && p.u.enemy && !p.u.hp;
+    for (const p of actors) if (p !== caster && !foreground(p)) fighter(p);
+    if (f.phase === 'fall') for (const p of actors) if (foreground(p)) fighter(p);
+    if (caster) fighter(caster);
+    // Keep the cutting edge visible even when the target occupies a nearer lane.
+    for (const p of actors) {
+      if (p.clip !== 'attack' || p.u.enemy || p.u.action.basic === 'fan' || p.hand?.c === undefined) continue;
+      vfx.meleeSweep(p, f.time + recovery(p.u.action) - p.u.action.hit, reduced);
+    }
+    if (awake) showMove(awake.cast, awakeningTime(), actors);
+    fx = fx.filter((e) => effectTime(e) < 1);
+    for (const e of fx) if (!e.amount) effect(e, actors);
+    for (const e of fx) if (e.amount) effect(e, actors);
+    ctx.restore();
+  }
+  return { draw, stop: () => observer.disconnect() };
+}

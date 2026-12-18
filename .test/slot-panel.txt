@@ -1,0 +1,45 @@
+function wearer(id, current = false) {
+  return `<span class="wearer">${art(id)}${names[id]}${current ? '<em>当前</em>' : ''}</span>`;
+}
+let pickerScroll = 0;
+function openSlot(slot) {
+  activeSlot = slot;
+  const { type, stat } = gearSlots[slot];
+  const { current, equipped, idle } = slotCandidates(s, selected, slot);
+  const bonus = current == null ? 0 : gearValue(s, current);
+  function candidate({id,count}) {
+    const { kind, lv, owner } = s.equips[id];
+    const value = gearValue(s, id);
+    const diff = value - bonus;
+    const change = current == null || diff === 0 ? '' :
+      `<span class="${diff > 0 ? 'gain' : 'loss'}">${diff > 0 ? '↑' : '↓'}${Math.abs(diff)}</span>`;
+    const worn = id === current;
+    const transfer = owner != null && !worn;
+    const action = worn ? '卸下' : transfer ? '转移' : current == null ? '装配' : '替换';
+    const picture = `<span class="itemFrame">${art(kind)}${grade(kind)}</span>`;
+    const info = `<span class="itemSummary">
+      <strong>${names[kind]} <b>+${lv}</b></strong>
+      <span class="itemBonus">${stat} +${value} ${change}</span>
+      ${owner == null ? '' : wearer(owner, worn)}
+    </span>`;
+    return `<div class="candidate q${quality[kind]} ${worn ? 'worn' : ''}">
+      ${btn('copy:' + id, picture + info,'candidateInfo')}
+      <div class="itemActions">
+        ${btn('copy:' + id, '养成', 'itemAction inspect')}
+        ${btn((transfer ? 'transfer:' : 'wear:') + id, action, 'itemAction equip')}
+      </div>
+      ${count > 1 ? `<span class="stackCount">×${count}</span>` : ''}
+    </div>`;
+  }
+  function group(title, keys) {
+    if (!keys.length) return '';
+    return `<section class="itemGroup"><h3>${title}<small>${keys.length} 件</small></h3>
+      ${gearStacks(keys).map(candidate).join('')}</section>`;
+  }
+  const list=group('装备中',equipped)+group('闲置',idle);
+  dialog('candidates','选择'+type,
+    `<div class="compare">${wearer(selected)}<span>当前${type}加成　${stat} <b>+${bonus}</b></span></div>
+     <div class="candidates">${list || '<p>暂无'+type+'，可通过转盘获得</p>'}</div>`);
+  $('.candidates').scrollTop = pickerScroll;
+}
+

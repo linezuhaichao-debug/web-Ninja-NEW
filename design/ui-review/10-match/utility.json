@@ -1,0 +1,48 @@
+{
+  "S": {
+    "back": [
+      "mount.back",
+      "mount.arrow"
+    ],
+    "expand": [
+      "mount.zoom",
+      "mount.lens"
+    ],
+    "fullscreen": [
+      "mount.zoom",
+      "glyph.expand"
+    ]
+  },
+  "M": {
+    "back": [
+      "detail.back",
+      "mount.arrow"
+    ],
+    "expand": [
+      "trim.toolbar",
+      "mount.lens"
+    ]
+  },
+  "screens": {
+    "S": [
+      "04L",
+      "04C",
+      "04R",
+      "05L"
+    ],
+    "fullscreen": [
+      "16C",
+      "16R"
+    ],
+    "M": [
+      "03L",
+      "03C",
+      "03R"
+    ],
+    "overlay": [
+      "05C",
+      "05R",
+      "17C"
+    ]
+  }
+}

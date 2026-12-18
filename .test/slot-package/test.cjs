@@ -1,0 +1,380 @@
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const fs = require('node:fs');
+const {
+  addGear,
+  slotCandidates,
+  equippedItem,
+  setEquipment,
+  initial,
+  draw,
+  improvement,
+  stats,
+  startFight,
+  turn,
+  settle,
+  stageRewards,
+  stages,
+  petValue,
+  matchLine,
+  lines,
+  itemOdds,
+  ids,
+  quality,
+  qualityOdds,
+  names,
+  symbolOdds,
+  wheelOdds,
+  weighted,
+} = vm.runInNewContext(
+  fs.readFileSync(__dirname + '/game.js', 'utf8') +
+    '\n({addGear,slotCandidates,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,turn,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
+);
+// Equipped gear comes first. A higher enhancement cannot outrank a higher tier.
+for (const slot of [0, 1]) {
+  const state = initial();
+  const white = 12 + slot,
+    green = 14 + slot,
+    blue = addGear(state, 15 + 4 * slot);
+  const purple = addGear(state, 16 + 4 * slot),
+    orange = addGear(state, 17 + 4 * slot);
+  const spare = addGear(state, white);
+  const spare2 = addGear(state, white);
+  state.equips[green].lv = 12;
+  state.equips[spare2].lv = 12;
+  assert.ok(setEquipment(state, 0, slot, white));
+  assert.ok(setEquipment(state, 1, slot, green));
+  assert.ok(setEquipment(state, 2, slot, orange));
+  const list = slotCandidates(state, 0, slot);
+  assert.equal(list.current, white);
+  assert.deepEqual([...list.equipped], [white, orange, green]);
+  assert.deepEqual([...list.idle], [purple, blue, spare2, spare]);
+  assert.ok(setEquipment(state, 0, slot, null));
+  const empty = slotCandidates(state, 0, slot);
+  assert.equal(empty.current, undefined);
+  assert.deepEqual([...empty.equipped], [orange, green]);
+  assert.deepEqual([...empty.idle], [purple, blue, spare2, white, spare]);
+}
+for (const [group, pool] of ids.entries()) {
+  const odds = itemOdds[group];
+  assert.equal(
+    odds.reduce((sum, x) => sum + x, 0),
+    100,
+  );
+  for (const [tier, total] of qualityOdds.entries()) {
+    const weights = odds.filter((_, i) => quality[pool[i]] === tier);
+    assert.equal(
+      weights.reduce((sum, x) => sum + x, 0),
+      total,
+    );
+    assert.equal(new Set(weights).size, 1);
+    if (tier > 0) {
+      assert.ok(total < qualityOdds[tier - 1]);
+      assert.ok(weights[0] < odds.find((_, i) => quality[pool[i]] === tier - 1));
+    }
+  }
+}
+for (const weights of [symbolOdds, ...itemOdds]) {
+  const observed = weights.map(() => 0);
+  for (let i = 0; i < 100; i++) observed[weighted(weights, () => (i + 0.5) / 100)]++;
+  assert.deepEqual([...observed], [...weights]);
+}
+for (const line of lines)
+  for (let a = 0; a < 4; a++)
+    for (let b = 0; b < 4; b++)
+      for (let c = 0; c < 4; c++) {
+        const board = Array(9).fill(3);
+        const trio = [a, b, c];
+        line.forEach((x, i) => (board[x] = trio[i]));
+        const distinct = [...new Set(trio.filter((x) => x !== 3))];
+        assert.equal(matchLine(board, line), distinct.length > 1 ? -1 : (distinct[0] ?? 3));
+      }
+assert.equal(new Set(lines.map((line) => line.join(''))).size, 8);
+assert.ok(Math.abs(wheelOdds().hit - 0.698030676303413) < 1e-10);
+assert.ok(wheelOdds().perLine.every((p) => Math.abs(p - 0.0466133333333333) < 1e-10));
+const s = initial();
+function spin(board, extra = []) {
+  const stream = [...board.map((i) => [0, 0.32, 0.64, 0.96][i]), ...extra];
+  return draw(s, 1, () => stream.shift() ?? 0).rewards;
+}
+assert.equal(spin([1, 2, 0, 0, 3, 1, 2, 0, 2]).length, 0);
+assert.equal(s.scrolls, 12);
+const cross = spin([0, 2, 1, 1, 3, 2, 1, 2, 0]);
+assert.deepEqual(
+  Array.from(cross, (r) => r.line),
+  [4, 6, 7],
+);
+assert.equal(s.roster[0].shards, 1);
+assert.equal(s.pets[8].shards, 1);
+assert.equal(improvement(s, 12).have, 1);
+assert.ok(improvement(s, 0, true).apply());
+assert.equal(s.roster[0].star, 2);
+assert.equal(s.roster[0].shards, 0);
+assert.ok(!improvement(s, 0, true).apply());
+const atk = stats(s, 0).atk;
+assert.ok(improvement(s, 0).apply());
+assert.ok(stats(s, 0).atk > atk);
+assert.ok(improvement(s, 8).apply());
+assert.equal(s.pets[8].shards, 0);
+assert.ok(petValue(s, 8) > petValue(initial(), 8));
+assert.ok(improvement(s, 12).apply(cross[0].picks[0].copy));
+assert.equal(improvement(s, 12).have, 0);
+assert.equal(s.equips[12].lv, 2);
+assert.equal(s.equips[12].owner, 0);
+assert.equal(s.gold, 11700);
+const wild = spin(Array(9).fill(3), [0.1, 0.99, 0.5, 0.99, 0.9, 0.99]);
+assert.equal(wild.length, 8);
+assert.deepEqual(
+  Array.from(wild.slice(0, 3), (r) => r.picks[0].id),
+  [5, 7, 21],
+);
+const before = s.roster[0].shards;
+const ten = draw(s, 10, () => 0.15);
+assert.equal(ten.multiple, 10);
+assert.equal(ten.rewards.length, 8);
+assert.equal(s.roster[0].shards, before + 80);
+assert.equal(s.scrolls, 11);
+assert.equal(s.tickets, 17);
+assert.equal(s.history[0].num, 4);
+for (const m of [1, 2, 5, 10]) {
+  const data = initial();
+  const cross = [0, 0.66, 0.45, 0.4, 0.99, 0.77, 0.5, 0.71, 0];
+  const r = draw(data, m, () => cross.shift() ?? 0.99);
+  assert.equal(r.rewards.length, 3);
+  assert.equal(data.count, 1);
+  assert.equal(data.tickets, 30 - m);
+  assert.equal(data.roster[5].shards, m - 1);
+  assert.equal(data.pets[7].shards, m - 1);
+  assert.equal(Object.values(data.equips).filter((x) => x.kind === 21).length, m);
+  const miss = [0.4, 0.7, 0, 0, 0.96, 0.4, 0.7, 0, 0.7];
+  assert.equal(draw(data, m, () => miss.shift()).rewards.length, 0);
+  assert.equal(data.tickets, 30 - 2 * m);
+  assert.equal(data.count, 2);
+  data.tickets = m - 1;
+  const snapshot = JSON.stringify(data);
+  assert.equal(draw(data, m), undefined);
+  assert.equal(JSON.stringify(data), snapshot);
+}
+assert.equal(draw(s, 3), undefined);
+assert.equal(s.count, 4);
+
+function fight(state, i) {
+  const f = startFight(state, i);
+  for (let r = 0; r < 100 && !f.over; r++) turn(f, state.team, true);
+  return f;
+}
+const base = initial();
+const first = fight(base, 0);
+assert.equal(first.over, '胜利');
+assert.ok(settle(base, first).first);
+assert.equal(settle(base, first), undefined);
+assert.equal(base.tickets, 36);
+assert.equal(settle(base, fight(base, 0)).tickets, 1);
+assert.equal(base.cleared, 1);
+const lost = fight(base, 5);
+assert.equal(lost.over, '败北');
+assert.equal(settle(base, lost), undefined);
+assert.equal(base.cleared, 1);
+const all = initial();
+for (const hero of Object.values(all.roster)) hero.lv = 12;
+for (const i of stages.keys()) {
+  const preview = stageRewards(all, i);
+  const f = fight(all, i);
+  assert.equal(f.over, '胜利');
+  assert.deepEqual({ ...settle(all, f) }, { first: true, ...preview });
+  const replay = stageRewards(all, i);
+  assert.equal(replay.rubies, 0);
+  assert.equal(replay.tickets, 1);
+  assert.deepEqual({ ...settle(all, fight(all, i)) }, { first: false, ...replay });
+  console.log('Stage ' + (i + 1) + ' cleared in ' + f.round + ' rounds with level 12 starters');
+}
+assert.equal(all.cleared, 6);
+
+// One board, one winning ninja line, five independent choices.
+const many = initial();
+const oneLine = [0, 0, 0, 0.34, 0.65, 0.65, 0.65, 0.34, 0.34];
+const randoms = [...oneLine, 0, 0.3, 0.93, 0.93, 0.6];
+const five = draw(many, 5, () => randoms.shift());
+assert.equal(randoms.length, 0);
+assert.equal(five.rewards.length, 1);
+assert.deepEqual(
+  Array.from(five.rewards[0].picks, (x) => x.id),
+  [0, 1, 4, 4, 2],
+);
+assert.deepEqual(
+  Array.from(five.rewards[0].picks, (x) => x.first),
+  [false, false, true, false, false],
+);
+assert.equal(many.roster[4].shards, 1);
+assert.equal(many.tickets, 25);
+assert.equal(many.count, 1);
+assert.ok(improvement(many, 4, true).apply());
+assert.equal(many.roster[4].shards, 0);
+assert.equal(many.roster[0].shards, 1);
+assert.ok(!improvement(many, 4, true).apply());
+const beasts = [...oneLine.map((x) => (x === 0 ? 0.38 : x === 0.34 ? 0.1 : x)), 0.01, 0.62, 0.62, 0.79, 0.91];
+const petRoll = draw(many, 5, () => beasts.shift());
+assert.deepEqual(
+  Array.from(petRoll.rewards[0].picks, (x) => x.id),
+  [8, 9, 9, 10, 11],
+);
+assert.equal(many.pets[9].shards, 1);
+assert.equal(many.pets[10].shards, 0);
+assert.ok(!improvement(many, 10).apply());
+assert.ok(improvement(many, 9).apply());
+assert.equal(many.pets[8].shards, 1);
+assert.equal(many.pets[9].shards, 0);
+// All wilds choose one group per line. Each line still draws five times.
+const stars = [
+  ...Array(9).fill(0.98),
+  ...Array.from({ length: 8 }, (_, i) => [(i % 3) * 0.4, 0.1, 0.3, 0.5, 0.7, 0.9]).flat(),
+];
+const multi = draw(many, 5, () => stars.shift());
+assert.equal(stars.length, 0);
+assert.equal(multi.rewards.length, 8);
+for (const reward of multi.rewards) {
+  assert.equal(reward.picks.length, 5);
+  assert.ok(reward.picks.every(({ id }) => ids[reward.group].includes(id)));
+}
+assert.equal(Object.keys(many.equips).length, 14);
+assert.equal(many.tickets, 15);
+// Each of six heroes can wear the same pair of item types independently.
+const army = initial();
+for (let i = 3; i < 6; i++) army.roster[i] = { star: 1, lv: 1, shards: 0 };
+for (let i = 0; i < 6; i++) {
+  assert.ok(setEquipment(army, i, 0, i === 0 ? 12 : addGear(army, 12)));
+  assert.ok(setEquipment(army, i, 1, i === 2 ? 13 : addGear(army, 13)));
+}
+for (const slot of [0, 1]) {
+  const copies = Array.from({ length: 6 }, (_, i) => equippedItem(army, i, slot));
+  assert.equal(new Set(copies).size, 6);
+  assert.ok(copies.every((key) => army.equips[key].kind === 12 + slot));
+}
+assert.equal(improvement(army, 12).have, 0);
+const spare = addGear(army, 12);
+const armor = addGear(army, 13);
+const item = equippedItem(army, 1, 0);
+const upgrade = improvement(army, item);
+const snap = JSON.stringify(army);
+for (const invalid of [undefined, item, armor, 12]) assert.equal(upgrade.apply(invalid), false);
+assert.equal(JSON.stringify(army), snap);
+assert.ok(upgrade.apply(spare));
+assert.equal(army.equips[spare], undefined);
+assert.equal(army.equips[12].lv, 1);
+assert.equal(army.equips[item].lv, 2);
+assert.equal(stats(army, 1).atk, 47);
+assert.equal(stats(army, 0).atk, 52);
+assert.equal(army.gold, 12600);
+assert.equal(improvement(army, armor).have, 0);
+assert.ok(setEquipment(army, 1, 1, armor));
+assert.equal(improvement(army, armor).have, 1);
+const other = addGear(army, 12);
+const stale = improvement(army, item);
+setEquipment(army, 0, 0, other);
+assert.ok(!stale.apply(other));
+assert.equal(army.equips[other].owner, 0);
+assert.ok(improvement(army, item).apply(12));
+assert.equal(stats(army, 1).atk, 56);
+assert.equal(army.equips[other].lv, 1);
+const saved = JSON.parse(JSON.stringify(army));
+assert.equal(stats(saved, 1).atk, 56);
+assert.equal(equippedItem(saved, 1, 1), armor);
+assert.ok(addGear(saved, 12) > other);
+saved.gold = 0;
+assert.ok(!improvement(saved, item).apply(saved.nextGear - 1));
+console.log('Six independent loadouts, matching spare consumption and persistence passed');
+
+const loadout = initial();
+for (const hero of [0, 1, 2]) {
+  assert.ok(setEquipment(loadout, hero, 0, 12));
+  assert.ok(setEquipment(loadout, hero, 1, 13));
+  assert.equal(equippedItem(loadout, hero, 0), 12);
+  assert.equal(equippedItem(loadout, hero, 1), 13);
+}
+assert.equal(setEquipment(loadout, 3, 0, 12), false);
+assert.equal(setEquipment(loadout, 1, 0, 13), false);
+assert.equal(setEquipment(loadout, 1, 1, 12), false);
+assert.equal(setEquipment(loadout, 1, 1, 14), false);
+assert.equal(equippedItem(loadout, 2, 0), 12);
+assert.equal(equippedItem(loadout, 2, 1), 13);
+setEquipment(loadout, 1, 0, 12);
+assert.equal(stats(loadout, 2).hp, 310);
+assert.equal(stats(loadout, 2).atk, 26);
+setEquipment(loadout, 1, 1, 13);
+assert.equal(stats(loadout, 2).hp, 265);
+assert.equal(stats(loadout, 1).atk, 38);
+assert.equal(stats(loadout, 1).hp, 211);
+
+const weaponCopy = addGear(loadout, 12);
+assert.ok(improvement(loadout, 12).apply(weaponCopy));
+const armorCopy = addGear(loadout, 13);
+assert.ok(improvement(loadout, 13).apply(armorCopy));
+const fighter = startFight(loadout, 0).units.find((unit) => unit.id === 1);
+assert.equal(fighter.atk, 47);
+assert.equal(fighter.hp, 256);
+assert.equal(fighter.max, 256);
+assert.ok(setEquipment(loadout, 1, 0, null));
+assert.equal(stats(loadout, 1).atk, 29);
+assert.equal(stats(loadout, 1).hp, 256);
+assert.equal(loadout.equips[12].lv, 2);
+assert.equal(loadout.equips[12].owner, null);
+assert.equal(loadout.equips[13].owner, 1);
+console.log('Slot type, transfer, independent removal and battle bonuses passed');
+const full = initial();
+for (const [index, kind] of ids[2].entries()) {
+  const copy = addGear(full, kind),
+    slot = index % 2;
+  const prev = equippedItem(full, 0, slot);
+  assert.equal(setEquipment(full, 0, 1 - slot, copy), false);
+  assert.ok(setEquipment(full, 0, slot, copy));
+  if (prev != null) assert.equal(full.equips[prev].owner, null);
+  assert.equal(equippedItem(full, 0, slot), copy);
+  assert.ok(!improvement(full, copy).apply(addGear(full, kind === 12 ? 14 : 12)));
+  const spare = addGear(full, kind);
+  assert.ok(improvement(full, copy).apply(spare));
+}
+assert.equal(stats(full, 0).atk, 43 + 2 * 28);
+assert.equal(stats(full, 0).hp, 168 + 2 * 140);
+full.pets[7] = { rank: 1, shards: 1 };
+full.pet = 7;
+assert.equal(names[stages[1].boss], '夜叉');
+assert.equal(petValue(full, 7), 180);
+assert.ok(improvement(full, 7).apply());
+const tiger = startFight(full, 1);
+tiger.charge = 3;
+turn(tiger, [], true);
+assert.ok(tiger.log.join('').includes('炎虎·焚天啸'));
+console.log('Tier odds, ten gear kinds and tiger summon passed');
+
+// Portraits share atlas sheets but each skeleton has its own weighted mesh.
+const portraitRig = require('./rig.js');
+for (const id of [...ids[0], ...ids[1]]) {
+  const rig = portraitRig(id);
+  const mesh = rig.skins[0].attachments.figure.figure;
+  const joints = new Set();
+  for (const bone of rig.bones) {
+    if (bone.parent) assert.ok(joints.has(bone.parent));
+    joints.add(bone.name);
+    for (const clip of Object.values(rig.animations)) {
+      const keys = clip.bones[bone.name].rotate;
+      assert.ok(keys.every((key, i) => Number.isFinite(key.angle) && (!i || key.time > keys[i - 1].time)));
+      assert.ok(Math.abs(keys[0].angle - keys.at(-1).angle) < 1e-6);
+    }
+  }
+  assert.ok(mesh.uvs.every((n) => n >= 0 && n <= 1));
+  assert.ok(mesh.triangles.every((i) => i >= 0 && i < mesh.uvs.length / 2));
+  let p = 0;
+  for (let v = 0; v < mesh.uvs.length; v += 2) {
+    let count = mesh.vertices[p++],
+      sum = 0;
+    for (let j = 0; j < count; j++) {
+      assert.ok(rig.bones[mesh.vertices[p]]);
+      sum += mesh.vertices[p + 3];
+      p += 4;
+    }
+    assert.ok(Math.abs(sum - 1) < 1e-6);
+  }
+  assert.equal(p, mesh.vertices.length);
+  assert.ok(fs.existsSync(__dirname + '/assets/' + mesh.path + '.png'));
+}
+console.log('Eleven skeletons, atlas bounds, weights and animation tracks passed');

@@ -1,0 +1,3468 @@
+[
+  {
+    "id": "symbol.ninja",
+    "family": "symbol",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "12L",
+      "12C",
+      "12R",
+      "13L"
+    ],
+    "file": "symbol.ninja.png",
+    "px": [
+      240,
+      240
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#0",
+    "sizes": [
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 240,
+        "h": 240
+      }
+    ],
+    "edge": 0,
+    "sha256": "e84677c8bf25c6f826a4a7e57f1499e0e644f9069b8a6e5bf57664984151c75b"
+  },
+  {
+    "id": "symbol.fox",
+    "family": "symbol",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "12L",
+      "12C",
+      "12R",
+      "13L"
+    ],
+    "file": "symbol.fox.png",
+    "px": [
+      240,
+      240
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#1",
+    "sizes": [
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 240,
+        "h": 240
+      }
+    ],
+    "edge": 0,
+    "sha256": "fc28d9369df5945068eea34c21858011d84fa4f0d54c57d912a92efbae5cdfdd"
+  },
+  {
+    "id": "symbol.blade",
+    "family": "symbol",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "12L",
+      "12C",
+      "12R",
+      "13L"
+    ],
+    "file": "symbol.blade.png",
+    "px": [
+      240,
+      240
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#2",
+    "sizes": [
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 240,
+        "h": 240
+      }
+    ],
+    "edge": 0,
+    "sha256": "adca8b85c1cc9d761e301b0fa385e5ffdd71b41257bab72e5201a268e742f758"
+  },
+  {
+    "id": "symbol.star",
+    "family": "symbol",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "12L",
+      "12C",
+      "12R",
+      "13L"
+    ],
+    "file": "symbol.star.png",
+    "px": [
+      240,
+      240
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#3",
+    "sizes": [
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 240,
+        "h": 240
+      }
+    ],
+    "edge": 0,
+    "sha256": "4863c8d30ab1e856f8e1dd2a5be501892cc808a0b82883026d5bda584c24c49b"
+  },
+  {
+    "id": "nav.fox",
+    "family": "nav",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "07L"
+    ],
+    "file": "nav.fox.png",
+    "px": [
+      192,
+      192
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#4",
+    "sizes": [
+      {
+        "w": 132,
+        "h": 132
+      },
+      {
+        "w": 156,
+        "h": 156
+      },
+      {
+        "w": 192,
+        "h": 192
+      }
+    ],
+    "edge": 0,
+    "sha256": "e1a8cb21865798cb5beaf086b19f7cbb696a4a8cf481502174fed51d2dc5264e"
+  },
+  {
+    "id": "nav.summon",
+    "family": "nav",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "07L"
+    ],
+    "file": "nav.summon.png",
+    "px": [
+      192,
+      192
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#5",
+    "sizes": [
+      {
+        "w": 132,
+        "h": 132
+      },
+      {
+        "w": 156,
+        "h": 156
+      },
+      {
+        "w": 192,
+        "h": 192
+      }
+    ],
+    "edge": 0,
+    "sha256": "b7c8ab1737143448e9bf98956b10eba90b5e4981b567b594470af1efc9467857"
+  },
+  {
+    "id": "nav.bag",
+    "family": "nav",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "07L"
+    ],
+    "file": "nav.bag.png",
+    "px": [
+      192,
+      192
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#6",
+    "sizes": [
+      {
+        "w": 132,
+        "h": 132
+      },
+      {
+        "w": 156,
+        "h": 156
+      },
+      {
+        "w": 192,
+        "h": 192
+      }
+    ],
+    "edge": 0,
+    "sha256": "42bd80252fdf7b13c732e0b7a7288197d3a58e0ed8c398621f79a55e8d2cfabc"
+  },
+  {
+    "id": "nav.battle",
+    "family": "nav",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "07L"
+    ],
+    "file": "nav.battle.png",
+    "px": [
+      192,
+      192
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#7",
+    "sizes": [
+      {
+        "w": 132,
+        "h": 132
+      },
+      {
+        "w": 156,
+        "h": 156
+      },
+      {
+        "w": 192,
+        "h": 192
+      }
+    ],
+    "edge": 0,
+    "sha256": "37eacd91886b97c5579f38b70e5866c97fcf7587b73e38f6b4dcbe73cf863dbd"
+  },
+  {
+    "id": "money.coin",
+    "family": "money",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "15L",
+      "15C",
+      "15R"
+    ],
+    "file": "money.coin.png",
+    "px": [
+      480,
+      480
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#8",
+    "sizes": [
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 192,
+        "h": 192
+      },
+      {
+        "w": 480,
+        "h": 480
+      }
+    ],
+    "edge": 0,
+    "sha256": "f7e32f1239021975e0852b555656ed5fc213b9e31afce627e97d654841e1787b"
+  },
+  {
+    "id": "money.ruby",
+    "family": "money",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "15L",
+      "15C",
+      "15R"
+    ],
+    "file": "money.ruby.png",
+    "px": [
+      480,
+      480
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#9",
+    "sizes": [
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 192,
+        "h": 192
+      },
+      {
+        "w": 480,
+        "h": 480
+      }
+    ],
+    "edge": 0,
+    "sha256": "1fd3052e439d332a67c60f168ccf458b89c702ccc7528d87bd5b096359efe791"
+  },
+  {
+    "id": "money.ticket",
+    "family": "money",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "15L",
+      "15C",
+      "15R"
+    ],
+    "file": "money.ticket.png",
+    "px": [
+      480,
+      480
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#10",
+    "sizes": [
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 192,
+        "h": 192
+      },
+      {
+        "w": 480,
+        "h": 480
+      }
+    ],
+    "edge": 0,
+    "sha256": "780b2316a0814a2c45fc87acf36b193077dc60300164da483f346c6419190e28"
+  },
+  {
+    "id": "glyph.gear",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "15L",
+      "15C",
+      "15R"
+    ],
+    "file": "glyph.gear.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#11",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "bf381978d00b0bd4d2f10def20103652580b5ad503baf2d8a2c5c1e73e423e66"
+  },
+  {
+    "id": "skill.note",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "14R",
+      "09R",
+      "13C",
+      "13R"
+    ],
+    "file": "skill.note.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#12",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "946194105705ce412685a38a19074374e5ee94d940a2b6b5cb0b8f98feb497d5"
+  },
+  {
+    "id": "skill.scroll",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "14R",
+      "09R",
+      "13C",
+      "13R"
+    ],
+    "file": "skill.scroll.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#13",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "ec5fa0c08043eface0970288a7a77d92ec3cca90b9f7b0f4f6541d80eb2dc727"
+  },
+  {
+    "id": "skill.gift",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "14R",
+      "09R",
+      "13C",
+      "13R"
+    ],
+    "file": "skill.gift.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#14",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "038e1acf1d9e9d1416493ce8bdc25a4ef39d91b6e2130b40f79ef5e97004d5ff"
+  },
+  {
+    "id": "skill.chest",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "14R",
+      "09R",
+      "13C",
+      "13R"
+    ],
+    "file": "skill.chest.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/badges.png#15",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "75aeed03e138fbd94f488c690c3d132042804d613f11412fecac971cef4cd123"
+  },
+  {
+    "id": "face.00",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02L",
+      "07C",
+      "08L"
+    ],
+    "file": "face.00.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#0",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "eeae35aa4001733ddedf5afe397b7b7c32478c0081fc33e8793d9823450b2974"
+  },
+  {
+    "id": "skill.00",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.00.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#0",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "ae7542ea22d933f07b29c77928b421a0b88d6a546d9c828dba6d93d074a4662e"
+  },
+  {
+    "id": "face.01",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02L",
+      "07C",
+      "08L"
+    ],
+    "file": "face.01.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#1",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "070d946071b284d551bd7462c91162214e208eaeacddee8dc82cfc4b49c68d81"
+  },
+  {
+    "id": "skill.01",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.01.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#1",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "ca42ef72b399aa7c5dcf3be3453eb7e4fe03c017473c2b19f4eb98b91586b142"
+  },
+  {
+    "id": "face.02",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02L",
+      "07C",
+      "08L"
+    ],
+    "file": "face.02.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#2",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "94310658c01680aeb5422fcac726256700039cbf466ef4694fb752b6c1496021"
+  },
+  {
+    "id": "skill.02",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.02.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#2",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "1684854457282b157551ded309d53ee485816586e64c7f23168ae3550dd59d68"
+  },
+  {
+    "id": "face.03",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02L",
+      "07C",
+      "08L"
+    ],
+    "file": "face.03.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#3",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "07021ef2bdd43e3285e8d7f61c21d4f5ebbee82d4334258578cd9c4882ecaa05"
+  },
+  {
+    "id": "skill.03",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.03.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#3",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "52cd7253a4db3524f502f6879b62c4b324bf0bbfac1da3bc2e13361387178e0d"
+  },
+  {
+    "id": "face.04",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02L",
+      "07C",
+      "08L"
+    ],
+    "file": "face.04.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#4",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "9637e25cdbeccfec3c589800bd2bf3fb302949eb77859937885fbc034824a6a8"
+  },
+  {
+    "id": "skill.04",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.04.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#4",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "10dd459af677a57d2c1dd197c691d6fce77b54ffe96a591f59b3e831521237d5"
+  },
+  {
+    "id": "face.05",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02L",
+      "07C",
+      "08L"
+    ],
+    "file": "face.05.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#5",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "a76298f6a3bbcbccc407c7a3b347eb289c0cc217706486478009e4e8fe75c251"
+  },
+  {
+    "id": "skill.05",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.05.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#5",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "7a49912fd3f5a585dd5b97abbff54660f3110d228632932c9de4627e9fac00b4"
+  },
+  {
+    "id": "face.06",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "08L"
+    ],
+    "file": "face.06.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#6",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "b7194ffa99610aa29909eb1dde18c729f81f7b4b8c64a6cd50b8d0336631b337"
+  },
+  {
+    "id": "skill.08",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.08.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#6",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "729e479440007d4c41d89fd14a9f6a1abc9bca956cc6c3812756165733043907"
+  },
+  {
+    "id": "face.07",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02C",
+      "16L"
+    ],
+    "file": "face.07.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#7",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "318ef165c40f03e07a7d2f37de641975ee73220bb5642fb1f367ebfa2bc71e9e"
+  },
+  {
+    "id": "skill.09",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.09.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#7",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "8b01172e11378751c442ab80459d915f350f2612d9438f9a0ce0f8255be0bce9"
+  },
+  {
+    "id": "face.08",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02C",
+      "16L"
+    ],
+    "file": "face.08.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#8",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "15aeb9daf86d1b46293a42f0ca210cf7c4516c1f594172da0c8481e4a725b2ed"
+  },
+  {
+    "id": "skill.10",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.10.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#8",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "e092bd7b2ecd04e89c4b7d4f704266465b5a4e45e12be36cab359ee4f36b5aa4"
+  },
+  {
+    "id": "face.09",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02C",
+      "16L"
+    ],
+    "file": "face.09.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#9",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "0c198e89859ad34456c4ef9c0a819f0efcf4a0b95554c671765eb1ccffb53753"
+  },
+  {
+    "id": "skill.11",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.11.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#9",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "2f8cddafa859f405e8d85427d2afba9dbd36fce12a861b9564e8bfe6c77837c8"
+  },
+  {
+    "id": "face.10",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02C",
+      "16L"
+    ],
+    "file": "face.10.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#10",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "9fcc5135faaee2e0d6a13dcc6166daaa2b8f10a4b3edc772f1d60fb2a5d037a0"
+  },
+  {
+    "id": "skill.07",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.07.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#10",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "a12197a514bbd3561623a3d3824af8d65846a7ebed140447d7cecca613b4870c"
+  },
+  {
+    "id": "face.11",
+    "family": "face",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02C",
+      "16L"
+    ],
+    "file": "face.11.png",
+    "px": [
+      360,
+      360
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "mask",
+    "source": "assets/faces.png#11",
+    "sizes": [
+      {
+        "w": 120,
+        "h": 120
+      },
+      {
+        "w": 216,
+        "h": 216
+      },
+      {
+        "w": 360,
+        "h": 360
+      }
+    ],
+    "edge": 0,
+    "sha256": "db5df2bfdc2fd81aee51a30d971c1ecf84f6e08d3eea838dbc23fa3ffd5d7e9b"
+  },
+  {
+    "id": "skill.arcane",
+    "family": "skill",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "03L",
+      "04L",
+      "09R",
+      "10L"
+    ],
+    "file": "skill.arcane.png",
+    "px": [
+      384,
+      384
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "assets/skills.png#11",
+    "sizes": [
+      {
+        "w": 144,
+        "h": 144
+      },
+      {
+        "w": 240,
+        "h": 240
+      },
+      {
+        "w": 384,
+        "h": 384
+      }
+    ],
+    "edge": 0,
+    "sha256": "a0fea066f9290ba35e574cc5b93addb99e939eff4ea1681caa692c6e4917868c"
+  },
+  {
+    "id": "item.12",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.12.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items1.png#0",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "47d4917ade29d91201e269b3bcf6790400209ee2b8eda21ab1dc8f2e78e5a49c"
+  },
+  {
+    "id": "item.13",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.13.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items1.png#1",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "fdae922214f1b2be0ccf83a459de11d1fa8d3ed16a6b8a6d6bc2c725d344fbc4"
+  },
+  {
+    "id": "item.22",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.22.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items1.png#2",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "3e47244b3746a8f75554ba605777c339e1cb705d50c6f0adf2186b38606f4390"
+  },
+  {
+    "id": "item.jade",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.jade.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items1.png#3",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "3bd2e378fd8ae8af0972417ac1d9535c9518c7bb740ed58d86bb45bf31d89a50"
+  },
+  {
+    "id": "item.14",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.14.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items2.png#0",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "23dec784e97ceceb473183ed06180ad26cd3373809f40752e9f3b1c216eae717"
+  },
+  {
+    "id": "item.15",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.15.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items2.png#1",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "54933f0a41c729857af1132102092907e17862e782ce467d05d73e919d85b421"
+  },
+  {
+    "id": "item.16",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.16.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items2.png#2",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "95d75af7e57744802895bfff1e2a441346a436310c28b5df8b09d51d171e48e3"
+  },
+  {
+    "id": "item.17",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.17.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items2.png#3",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "3670f78ffb6ab2ee38a0053cd768c636e5110b0a0341465ab81683b2d348c4c7"
+  },
+  {
+    "id": "item.18",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.18.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items3.png#0",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "c17882bca51640308878272ecdb99ad75f39974c8de36623b684fff7fae3104a"
+  },
+  {
+    "id": "item.19",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.19.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items3.png#1",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "ec6633995aff1d6463900acbc4eaef8aa5abd17bfcb5d496e42497d4f84a5c13"
+  },
+  {
+    "id": "item.20",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.20.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items3.png#2",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "1a15b023a78f42f23945c52115ccc78e4e2268d0947c5cd89e7c729edc9fa773"
+  },
+  {
+    "id": "item.21",
+    "family": "item",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "02R",
+      "05L",
+      "05C",
+      "06C",
+      "17C"
+    ],
+    "file": "item.21.png",
+    "px": [
+      672,
+      672
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "Illustration/items3.png#3",
+    "sizes": [
+      {
+        "w": 168,
+        "h": 168
+      },
+      {
+        "w": 288,
+        "h": 288
+      },
+      {
+        "w": 672,
+        "h": 672
+      }
+    ],
+    "edge": 0,
+    "sha256": "25756f47e010803476c89bcc908681fb229220e3dbe55adc87124cfa1d009cdb"
+  },
+  {
+    "id": "glyph.close",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.close.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "027fb9b086e56231c6e85a47d752596b351dcbc4900a41dbf45dc8699a3a1d2d"
+  },
+  {
+    "id": "glyph.plus",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.plus.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "47ee3fa859f52cda323da7ededc8da22e74e8e00aba41ecce600ff5bc6fd8931"
+  },
+  {
+    "id": "glyph.back",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.back.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "03e4aadb1b65f68a0bb0963fa3e94c813d30d74052cf853d5630ecfa6bb65ad0"
+  },
+  {
+    "id": "glyph.next",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.next.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "3d1ecf6180ab7178a050cce98866b4c5096f7400bc69b0e5f69b3b82009fb271"
+  },
+  {
+    "id": "glyph.expand",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.expand.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "429e7f3e361b56a212f2e179de4177d45e21be5a19427493df03f1910d841aca"
+  },
+  {
+    "id": "glyph.minus",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.minus.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "d66d2d9b79de9adcb567370f31c6a43f87b1c0297da6518fabaf963bfd962982"
+  },
+  {
+    "id": "glyph.pause",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "08L"
+    ],
+    "file": "glyph.pause.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "78a74b9cc9555883687f0e8a58c1debccf86f3442a4e1814f9cefd66dd5f3e84"
+  },
+  {
+    "id": "glyph.play",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "09L"
+    ],
+    "file": "glyph.play.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "2ba69508b59f75cc3d96375647171bafd93a9cbaadc9c26182e2f675ab5d0192"
+  },
+  {
+    "id": "glyph.speed",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "08L"
+    ],
+    "file": "glyph.speed.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "e86de37cb807d469227c3a674c72b715855950f907a631e159b3fe5f3be3d4c8"
+  },
+  {
+    "id": "glyph.sound",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.sound.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "059c5572efa20a63140c6d02bb4cddf012de4d1aaa9fcc96ee0cf22a43b6734a"
+  },
+  {
+    "id": "glyph.warn",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "08C"
+    ],
+    "file": "glyph.warn.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "902ba2cfcc6369168d31d4f9115ee53565e6fc6ebbf2af6af41acbfbb7a51eb4"
+  },
+  {
+    "id": "glyph.info",
+    "family": "glyph",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "09L",
+      "14R"
+    ],
+    "file": "glyph.info.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "e14c4a0baccc94d29ddc22cb2f25660c4ab956435e19549b3cca4786e5ca72ab"
+  },
+  {
+    "id": "status.lock",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "04R",
+      "07L",
+      "08L",
+      "13R"
+    ],
+    "file": "status.lock.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "914c06096d3dae748979b5e2f65ff06ad136c80ea953e5d953fb8130dfa5c976"
+  },
+  {
+    "id": "status.dot",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "04R",
+      "07L",
+      "08L",
+      "13R"
+    ],
+    "file": "status.dot.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "3404de6c04d0c2eab9eb2ccb931353650469beea23e2cc3de4562a2f8f53f993"
+  },
+  {
+    "id": "status.check",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "04R",
+      "07L",
+      "08L",
+      "13R"
+    ],
+    "file": "status.check.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "f83100dfc88f537e129761632db65df72113d850490b07485dfeb79accb7dbde"
+  },
+  {
+    "id": "status.star",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "04R",
+      "07L",
+      "08L",
+      "13R"
+    ],
+    "file": "status.star.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "7444fb92c1f0dfc1f4c1d42556df4c0357166560937b0b02f64d0bdcdd12e2d1"
+  },
+  {
+    "id": "status.cursor",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "04R",
+      "07L",
+      "08L",
+      "13R"
+    ],
+    "file": "status.cursor.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "ec818b7c848a4b83f0868b186fbd3f76f6e39cbc50e4c6d8adab0911c1bc0ee6"
+  },
+  {
+    "id": "status.spent",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "04R",
+      "07L",
+      "08L",
+      "13R"
+    ],
+    "file": "status.spent.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "e835071b5a1066306472447d2f6454d483987f8ebf15e8b8b5eb432bf2f61739"
+  },
+  {
+    "id": "status.energy",
+    "family": "status",
+    "tiers": [
+      "S",
+      "M",
+      "L"
+    ],
+    "refs": [
+      "01",
+      "02L",
+      "04R",
+      "07L",
+      "08L",
+      "13R"
+    ],
+    "file": "status.energy.png",
+    "px": [
+      96,
+      96
+    ],
+    "mode": "RGBA",
+    "pivot": [
+      0.5,
+      0.5
+    ],
+    "slicePx": null,
+    "unityBorder": null,
+    "state": "normal",
+    "textLayer": "none",
+    "safeTextPx": null,
+    "category": "Icons",
+    "method": "alpha",
+    "source": "SVG",
+    "sizes": [
+      {
+        "w": 48,
+        "h": 48
+      },
+      {
+        "w": 72,
+        "h": 72
+      },
+      {
+        "w": 96,
+        "h": 96
+      }
+    ],
+    "edge": 0,
+    "sha256": "f01cf5c44bfa18b60de55576eefac74f3602510f076f145e95185541a9f961d1"
+  }
+]

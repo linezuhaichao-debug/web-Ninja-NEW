@@ -1,0 +1,1642 @@
+{
+ "result": [
+  {
+   "key": "03C",
+   "width": 360,
+   "mode": "default",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    371.6079864501953,
+    945.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 12,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 800,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 360,
+   "mode": "exact",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    346,
+    895.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 3,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 800,
+     "required": 800,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 360,
+   "mode": "item",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    945.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 800,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 360,
+   "mode": "coin",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    371.6079864501953,
+    894.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 12,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 799,
+     "required": 800,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 360,
+   "mode": "both",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    894.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 799,
+     "required": 800,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 360,
+   "mode": "large",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    536.1039276123047,
+    963.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 390,
+   "mode": "default",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    371.6079864501953,
+    945.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 12,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 800,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 390,
+   "mode": "exact",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    346,
+    895.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 3,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 800,
+     "required": 800,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 390,
+   "mode": "item",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    945.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 800,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 390,
+   "mode": "coin",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    371.6079864501953,
+    894.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 12,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 799,
+     "required": 800,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 390,
+   "mode": "both",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    894.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 799,
+     "required": 800,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03C",
+   "width": 390,
+   "mode": "large",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    536.1039276123047,
+    963.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "修行卷轴",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 360,
+   "mode": "default",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    373.6079864501953,
+    966.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 20,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 1500,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 360,
+   "mode": "exact",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    346,
+    937.4959411621094
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 3,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 1500,
+     "required": 1500,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 360,
+   "mode": "item",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    966.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 1500,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 360,
+   "mode": "coin",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    373.6079864501953,
+    937.4959411621094
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 20,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 1499,
+     "required": 1500,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 360,
+   "mode": "both",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    937.4959411621094
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 1499,
+     "required": 1500,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 360,
+   "mode": "large",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    536.1039276123047,
+    963.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 390,
+   "mode": "default",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    373.6079864501953,
+    966.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 20,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 1500,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 390,
+   "mode": "exact",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    346,
+    937.4959411621094
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 3,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 1500,
+     "required": 1500,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 390,
+   "mode": "item",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    966.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 1500,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 390,
+   "mode": "coin",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    373.6079864501953,
+    937.4959411621094
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 20,
+     "required": 3,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 1499,
+     "required": 1500,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 390,
+   "mode": "both",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    345,
+    937.4959411621094
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 2,
+     "required": 3,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 1499,
+     "required": 1500,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "03R",
+   "width": 390,
+   "mode": "large",
+   "starts": [
+    [
+     268,
+     268
+    ],
+    [
+     705,
+     705
+    ]
+   ],
+   "ends": [
+    536.1039276123047,
+    963.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "赤影碎片",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 360,
+   "mode": "default",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    297,
+    933.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 5,
+     "required": 2,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 900,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 360,
+   "mode": "exact",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    296,
+    883.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 2,
+     "required": 2,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 900,
+     "required": 900,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 360,
+   "mode": "item",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    293,
+    933.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 1,
+     "required": 2,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 900,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 360,
+   "mode": "coin",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    297,
+    883.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 5,
+     "required": 2,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 899,
+     "required": 900,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 360,
+   "mode": "both",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    293,
+    883.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 1,
+     "required": 2,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 899,
+     "required": 900,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 360,
+   "mode": "large",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    488.1039276123047,
+    951.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 390,
+   "mode": "default",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    297,
+    933.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 5,
+     "required": 2,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 900,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 390,
+   "mode": "exact",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    296,
+    883.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 2,
+     "required": 2,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 900,
+     "required": 900,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 390,
+   "mode": "item",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    293,
+    933.0719299316406
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 1,
+     "required": 2,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 900,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 390,
+   "mode": "coin",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    297,
+    883.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 5,
+     "required": 2,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 899,
+     "required": 900,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 390,
+   "mode": "both",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    293,
+    883.4319458007812
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 1,
+     "required": 2,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 899,
+     "required": 900,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "04C",
+   "width": 390,
+   "mode": "large",
+   "starts": [
+    [
+     220,
+     220
+    ],
+    [
+     693,
+     693
+    ]
+   ],
+   "ends": [
+    488.1039276123047,
+    951.1039276123047
+   ],
+   "costs": [
+    {
+     "name": "白焰碎片",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 360,
+   "mode": "default",
+   "starts": [
+    [
+     308,
+     825
+    ],
+    [
+     308,
+     657.9280700683594
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 3,
+     "required": 1,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 400,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 360,
+   "mode": "exact",
+   "starts": [
+    [
+     308,
+     829
+    ],
+    [
+     308,
+     706.5680541992188
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 1,
+     "required": 1,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 400,
+     "required": 400,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 360,
+   "mode": "item",
+   "starts": [
+    [
+     308,
+     826
+    ],
+    [
+     308,
+     657.9280700683594
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 0,
+     "required": 1,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 400,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 360,
+   "mode": "coin",
+   "starts": [
+    [
+     308,
+     825
+    ],
+    [
+     308,
+     706.5680541992188
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 3,
+     "required": 1,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 399,
+     "required": 400,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 360,
+   "mode": "both",
+   "starts": [
+    [
+     308,
+     826
+    ],
+    [
+     308,
+     706.5680541992188
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 0,
+     "required": 1,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 399,
+     "required": 400,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 360,
+   "mode": "large",
+   "starts": [
+    [
+     308,
+     630.8960723876953
+    ],
+    [
+     308,
+     640.8960723876953
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 390,
+   "mode": "default",
+   "starts": [
+    [
+     308,
+     825
+    ],
+    [
+     308,
+     657.9280700683594
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 3,
+     "required": 1,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 400,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 390,
+   "mode": "exact",
+   "starts": [
+    [
+     308,
+     829
+    ],
+    [
+     308,
+     706.5680541992188
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 1,
+     "required": 1,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 400,
+     "required": 400,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 390,
+   "mode": "item",
+   "starts": [
+    [
+     308,
+     826
+    ],
+    [
+     308,
+     657.9280700683594
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 0,
+     "required": 1,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800,
+     "required": 400,
+     "enough": true
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 390,
+   "mode": "coin",
+   "starts": [
+    [
+     308,
+     825
+    ],
+    [
+     308,
+     706.5680541992188
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 3,
+     "required": 1,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 399,
+     "required": 400,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 390,
+   "mode": "both",
+   "starts": [
+    [
+     308,
+     826
+    ],
+    [
+     308,
+     706.5680541992188
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 0,
+     "required": 1,
+     "enough": false
+    },
+    {
+     "name": "铜钱",
+     "owned": 399,
+     "required": 400,
+     "enough": false
+    }
+   ]
+  },
+  {
+   "key": "06C",
+   "width": 390,
+   "mode": "large",
+   "starts": [
+    [
+     308,
+     630.8960723876953
+    ],
+    [
+     308,
+     640.8960723876953
+    ]
+   ],
+   "ends": [
+    899,
+    899
+   ],
+   "costs": [
+    {
+     "name": "闲置同名忍具",
+     "owned": 4500000,
+     "required": 12500,
+     "enough": true
+    },
+    {
+     "name": "铜钱",
+     "owned": 12800000000000,
+     "required": 3200000000,
+     "enough": true
+    }
+   ]
+  }
+ ],
+ "cases": [
+  [
+   0,
+   "0"
+  ],
+  [
+   999,
+   "999"
+  ],
+  [
+   1000,
+   "1K"
+  ],
+  [
+   1499,
+   "1.4K"
+  ],
+  [
+   1500,
+   "1.5K"
+  ],
+  [
+   12800,
+   "12.8K"
+  ],
+  [
+   999999,
+   "999K"
+  ],
+  [
+   1000000,
+   "1M"
+  ],
+  [
+   999999999,
+   "999M"
+  ],
+  [
+   1000000000,
+   "1B"
+  ],
+  [
+   999999999999,
+   "999B"
+  ],
+  [
+   1000000000000,
+   "1T"
+  ],
+  [
+   12800000000000,
+   "12.8T"
+  ]
+ ]
+}

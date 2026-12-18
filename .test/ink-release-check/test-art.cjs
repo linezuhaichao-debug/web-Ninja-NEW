@@ -1,0 +1,178 @@
+// Run with node test-art.cjs [index.html|NinjaWars.html] after an art batch.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(
+  require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }),
+);
+const { pigment } = require('./art');
+const local = (name) => pathToFileURL(path.join(__dirname, name)).href;
+
+function luminance(hex) {
+  const rgb = hex
+    .slice(1)
+    .match(/../g)
+    .map((value) => parseInt(value, 16) / 255);
+  return rgb.reduce(
+    (sum, x, i) =>
+      sum + [0.2126, 0.7152, 0.0722][i] * (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4),
+    0,
+  );
+}
+for (const [light, dark, min] of [
+  ['paper', 'ink', 4.5],
+  ['paper', 'night', 4.5],
+  ['paper', 'wine', 4.5],
+  ['gold', 'wine', 4.5],
+  ['mist', 'night', 4.5],
+  ['red', 'ink', 3],
+  ['jade', 'night', 3],
+  ['sky', 'ink', 3],
+]) {
+  const ratio = (luminance(pigment[light]) + 0.05) / (luminance(pigment[dark]) + 0.05);
+  assert.ok(ratio >= min, light + '/' + dark + ' contrast ' + ratio);
+}
+for (const [name, size] of Object.entries({
+  legends: [1536, 1024],
+  wanderers: [1536, 1024],
+  spirits: [1536, 1024],
+  combat: [1827, 1890],
+  items: [1254, 1254],
+  rarities: [1254, 1254],
+  skills: [1448, 1086],
+  stages: [1024, 1536],
+})) {
+  const png = fs.readFileSync(path.join(__dirname, 'assets', name + '.png'));
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, name);
+  if (['legends', 'wanderers', 'spirits', 'combat'].includes(name)) assert.equal(png[25], 6, name + ' RGBA');
+}
+
+// Ignore inactive layers behind dialogs and ornamental overhangs on the tab ink.
+async function inspect(page, screen) {
+  const failures = await page.evaluate(() => {
+    const scope =
+      document.querySelector('.decision:not([hidden]),#overlay .panel,#overlay .profile') ||
+      document.querySelector('#overlay .raid') ||
+      document.querySelector('#app');
+    const errors = [];
+    for (const el of scope.querySelectorAll('*')) {
+      const rect = el.getBoundingClientRect();
+      if (!rect.width || !rect.height || rect.top >= innerHeight || rect.bottom <= 0) continue;
+      if (
+        el.matches('button') &&
+        (rect.width < 43.99 || rect.height < 43.99 || rect.left < -1 || rect.right > innerWidth + 1)
+      ) {
+        errors.push([el.dataset.do || el.className, rect.width, rect.height, rect.left]);
+      }
+      if (!el.matches('svg *') && [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) {
+        const size = parseFloat(getComputedStyle(el).fontSize);
+        const minimum = el.matches('.content p,.skillLine p,.ruleList li,.moveInfo,.scrollRow small')
+          ? 14
+          : 12;
+        if (size < minimum) errors.push([el.className, el.textContent.slice(0, 10), size]);
+      }
+      if (
+        el.matches('.row,.slotMessage,.content,.book,.candidate,header,.raidTools,.stageList') &&
+        el.scrollWidth > el.clientWidth + 1
+      )
+        errors.push([el.className, 'overflow']);
+    }
+    return errors;
+  });
+  assert.deepEqual(failures, [], screen);
+}
+
+async function check(browser, width, height, reducedMotion) {
+  const page = await browser.newPage({
+    viewport: { width, height },
+    offline: true,
+    hasTouch: true,
+    isMobile: true,
+    reducedMotion,
+  });
+  const errors = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.setDefaultTimeout(8000);
+  await page.goto(local('ArtBible.html'));
+  const proof = await page.evaluate(async () => {
+    await readyForPrint;
+    return {
+      width: document.body.scrollWidth,
+      chips: [...document.querySelectorAll('#chips code')].map((el) => el.textContent),
+    };
+  });
+  assert.deepEqual(proof, { width, chips: Object.values(pigment) });
+  await page.goto(local(process.argv[2] || 'index.html'));
+  await page.evaluate(() => document.fonts.ready);
+  const tap = (a) =>
+    page
+      .locator('button[data-do="' + a + '"]')
+      .last()
+      .tap();
+  const view = async (a) => {
+    await tap(a);
+    await page.waitForFunction(
+      () =>
+        !document
+          .querySelector('#overlay .panel,.profile,.raidSheet')
+          ?.getAnimations()
+          .some((anim) => anim.playState === 'running'),
+    );
+    await inspect(page, a);
+  };
+  assert.equal(await page.locator('#opening').count(), 0);
+  assert.equal(await page.locator('.face').count(), 9);
+  await inspect(page, 'summon');
+  for (const a of ['pool', 'daily', 'tasks', 'settings']) {
+    await view(a);
+    await tap('close');
+  }
+  for (const a of ['nav:0', 'select:0', 'profile:1', 'profile:3', 'slot:0']) await view(a);
+  await tap('close');
+  await tap('backProfile');
+  for (const a of ['nav:1', 'nav:3', 'bag:1', 'nav:4', 'stage:0']) await view(a);
+  // Seed only this browser context. Check the same visible cues with and without motion.
+  await page.evaluate(() => {
+    const original = startFight;
+    startFight = (...args) => {
+      const f = original(...args);
+      window.testFight = f;
+      f.chances = 2;
+      f.scrolls.push('trio');
+      return f;
+    };
+  });
+  await view('start');
+  await view('pause');
+  await view('inspect:rules');
+  await tap('resume');
+  const spin = async (values) => {
+    await page.evaluate((nums) => {
+      window.testFight.rng = () => nums.shift() ?? 0.63;
+    }, values);
+    await tap('battleSpin');
+  };
+  await spin([0.3, 0.5, 0.7]);
+  await page.locator('.slotWindow.litReel .skillFace:visible').waitFor();
+  assert.equal(await page.evaluate(() => window.testFight.result.trio), true);
+  await page.locator('.spent').first().waitFor();
+  await inspect(page, 'in combat');
+  await page.locator('.spinKey:enabled').waitFor();
+  await spin([0.3, 0.3, 0.3]);
+  await page.locator('.awakeStrip:visible').waitFor();
+  await page.locator('.soloStage:visible').waitFor();
+  await page.locator('.soloStage').waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(() => window.testFight.awakenings), 1);
+  assert.deepEqual(errors, []);
+  console.log(width + ' × ' + height, reducedMotion, 'passed');
+  await page.close();
+}
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome', headless: true });
+  try {
+    await Promise.all([check(browser, 360, 640, 'reduce'), check(browser, 390, 844, 'no-preference')]);
+  } finally {
+    await browser.close();
+  }
+})();

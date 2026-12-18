@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>忍战 · 月下召集　切图验收</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#fcf2d8;background:#111527;font:14px/1.5 "Microsoft Yahei",sans-serif;--gold:#ffd172;--stroke:#35415d;--mute:#a8b7d0;--well:#191f35;color-scheme:dark}body,aside,section,#pages,#layers{scrollbar-color:#526282 transparent;scrollbar-width:thin}
+#app{display:grid;grid-template-columns:252px 1fr 313px;max-width:1660px;margin:auto;height:100dvh;overflow:hidden}
+aside,section{min-height:0;display:flex;flex-direction:column;padding:22px 14px;background:var(--well);border:solid var(--stroke);border-width:0 1px}h1{font:26px InkBrush;margin:4px 0 12px;color:var(--gold)}h2{font-size:17px;margin:6px 0}em{font:12px/2 Consolas,monospace;letter-spacing:1px;color:var(--gold)}p{margin:4px 0 12px;color:var(--mute);font-size:13px}
+button,select,a{color:inherit;text-decoration:none;font:inherit;background:#222b45;border:1px solid var(--stroke);border-radius:8px;padding:8px 12px;cursor:pointer;min-height:44px;touch-action:manipulation}
+button:disabled{opacity:.38;cursor:default}button:hover,a:hover{border-color:var(--gold)}button.on{background:#ffcf6d;color:#251920;font-weight:bold}
+#pages,#layers{overflow:auto;min-height:0;flex:auto;padding-right:3px}#pages button{display:flex;width:100%;background:none;border:1px solid transparent;text-align:left;gap:9px;align-items:center}
+#pages button span{font:13px Consolas,monospace;width:29px;color:var(--mute)}
+#pages button.on{background:#35405a;color:var(--gold);border-left:3px solid var(--gold)}
+#pages button:hover{background:#29344c}
+#pages h3{font-size:13px;color:#9cadc8;letter-spacing:1px;border-top:1px solid var(--stroke);padding-top:14px;margin:12px 6px 6px}
+main{background:radial-gradient(ellipse at center,#28465966,#0e122208 70%);display:grid;grid-template-rows:60px minmax(0,1fr) 72px;place-items:center;min-width:0;min-height:0}
+#phone{height:100%;width:100%;display:flex;align-items:center;justify-content:center}
+canvas{height:auto;width:auto;max-height:100%;max-width:98%;object-fit:contain;cursor:pointer;outline:2px solid #625740;box-shadow:0 18px 49px #050a18;touch-action:none;user-select:none}
+.row{display:flex;gap:7px;justify-content:center;align-items:center}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:5px 0 9px}.tools button{padding:6px}
+#layers label{padding:5px 2px;display:flex;gap:8px;align-items:center;cursor:pointer;border-bottom:1px solid #364059}
+#layers label:hover{background:#242f48}
+#layers a{display:flex;align-items:center;border-radius:4px;background:repeating-conic-gradient(#374458 0 25%,#242e40 0 50%) 0 0/16px 16px;padding:2px}
+img{width:51px;height:44px;object-fit:contain}input{accent-color:var(--gold);width:16px;height:16px}small{display:block;font-size:12px;color:var(--mute)}
+#layers span{font:14px/1.45 Consolas,monospace;overflow-wrap:anywhere}#reset{width:100%;margin-top:10px}
+select{display:none}.count{color:#fee1a3;text-align:center;min-width:100px}
+@media(max-width:990px){#app{grid-template-columns:1fr 277px}aside{display:none}select{display:block;max-width:45vw}#now{display:none}}
+@media(max-width:700px){#app{height:auto;display:block}main{height:100dvh;grid-template-rows:52px minmax(0,1fr) 60px}#layers{max-height:66vh}section{max-width:520px;margin:auto;border:0}#pager{font-size:13px}button,a,select{padding:7px}.count{min-width:68px}canvas{max-width:100%}}
+</style>
+<div id="app"><aside><em>MOONRISE　 /　09</em><h1>忍战 · 月下召集</h1><p>09 修订　／　48 屏手机试装</p><div id="pages"></div></aside>
+<main><div class="row"><select id="menu" aria-label="切换画面"></select><b id="now"></b><button id="tall">390 × 844</button><button id="short">360 × 640</button></div>
+<div id="phone">正在读取本地 PNG…</div>
+<div class="row" id="pager"><button id="prev">← 上一屏</button><span class="count"></span><button id="next">下一屏 →</button><a id="proof" target="_blank">看大图</a></div></main>
+<section><em>SPRITE INSPECTOR</em><h2>分层验收</h2><p>按住按钮查看按压，点缩略图查看原图。选项只改变预览。</p>
+<div class="tools"><button id="guide">显示热区</button><button id="gray">灰度检查</button><button id="noText">隐藏文字</button><button id="bare">隐藏浮层</button></div>
+<button id="cleanDeck">只看净台</button><h2 id="total"></h2><div id="layers"></div><button id="reset">恢复本屏</button></section></div>
+<script>
+/*DATA*/
+/*ART*/
+/*LAYOUT*/
+const $=s=>document.querySelector(s),el=t=>document.createElement(t);
+let compose,id=screens[location.hash.slice(1)]?location.hash.slice(1):'05C',w=390,st={},hidden=new Set(),current,anchor,held='',rowsById={},ids=Object.keys(screens),rev=0;
+const groups={'01':'召集','02L':'图鉴与养成','05L':'忍具与强化','07L':'关卡与战斗','09L':'暂停、秘卷与结算','12L':'结果、记录与补给','14L':'资料与资源','16L':'出战、立绘与反馈'};
+for(let k of ids){
+ if(groups[k]){let h=el('h3');h.textContent=groups[k];$('#pages').append(h)}
+ let b=el('button');b.id='s'+k;b.innerHTML='<span>'+k+'</span>'+screens[k];b.onclick=()=>openPage(k);$('#pages').append(b);
+ $('#menu').add(new Option(k+'　'+screens[k],k))
+}
+$('#menu').onchange=e=>openPage(e.target.value);
+function move(step){openPage(ids[(ids.indexOf(id)+step+ids.length)%ids.length])}
+$('#next').onclick=()=>move(1);$('#prev').onclick=()=>move(-1);
+for(let k of ['guide','gray','noText','bare','cleanDeck'])$('#'+k).onclick=()=>{st[k]=!st[k];paint(true)};
+$('#short').onclick=()=>{w=360;paint(true)};$('#tall').onclick=()=>{w=390;paint(true)};
+$('#reset').onclick=()=>{st={};hidden.clear();paint(true)};
+document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1)};
+function paint(refresh=false){
+ current=compose(id,w,w===390?844:640,{...st,hide:[...hidden]});
+ const view=$('#display');view.width=1080;view.height=current.canvas.height;view.getContext('2d').drawImage(current.canvas,0,0);
+ if(!refresh)return;
+ for(let k of ['guide','gray','noText','bare','cleanDeck'])$('#'+k).classList.toggle('on',!!st[k]);
+ $('#tall').classList.toggle('on',w===390);$('#short').classList.toggle('on',w===360);
+ $('#cleanDeck').hidden=!['01','02L','02C','08L','08C','08R'].includes(id);
+ $('#cleanDeck').textContent=st.cleanDeck?'恢复组件':id==='01'?'检查净柜体':id.startsWith('02')?'检查空卡框':'检查战斗净台';
+ $('#bare').disabled=!['05C','05R','06C','06R','07C','07R','09L','09C','09R','10L','10C','10R','12L','12C','12R','13L','13C','13R','14C','14R','15L','15C','15R','16L','17L','17C','17R'].includes(id);
+ $('#proof').href='Proof/'+w+'/'+id+'.png';
+ let layers=$('#layers'),last=layers.scrollTop;layers.replaceChildren();
+ for(let name of current.used.slice().reverse().sort((a,b)=>Number(b.startsWith("art."))-Number(a.startsWith("art.")))){
+  let r=rowsById[name],l=el('label'),cb=el('input'),a=el('a'),img=el('img'),txt=el('span');
+  cb.type='checkbox';cb.checked=!hidden.has(name);cb.onchange=()=>{cb.checked?hidden.delete(name):hidden.add(name);paint()};
+  a.href=img.src=r.url;a.target='_blank';a.title='打开透明切图';a.append(img);
+  txt.innerHTML=name+'<small>'+r.px.join(' × ')+'　'+(r.method==='nine'?'九宫格':r.category)+'</small>';l.append(cb,a,txt);layers.append(l)
+ }
+ layers.scrollTop=last;$('#total').textContent='本屏用图　'+current.used.length+' 张'
+}
+let art;
+async function openPage(next){
+ let ticket=++rev;
+ const need=rows.filter(r=>!art.sprites[r.id]&&(r.refs.includes(next)||(/^1[23]/.test(next)&&r.refs.includes('01'))||['pool.shine','daily.shine','btn.switch.off'].includes(r.id)));
+ await Promise.all(need.map(async r=>{
+  let im=new Image();im.src=r.url;await im.decode();let crop=[0,0,...r.px];
+  if(['rate.ivory','rate.gold','cell','nav.plinth'].includes(r.id))crop=[2,2,im.width-4,im.height-4];
+  if(r.id==='scene.duo')crop=[9,95,1152,602];art.sprites[r.id]=[im,...crop];art.meta[r.id]=r
+ }));
+ if(ticket!==rev)return;
+ window.scrollTo(0,0);id=next;location.hash=id;st={gray:st.gray,guide:st.guide,noText:st.noText};hidden.clear();held='';
+ $('#now').textContent=id+'　'+screens[id];$('.count').textContent=(ids.indexOf(id)+1)+' / '+ids.length;
+ $('#menu').value=id;for(let b of document.querySelectorAll('#pages button'))b.classList.toggle('on',b.id==='s'+id);
+ $('#s'+id).scrollIntoView({block:'nearest'});$('#layers').scrollTop=0;paint(true)
+}
+function activate(k){
+ let n=+k.slice(-1),go={face:'14C',settings:'14R',wallet0:'15L',wallet1:'15C',wallet2:'15R',nav0:'02L',nav1:'02C',nav2:'01',nav3:'02R',nav4:'07L',pool:'13L',daily:'13C',pause:'09L',resume:'08C',retreat:'07L',return:'07L',level:'03C',gear0:'05C',gear1:'17C',again:'08L',tasks:'13R',history:'12R',tab0:'03L',tab1:'03C',tab2:'03R',tab3:'05L',expand:id==='16C'?'03L':id==='16R'?'04L':id.startsWith('04')?'16R':'16C',go:id==='07C'?'08L':id==='15L'?'07L':'07C'};
+ if(k==='back')go[k]=id==='16C'?'03L':id==='16R'?'04L':id.startsWith('04')?'02C':'02L';
+ if(k==='left'||k==='right')go[k]=(id.startsWith('09')?['09L','09C']:id.startsWith('04')?['04L','04C']:['02R','06L'])[+(k==='right')];
+ if(/^close/.test(k))go[k]=({'05C':'05L','05R':'05C','17C':'05L','06C':'02R','06R':'06C','17R':'02R','07C':'07L','07R':'07C','16L':'07C','09L':'08C','09C':'08C','09R':'08C'})[id]||'01';
+ if(/^card/.test(k))go[k]=id==='02C'?(n===4?'04R':'04L'):'03L';
+ if(/^team/.test(k))go[k]=n===3?'16L':'07R';
+ if(/^up|^item/.test(k))go[k]='06C';
+ if(/^stage[01]/.test(k))go[k]='07C';
+ if(k==='ok')go[k]=id==='06C'?'06R':id==='06R'?'17R':id==='05R'?'05L':'01';
+ if(k==='equip1'&&id==='05C')go[k]='05R';
+ if(k==='library')go[k]=id==='10L'?'10R':'09R';
+ if(k==='confirm'&&id==='04R')go[k]='01';
+ if(go[k]){openPage(go[k]);return}
+ if(/^rate/.test(k))st.rate=n;
+ if(/^pick/.test(k))st.pick=n;
+ if(/^mat/.test(k))st.material=n;
+ let flag={speed:'fast',auto:'auto',switch:'mute',take:'claim',take0:'claim',display:'wide'}[k];if(flag)st[flag]=!st[flag];
+ paint(true)
+}
+async function boot(){
+ for(let r of rows)rowsById[r.id]=r;
+ art=await makeArt([],font);compose=studio(art);
+ const c=el('canvas');c.id='display';$('#phone').replaceChildren(c);await openPage(id);
+ function point(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*c.height/r.height]}
+ function target(e){let [x,y]=point(e);return current.hits.find(([,l,t,a,b])=>x>=l&&x<l+a&&y>=t&&y<t+b)?.[0]}
+ c.onpointerdown=e=>{
+  if(!current||held)return;held=target(e)||'';if(!held)return;c.setPointerCapture(e.pointerId);
+  anchor=point(e);st.down=held;if(held==='daily'||held==='pool')st[held]=1;paint()
+ };
+ c.onpointermove=e=>{if(held==='lever'){st.pull=Math.min(1,Math.max(0,(point(e)[1]-anchor[1])/341));paint()}};
+ c.onpointercancel=c.onpointerup=e=>{if(!held)return;let k=held;held='';st.down='';st.pool=st.daily=st.pull=0;if(e.type==='pointerup'&&target(e)===k)activate(k);else paint()}
+}
+boot().catch(e=>{$('#phone').textContent='请保留预览文件与 Unity 文件夹的相对位置。'+e.message;console.error(e)});
+</script></html>

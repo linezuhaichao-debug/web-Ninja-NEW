@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>忍战 · 月下召集</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="assets/font.css" />
+    <link rel="preload" href="assets/portrait.png" as="image" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <filter id="ink">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  6 6 6 0 0" />
+      </filter>
+    </svg>
+    <div id="app">
+      <div id="scene"></div>
+      <div id="motes" aria-hidden="true"></div>
+      <main></main>
+      <header></header>
+      <nav aria-label="主菜单"></nav>
+      <div id="overlay"></div>
+      <div id="toast" role="status"></div>
+    </div>
+    <script src="game.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>

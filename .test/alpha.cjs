@@ -1,0 +1,3 @@
+const {chromium}=require('playwright-core');
+(async()=>{let b=await chromium.launch({channel:'chrome'}),p=await b.newPage();await p.goto('file:///D:/NinjaWars/index.html');for (let file of process.argv.slice(2))console.log(file,await p.evaluate(async file=>{let i=new Image();i.src=file;await i.decode();let cv=document.createElement('canvas');cv.width=i.width;cv.height=i.height;let c=cv.getContext('2d');c.drawImage(i,0,0);let pix=c.getImageData(0,0,cv.width,cv.height).data;let bins=Array(11).fill(0);for(let a=3;a<pix.length;a+=4)bins[Math.round(pix[a]/25.5)]++;return [cv.width,cv.height,bins,Array.from(pix.slice(0,4))]},'data:image/png;base64,'+require('fs').readFileSync('assets/'+file+'.png').toString('base64')));await b.close()})()
+

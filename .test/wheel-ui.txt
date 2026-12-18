@@ -1,0 +1,74 @@
+const lineNames=['上横','中横','下横','左竖','中竖','右竖','左上斜线','右上斜线'];
+const sample=[1,2,0,0,3,1,2,0,2];
+const star='<svg class="wild" viewBox="0 0 100 100" aria-hidden="true"><path fill="#ffb81a" stroke="#572507" stroke-width="5" stroke-linejoin="round" d="M50 4 63 35 97 38 71 61 79 94 50 76 21 94 29 61 3 38 37 35Z"/><path fill="#ffef82" d="M50 8V53L38 37ZM8 40 50 53 31 60ZM24 90 50 53 50 74ZM76 90 50 53 69 60ZM92 40 50 53 62 37Z"/><path fill="#c95b09" d="M50 53 50 74 76 90ZM50 53 31 60 24 90ZM50 53 69 60 92 40Z"/></svg>';
+function symbolArt(type){return type===WILD?star:icon([0,8,12][type],true)}
+function column(board,col){
+  return [col,col+3,col+6].map(index=>{
+    const type=board[index];
+    return `<div class="face f${type}" data-symbol="${type}">${symbolArt(type)}<strong>${groups[type]}</strong></div>`;
+  }).join('');
+}
+function marks(rewards){
+  const coord=(i,k)=>k==='x'?[15.95,50,84.05][i%3]:(Math.floor(i/3)+.5)*100/3;
+  return `<svg class="marks" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${rewards.map(({line})=>{
+    const [a,,b]=lines[line];
+    const path=`M${coord(a,'x')} ${coord(a,'y')} L${coord(b,'x')} ${coord(b,'y')}`;
+    return `<path d="${path}" vector-effect="non-scaling-stroke"/><path d="${path}" vector-effect="non-scaling-stroke"/>`;
+  }).join('')}</svg>`;
+}
+function home(){
+  const side=(i,t,a,dot)=>btn(a,icon(i)+'<span>'+t+'</span>'+(dot?'<em></em>':''),'shortcut');
+  const last=s.history[0];
+  return `<div class="machine">
+    <div class="windows">${[0,1,2].map(i=>`<div class="reel">${column(last?.board||sample,i)}</div>`).join('')}${marks(last?.rewards||[])}</div>
+    <button data-do="spin:1" class="lever" title="拉动手柄转动一次" aria-label="拉动手柄转动一次"></button>
+    <div class="draw">${[1,10].map((n,i)=>btn('spin:'+n,`<span>${i?'连续十转':'转动一次'}</span><small>${icon(10)}×${n}</small>`,'paint '+(i?'red':''))).join('')}</div>
+    <div class="wheelHint">横竖斜 <b>三连得奖</b>　万能星可补位</div>
+  </div>
+  <aside class="left">${side(6,'概率说明','pool')}${side(13,'转盘记录','history')}</aside>
+  <aside class="right">${side(14,'每日补给','daily',s.daily!==day())}${side(7,'任务奖励','tasks',tasks.some((_,i)=>ready(i)))}</aside>`;
+}
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function spin(n){
+  if(s.tickets<n){closeModal();wallet(2);toast('转盘券不足');return}
+  closeModal();busy=true;results=draw(s,n);save();header();
+  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $('#app').classList.add('rolling');
+  const reels=[...document.querySelectorAll('.reel')];
+  for(const [index,result] of results.entries()){
+    const {board,rewards}=result;
+    const quick=n===10&&index<9;
+    $('.windows .marks').remove();
+    $('.wheelHint').textContent=n===1?'转动中…':`连续十转　${index+1} / 10`;
+    await Promise.all(reels.map(async(el,i)=>{
+      const final=column(board,i);
+      if(!fast){
+        const repeat=quick?1:4;
+        const filler=Array.from({length:repeat-1},(_,k)=>column(sample,(i+k)%3)).join('');
+        el.innerHTML='<div class="strip">'+el.innerHTML+filler+final+'</div>';
+        await el.firstChild.animate([{transform:'translateY(0)'},{transform:`translateY(-${repeat*100}%)`}],{
+          duration:quick?145+i*28:560+i*165,easing:'cubic-bezier(.32,.04,.22,1)',fill:'forwards'
+        }).finished;
+      }
+      el.innerHTML=final;
+      if(!quick)sound(3);
+    }));
+    $('.windows').insertAdjacentHTML('beforeend',marks(rewards));
+    $('.wheelHint').textContent=(n===10?`第 ${index+1} 转　`:'')+(rewards.length?`命中 ${rewards.length} 条线`:'未连线');
+    await delay(quick?135:620);
+  }
+  busy=false;$('#app').classList.remove('rolling');
+  showResults();
+}
+function record(r){
+  if(!r.board)return `<div class="row">旧版记录 · ${r.num}${art(r.id)}<b>${names[r.id]}</b>${r.tag}</div>`;
+  return `<div class="record"><div><b>第 ${r.num} 转</b><div class="mini">${r.board.map(type=>`<span title="${groups[type]}">${symbolArt(type)}</span>`).join('')}${marks(r.rewards)}</div></div>
+    <div>${r.rewards.map(({line,id,tag,group})=>`<div class="prize"><span>${lineNames[line]} · ${groups[group]}</span>${art(id)}<b>${names[id]}</b><small>${tag}</small></div>`).join('')||'<p>未连线，本次未获得奖励</p>'}</div></div>`;
+}
+function showResults(){
+  const n=results.length,total=results.reduce((sum,r)=>sum+r.rewards.length,0);
+  if(total)sound(1);
+  dialog('result',`${n===10?'十转':'本次'} · ${total?'获得 '+total+' 份奖励':'未连线'}`,
+    `<div class="records">${results.map(record).join('')}</div>
+    <footer>${btn('close',total?'收下':'返回','action')}${btn('spin:'+n,(n===1?'再转一次':'再转十次')+'　×'+n,'action red')}</footer>`,true);
+}

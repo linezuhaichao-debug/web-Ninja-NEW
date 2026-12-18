@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>忍战 · 月下召集 ｜ Unity 手机 UI 美术资源生产规范</title>
+<style>
+@font-face{font-family:Brush;src:url(data:font/woff2;base64,@@BRUSH@@)}
+:root{--ink:#101328;--night:#252c4e;--paper:#fff2cf;--wine:#981d38;--red:#ff503d;--gold:#ffca47;--jade:#53e0b0;--slate:#485c86;--line:#d9d7cf;--bg:#f6f5ef}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.78 system-ui,"Microsoft YaHei",sans-serif}html{scroll-padding-top:76px}header{background:var(--ink);color:var(--paper);border-top:4px solid var(--gold)}.wrap,main,nav>div{width:min(1120px,94%);margin:auto}header .wrap{padding:32px 0 26px;position:relative}h1{font:normal clamp(32px,4vw,46px)/1.3 Brush,serif;margin:12px 0 6px;color:var(--paper)}.brand{display:flex;gap:12px;align-items:center;color:var(--gold);font-weight:bold;letter-spacing:.12em;font-size:14px}.brand svg{width:27px;height:27px}.rev{margin-left:auto;letter-spacing:.03em;color:var(--paper);border:1px solid var(--slate);border-radius:3px;padding:2px 10px;font:14px/1.7 monospace}header p{margin:0;color:#d1dbea;font-size:15px}nav{position:sticky;top:0;background:var(--night);z-index:10;box-shadow:0 2px 3px #10132824}nav>div{display:flex;overflow:auto;scrollbar-width:thin}nav a{display:flex;align-items:center;min-height:48px;font-weight:bold;white-space:nowrap;font-size:15px;text-decoration:none;color:var(--paper);padding:0 20px;border-bottom:3px solid transparent}nav a:hover,nav a.here{border-color:var(--gold);color:var(--gold);background:var(--ink)}main{padding-bottom:64px}h2{display:flex;align-items:center;gap:15px;border-top:2px solid var(--night);font-size:clamp(21px,3vw,29px);line-height:1.4;padding-top:20px;margin:50px 0 16px}h2 i{font:italic 800 22px/1.4 Georgia;color:var(--wine)}h3{margin:28px 0 14px;font-size:20px;color:var(--night);border-left:5px solid var(--wine);padding-left:12px}p,ul,ol{max-width:90ch;margin:12px 0}li{margin:8px 0}li::marker,strong{color:var(--wine)}blockquote{margin:16px 0;padding:10px 24px;background:var(--paper);border-left:4px solid var(--gold)}.scroll{overflow:auto;border:1px solid var(--line);margin:16px 0 20px;background:white}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.62;text-align:left;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--line);padding:12px 14px;vertical-align:top}th{background:var(--night);color:white;white-space:nowrap}td:first-child{font-weight:650;color:var(--night);white-space:nowrap}td:nth-child(2),td:nth-child(3),td:nth-child(4){min-width:90px}td:nth-child(2):not(:last-child){min-width:166px}td:last-child{min-width:212px}td:nth-child(6),td:nth-child(5):not(:last-child){min-width:95px}tr:nth-child(even){background:#f1f4f8}tr:hover td{background:var(--paper)}.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0}.swatches>div{background:white;padding:8px 10px;font-size:14px}.swatches b{display:block;height:29px;margin-bottom:5px;border:1px solid #10132814}code{color:var(--slate);font-size:13px}
+button,select{font:inherit;font-size:15px;color:inherit;min-height:44px;cursor:pointer;border-radius:5px;border:1px solid #b4bdcd;background:white;padding:6px 12px;max-width:100%}button:hover{border-color:var(--wine);color:var(--wine)}:focus-visible{outline:3px solid #147597;outline-offset:2px}#viewer{background:#fff;border:1px solid #cdd0d9;margin-top:24px;box-shadow:0 7px 18px #1013280c}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:12px 16px;background:#fff;border-bottom:1px solid var(--line)}.toolbar label{display:flex;gap:8px;align-items:center;font-weight:650;color:var(--night);font-size:14px}.toolbar select{font-weight:500}.toolbar .push{margin-left:auto}.toolbar button{min-width:44px}.toolbody{display:grid;grid-template-columns:38% 62%;min-height:560px}.paper{background:var(--night);padding:18px;display:grid;align-content:center;justify-items:center;gap:12px}.art{position:relative;overflow:hidden;width:min(100%,272px);aspect-ratio:1/2;box-shadow:0 4px 15px #10132880}.art img{position:absolute;height:100%;top:0;max-width:none}.outline{position:absolute;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--gold),0 0 0 900px #10132866;pointer-events:none}.paper label{display:flex;align-items:center;gap:6px;color:white;min-height:44px;font-size:14px}.paper label+label{margin-left:15px}.toggles{display:flex}input{width:18px;height:18px;accent-color:var(--gold)}.read{min-width:0;padding:22px 28px}.small{font:600 13px/1.6 system-ui;color:var(--slate);letter-spacing:.04em}.read h4{font-size:25px;margin:3px 0 12px}.metrics{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px 0;border-block:1px solid var(--line)}.metrics b{font-size:clamp(18px,2vw,25px);display:block;line-height:1.45;font-variant-numeric:tabular-nums}.metrics div:nth-child(3){color:var(--wine)}.read p{font-size:15px;line-height:1.65}.decision{background:#fff6dd;border-left:4px solid var(--gold);padding:11px 14px;font-size:15px;margin:12px 0}.decision b{display:block;color:var(--wine)}.samples{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.samples button{font-size:14px;padding:6px 10px}.samples [aria-pressed=true]{background:var(--night);color:white;border-color:var(--night)}.helper{color:#414e69;font-size:14px;line-height:1.6}#jump{margin:0;padding:0;border:0;color:var(--wine);font-weight:600;text-decoration:underline}footer{border-top:1px solid var(--line);padding:18px 0;font-size:14px;color:var(--slate)}
+@media(max-width:850px){.read{padding:18px}.toolbody{grid-template-columns:40% 60%}.toolbar .push{margin-left:0}.metrics{grid-template-columns:1fr 1fr}.metrics div:last-child{grid-column:span 2}.paper{padding:12px}.toolbar label{flex:1}.toolbar select{flex:1;min-width:0}}
+@media(max-width:680px){.toolbody{display:flex;flex-direction:column}.toolbar{padding:10px 8px;gap:6px}.toolbar label{flex-basis:100%;min-width:0}.toolbar select{width:100%}.toolbar .choose{flex-basis:55%}.paper{padding-bottom:0}.art{max-width:208px}.metrics{grid-template-columns:repeat(3,1fr)}.metrics div:last-child{grid-column:auto}.metrics b{font-size:16px}.small{font-size:12px}.wrap,main,nav>div{width:94%}nav a{padding:0 12px}td,th{padding:10px}header .wrap{padding:20px 0}h1{font-size:29px}body{font-size:15px}.rev{font-size:12px}.brand{letter-spacing:0}.read{padding:14px}h2{margin-top:32px}ul,ol{padding-left:24px}.scroll{font-size:14px}.read h4{font-size:21px}}
+@media print{nav,.toolbar,.samples,.toggles,#jump{display:none}body{background:white;font-size:11pt}main,.wrap{width:100%}.scroll{overflow:visible}td,th{font-size:9pt;white-space:normal!important;min-width:0!important;overflow-wrap:anywhere;padding:5px}tr,h3,blockquote,#viewer{break-inside:avoid}h2{break-before:page}header,th,.paper{print-color-adjust:exact}h3{break-after:avoid}}
+
+#phone{background:#fff;border:1px solid var(--line);padding:20px;margin:16px 0}.phones{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.phones h4{margin:0 0 10px}.devices{display:flex;gap:18px;flex:0 1 auto;align-items:center}.device{width:162px;box-shadow:0 0 0 3px var(--night);border-radius:8px;overflow:hidden;background:repeating-linear-gradient(45deg,var(--slate) 0 4px,var(--ink) 4px 8px)}.device div{display:grid;align-items:center;text-align:center;font-size:14px;line-height:1.15;color:var(--ink);font-weight:bold;border-bottom:1px solid #10132855}.device .dark{color:var(--paper);background:var(--night)}.device .teal{background:#53e0b0}.device .parch{background:var(--paper)}.device .key{background:var(--gold)}.device .sky{background:#93b8cd}.device .space{background:#fff}.phones .legend{flex:1;min-width:min(100%,260px)}.phones h4{font-size:21px}.legend b{color:var(--wine)}.legend p{font-size:15px}.legend select{width:100%;margin-bottom:10px}.legend small{font-size:14px;color:var(--slate)}.legend a{color:var(--wine)}
+@media(max-width:680px){.devices{justify-content:center;width:100%;gap:12px}.device{width:min(40vw,158px)}.device div{font-size:12px}#phone{padding:14px}.phones{gap:18px}.count{display:block}.brand{font-size:13px;gap:6px}.rev{font-size:12px;padding-inline:6px}.metrics{column-gap:4px}.metrics b{font-size:15px}h1{font-size:clamp(22px,7vw,29px)}}
+</style></head>
+<body><header><div class="wrap"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 17A13 13 0 1 1 15 3A10 10 0 1 0 28 17" fill="#FFCA47"/><path fill="#ff503d" d="m23 1 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg>忍战 · 月下召集 <span class="rev">UNITY · RC2 · 尺寸评审</span></div><h1>手机 UI 美术资源生产规范</h1><p>Unity 竖屏　/　1080 × 1920　·　宽度匹配　<span class="count">·　48 屏　·　@@COUNT@@ 处标注</span></p></div></header>
+<nav><div><a href="#viewer">原图量尺</a><a href="#ch01">手机适配</a><a href="#ch02">按钮与字级</a><a href="#ch03">透明图标</a><a href="#ch04">框体与背景</a><a href="#ch05">Unity 导入</a><a href="#ch06">新增与验收</a></div></nav>
+<main>@@BODY@@<footer>忍战 · 月下召集　/　UI 资源生产规范　　原图、测量框和页面切换均可离线查看。新版资源尚未接入游戏。</footer></main>
+<script id="source" type="application/json">@@DATA@@</script>
+<script>
+const {cases,pages,samples,families,font,images}=JSON.parse(document.querySelector('#source').textContent);
+const $=id=>document.getElementById(id),view=$('viewer');
+view.previousElementSibling.remove();document.querySelector('main').prepend(view);
+view.innerHTML='<div class="toolbar"><label>按类别<select id="filter" aria-label="筛选资源族"></select></label><label class="push choose">画面<select id="page" aria-label="选择画面"></select></label><button id="prev" aria-label="上一屏">←</button><button id="next" aria-label="下一屏">→</button></div><div class="toolbody"><div class="paper"><div class="art"><img id="image" alt=""><div id="box" class="outline"></div></div><div class="toggles"><label><input type="checkbox" id="mark" checked>显示测量框</label><label><input type="checkbox" id="grey">灰度</label></div></div><div class="read"><div class="small" id="pageInfo"></div><div aria-live="polite"><h4 id="item"></h4><div class="metrics"><div><span class="small">原图 px · 约</span><b id="v360"></b></div><div><span class="small">1080 宽 · 约</span><b id="v390"></b></div><div><span class="small" id="targetLabel">生产建议</span><b id="target"></b></div></div><p class="helper" id="bounds"></p><div class="decision" id="decision"></div></div><div class="small">切换本屏标注</div><div id="list" class="samples"></div><button id="jump">对比同类样本</button><div class="helper">金框为人工估计的视觉范围。等宽数值用于比较，热区以 144 U 起步，并复核 iOS 44 pt、Android 48 dp。</div></div></div>';
+const group=r=>r.to.startsWith('text.')?'text':families[r.to]?r.to:r.to.slice(0,-2);
+const opts=$('filter');opts.add(new Option('全部资源',''));for(let id of new Set(samples.map(group)))opts.add(new Option(families[id]?.name||'文字墨迹',id));
+const idx=$('page');let current,match;
+function filter(preferred,initial){
+ match=samples.filter(s=>!opts.value||opts.value===group(s));
+ idx.replaceChildren();
+ for(let id of new Set(match.map(s=>s.ref))){const p=pages[id];idx.add(new Option(id+' · '+p.name,id))}
+ if(match.some(s=>s.ref===preferred))idx.value=preferred;
+ show(initial)
+}
+function show(initial){
+ const p=pages[idx.value],arr=match.filter(r=>r.ref===p.id),img=$('image');
+ if(img.dataset.file!==p.file){img.src=images[p.file];img.dataset.file=p.file}
+ img.style.width=(100*p.count)+'%';img.style.left=(-100*p.column)+'%';img.alt=p.name+' 设计稿';
+ $('pageInfo').textContent='P'+p.page+'　/　'+p.file+'　·　单屏 '+p.width+' × '+p.width*2;
+ $('list').replaceChildren();
+ for(const r of arr){const b=document.createElement('button');b.textContent=r.obj;b.onclick=()=>pick(r);$('list').append(b)}
+ pick(arr.find(a=>a.obj===initial)||arr[0])
+}
+function pick(r){
+ current=r;const [x,y,w,h]=r.box,f=families[group(r)],t=$('target');
+ Object.assign($('box').style,{left:x/2.56+'%',top:y/5.12+'%',width:w/2.56+'%',height:h/5.12+'%'});
+ $('item').textContent=r.obj;$('v360').textContent=r.native;$('v390').textContent=r.design;t.textContent=r.target.split(' 字')[0];
+ $('targetLabel').textContent=f?'Unity 框 U':'字号 / 行高';
+ $('bounds').textContent='原图约值　X '+r.raw[0]+'　Y '+r.raw[1]+'　宽 '+r.raw[2]+'　高 '+r.raw[3]+' px';
+ const tag=r.to.split('.')[1],decision=$('decision');
+ decision.innerHTML='<b>'+r.to+'　'+(f?(f.method==='layout'?'按布局组合':'母稿 '+f.master.join(' × ')+' px'):font[tag][2])+'</b>'+(f?f.note:'文字按墨迹估计，工程使用标称字号。')+(f?.cut?'　切边 '+f.cut.join(' / ')+'（左上右下）。Unity Border '+f.unityBorder.join(' / ')+'。':'');
+ for(let b of $('list').children)b.setAttribute('aria-pressed',b.textContent===r.obj);
+ $('jump').textContent=opts.value?'返回全部画面':'对比同类样本（'+samples.filter(s=>group(s)===group(r)).length+'）'
+}
+$('jump').onclick=()=>{opts.value=opts.value?'':group(current);filter(current.ref,current.obj)};
+opts.onchange=()=>filter(idx.value);idx.onchange=()=>show();
+function step(n){idx.selectedIndex=(idx.selectedIndex+n+idx.length)%idx.length;show()}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('mark').onchange=()=>$('box').hidden=!$('mark').checked;
+$('grey').onchange=()=>$('image').style.filter=$('grey').checked?'grayscale(1)':'';
+filter('03C','确认升级');
+const phone=document.createElement('div');phone.id='phone';
+document.querySelector('#ch01').after(phone);
+phone.innerHTML='<div class="phones"><div class="devices"><div class="device" id="summon"></div><div class="device" id="fight"></div></div><div class="legend"><h4>召集与战斗 · 安全区推演</h4><select id="scenario" aria-label="选择手机比例"></select><div aria-live="polite" id="budget"></div><small>左侧为召集，右侧为战斗。斜线是模拟的系统占用区，白条是布局余量。此处检查分区尺寸，实际位置以设备返回的安全区为准。</small></div></div>';
+cases.forEach((d,i)=>$('scenario').add(new Option(d.name+' · '+d.screen.join(' × '),i)));
+function diagram(){
+const d=cases[$('scenario').selectedIndex],[w,h]=d.screen,[,t,,b]=d.insets,[head,hero,grid,ctrl,nav,gap]=d.zones;
+function render(id,values){
+ let e=$(id);e.style.aspectRatio=w+'/'+h;e.replaceChildren();
+ let offset=100*t/h;
+ for(const [name,num,cls] of values){
+ let part=document.createElement('div');part.className=cls;part.textContent=name?name+' '+num:'';
+ part.style.height=(100*(h-t-b)/h*num/d.safe)+'%';if(e.childElementCount===0)part.style.marginTop='0';
+ e.append(part)}
+ e.style.position='relative';let top=offset;for(const part of e.children){part.style.position='absolute';part.style.insetInline='0';part.style.top=top+'%';top+=parseFloat(part.style.height)}
+}
+render('summon',[['顶栏',head,'dark'],['插画',hero,'sky'],['九宫格',grid,'parch'],['倍率与券',ctrl,'key'],['',gap,'space'],['导航',nav,'teal']]);
+render('fight',[['战斗信息',head,'dark'],['战场',d.safe-head-d.deck,'sky'],['战斗台',d.deck,'key']]);
+$('budget').innerHTML='<b>'+ (d.safe<2100?'紧凑档':'长屏档')+'　安全高 '+d.safe+' U</b><p>模拟顶部 '+t+' px、底部 '+b+' px。紧贴安全区放置操作层，背景延伸到屏幕边缘。</p><p>召集插画与屋檐分配 '+hero+' U。战斗底台占 '+d.deck+' U，战场保留 '+(d.safe-head-d.deck)+' U。两者独立排版。</p>';
+}
+$('scenario').selectedIndex=3;$('scenario').onchange=diagram;diagram();
+const links=[...document.querySelectorAll('nav a')];
+function active(){let current=links.filter(l=>document.querySelector(l.hash).getBoundingClientRect().top<=108).pop()||links[0];for(let l of links)l.classList.toggle('here',l===current)}
+window.addEventListener('scroll',active,{passive:true});active()
+</script></body></html>

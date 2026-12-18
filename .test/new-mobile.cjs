@@ -1,0 +1,42 @@
+const {chromium}=require('playwright-core'),assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome'})
+ try{
+ const p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true})
+ const errors=[];p.on('pageerror',e=>{console.log(e);errors.push(e)})
+ await p.goto('file:///D:/NinjaWars/'+(process.argv[2]||'index.html'))
+ const c=a=>p.locator('button[data-do="'+a+'"]').first().tap({timeout:2500})
+ async function shot(n){await p.waitForTimeout(300);await p.screenshot({path:'.test/'+n+'.jpg',quality:95})}
+ await p.evaluate(()=>document.fonts.ready)
+ await shot('start')
+ await c('pool');await shot('mprob');await c('close')
+ await c('rate:5')
+ await p.evaluate(()=>{const seq=[0,.97,.06,.4,.75,.75,.4,.4,.4,.01,.3,.85,.85,.5,.01,.42,.42,.79,.91];Math.random=()=>seq.shift()??0})
+ const session=await p.context().newCDPSession(p)
+ const box=await p.locator('.grip').boundingBox()
+ const pull=async distance=>{
+ for(const [type,dy] of [['touchStart',0],['touchMove',distance],['touchEnd',0]])await session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:box.x+box.width/2,y:box.y+20+dy}]})
+ }
+ await pull(8);await p.waitForTimeout(120)
+ assert.equal(await p.evaluate(()=>s.tickets),30)
+ await pull(131);await p.waitForSelector('.record',{timeout:4000});await shot('prizes')
+ assert.deepEqual(await p.evaluate(()=>[s.count,s.tickets,s.roster[0].shards,s.pets[8].shards,s.roster[4].shards,s.pets[9].shards]),[1,25,1,1,1,1])
+ assert.equal(await p.locator('.pick').count(),10)
+ await c('close');await p.reload();await c('history');assert.equal(await p.locator('.pick').count(),10)
+ await shot('hist');await c('close');await c('nav:0');await shot('mhero')
+ await c('upgrade:1');assert.deepEqual(await p.evaluate(()=>[s.roster[0].shards,s.roster[0].star,s.roster[4].shards]),[0,2,1])
+ await c('nav:1');await shot('mpet')
+ await c('nav:3');await shot('mbag');await c('bag:1');await shot('mshards')
+ await p.evaluate(()=>{const legacy=initial();legacy.roster[0]={star:1,lv:1,soul:8};legacy.pets[8]={rank:2,jade:3};delete legacy.stones;legacy.equips[12].extra=4;legacy.history=[{num:1,board:[0,0,0,1,2,2,2,1,1],rewards:[{line:0,group:0,id:0,tag:'忍者之魂 ×5'}],multiple:5}];localStorage.setItem(key,JSON.stringify(legacy))})
+ await p.reload();await c('history');await c('close');await c('nav:3');await c('select:13');await c('upgrade:0')
+ await p.reload();assert.deepEqual(await p.evaluate(()=>[s.roster[0].shards,s.pets[8].shards,s.stones,s.equips[13].lv]),[8,3,3,2])
+ await c('nav:3');await c('select:13');await shot('mgear')
+ await c('nav:4');await shot('mteam');await c('start');await shot('mfight');await c('retreat')
+ await c('nav:2')
+ await p.setViewportSize({width:360,height:640});await shot('short')
+ await c('nav:4');await c('start');await shot('shortfight');await c('retreat')
+ await p.setViewportSize({width:1440,height:900});await c('nav:2');await shot('pc')
+ assert.deepEqual(errors,[])
+ console.log('Mobile flow passed')
+ }finally{await browser.close()}
+})()

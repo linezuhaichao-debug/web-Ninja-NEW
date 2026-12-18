@@ -1,0 +1,12 @@
+const {fs,png}=require('./lib.cjs');
+const rows=require('../sprites.json').sprites,screens=require('../screens.json');
+const digits=fs.readFileSync('Fonts/MoonriseNumerals-Bold.ttf').toString('base64');
+const data="const spinBook="+JSON.stringify(require('../spin-samples.json'))+";const embeddedNumerals='data:font/ttf;base64,"+digits+"';"+'const screens='+JSON.stringify(screens)+',rows='+JSON.stringify(rows.map(r=>({...r,url:png(r)})))+';';
+const read=p=>fs.readFileSync('Source/'+p,'utf8');
+fs.writeFileSync('index.html',read('view.html').replace('/*DATA*/',()=>data).replace('/*ART*/',()=>read('summon.js')).replace('/*LAYOUT*/',()=>read('layout.js')));
+const audit=require('../Proof/layout.json'),csv=(file,header,body)=>fs.writeFileSync(file,'\uFEFF'+[header,...body].map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'));
+let state={'pool.shine':'01 · 左吊牌按下','daily.shine':'01 · 右吊牌按下','btn.switch.off':'14R · 音效关闭'};
+for(const [v,variant] of Object.entries(require('../Proof/battle-variants.json')))for(const k of variant.used)if(k.startsWith('battle.'))state[k]=v.split('-')[1]+' · 战斗切换';
+csv('index.csv',['资源 ID','分类','宽','高','格式','Unity 轴心 XY','九切 LBRT','使用界面','文件','SHA256'],rows.map(r=>[r.id,r.category,...r.px,r.mode,r.pivot.join(' '),r.unityBorder?.join(' ')||'',r.refs.join(' ')||state[r.id]||'备用',png(r),r.sha256]));
+csv('Proof/hits.csv',['屏幕宽','界面','热区','x','y','w','h'],Object.entries(audit).flatMap(([a,d])=>d.hits.map(v=>[...a.split('-'),...v])));
+csv('Proof/screen-list.csv',['编号','名称','切图种类数','热区数','引用 ID'],Object.entries(screens).map(([k,n])=>[k,n,audit['390-'+k].used.length,audit['390-'+k].hits.length,audit['390-'+k].used.join(' ')]));

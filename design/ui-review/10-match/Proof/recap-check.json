@@ -1,0 +1,72 @@
+[
+ {
+  "screen": "09R",
+  "w": 390,
+  "buttons": [
+   "resume"
+  ],
+  "sprites": 25
+ },
+ {
+  "screen": "09R",
+  "w": 360,
+  "buttons": [
+   "resume"
+  ],
+  "sprites": 25
+ },
+ {
+  "screen": "10R",
+  "w": 390,
+  "buttons": [
+   "resume"
+  ],
+  "sprites": 14
+ },
+ {
+  "screen": "10R",
+  "w": 360,
+  "buttons": [
+   "resume"
+  ],
+  "sprites": 14
+ },
+ {
+  "screen": "11L",
+  "w": 390,
+  "buttons": [
+   "return",
+   "again"
+  ],
+  "sprites": 22
+ },
+ {
+  "screen": "11L",
+  "w": 360,
+  "buttons": [
+   "return",
+   "again"
+  ],
+  "sprites": 22
+ },
+ {
+  "screen": "11R",
+  "w": 390,
+  "buttons": [
+   "return",
+   "level",
+   "again"
+  ],
+  "sprites": 16
+ },
+ {
+  "screen": "11R",
+  "w": 360,
+  "buttons": [
+   "return",
+   "level",
+   "again"
+  ],
+  "sprites": 16
+ }
+]
