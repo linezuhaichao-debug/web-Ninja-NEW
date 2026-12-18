@@ -38,7 +38,7 @@ function moonNav(indicators) {
 function wallet(i) {
   const amount = [s.gold, s.rubies, s.tickets][i];
   const desc = [
-    '用于升级、进阶和强化。通关可获得铜钱。',
+    '用于升级、进阶和强化。<br>通关可获得铜钱。',
     '首次通关和每日补给可获得红玉。',
     '每转消耗与倍率相同的抽卡券。',
   ][i];
@@ -97,12 +97,12 @@ function daily() {
     <div class="grantList">${rewards}</div>
     <div class="twinKeys">${uiButton(
       'tasks',
-      '任务奖励' +
+      piece('mark.journal') + '任务奖励' +
         growthDot(
           tasks.some((_, i) => ready(i)),
           '可领取任务奖励',
         ),
-      'skyKey',
+      'blueKey',
     )}
       ${uiButton('claim', piece('mark.gift') + (done ? '今日已领取' : '领取补给'), 'sunKey', done)}
     </div>`,
@@ -112,12 +112,13 @@ function daily() {
 
 /** 根据任务配置显示实际进度和可领取数量。@returns {void} */
 function taskList() {
+  const art = ['art.aka', 'face.08', 'art.snow', 'art.rock', 'bg.stage.01'];
   const cards = tasks
     .map(([title, desc, val, goal, count], i) => {
       const progress = Math.min(goal, val(s));
       const text = s.tasks.includes(i) ? '已领取' : ready(i) ? '领取' : '未完成';
-      return `<div class="quest">${itemImage([0, 8, 1, 2, 4][i])}
-      <div><strong>${title}</strong><span>${desc}</span>
+      return `<div class="quest">${piece(art[i], 'questArt')}
+      <div><strong>${title}</strong><span>${desc.replaceAll(' ', '')}</span>
         <div class="questMeter" style="--progress:${(100 * progress) / goal}%">${progress}/${goal}</div>
       </div>
       <span>${piece('money.ticket')}×${count}</span>

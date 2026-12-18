@@ -1,0 +1,96 @@
+'use strict';
+// 顺序与 10-match 一致，跳过关卡、布阵、选取出战兽、战斗与结算。
+const screens = {
+  '01': '召集主页', '02L': '忍者图鉴', '02C': '通灵兽图鉴', '02R': '忍具背包',
+  '03L': '忍者详情', '03C': '升级', '03R': '进阶', '04L': '通灵兽详情', '04C': '通灵兽进阶', '04R': '未获得',
+  '05L': '忍具装配', '05C': '武器选择', '05R': '确认转移', '06L': '养成道具', '06C': '忍具养成', '06R': '确认强化',
+  '12L': '召集命中', '12C': '未连线', '12R': '转盘记录', '13L': '转盘概率说明', '13C': '每日补给', '13R': '任务奖励',
+  '14L': '载入', '14C': '个人资料', '14R': '游戏设置', '15L': '铜钱', '15C': '红玉', '15R': '抽卡券',
+  '16C': '赤影全屏立绘', '16R': '灵狐全屏立绘', '17L': '缺券提示', '17C': '选择护具', '17R': '强化成功与满级',
+};
+const groups = { '01': '召集与收藏', '03L': '角色养成', '05L': '忍具与背包', '12L': '开奖与补给', '14L': '资料与资源', '16C': '立绘与反馈' };
+const notes = {
+  '01': '九格、倍率和扣券数均可操作。红点根据当前存档亮起。',
+  '02C': '手册试装与游戏的通灵兽名单不同。实机沿用稻荷狐、雪狛、蛙仙、镰鼬和太鼓狸。',
+  '02R': '三件装备与三件闲置忍具分层展示。星级对应游戏内的真实品质，更多忍具可横滑翻页。',
+  '04L': '手册称为白焰，实机沿用稻荷狐的名字、技能和出战状态。',
+  '04C': '阶级、威力及所需材料来自游戏的进阶公式。',
+  '04R': '手册用炎虎演示未获得状态，实机展示存档中尚未获得的太鼓狸。',
+  '05C': '实机按当前强化等级显示属性，并在替换时预览增减。',
+  '06L': '临时存档含四位忍者和两只通灵兽的碎片。道具增多时可在纸面内上下滚动。',
+  '12L': '使用手册的交叉双线记录。每条线抽五次，继续下滑可查看下一组。',
+  '12C': '使用手册同一组未连线盘面。扣券数量和抽取次数取自实际记录。',
+  '12R': '使用手册的 60 条转盘记录，点开任一记录可回看当次结果。',
+  '13L': '首屏下方还可滚动查看每个奖池的单项概率。',
+  '13R': '实机按游戏的任务判定显示进度和可领取状态。',
+  '14L': '截图时保留启动层。实际游戏在加载完成后立即进入主页。',
+  '14C': '等级和战力由当前存档计算。',
+  '16C': '赤影使用全身原画。游戏中轻触全屏原画可切换动态收藏。',
+  '16R': '稻荷狐使用灵狐全身原画。游戏中轻触全屏原画可切换动态收藏。',
+  '17L': '实机使用零券存档，触发缺券提示时不会扣券。',
+  '17R': '强化到十二级后显示满级状态，无法继续消耗材料。',
+};
+const $ = sel => document.querySelector(sel);
+const ids = Object.keys(screens);
+let width = 390;
+let current;
+for (const [id, title] of Object.entries(screens)) {
+  if (groups[id]) $('#list').insertAdjacentHTML('beforeend', `<h3>${groups[id]}</h3>`);
+  $('#list').insertAdjacentHTML('beforeend', `<a href="#${id}" id="page${id}"><span>${id}</span>${title}</a>`);
+  $('#menu').add(new Option(id + ' · ' + title, id));
+}
+
+/** @param {string} mode 并排、三图或滑动分割。@returns {void} */
+function changeMode(mode) {
+  document.body.dataset.mode = mode;
+  for (const btn of document.querySelectorAll('button[data-mode]'))
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode));
+  $('#after b').textContent = mode === 'wipe' ? '左侧手册  ·  右侧实机' : '实机';
+}
+
+/** @param {number} step 相对当前页的步数。@returns {void} 到达首尾时循环翻页。 */
+function stepPage(step) {
+  location.hash = ids[(ids.indexOf(current) + ids.length + step) % ids.length];
+}
+
+/** 从本地截图切换画面，页面刷新时保留手册编号。@returns {void} */
+function render() {
+  const id = location.hash.slice(1);
+  current = ids.includes(id) ? id : '02R';
+  const button = $('#page' + current);
+  $('#list [aria-current]')?.removeAttribute('aria-current');
+  button.setAttribute('aria-current', 'page');
+  button.scrollIntoView({ block: 'nearest' });
+  $('#menu').value = current;
+  $('#heading').textContent = current + '  ·  ' + screens[current];
+  $('#counter').textContent = (ids.indexOf(current) + 1) + ' / ' + ids.length;
+  $('#note').textContent = notes[current] || '实机使用隔离的游戏存档。属性、数量和可操作提示随进度变化。';
+  $('#manual').href = '../../design/ui-review/10-match/index.html?' + width + '#' + current;
+  $('#stage').style.setProperty('--ratio', width / (width === 390 ? 844 : 640));
+  $('#stage').style.setProperty('--screen', width + 'px');
+  const file = width + '/' + current;
+  const reference = '../../design/ui-review/10-match/Proof/' + file + '.png';
+  const urls = { reference, before: 'before/' + file + '.webp', after: 'game/' + file + '.webp' };
+  for (const [key, url] of Object.entries(urls)) {
+    $('#' + key + ' img').src = url;
+    $('#' + key + ' a').href = url;
+  }
+  $('#blend').src = reference;
+  for (const btn of document.querySelectorAll('[data-width]'))
+    btn.setAttribute('aria-pressed', String(+btn.dataset.width === width));
+}
+$('#menu').onchange = e => location.hash = e.target.value;
+$('#split').oninput = e => $('#stage').style.setProperty('--split', e.target.value + '%');
+$('#prev').onclick = () => stepPage(-1);
+$('#next').onclick = () => stepPage(1);
+for (const btn of document.querySelectorAll('[data-width]'))
+  btn.onclick = () => { width = +btn.dataset.width; render(); };
+for (const btn of document.querySelectorAll('button[data-mode]'))
+  btn.onclick = () => changeMode(btn.dataset.mode);
+window.onhashchange = render;
+window.onkeydown = e => {
+  if (e.target.matches('input,select') || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') stepPage(e.key === 'ArrowLeft' ? -1 : 1);
+};
+changeMode('pair');
+render();

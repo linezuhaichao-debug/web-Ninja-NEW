@@ -27,7 +27,7 @@ function candidateRow({ id, count }, current, bonus) {
     <div class="choiceTitle" title="${wornBy}">${names[kind]}<b>+${lv}</b></div>
     <span class="choiceValue" title="${wornBy} ${gearSlots[activeSlot].stat} +${value}">
       ${owner == null ? statPic(gearSlots[activeSlot].stat) : roundFace(owner)}
-      <b>+${value} ${change}</b></span>
+      <b class="${owner == null ? '' : 'srOnly'}">+${value} ${change}</b></span>
     ${uiButton('copy:' + id, '养成' + gearDot(id), 'smallJade')}
     ${uiButton((transfer ? 'transfer:' : 'wear:') + id, action + growthDot(ready, '可装配'), worn ? 'smallRed' : 'smallGold')}
   </div>`;
@@ -52,7 +52,7 @@ function openSlot(slot) {
   openSheet(
     'candidates',
     '选择' + type,
-    `<div class="slotSummary">${roundFace(selected)}${statPic(stat)}当前${stat} <b>+${bonus}</b></div>
+    `<div class="slotSummary">${roundFace(selected)}${statPic(stat)}当前${stat} <b class="${slot === 1 ? 'better' : ''}">+${bonus}</b></div>
      <div class="candidates scrollPaper">${list || '<p>暂无' + type + '，可通过转盘获得</p>'}</div>`,
     'picker',
   );
@@ -63,14 +63,15 @@ function openSlot(slot) {
 function confirmTransfer(id) {
   const { kind, lv, owner } = s.equips[id];
   const previous = equippedItem(s, selected, slotOf(id));
+  const replacement = previous == null ? '确认后将从原装备者身上卸下' : '原' + gearSlots[slotOf(id)].type + '将放回背包';
   openSheet(
     'transfer',
     '转移忍具',
     `<div class="moveArt">${itemImage(kind)}</div>
       <div class="moveTitle">${names[kind]} <b>+${lv}</b></div>
-      <div class="ownerSwap"><div>${roundFace(owner)}${names[owner]}</div>
-        ${piece('trim.transfer')}<div>${roundFace(selected)}${names[selected]}</div></div>
-      <p>${previous == null ? '确认后将从原装备者身上卸下' : names[selected] + '的' + names[s.equips[previous].kind] + '将放回背包'}</p>
+      <div class="ownerSwap"><div title="${names[owner]}">${roundFace(owner)}<span class="srOnly">${names[owner]}</span></div>
+        ${piece('trim.transfer')}<div title="${names[selected]}">${roundFace(selected)}<span class="srOnly">${names[selected]}</span></div></div>
+      <p>${replacement}</p>
       <div class="twinKeys">${uiButton('close', '取消', 'blueKey')}${uiButton('wear:' + id, '确认转移', 'sunKey')}</div>`,
     'picker',
   );
@@ -87,14 +88,12 @@ function gearPreview(id, full, confirm = false) {
   const name = confirm
     ? `<div class="trainCompare"><strong>${names[kind]}</strong><b>+${lv}${piece('trim.gain')}<em>+${lv + 1}</em></b></div>`
     : `<div class="trainName">${names[kind]} <b>+${lv}</b></div>`;
-  const meta = confirm
-    ? ''
-    : `<div>${owner != null ? roundFace(owner) : ''}<span>${owner == null ? '闲置' : names[owner]}</span></div>
-    <span>${grade(kind)} ${type}</span>`;
-  return `<div class="trainArt">${itemImage(kind)}${meta}</div>
+  const badge = !confirm && !full && owner != null ? `<div title="${names[owner]}穿戴">${roundFace(owner)}</div>` : '';
+  const meta = `<span class="srOnly">${grade(kind)} ${type}，${owner == null ? '闲置' : names[owner] + '穿戴'}</span>`;
+  return `<div class="trainArt">${itemImage(kind)}${badge}${meta}</div>
     ${name}
-    <div class="trainStat">${statPic(stat)}${stat} <b>+${value}</b>
-      ${full ? '' : piece('trim.gain') + '<strong>+' + next + '</strong>'}</div>`;
+    <div class="trainStat">${statPic(stat)}${stat} <b>${full ? '+' : ''}${value}</b>
+      ${full ? '' : piece('trim.gain') + '<strong>' + next + '</strong>'}</div>`;
 }
 
 /** @param {number} id 忍具实例键。@returns {void} 从背包和装配页共用强化预览。 */
@@ -109,7 +108,7 @@ function showGear(id) {
       <div>${material}闲置同名忍具 ${quantity(u.material, u.have, u.cost)}</div>
       <div>${piece('money.coin')}铜钱 ${quantity('铜钱', s.gold, u.gold)}</div>
     </div>`;
-  const label = u.full ? piece('trim.laurel') + '已满级' + piece('trim.laurel') : '强化' + gearDot(id);
+  const label = u.full ? `<span class="laurels">${piece('trim.laurel')}✓ 已满级${piece('trim.laurel')}</span>` : '强化' + gearDot(id);
   openSheet(
     'gear',
     '忍具养成',

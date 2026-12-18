@@ -4,12 +4,13 @@
 function rosterCard(id) {
   const hero = id < 6;
   const obj = owned(id);
-  const image = id < 4 ? piece('v10.head' + id) : itemImage(id);
+  const head = id < 4 ? 'v10.head' + id : { 5: 'v10.ninjaside', 8: 'v10.beast0', 9: 'v10.beast1' }[id];
+  const image = head ? piece(head) : itemImage(id);
   const progress = !obj
-    ? '<span>未获得</span>'
+    ? (hero ? '<span>Lv.1</span>' : '') + starBar(0, 5) + '<span class="srOnly">未获得</span>'
     : hero
       ? `<span>Lv.${obj.lv}</span>${starBar(obj.star, 5)}`
-      : `${starBar(obj.rank)}<span>${obj.rank}阶</span>`;
+      : `${starBar(obj.rank, Math.max(5, obj.rank))}<span>${obj.rank}阶</span>`;
   const hint = (hero ? hints.heroes : hints.pets).has(id);
   return btn(
     'select:' + id,
@@ -17,7 +18,7 @@ function rosterCard(id) {
       ${obj ? '' : piece('trim.lock', 'lockSeal')}
       ${inTeam(id) ? '<span class="teamSeal">出战</span>' : ''}
       <span class="cardLine"><strong>${names[id]}</strong>${progress}</span>
-      ${grade(id)}${growthDot(hint)}`,
+      <span class="srOnly">${grade(id)}</span>${growthDot(hint)}`,
     'rosterCard' + (obj ? '' : ' unowned'),
   );
 }

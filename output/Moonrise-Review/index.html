@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月下召集 · 逐屏对照</title>
+<style>
+:root{color-scheme:dark;--ink:#101328;--muted:#b1bdd2;--paper:#fff2cf;--gold:#ffca47;--rule:#33425c;--well:#161e32}
+*{box-sizing:border-box}
+body{margin:0;background:#0c1220;color:var(--paper);font:14px/1.5 "Microsoft YaHei","PingFang SC",sans-serif}
+a{color:inherit;text-decoration:none}
+button,select{font:inherit;color:inherit;cursor:pointer;min-height:44px;padding:0 14px;border:1px solid var(--rule);background:#182339;border-radius:8px}
+button:hover,a:hover,select:hover{color:var(--gold);border-color:#c39947}
+button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:var(--gold);font-weight:bold}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+body{display:grid;grid-template-columns:218px minmax(0,1fr);height:100dvh;overflow:hidden}
+aside{display:flex;flex-direction:column;min-height:0;background:var(--well);border-right:1px solid var(--rule)}
+.brand{display:flex;gap:10px;align-items:center;padding:19px 14px 14px;border-bottom:1px solid var(--rule)}
+.brand img{width:43px;aspect-ratio:1;object-fit:contain}
+.brand b{font:700 23px KaiTi,serif}
+small{display:block;font-size:12px;color:var(--muted)}
+#list{padding:6px 10px 28px;overflow:auto;scrollbar-width:thin;scrollbar-color:#384762 transparent}
+#list a{display:flex;align-items:center;height:44px;padding:0 9px;border-radius:6px;gap:4px}
+#list a[aria-current]{background:#374057;box-shadow:inset 3px 0 var(--gold);color:var(--gold);font-weight:bold}
+#list span{font:700 13px/1.5 Consolas,monospace;letter-spacing:.05em;width:42px;color:var(--muted)}
+#list h3{font-size:12px;letter-spacing:.16em;color:#d1ab60;margin:20px 9px 4px}
+main{display:flex;flex-direction:column;min-width:0;overflow:auto}
+header,footer,.tools,.group,figcaption{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;flex-wrap:wrap;padding:15px 24px;border-bottom:1px solid var(--rule)}
+header>div{display:flex;gap:14px;align-items:center}
+h1{margin:0;font-size:21px;letter-spacing:.04em}
+#counter{font:14px Consolas,monospace;color:var(--gold)}
+header a{display:flex;align-items:center;min-height:44px}
+.tools{justify-content:space-between;flex-wrap:wrap;padding:12px 24px 0}
+#menu{display:none}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(10px,1.6vw,30px);padding:0 24px 14px}
+figure{margin:0;min-width:0;max-width:calc((100dvh - 240px)*var(--ratio));width:var(--screen)}
+figcaption{height:40px;color:var(--muted);justify-content:space-between}
+figcaption a{color:var(--muted);font-size:12px;display:grid;align-items:center;min-height:36px}
+#after b{color:var(--gold)}
+.shot{display:block;position:relative;box-shadow:0 0 0 1px #46536a,0 12px 36px #0006;background:#1c2738;aspect-ratio:var(--ratio);overflow:hidden;border-radius:6px}
+.shot img{display:block;width:100%;height:auto}
+#blend,#line,#split,#before{display:none}
+body[data-mode=three] #before{display:block}
+body[data-mode=wipe] #reference{display:none}
+body[data-mode=wipe] #after{max-width:calc((100dvh - 254px)*var(--ratio))}
+body[data-mode=wipe] #blend,body[data-mode=wipe] #line,body[data-mode=wipe] #split{display:block;position:absolute;inset:0}
+#blend{clip-path:inset(0 calc(100% - var(--split)) 0 0);pointer-events:none}
+#after #line{left:var(--split);width:2px;background:white;box-shadow:0 0 4px black;pointer-events:none}
+#line::before{content:"↔";display:grid;place-items:center;position:absolute;top:50%;background:var(--gold);color:var(--ink);width:32px;height:32px;translate:-50% -50%;border-radius:50%;font-size:20px}
+#split{margin:0;width:100%;height:100%;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.shot:focus-within{outline:3px solid var(--gold)}
+footer{border-top:1px solid var(--rule);padding:12px 24px;justify-content:center;gap:18px}
+footer p{margin:0;color:var(--muted);flex:1;max-width:760px;font-size:14px;text-align:center}
+footer button{white-space:nowrap}
+@media(max-width:1030px){
+  body{display:block;overflow:auto}
+  aside{display:none}
+  #menu{display:block;max-width:47vw}
+  main{min-height:100dvh}
+  h1{display:none}
+}
+@media(max-width:690px){
+  header,.tools,footer{padding:8px 10px}
+  header>div,.group{gap:5px}
+  header a{font-size:12px}
+  header a:last-child,#counter{display:none}
+  select,button{padding:0 9px}
+  #stage{gap:7px;padding:0 7px 12px;align-items:start}
+  footer{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  footer p{grid-area:1/1/2/3}
+  figcaption,figcaption a{font-size:12px}
+  body[data-mode=three] figcaption a{display:none}
+  body[data-mode=wipe] #after{width:min(100%,390px);max-width:none}
+}
+</style>
+</head>
+<body data-mode="pair">
+<aside>
+  <div class="brand"><img src="../../assets/ui/art.moon.webp" alt=""><div><b>月下召集</b><small>非战斗界面 · 逐屏对照</small></div></div>
+  <nav id="list" aria-label="手册画面"></nav>
+</aside>
+<main>
+  <header>
+    <div><h1 id="heading"></h1><select id="menu" aria-label="选择画面"></select><span id="counter"></span></div>
+    <div><a id="manual" target="_blank" rel="noopener">打开手册 ↗</a><a href="../../index.html" target="_blank" rel="noopener">进入游戏 ↗</a></div>
+  </header>
+  <div class="tools">
+    <div class="group" aria-label="对照尺寸">
+      <button data-width="360">360 × 640</button>
+      <button data-width="390">390 × 844</button>
+    </div>
+    <div class="group" aria-label="对照方式">
+      <button data-mode="pair">并排</button><button data-mode="three">含调整前</button><button data-mode="wipe">滑动叠图</button>
+    </div>
+  </div>
+  <div id="stage" style="--split:50%">
+    <figure id="before"><figcaption><b>调整前</b><a target="_blank" rel="noopener">原图 ↗</a></figcaption><div class="shot"><img alt="调整前的游戏截图"></div></figure>
+    <figure id="reference"><figcaption><b>手册原稿</b><a target="_blank" rel="noopener">原图 ↗</a></figcaption><div class="shot"><img alt="手册分层试装截图"></div></figure>
+    <figure id="after"><figcaption><b>实机</b><a target="_blank" rel="noopener">原图 ↗</a></figcaption>
+      <div class="shot"><img alt="本次实际游戏截图"><img id="blend" alt=""><div id="line"></div>
+        <input type="range" id="split" aria-label="左侧手册、右侧实机的分割位置" value="50" min="0" max="100">
+      </div>
+    </figure>
+  </div>
+  <footer>
+    <button id="prev" aria-label="上一屏">← 上一屏</button>
+    <p id="note" aria-live="polite"></p>
+    <button id="next" aria-label="下一屏">下一屏 →</button>
+  </footer>
+</main>
+<script src="viewer.js"></script>
+</body>
+</html>

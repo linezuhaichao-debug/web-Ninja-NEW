@@ -9,15 +9,20 @@ const source = path.join(__dirname, 'design/ui-review/10-match');
 const target = path.join(__dirname, 'assets/ui');
 const sprites = new Map(require(path.join(source, 'sprites.json')).sprites.map((row) => [row.id, row]));
 
-// 同组按原始 ID 收录。通灵兽和技能使用游戏当前图集，避免把试装稿旧角色带入存档。
+// 同组按原始 ID 收录。角色切图只绑定同一角色，沿用存档中的图鉴编号。
 const groups = {
   '': 'lantern cell',
+  face: '00 01 02 03 04 05 08 09',
+  spirit: 'power rank skillPower digit0 digit1 digit2 digit3 digit4 digit5 digit6 digit7 digit8 digit9',
+  'bar.load': 'track progress',
+  'bar.ally': 'track hp',
+  recap: 'divider',
   cabinet: 'clean',
   pool: 'plate icon cord shine',
   daily: 'plate icon cord shine',
   lever: 'socket axle arm guard ball stop',
   scene: 'duo logo pile eaves',
-  bg: 'summon collection profile river bag',
+  bg: 'summon collection profile river bag stage.01',
   nav: 'plinth fox summon bag battle',
   hud: 'wallet avatar settings plus',
   glyph: 'gear sound expand',
@@ -28,11 +33,11 @@ const groups = {
   tab: 'four.active four.idle',
   mini: 'sun jade red sky',
   mid: 'sky',
-  art: 'card slot page stage cta moon label token rockbase sun sky profilebox walletbox ruby voucher ledger prizeframe chance pout winners welcome ledgerline stamp redpaint goldedge summoncta',
+  art: 'hero fox akafull aka snow rock card slot page stage cta moon label token rockbase sun sky profilebox walletbox ruby voucher ledger prizeframe chance pout winners welcome ledgerline stamp redpaint goldedge summoncta',
   mark: 'cross journal gift bar chevron',
-  v10: 'palm equipfloor geardialog trainframe petfloor bagrack bagtitle gearburst bloomcloak fanleaf shuriken ivorykey head0 head1 head2 head3 blot',
-  trim: 'ticket ticketOn down tabGold tabSilver tag lock collection name levelUp heart fine alert laurel heal yellow paper gearName transfer wash rays inkName gain materialBar picked empty slate strip inset statRow inkShort choice material',
-  mount: 'back zoom arrow lens sun paper plus dot nameLong name steel',
+  v10: 'equipduo wispfox beast0 beast1 ninjaside palm equipfloor geardialog trainframe petfloor bagrack bagtitle gearburst bloomcloak fanleaf shuriken ivorykey head0 head1 head2 head3 blot',
+  trim: 'edge toolbar ticket ticketOn down tabGold tabSilver tag lock collection name levelUp heart fine alert laurel heal yellow paper gearName transfer wash rays inkName gain materialBar picked empty slate strip inset statRow inkShort choice material',
+  mount: 'blade back zoom arrow lens sun paper plus dot nameLong name steel',
   detail: 'back step skillBrush skillFrame identity tag level petOn petOff maple flamecut spiritfire',
   item: '13 15 16 17 19 20 21 22',
   fx: 'toast.ink cast.speed',

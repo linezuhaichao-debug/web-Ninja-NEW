@@ -1,115 +1,22 @@
-/* 上方是原有动态收藏立绘，底部纸面按类型锚定，不缩放触控层。 */
-#overlay .profile {
-  overflow: hidden; background: url(../assets/ui/bg.profile.webp) center/cover;
-  color: var(--textInk);
+/* 属性纸及页签固定在安全区下沿，纸面的上下装饰不随高度拉伸。 */
+.dossier { position: relative; flex: none; --paperHeight: 29.96rem; height: calc(var(--paperHeight) + 6.704rem); }
+@container (aspect-ratio > 18/35) {
+  .heroPage .dossier { --paperHeight: 29.37rem; }
 }
-#overlay .spiritPage { background-image: url(../assets/ui/bg.river.webp); }
-#overlay .heroPage:is(.viewing,[data-tab="3"]) { background-image: url(../assets/ui/bg.summon.webp); }
-.portraitScene { position: relative; min-height: 0; flex: 1; container-type: size; }
-#overlay .profile .figure {
-  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-  height: auto; width: min(154%,128cqh); max-width: none; max-height: none;
-  filter: drop-shadow(.1rem .32rem .12rem #10132866);
-}
-#overlay .spiritPage .figure {
-  width: min(121%,107cqh); left: 54%; top: 54%; transform: translate(-50%,-50%);
-}
-#overlay .heroPage[data-tab="3"] .figure { width: min(118%,102cqh); }
-/* 赤影半身按 03L 的头肩构图取景，装配页向上留出两个忍具槽。 */
-#overlay .heroPage:not(.viewing)[data-id="0"]:not([data-tab="3"]) .figure {
-  width: min(180%,176cqh); top: -8%; left: 48%;
-}
-#overlay .heroPage:not(.viewing)[data-id="0"][data-tab="3"] .figure {
-  width: min(132%,119cqh); top: -5%;
-}
-/* 雪樱的发饰和空山的斗笠在立绘原格内留白较多，只调整半身构图。 */
-#overlay .heroPage:not(.viewing)[data-id="1"] .figure { top: -19%; left: 45%; }
-#overlay .heroPage:not(.viewing)[data-id="5"] .figure { top: -12%; }
-.heroPage:not(.viewing,[data-tab="3"]) .portraitLabel::before,
-.heroPage:not(.viewing,[data-tab="3"]) .portraitLabel::after {
-  content: ""; position: absolute; top: 22%; left: 6%; width: 4rem; height: 3.7rem;
-  rotate: -26deg; background: url(../assets/ui/detail.maple.webp) center/contain no-repeat;
-}
-.heroPage:not(.viewing,[data-tab="3"]) .portraitLabel::after { top: 45%; left: 89%; width: 2.8rem; rotate: 36deg; }
-.spiritPage .portraitScene::before {
-  content: ""; position: absolute; inset: auto -25% -3rem; height: 17rem;
-  background: url(../assets/ui/art.rockbase.webp) center/contain no-repeat;
-}
-.portraitBar {
-  position: absolute; inset: .31rem 1rem auto; z-index: 1;
-  display: flex; justify-content: space-between; align-items: center;
-}
-#app .portraitBar button {
-  all: unset; box-sizing: border-box; display: flex; gap: .35rem; align-items: center; justify-content: center;
-  width: 9.78rem; height: 5.5rem; min-height: 44px; min-width: 44px; cursor: pointer;
-  color: white; font: 700 2rem/1 var(--writing); text-shadow: var(--outline);
-  background: url(../assets/ui/detail.back.webp) center/contain no-repeat;
-}
-.portraitBar img { width: 2.46rem; }
-.portraitBar strong {
-  background: url(../assets/ui/trim.collection.webp) center/contain no-repeat;
-  color: var(--paper); font: 700 2.68rem/4.5rem var(--writing); width: 21rem; text-align: center;
-}
-#app :is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar button {
-  width: 6.7rem; background-image: url(../assets/ui/mount.back.webp);
-}
-#app :is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar .viewFigure {
-  width: 5.7rem; background-image: url(../assets/ui/mount.zoom.webp);
-}
-:is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar span { display: none; }
-.viewing :is(.portraitBar strong,.portraitLabel,.dossier) { display: none; }
-#overlay .heroPage.viewing .figure {
-  top: 49%; width: 124%; height: 98%; transform: translate(-50%,-50%); object-position: center;
-}
-.heroPage.viewing::after {
-  content: ""; position: absolute; inset: auto -5% -4.6rem; height: 12rem;
-  background: url(../assets/ui/scene.eaves.webp) center/contain no-repeat; pointer-events: none;
-}
-#overlay .spiritPage.viewing .figure { top: auto; bottom: 6.8rem; width: 130%; translate: 0; transform: translateX(-50%); }
-.spiritPage.viewing .portraitScene::before { bottom: 4rem; }
-.portraitLabel { position: absolute; inset: 0; pointer-events: none; }
-.nameInk {
-  position: absolute; bottom: .12rem; left: 0;
-  background: url(../assets/ui/detail.identity.webp) center/100% 100% no-repeat;
-  width: 14.25rem; text-align: center; font: 700 4.6rem/7.1rem var(--writing); color: white;
-}
-.heroLabels { position: absolute; bottom: .5rem; left: 12.3rem; color: white; }
-.heroLabels > b {
-  display: block; width: 9.3rem; text-align: center; font: 700 2.23rem/3.67rem var(--writing);
-  background: url(../assets/ui/detail.tag.webp) center/100% 100% no-repeat;
-}
-.heroLabels > div { display: flex; align-items: center; border-radius: .8rem; background: #171f38ee; padding-right: .75rem; }
-.heroLabels strong {
-  width: 9.6rem; text-align: center; font: 700 2.37rem/3.35rem var(--numbers); color: var(--wine);
-  background: url(../assets/ui/detail.level.webp) center/contain no-repeat;
-}
-.heroLabels .starBar { height: 2.38rem; }
-.nameScroll {
-  position: absolute; writing-mode: vertical-rl; top: 6.7rem; left: 1.9rem;
-  background: url(../assets/ui/trim.name.webp) center/100% 100% no-repeat;
-  height: 15.65rem; font: 700 2.8rem/5.2rem var(--writing); letter-spacing: .28rem; text-align: center;
-}
-.heroPage .nameScroll {
-  background: none; color: white; text-shadow: var(--outline); left: 1.7rem; height: 13rem; isolation: isolate;
-}
-.heroPage .nameScroll::before {
-  content: ""; position: absolute; top: 50%; left: 50%; width: 15rem; height: 5.7rem; z-index: -1;
-  background: url(../assets/ui/art.redpaint.webp) center/100% 100%; rotate: -94deg; translate: -50% -50%;
-}
-.spiritPage .portraitLabel .starBar {
-  position: absolute; inset: auto 0 -.18rem; height: 3.05rem;
-  filter: drop-shadow(0 2px 2px var(--ink));
-}
-
-.dossier { position: relative; flex: none; height: 36.65rem; }
+.heroPage[data-tab="3"] .dossier { --paperHeight: 31.26rem; }
 .infoPaper {
-  display: flex; flex-direction: column; height: 30rem; padding: 4rem 4rem .96rem; gap: .38rem;
+  display: flex; flex-direction: column; height: var(--paperHeight); padding: 4.65rem 3.75rem .82rem; gap: .38rem;
   align-items: stretch; justify-content: space-evenly;
-  background: url(../assets/ui/art.page.webp) center/100% 100% no-repeat;
+  border-image: url(../assets/ui/art.page.webp) 15.9% 0 9.7% fill / 4.74rem 0 2.89rem;
 }
 .paperTabs {
   display: flex; justify-content: center; align-items: center; gap: .28rem; height: 6.65rem;
-  background: url(../assets/ui/nav.plinth.webp) center 46%/195% 270%;
+  position: relative; isolation: isolate;
+}
+.paperTabs::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 calc(-1 * var(--lower));
+  border-top: .37rem solid #071927; box-shadow: inset 0 .15rem #469b98;
+  background: url(../assets/ui/nav.plinth.webp) center 61%/172% 256%;
 }
 #app .paperTabs button {
   width: 9.1rem; height: 6.2rem; padding-bottom: .68rem;
@@ -126,14 +33,14 @@
   display: flex; align-items: center; gap: 1.2rem; font: 700 2.34rem/1 var(--writing);
 }
 .heroStats > div {
-  height: 4rem; border-radius: .62rem; background: #c57b4626; padding: 0 2rem;
+  height: 3.92rem; border-radius: .8rem; background: #c57b4626; padding: 0 2rem; gap: 2.8rem;
 }
 .heroStats b, .mountedStats b, .spiritValue b {
   font: 700 3.05rem/1 var(--numbers); margin-left: auto; color: var(--wine);
 }
 .statPic { width: 3.2rem; height: 3.2rem; }
 .abilityInfo {
-  display: flex; align-items: center; gap: .92rem;
+  display: flex; align-items: center; gap: .92rem; padding-bottom: .34rem;
   padding-top: 1.2rem; border-top: 1px solid var(--paperLine);
 }
 .abilityFrame { position: relative; width: 11.4rem; aspect-ratio: 1; flex: none; }
@@ -146,11 +53,16 @@
   display: block; width: 19.7rem; font: 700 3rem/4.3rem var(--writing); color: white;
   padding-left: 2rem; background: url(../assets/ui/detail.skillBrush.webp) center/contain no-repeat;
 }
-.abilityInfo p { margin: .4rem 0 0; font: 700 var(--plain)/1.35 var(--numbers); text-wrap: balance; }
+.abilityInfo p { margin: .4rem 0 0; font: 700 var(--plain)/1.31 var(--numbers); text-wrap: balance; }
+.heroPage:not(.lockedPage) .abilityInfo p { font-size: 1.74rem; text-wrap: pretty; }
+.heroPage[data-id="0"]:not(.lockedPage) .abilityInfo p { font-size: 1.91rem; }
+.heroPage:not(.lockedPage) .abilityInfo > div { align-self: start; }
+.heroPage:not(.lockedPage) .abilityInfo strong { font-size: 3.15rem; }
+.heroPage:not(.lockedPage) .abilityInfo { gap: 1.05rem; }
 .changeList { padding-bottom: .4rem; border-bottom: 1px solid var(--paperLine); }
 .changeRow {
   display: grid; grid-template-columns: 33% 16% 17% 22% 12%; align-items: center;
-  text-align: center; font-size: 2.18rem; height: 3.28rem;
+  text-align: center; font-size: 2.35rem; line-height: 1.1; height: 2.96rem;
 }
 .heroPage .changeRow { background: #a7572726; border-radius: .7rem; }
 .heroPage .changeRow:first-child { background: url(../assets/ui/trim.statRow.webp) center/100% 100%; }
@@ -167,17 +79,22 @@
 }
 .changeRow > span { display: flex; align-items: center; justify-content: center; gap: .72rem; font-family: var(--writing); }
 .changeRow > .uiPic, .changeRow .statPic { width: 2.65rem; height: 2.65rem; justify-self: center; }
+.heroPage .changeRow span:first-child { font-size: 2rem; }
+.heroPage .materialCosts > div { background: none; }
+.heroPage .materialCosts > div > .uiPic {
+  background: #576799; border: .14rem solid #101328; box-shadow: inset 0 0 0 .13rem #fff9e9; border-radius: .88rem;
+}
 .changeRow > strong, .changeRow span:last-child { color: var(--enough); }
 .atLimit .changeRow { grid-template-columns: 58% 42%; }
 .atLimit .changeRow > :nth-child(n+3) { display: none; }
 .materialCosts { display: flex; justify-content: space-between; gap: .55rem; }
 .materialCosts > div {
-  display: flex; align-items: center; gap: .55rem; flex: 1; min-width: 0; padding: .45rem;
+  display: flex; align-items: center; gap: .42rem; flex: 1; min-width: 0; padding: .36rem;
   background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
 }
 #app .materialCosts :is(.uiFace,.uiPic) { width: 4.8rem; height: 4.8rem; flex: none; }
-.materialCosts span { font-size: var(--caption); }
-.materialCosts .quantity { display: block; }
+.materialCosts span { font-size: var(--caption); min-width: 0; }
+.materialCosts .quantity { display: block; letter-spacing: -.035em; }
 .growthCap { font: 700 3rem var(--writing); text-align: center; color: var(--wine); }
 .lockedSeal .uiPic { width: 2rem; height: 2rem; }
 .lockedSeal { display: flex; align-items: center; justify-content: center; gap: .65rem; text-align: center; color: var(--paper); font: 700 2.45rem/6.5rem var(--writing); background: var(--night); }
@@ -187,11 +104,19 @@
 .lockedPage .abilityFrame { width: 8.6rem; }
 
 .spiritPage .dossier {
-  height: 38.22rem; display: flex; flex-direction: column-reverse;
-  background: url(../assets/ui/v10.petfloor.webp) center/100% 100% no-repeat;
-  padding: 5.08rem 3.35rem 1.6rem;
+  height: 38.52rem; display: flex; flex-direction: column-reverse;
+  isolation: isolate;
+  padding: 4.48rem 3.35rem 2.72rem;
 }
-.spiritPage .paperTabs { gap: 0; background: none; }
+.spiritPage .dossier::before {
+  content: ""; position: absolute; inset: 0 -.148rem; z-index: -1;
+  border-image: url(../assets/ui/v10.petfloor.webp) 33% 0 9.5% fill / 12.07rem 0 3.48rem;
+}
+@container (aspect-ratio > 18/35) {
+  .spiritPage .dossier { height: 36.89rem; }
+}
+.spiritPage .paperTabs { gap: 0; flex: none; }
+.spiritPage .paperTabs::before { content: none; }
 #app .spiritPage .paperTabs button {
   width: 16.7rem; background-image: url(../assets/ui/detail.petOff.webp);
   padding-bottom: .3rem; font-size: 3rem;
@@ -199,43 +124,58 @@
 #app .spiritPage .paperTabs button[aria-pressed="true"] {
   background-image: url(../assets/ui/detail.petOn.webp); filter: none; z-index: 1;
 }
-.spiritPage .infoPaper { background: none; height: 25.5rem; padding: .5rem 0; }
+.spiritPage .infoPaper { border-image: none; flex: 1; padding: 1.36rem 0 0; justify-content: space-between; }
 .spiritPage .abilityInfo { padding: .38rem 1rem; background: url(../assets/ui/trim.paper.webp) center/100% 100%; border: 0; }
-.spiritPage .abilityFrame { width: 8rem; }
+.spiritPage .abilityFrame { width: 8.58rem; }
 .spiritPage .abilityInfo strong {
   color: var(--textInk); padding: 0; font-size: 2.55rem; line-height: 1.14; background: none;
   border-bottom: 1px solid var(--paperLine);
 }
 .spiritValue { justify-content: center; font-size: 3.1rem; }
-.spiritValue b { margin: 0; font-size: 3.68rem; }
-.spiritPage .changeRow { height: 4.5rem; font-size: 2.58rem; }
+.spiritValue > img { width: 6.815rem; height: auto; }
+.spiritDigits { display: inline-flex; height: 4.37rem; justify-content: center; }
+.spiritDigits img { width: auto; height: 100%; margin-inline: -.06em; }
+.spiritPage .changeRow .spiritDigits { height: 3.11rem; vertical-align: middle; }
+.spiritPage .changeRow:first-child .spiritDigits { height: 4rem; }
+.spiritPage .changeRow:first-child > .uiPic { width: 3.8rem; height: 3.8rem; }
+.spiritPage .changeRow > span img { width: 10.52rem; height: auto; }
+.spiritPage .changeRow:first-child > span img { width: 6.22rem; }
+.spiritPage .changeRow:first-child { border-bottom: 1px solid #be955777; }
+.spiritPage .changeList { border: 0; padding: 0; }
+.spiritPage .changeList:not(.atLimit) .changeRow:first-child { grid-template-columns: 6.22rem 4.45rem 3.8rem 4.45rem; padding-left: 8.35rem; justify-content: start; }
+.spiritPage.lockedPage .spiritDigits { height: 3.33rem; }
+.spiritPage.lockedPage .spiritValue > img { width: 5.82rem; }
+.spiritPage .changeRow { height: 4.31rem; font-size: 2.58rem; }
 .spiritPage .changeList:not(.atLimit) .changeRow { grid-template-columns: 39% 23% 10% 28%; }
 .spiritPage .changeRow b, .spiritPage .changeRow strong { color: var(--wine); font-size: 3.12rem; }
 .spiritPage .changeList:not(.atLimit) .changeRow > span:last-child { display: none; }
+.spiritPage.lockedPage .infoPaper { padding-top: .01rem; }
 .spiritPage .lockedSeal {
   align-self: center; font: 700 1.75rem/2.85rem var(--writing); width: 13.6rem;
-  background: url(../assets/ui/trim.slate.webp) center/contain no-repeat;
+  background: url(../assets/ui/trim.edge.webp) center/contain no-repeat;
 }
 .spiritPage.lockedPage .abilityFrame { width: 7.4rem; }
 .spiritPage.lockedPage .spiritValue { line-height: 1; }
 .heroPage[data-tab="3"] .infoPaper {
-  background-image: url(../assets/ui/v10.equipfloor.webp); padding: 3.85rem 1.86rem .7rem;
+  border-image: url(../assets/ui/v10.equipfloor.webp) 37.4% 0 7.7% fill / 11.15rem 0 2.3rem;
+  padding: 4.33rem 1.55rem 1.46rem;
   justify-content: start;
 }
 .mountedStats { justify-content: center; gap: .72rem; font-size: 2rem; height: 3.4rem; }
 .mountedStats b { margin: 0; }
 .mountedStats i { height: 2rem; width: 1px; background: var(--paperLine); margin: 0 .55rem; }
 .infoPaper h3 { text-align: center; margin: 0; color: white; text-shadow: var(--outline); font: 700 3.52rem/4rem var(--writing); }
-.mountSlots { display: flex; justify-content: space-between; flex: 1; min-height: 0; gap: .88rem; }
+.mountSlots { display: flex; justify-content: space-between; flex: 1; min-height: 0; gap: 1.14rem; }
 .mountSlot {
   flex: 1; min-width: 0; background: url(../assets/ui/mount.paper.webp) center/100% 100%;
 }
+.mountSlot:first-child { flex: 1.12; }
 .mountSlot.filled { background-image: url(../assets/ui/mount.sun.webp); }
-.mountSlot .uiPic { position: absolute; top: 2%; height: 84%; width: 91%; }
+.mountSlot .uiPic { position: absolute; top: 3%; height: 82%; width: 83%; }
 .mountSlot strong b { font: 700 1.91rem var(--numbers); color: #ffe16a; }
 .mountSlot:not(.filled) .uiPic { width: 35%; }
 .mountSlot strong {
-  position: absolute; bottom: .6rem; width: 90%; color: var(--paper); font: 700 max(14px,1.94rem)/3.2rem var(--writing);
+  position: absolute; bottom: .1rem; width: 87%; color: var(--paper); font: 700 max(14px,1.94rem)/3.2rem var(--writing);
   background: url(../assets/ui/mount.nameLong.webp) center/100% 100% no-repeat;
 }
 .mountSlot:not(.filled) strong { width: 80%; background-image: url(../assets/ui/mount.name.webp); }

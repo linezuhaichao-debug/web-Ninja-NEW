@@ -100,7 +100,10 @@ async function checkUI(browser, width, height) {
   assert.equal((await data()).roster[0].lv, 2);
   assert.equal((await data()).roster[0].star, 1);
   assert.equal((await data()).scrolls, 11);
-  await tap('viewFigure', 'backProfile');
+  await tap('viewFigure', 'pose');
+  assert.equal(await page.locator('.portraitScene canvas').count(), 1);
+  await tap('pose', 'backProfile');
+  assert.equal(await page.locator('.portraitScene canvas').count(), 0);
   assert.equal(await page.locator('.profile').getAttribute('data-tab'), '2');
   await tap('backProfile', 'select:3', 'nav:2');
   await page.evaluate(() => {

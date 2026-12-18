@@ -1,59 +1,125 @@
+/* 金红指示条不占列表宽度。位置由实际内容高度决定，滑动时和原生滚动同步。 */
+.paperTrack {
+  position: absolute; top: calc(var(--cap) + .44rem); bottom: calc(var(--foot) + .44rem);
+  right: 2.95rem; width: .37rem; border-radius: .2rem;
+  background: #b6783c50; box-shadow: 0 0 0 1px #9a5c2e66; pointer-events: none;
+}
+.paperTrack::before {
+  content: ""; position: absolute; left: -.15rem; top: var(--offset); height: var(--length);
+  width: .67rem; border-radius: .33rem; background: #972b21;
+  box-shadow: inset .2rem 0 #fcb24a,0 0 0 .1rem #572128;
+}
+.wonSpinSheet .paperTrack { bottom: 7.48rem; }
+:is(.wonSpinSheet .settlement,.entryList).scrollPaper { scrollbar-width: none; }
+
+/* 开奖时仍是当前召集柜。缩短底架，让出标题上方的天空，导航与余额不蒙黑。 */
+#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) :is(main,nav) { --dockHeight: 8.74rem; }
+#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .shrine {
+  --shelf: calc(var(--liveH) * .218 - var(--dockHeight));
+  --cabHeight: 45.704rem;
+  --well: calc(var(--cabHeight) - 10.89rem - var(--shelf));
+}
+@container (aspect-ratio > 18/35) {
+  #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .shrine { --cabHeight: 43.26rem; }
+}
+#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .summonCast { display: none; }
+#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .machine { filter: brightness(.8); }
+#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .ratePlate { width: 85%; height: 3.69rem; }
+#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .controls .cost { display: none; }
+#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .controls .rates { top: 48%; }
+#app.moon #overlay .veil:has(.wonSpinSheet,.missSpinSheet,.historySheet) {
+  background: linear-gradient(transparent 0 calc(var(--upper) + 6.3rem),#0d163235 0 calc(var(--upper) + var(--liveH) * .782), #16193050 0 calc(100% - var(--lower) - 8.74rem), transparent 0);
+}
 #overlay .historySheet, #overlay .wonSpinSheet, #overlay .missSpinSheet {
   --frame: url(../assets/ui/art.ledger.webp);
   --cutTop: 30%; --cutBottom: 14%; --rimTop: 13.9rem; --rimBottom: 6.5rem;
-  --cap: 11.6rem; --foot: 1.1rem; --side: 3.6rem; --titleY: 6.7rem; --titleSize: 4.45rem;
-  --exitX: 1rem; height: calc(100% - 21rem); top: 1.85rem;
+  --cap: 12.33rem; --foot: .22rem; --side: 2.815rem; --titleY: 6.7rem; --titleSize: 4.45rem;
+  --exitX: 1.63rem; width: 39.556rem; height: calc(100% - 21.63rem); top: 1.85rem;
 }
 #overlay .historySheet {
-  --foot: 3.33rem; --cap: 10.86rem; --side: 3.05rem; --titleY: 6.1rem;
+  --foot: 3.33rem; --cap: 14.407rem; --side: 3rem; --titleY: 6.07rem; --titleSize: 4.74rem; --seal: 4.63rem;
   height: calc(100% - 20.22rem); top: 1.74rem;
 }
+#overlay .historySheet .sheetHeading { color: #fff1b9; }
 #overlay .historySheet .sealClose { top: 4.35rem; }
 #overlay .wonSpinSheet {
-  --frame: url(../assets/ui/art.prizeframe.webp); --titleY: 7.25rem;
-  --rimTop: 12.8rem; --rimBottom: 6rem; --titleSize: 4.78rem;
+  --frame: url(../assets/ui/art.prizeframe.webp); --titleY: 7.15rem;
+  --rimTop: 12.8rem; --rimBottom: 6rem; --titleSize: 5rem;
 }
-#overlay .missSpinSheet { height: 46.5rem; }
-.ledgerTop { position: absolute; left: 50%; translate: -50% 0; width: 17.2rem; height: auto; top: -5.15rem; }
-.wonSpinSheet .ledgerTop { width: 22rem; top: -7.2rem; }
+#overlay .missSpinSheet { height: 45.33rem; top: -.81rem; --titleSize: 5.44rem; }
+#overlay .missSpinSheet .sheetInside { gap: 0; }
+#overlay .missSpinSheet .settlement p { font-size: 1.85rem; font-weight: 700; color: #70442a; margin-top: 1.3rem; }
+#overlay .missSpinSheet .settlement .mini { width: 15.33rem; margin-top: 1.92rem; }
+#app .wonSpinSheet .uiButton { font-size: 3.89rem; }
+#overlay .wonSpinSheet .settlement { container-type: size; padding-inline: .28rem 1.09rem; }
+.wonSpinSheet .prizeLead { height: 50%; min-height: 15.7rem; display: flow-root; }
+#app .wonSpinSheet .primary, #app .missSpinSheet .primary { border-radius: 4rem; }
+#overlay .sheet[tabindex="-1"]:focus { outline: none; }
+.ledgerTop { position: absolute; left: 51.75%; translate: -50% 0; width: 17.2rem; height: auto; top: -5.15rem; }
+.wonSpinSheet .ledgerTop { left: 50%; width: 22.74rem; top: -7.81rem; }
+#overlay .wonSpinSheet .sheetHeading {
+  display: flex; align-items: center; justify-content: center; gap: 0;
+}
 .wonSpinSheet .sheetHeading b {
-  display: inline-block; width: 6.7rem; margin: 0 -1.14rem; vertical-align: -.38rem;
-  font: 700 6.9rem/.95 var(--numbers); color: #cf2419; paint-order: stroke fill;
-  -webkit-text-stroke: .31rem #fff9e9; text-shadow: var(--outline);
+  display: inline-block; width: 6.7rem; margin: 0 .45rem; vertical-align: -.38rem;
+  font: 700 7.22rem/.95 var(--numbers); color: #cf2419; paint-order: stroke fill;
+  -webkit-text-stroke: .31rem #fff9e9; text-shadow: 0 -1px 0 #fff9e9;
   background: url(../assets/ui/art.redpaint.webp) center bottom/100% 30% no-repeat;
 }
-.ledgerMoon { position: absolute; top: 1.1rem; left: 50%; translate: -50% 0; width: 3.2rem; height: auto; }
-#overlay .wonSpinSheet .sealClose { top: 2.95rem; right: .7rem; }
+.ledgerMoon { position: absolute; top: .69rem; left: 50%; translate: -50% 0; width: 3.2rem; height: auto; }
+.missSpinSheet .ledgerMoon { top: 1.41rem; width: 2.89rem; }
 #overlay .sheet .mini {
-  width: 14rem; aspect-ratio: 1; gap: 1px; padding: 1px; margin: .75rem auto;
-  border: none; border-radius: .8rem; overflow: hidden; background: #845526; flex: none;
+  width: 13.85rem; aspect-ratio: 1; gap: 0; padding: 0; margin: 1.08rem auto .51rem;
+  border: none; border-radius: .8rem; overflow: hidden; background: #845526; flex: none; box-shadow: 0 0 0 1px #ffca47,0 0 0 2px #5b3524;
 }
 #overlay .mini span {
-  display: block; background: #fff1d1; border: 0; padding: 4%; border-radius: .5rem; min-width: 0;
+  display: grid; place-items: center; background: #fff1d4; border: .06rem solid #9e6334;
+  box-shadow: inset 0 0 0 .12rem #fffbe6; padding: 1.5%; border-radius: .33rem; min-width: 0;
+}
+#overlay .mini .winningCell { background: #ffe186; box-shadow: inset 0 0 0 .12rem #ffae19;
 }
 #overlay .mini .badge, #overlay .symbolChances .badge { width: 100%; height: auto; background: none; }
-#overlay .mini .marks path { stroke: #6e3409; vector-effect: none; stroke-width: 5.73; }
-#overlay .mini .marks path:nth-child(even) { stroke: var(--gold); stroke-width: 3.7; }
+/* 各层统一以一格 100 的坐标描边，缩图和概率示例共用。 */
+#overlay .mini .marks { pointer-events: none; width: 100%; height: 100%; inset: 0; filter: none; }
+#overlay .mini .marks :is(path,polyline) {
+  stroke: inherit; stroke-width: inherit; stroke-linecap: round; vector-effect: none;
+  fill: none; filter: none; stroke-dasharray: none; animation: none;
+}
+#overlay .mini .marks g:nth-child(1) { stroke: #101328; stroke-width: 17.2; }
+#overlay .mini .marks g:nth-child(2) { stroke: #c74b10; stroke-width: 12; }
+#overlay .mini .marks g:nth-child(3) { stroke: #ffca47; stroke-width: 8.88; }
+#overlay .mini .marks g:nth-child(4) { stroke: #fff9c3; stroke-width: 3.48; }
+#overlay .mini circle { fill: #dc4616; stroke: #101328; stroke-width: 2.6; }
+#overlay .mini circle:nth-child(even) { fill: #fff9e9; stroke: none; }
 #overlay .sheet .settlement {
   display: block; flex: 1; margin: 0; padding: 0 .32rem;
   background: none; border: 0; color: var(--textInk);
 }
-.drawSummary, .recent {
-  background: url(../assets/ui/trim.wash.webp) center/100% 100% no-repeat;
-  padding: .7rem 0; font-size: var(--plain);
+.drawSummary, .chances h3 {
+  position: relative; width: 29.67rem; margin: .18rem auto; background: #80512b;
+  clip-path: polygon(0 50%,1.18rem 0,calc(100% - 1.18rem) 0,100% 50%,calc(100% - 1.18rem) 100%,1.18rem 100%);
+  font: 700 max(14px,1.80rem)/2.67rem var(--numbers); isolation: isolate; white-space: nowrap;
+}
+.drawSummary::before, .chances h3::before {
+  position: absolute; z-index: -1; content: ""; inset: .11rem .15rem; background: #ffe8b8; clip-path: inherit;
 }
 .recent, .prizeLine h3 {
-  width: 25.18rem; margin: .46rem auto; color: white;
-  font: 700 max(14px,1.94rem)/1.14 var(--writing);
-  background: url(../assets/ui/mark.bar.webp) center/100% 100% no-repeat;
-  padding: 1.04rem 0;
+  margin: 0 auto; color: white; font: 700 max(14px,1.81rem)/4.37rem var(--writing);
+  background: url(../assets/ui/mark.bar.webp) center/25.18rem auto no-repeat,
+    url(../assets/ui/recap.divider.webp) center/100% auto no-repeat;
 }
-.recent { width: 100%; font-size: max(12px,1.48rem); margin: .25rem auto; }
+.prizeLine { margin: 0 0 .3rem; }
+.prizeGrid { min-height: calc(50cqh - 4.88rem); align-items: center; }
+.prizeLine h3 { margin-bottom: .21rem; }
+.recent {
+  position: absolute; top: 11.19rem; left: 50%; translate: -50% 0;
+  width: 31rem; background-size: 16.07rem auto,100% auto; line-height: 2.8rem;
+}
 .prizeGrid {
-  display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem .2rem; padding: .55rem .24rem;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem .32rem; padding: .71rem .82rem;
   border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
 }
-.prizePick { font-size: var(--caption); min-width: 0; width: calc(20% - .17rem); }
+.prizePick { font-size: var(--caption); min-width: 0; width: calc(20% - .26rem); }
 .prizeGrid:not(:has(:nth-child(3))) .prizePick { width: 7.6rem; }
 .prizeArt {
   display: grid; place-items: center; position: relative; width: 100%; aspect-ratio: 1;
@@ -62,16 +128,17 @@
 .prizeArt::after { content: ""; position: absolute; inset: 0; background: url(../assets/ui/art.slot.webp) center/contain; }
 #app .prizeArt > :first-child { width: 93%; height: auto; }
 .prizePick .firstPick {
-  display: inline-block; padding: .03rem .6rem; color: white; background: var(--wine); border-radius: .6rem;
+  display: inline-block; padding: .03rem .24rem; color: white; background: var(--wine); border-radius: .6rem;
 }
 .prizePick b { display: block; margin-top: .2rem; }
 .prizePick small { display: block; color: var(--wine); font-size: var(--caption); }
 @container (aspect-ratio > 18/35) {
   #overlay .wonSpinSheet { height: calc(100% - 18.56rem); top: 1.2rem; }
+  #overlay .missSpinSheet { height: 43.56rem; top: .07rem; }
   #overlay .historySheet { height: calc(100% - 18.08rem); top: 1.63rem; }
   .wonSpinSheet .ledgerTop { width: 17.55rem; top: -5.47rem; }
-  #overlay .wonSpinSheet .mini { width: 11.85rem; margin: .34rem auto; }
-  .prizeLine h3 { margin: .15rem auto; padding-block: .93rem; }
+  #overlay .wonSpinSheet .mini { width: 11.93rem; margin: .86rem auto 1.1rem; }
+
 }
 .oldPrize { display: flex; gap: .55rem; align-items: center; justify-content: center; }
 #app .oldPrize :is(.uiGear,.uiFace) { width: 5rem; }
@@ -79,53 +146,31 @@
   flex: 1; display: grid; grid-auto-rows: calc(100% / 3); align-content: start; container-type: size;
 }
 #app .historyCard {
-  width: 100%; gap: .5rem; padding: .65rem 1.04rem .65rem 1.18rem; color: var(--textInk);
-  background: url(../assets/ui/art.ledgerline.webp) center/100% 100% no-repeat;
+  width: calc(100% - .95rem); margin-left: .11rem; gap: .4rem; padding: .72rem .97rem .85rem 1.3rem; color: var(--textInk);
+  border-image: url(../assets/ui/art.ledgerline.webp) 76 74 fill / 2.3rem 2.22rem 2.3rem;
 }
-#overlay .historyCard .mini { width: min(31%,27cqh); margin: 0; }
-.entryBody { flex: 1; min-width: 0; font-size: max(12px,1.52rem); }
-.entryBody > div:first-child { padding-bottom: .32rem; border-bottom: 1px solid var(--paperLine); }
-.entryBody b { color: white; background: url(../assets/ui/art.redpaint.webp) center/100% 100%; padding: .27rem 1.17rem; }
-.entryLoot { display: flex; justify-content: space-evenly; align-items: center; margin-top: .3rem; gap: .2rem; }
-.entryLoot span { width: min(4.4rem,13cqh); font-size: var(--caption); min-width: 0; }
-.entryLoot span:last-child:not(:has(.prizeArt)) { background: #e5b3616b; padding: .24rem; border-radius: .35rem; }
-.entryArrow { width: 1.45rem; }
-#overlay [data-modal="pool"] { --titleSize: 3.42rem; --cap: 10.32rem; --foot: 1.67rem; height: 90%; }
-#app .journalKey { --skin: url(../assets/ui/art.summoncta.webp); width: 21rem; height: 6.2rem; font-size: 2.8rem; }
-.chances { flex: 1; }
-#overlay .symbolChances .badge { max-width: 6.72rem; }
-#overlay .chances .symbolChances, #overlay .chances .exampleLines { gap: .28rem; }
-#overlay .chances .exampleLines > div { font-size: var(--caption); }
-.symbolChances, .exampleLines, .hitChances, .rarityList, .itemChances {
-  display: grid; grid-template-columns: repeat(4,1fr); gap: .55rem;
+#overlay .historyCard .mini { width: min(10.11rem,calc(33.33cqh - 2.41rem)); margin: 0; }
+.entryBody {
+  flex: 1; min-width: 0; height: 100%; display: grid; grid-template-rows: 34% 66%; font-size: max(12px,1.53rem);
 }
-.chances > div > div {
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  min-width: 0; font-size: var(--plain);
+.entryBody .prizeArt { overflow: visible; }
+.entryBody .prizeArt em, .entryBody .prizeArt .shardSeal {
+  display: grid; position: absolute; inset: -.12rem -.12rem auto auto;
+  width: 46%; aspect-ratio: 1; z-index: 1; place-items: center;
 }
-.chances h3 {
-  font: 700 1.92rem var(--writing); padding: .12rem; color: var(--textInk);
-  border-block: 1px solid var(--paperLine); margin: .36rem 0;
+.entryBody .prizeArt em {
+  color: white; background: #c0211b; border-radius: 50%; box-shadow: 0 0 0 1px #ffdf7b;
+  font: 700 12px/1 var(--copy);
 }
-.symbolChances img, .hitChances div, .rarityList div {
-  border-radius: .65rem; background: #fff4da; border: 1px solid var(--paperLine);
+.entryBody > div:first-child { display: flex; align-items: center; justify-content: space-between; white-space: nowrap; padding-bottom: .38rem; background: url(../assets/ui/recap.divider.webp) center bottom/100% auto no-repeat; }
+.entryBody b { color: white; background: url(../assets/ui/art.redpaint.webp) center/100% 100%; padding: .22rem .82rem; min-width: 5.07rem; }
+.entryBody.noPrize b { filter: grayscale(1); }
+.entryLoot { display: flex; justify-content: center; align-items: center; margin-top: .32rem; gap: .56rem; padding-bottom: .18rem; }
+.entryLoot span { width: min(3.71rem,10.3cqh); font-size: max(12px,1.58rem); min-width: 0; }
+.entryLoot > span:last-child:not(:has(.prizeArt)) { background: #e5b3616b; padding: .24rem; line-height: 1; border-radius: .35rem; }
+.entryLoot.singleLoot > span {
+  display: block; width: 100%; padding-left: .46rem; text-align: center; line-height: 1.27;
 }
-.chances b { color: var(--wine); font-size: 2.45rem; }
-.exampleLines { grid-template-columns: repeat(3,1fr); }
-#overlay .exampleLines .mini { width: 7.4rem; margin: 0 0 .32rem; }
-.hitChances { grid-template-columns: 1.25fr 1fr; margin-top: .4rem; }
-.hitChances div { padding: .35rem; }
-.hitChances div:first-child { background: #ff503d29; color: var(--wine); }
-.hitChances div + div b { color: var(--ink); }
-.rarityList { grid-template-columns: repeat(5,1fr); }
-.rarityList div { overflow: hidden; }
-.rarityList span { display: block; width: 100%; padding: .35rem; background: #dad4cc; }
-.rarityList div:nth-child(2) span { background: #b6dc72; }
-.rarityList div:nth-child(3) span { background: var(--sky); }
-.rarityList div:nth-child(4) span { background: var(--violet); }
-.rarityList div:nth-child(5) span { background: var(--amber); }
-.chances > strong { display: block; color: var(--wine); margin: .1rem auto; font: 700 2.62rem var(--writing); }
-#overlay .chances p { text-align: left; font-weight: 500; margin: .7rem .5rem; }
-#app .itemChances > div { font-size: var(--caption); }
-#app .itemChances b { font-size: var(--plain); }
-.itemChances .uiGear { height: auto; aspect-ratio: 1; }
+.entryLoot.singleLoot .prizeArt { float: left; width: min(5.33rem,14.1cqh); }
+.entryLoot.singleLoot span span { background: none; padding: 0; }
+.entryArrow { width: 1.64rem; }

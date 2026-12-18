@@ -1,0 +1,39 @@
+'use strict';
+/**
+ * 只检查当前屏最上层。纸内长列表允许纵滚，货架允许横滑，固定栏必须完整可见。
+ * @param {string} id 手册画面编号。@returns {void} 超出容器或热区不足时报出节点与画面号。
+ */
+module.exports = function auditScene(id) {
+  const dialog = document.querySelector('.sheet,.profile:not([inert])');
+  const root = dialog || document.getElementById(id === '14L' ? 'opening' : 'app');
+  const content = [
+    '.sheetInside', '.infoPaper', '.abilityInfo', '.quest', '.cardLine', '.materialCosts>div',
+    '.changeRow', '.entryBody>div', '.sacrifice', '.choiceValue', '.starChange', '.shardCell',
+    '.settingRow', '.playerCard', '.holding', '.trainStat', '.grantList', '.twinKeys',
+    '.rarityList', '.symbolChances', '.drawSummary', '.chances>h3',
+  ].join(',');
+  const errors = [];
+  for (const el of root.querySelectorAll('button,.scrollPaper,' + content)) {
+    const r = el.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    const label = el.dataset.do || el.className || el.tagName;
+    if (el.matches('button')) {
+      if (r.width < 43.99 || r.height < 43.99) errors.push(label + ' 热区小于 44 像素');
+      if (!el.closest('.rackTrack') && (r.left < -1 || r.right > innerWidth + 1))
+        errors.push(label + ' 超出屏幕宽度');
+      if (!el.closest('.scrollPaper') && (r.top < -1 || r.bottom > innerHeight + 1))
+        errors.push(label + ' 超出屏幕高度');
+    } else {
+      if (el.scrollWidth > el.clientWidth + 1) errors.push(label + ' 横向溢出');
+      // MoonDigits 的字形外框超出行高，普通文本行以子项布局框判断，裁剪层按实际卷动高度校验。
+      if (!el.matches('.scrollPaper') && el.scrollHeight > el.clientHeight + 1) {
+        const clipped = getComputedStyle(el).overflowY !== 'visible';
+        const exceeds = [...el.children].some(item => item.getBoundingClientRect().bottom > r.bottom + 1);
+        if (clipped || exceeds || el.matches('.sheetInside,.infoPaper')) errors.push(label + ' 纵向溢出');
+      }
+    }
+  }
+  if (id === '13L' && root.querySelector('.chances>strong').getBoundingClientRect().bottom >
+    root.querySelector('.chances').getBoundingClientRect().bottom + 1) errors.push('无保底提示超出首屏');
+  if (errors.length) throw Error([innerWidth, id, ...new Set(errors)].join(' '));
+};

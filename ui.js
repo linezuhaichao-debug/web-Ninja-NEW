@@ -526,6 +526,9 @@ document.addEventListener('click', (ev) => {
     case 'backProfile':
       returnProfile();
       break;
+    case 'pose':
+      togglePortraitMotion();
+      break;
     case 'viewFigure':
       toggleFigure();
       break;
@@ -557,7 +560,8 @@ document.addEventListener('click', (ev) => {
       sound(1);
       const figure = $('.figure');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        figure.click();
+        // 试装稿立绘没有画布点击动画，培养反馈仍作用于属性纸。
+        figure?.click();
         $('.infoPaper').animate([{filter:'brightness(1.18)'},{filter:'none'}],{duration:350});
       }
       toast(names[target] + u.title + '成功');

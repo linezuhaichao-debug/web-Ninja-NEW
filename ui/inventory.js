@@ -63,9 +63,10 @@ function gearRack(keys, index) {
   </section>`;
 }
 
-/** @returns {string} 两层同高货架，按品质及强化等级排序。 */
+/** @returns {string} 已穿戴按忍者图鉴顺序集中展示，闲置继续按品质及强化等级排序。 */
 function inventory() {
   const { equipped, idle } = gearGroups(s);
+  equipped.sort((a, b) => s.equips[a].owner - s.equips[b].owner || s.equips[a].kind - s.equips[b].kind);
   return [equipped, idle].map(gearRack).join('');
 }
 
@@ -111,7 +112,7 @@ function materials() {
     <section><h3>修行卷轴</h3>
       <button class="scrollStock" data-do="nav:0" aria-label="修行卷轴 ${fmt(s.scrolls)}，前往忍者升级">
         <span>${itemImage(scrollId)}<b>×${resourceAmount(s.scrolls)}</b></span>
-        <span><strong>修行卷轴</strong>用于提升忍者等级。<br>点击前往忍者图鉴</span>
+        <span><strong>修行卷轴</strong>忍者升级所需的修行道具。<br>点击前往忍者图鉴</span>
       </button>
     </section>
     <section><h3>忍者碎片</h3><div class="shardList">${shards(0)}</div></section>

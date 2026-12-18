@@ -27,6 +27,7 @@ function resourceAmount(value) {
 
 /** @param {number} id 图鉴编号。@returns {string} 动态头像与忍具图，编号不受背包实例键影响。 */
 function itemImage(id) {
+  if (id < 6 || id === 8 || id === 9) return piece('face.' + String(id).padStart(2, '0'), 'uiFace');
   if (id < 12) return panels.portrait(id, 'uiFace');
   const named = { 12: 'v10.shuriken', 14: 'v10.fanleaf', 18: 'v10.bloomcloak' };
   return piece(named[id] || 'item.' + id, 'uiGear');
@@ -67,17 +68,25 @@ function openSheet(id, title, body, skin = id, crown = '') {
   modal = id;
   $('#toast').classList.remove('show');
   const detail = $('#overlay .profile');
+  // 开奖和回看统一从底部返回，避免关闭章覆盖中奖标题。
+  const dismiss = id === 'replay' || id === 'result'
+    ? ''
+    : `<button class="sealClose" data-do="close" aria-label="关闭">${piece('art.token')}${piece('mark.cross')}</button>`;
   if (detail) detail.inert = true;
   $('#overlay .backdrop')?.remove();
   $('#overlay').insertAdjacentHTML(
     'beforeend',
     `<div class="backdrop veil" data-do="close">
-      <section role="dialog" aria-modal="true" aria-label="${title}" data-modal="${id}" class="panel sheet ${skin}Sheet">
+      <section role="dialog" tabindex="-1" aria-modal="true" aria-label="${title}" data-modal="${id}" class="panel sheet ${skin}Sheet">
         ${crown}<h2 class="sheetHeading">${title}</h2>
-        <button class="sealClose" data-do="close" aria-label="关闭">${piece('art.token')}${piece('mark.cross')}</button>
+        ${dismiss}
         <div class="sheetInside">${body}</div>
       </section>
     </div>`,
   );
-  $('#overlay .sealClose').focus({ preventScroll: true });
+  const sheet = $('#overlay .sheet');
+  const focus = dismiss || document.activeElement?.matches(':focus-visible')
+    ? sheet.querySelector('button[data-do="close"]')
+    : sheet;
+  focus.focus({ preventScroll: true });
 }

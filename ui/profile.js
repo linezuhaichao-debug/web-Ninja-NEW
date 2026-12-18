@@ -1,5 +1,26 @@
 'use strict';
 
+/**
+ * 同一个编号在详情、装配和放大时使用相应构图。没有独立原画的藏品继续播放现有角色画布。
+ * @param {number} id 图鉴编号。@returns {string} 对应角色的分层立绘或动态画布。
+ */
+function characterArt(id) {
+  const layers = {
+    0: [['art.hero', 'heroBust'], ['v10.equipduo', 'equippedPose'], ['art.akafull', 'fullHero']],
+    8: [['art.fox', 'foxRest'], ['v10.wispfox', 'fullFox']],
+  }[id];
+  if (!layers) return `<canvas class="figure" role="img" aria-label="${names[id]}动态立绘"></canvas>`;
+  return `<div class="characterArt" role="img" aria-label="${names[id]}立绘">
+    ${layers.map(([art, cls]) => piece(art, cls)).join('')}</div>
+    <button class="poseToggle" data-do="pose" aria-label="切换动态立绘" aria-pressed="false"></button>`;
+}
+
+/** @param {number} value 实际阶级或技能威力。@returns {string} 使用独立数字切片，读屏保留原值。 */
+function spiritNumber(value) {
+  const digits = String(value).split('').map(n => piece('spirit.digit' + n)).join('');
+  return `<span class="spiritDigits"><span class="srOnly">${value}</span>${digits}</span>`;
+}
+
 /** @param {number} id 角色编号。@returns {string} 名签、职业和当前成长状态。 */
 function profileInfo(id) {
   const obj = owned(id);
@@ -26,7 +47,7 @@ function profileOverview(id) {
   const attributes = hero
     ? `<div class="heroStats"><div>${statPic('攻击')}攻击<b>${atk}</b></div>
         <div>${statPic('生命')}生命<b>${hp}</b></div></div>`
-    : `<div class="spiritValue">威力 <b>${obj ? petValue(s, id) : base}</b></div>`;
+    : `<div class="spiritValue"><span class="srOnly">威力</span>${piece('spirit.power')}${spiritNumber(obj ? petValue(s, id) : base)}</div>`;
   const action = !obj
     ? uiButton('nav:2', '前往转盘')
     : hero
@@ -42,7 +63,12 @@ function profileOverview(id) {
 /** @param {string} stat 属性名。@param {number} now 当前值。@param {number} after 下一值。
  * @returns {string} 属性和箭头，无变化时不标上升。 */
 function statChange(stat, now, after) {
-  const label = stat === '星级' || stat === '阶级' || stat === '技能威力' ? stat : statPic(stat) + stat;
+  if (stat === '阶级' || stat === '技能威力') {
+    const label = stat === '阶级' ? 'spirit.rank' : 'spirit.skillPower';
+    return `<div class="changeRow"><span><span class="srOnly">${stat}</span>${piece(label)}</span>
+      <b>${spiritNumber(now)}</b>${piece('detail.step')}<strong>${spiritNumber(after)}</strong></div>`;
+  }
+  const label = stat === '星级' ? stat : statPic(stat) + stat;
   return `<div class="changeRow"><span>${label}</span><b>${now}</b>${piece('detail.step')}<strong>${after}</strong>
     <span>${after > now ? '↑' : ''}</span></div>`;
 }
@@ -74,7 +100,7 @@ function growthView(id, star) {
   return `${rows}
     ${hero ? `<strong class="expenseName">${u.title}消耗</strong>` : ''}
     <div class="materialCosts">
-      <div>${itemImage(star ? id : scrollId)}<span>${u.material}${quantity(u.material, u.have, u.cost)}</span></div>
+      <div>${id === 8 ? piece('symbol.fox') : itemImage(star ? id : scrollId)}<span>${u.material}${quantity(u.material, u.have, u.cost)}</span></div>
       <div>${piece('money.coin')}<span>铜钱${quantity('铜钱', s.gold, u.gold)}</span></div>
     </div>
     ${uiButton('upgrade:' + Number(star), '确认' + u.title + growthDot(!u.missing, '可' + u.title))}`;
@@ -89,7 +115,7 @@ function loadout(hero) {
       const item = s.equips[key];
       const label = item ? names[item.kind] + ' +' + item.lv : type;
       const tip = type + '，' + (item ? label + '，' + stat + ' +' + gearValue(s, key) : '点击装配');
-      const image = item ? itemImage(item.kind) : piece('mount.plus');
+      const image = item?.kind === 12 ? piece('mount.blade') : item ? itemImage(item.kind) : piece('mount.plus');
       return `<button data-do="slot:${slot}" class="mountSlot ${item ? 'filled' : ''}" aria-label="${tip}" title="${tip}">
       ${image}<strong>${item ? names[item.kind] + ' <b>+' + item.lv + '</b>' : label}</strong>
       ${item ? gearDot(key) : growthDot(hints.fillable[slot].has(hero), '可装配' + type)}</button>`;
@@ -150,7 +176,7 @@ function showDetail() {
     `<section role="dialog" aria-modal="true" aria-label="${names[selected]}" data-id="${selected}"
     class="profile moonUI ${hero ? 'heroPage' : 'spiritPage'} ${owned(selected) ? '' : 'lockedPage'}">
     <div class="portraitScene">
-      <canvas class="figure" role="img" aria-label="${names[selected]}动态立绘"></canvas>
+      ${characterArt(selected)}
       <div class="portraitLabel"></div>
     </div>
     <div class="portraitBar">
@@ -162,7 +188,7 @@ function showDetail() {
     <div class="dossier"></div>
   </section>`;
   changeProfileTab(profileTab);
-  animateFigure($('.figure'), selected);
+  if ($('.figure')) animateFigure($('.figure'), selected);
 }
 
 /** @param {number} tab 0 详情，1 升级，2 进阶，3 装配。@returns {void} */
@@ -180,8 +206,26 @@ function returnProfile() {
   closeModal();
 }
 
-/** 切换全屏立绘和浏览面板，保留选中的角色、页签与动画相位。@returns {void} */
+/**
+ * 在原画上轻触可切换原有动态收藏。离开全屏就卸下画布，原动画播放器会自动停止。
+ * @returns {void} 不修改图鉴所选角色和培养状态。
+ */
+function togglePortraitMotion() {
+  const toggle = $('.profile.viewing .poseToggle');
+  if (!toggle) return;
+  const figure = $('.portraitScene .figure');
+  toggle.setAttribute('aria-pressed', String(!figure));
+  if (figure) return figure.remove();
+  const canvas = document.createElement('canvas');
+  canvas.className = 'figure';
+  $('.portraitScene').append(canvas);
+  animateFigure(canvas, selected);
+  canvas.click();
+}
+
+/** 切换全屏立绘和浏览面板，保留选中的角色和页签。@returns {void} */
 function toggleFigure() {
+  if ($('.poseToggle[aria-pressed="true"]')) togglePortraitMotion();
   const viewing = $('.profile').classList.toggle('viewing');
   $('.viewFigure').setAttribute('aria-pressed', viewing);
   $('.viewFigure').setAttribute('aria-label', viewing ? '退出立绘展示' : '查看完整立绘');
