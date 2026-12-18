@@ -10,11 +10,11 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
     4: '举刃落雷，觉醒时空中蓄电，俯身突刺。',
     5: '扇面照镜，觉醒时三镜合一，推掌出招。',
-    7: '抬爪放出爪风，觉醒时离地扑杀。',
-    8: '侧摆引火，觉醒时九尾分束展开，狐火齐发。',
-    9: '伏身送出冰刺，觉醒时仰天长啸，冰棱破土。',
-    10: '盘身降雨，觉醒时展颈腾身，水龙卷席卷敌阵。',
-    11: '振翼射羽，觉醒时先升空再俯冲，双爪前探。',
+    7: '双槌轻点太鼓，觉醒时跃起合击，火浪绕身。',
+    8: '摇铃引狐火，觉醒时从三尾展开九尾。',
+    9: '狛犬前爪按住冰珠，觉醒时踏碎冰珠，冰棱破土。',
+    10: '蛤蟆仙人合掌结印，觉醒时跃起倾倒药葫芦，水浪伤敌并治疗全队。',
+    11: '屈身亮出双镰，觉醒时贴地穿行，枫叶卷成风刃。',
     12: '反握突刺，腾跃时甩出飞刀。',
   };
   const clips = {
@@ -33,7 +33,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const images = {};
   await Promise.all(
-    Object.entries({ ...portraitSheets, human: 'assets/combat.png', beast: 'assets/beasts.png' }).map(
+    Object.entries({ ...portraitSheets, human: 'assets/duel.png', beast: 'assets/beasts.png' }).map(
       async ([key, src]) => {
         images[key] = Object.assign(new Image(), { src });
         await images[key].decode();
@@ -96,20 +96,37 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     // 动作册没有敌我站位，使用固定的落点，保证拖动和反复播放时轨迹一致。
     const trails = beast && cast && spiritTrails(c, fx, reduced);
     const foes = [{ x: 110, y: 0, size: 1, u: { lane: 1 } }];
-    const allies = [-77, 1, 82].map((x) => ({ x, y: 41, size: 1 }));
+    const allies = [-76, 82, 109].map((x) => ({ x, y: 41, size: 1 }));
     return {
       duration,
       hit,
       draw(t) {
         c.resetTransform();
         c.clearRect(0, 0, 780, 624);
-        c.translate(beast ? 386 : 327, 535);
-        c.scale(2.77, 2.77);
+        const center = {
+          0: 45,
+          1: 4,
+          2: 16,
+          3: 0,
+          4: 34,
+          5: 12,
+          6: 26,
+          23: -7,
+          12: 9,
+          7: 8,
+          8: -9,
+          9: 4,
+          10: 17,
+          11: 0,
+        };
+        c.translate(390 - (clip === 'awaken' ? center[id] * 2.67 : beast ? 18 : 38), 535);
+        c.scale(2.67, 2.67);
         const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
-        if (clip === 'awaken') signatureArt(c, id, v, reduced);
+        if (clip === 'awaken' && !beast && t < 1) signatureArt(c, id, v, reduced);
         const world = player(c, clip, t);
-        if (trails) trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
-        if (cast && !beast && !monster) {
+        if (trails && (clip === 'skill' || id === 10))
+          trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
+        if (clip === 'skill' && !beast && !monster) {
           const from = {
             x: 0,
             y: 0,
@@ -129,7 +146,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     get('h2').textContent = id === 12 ? '面具兵' : names[id];
     get('p').textContent = notes[id] || bossTraits[id].hint;
     get('#board').href =
-      'design/moonrise/' + (monster ? 'raid' : id < 3 ? 'guard' : id < 6 ? 'veil' : 'pact') + '.png';
+      'design/moonrise/' +
+      (monster ? 'raid' : id < 3 ? 'guard' : id < 6 ? 'veil' : id < 10 ? 'shrine' : 'swamp') +
+      '.png';
     get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
     get('#plates').replaceChildren();
     frames = (mode === 'compare' ? ['skill', 'awaken'] : [mode]).map(plate);

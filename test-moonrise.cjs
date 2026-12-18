@@ -12,8 +12,18 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   const beast = id >= 7 && id <= 11;
   const rig = data('combat-' + id);
   assert.deepEqual(rig, JSON.parse(JSON.stringify(beast ? spiritRig(id) : combatRig(id))));
-  assert.equal(rig.bones.length, 15);
-  assert.equal(rig.slots.length, 13);
+  assert.ok(rig.bones.length >= 19);
+  assert.ok(rig.slots.length >= 17);
+  const swaps = rig.animations.awaken.slots;
+  assert.equal(Object.keys(swaps).length, rig.slots.length);
+  const onScreen = rig.slots.filter((s) => swaps[s.name].attachment.findLast((k) => k.time <= 1.31).name);
+  assert.ok(onScreen.length >= 6);
+  assert.ok(onScreen.every((s) => s.name.startsWith('pose_')));
+  for (const slot of rig.slots) {
+    const keys = swaps[slot.name].attachment;
+    assert.equal(keys[0].name, slot.attachment ?? null);
+    assert.equal(keys.at(-1).name, keys[0].name);
+  }
   const atlas = read('spine/' + (beast ? 'beasts' : 'combat') + '.atlas');
   const seen = new Set();
   for (const b of rig.bones) {
@@ -21,7 +31,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     seen.add(b.name);
   }
   for (const s of rig.slots) {
-    const { path } = rig.skins[0].attachments[s.name][s.attachment];
+    const { path } = rig.skins[0].attachments[s.name][s.name];
     assert.ok(atlas.includes('\n' + path + '\n'));
     assert.ok(seen.has(s.bone));
   }
@@ -54,7 +64,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   }
 }
 for (const { x, y, w, h } of Object.values(spiritRegions)) {
-  assert.ok(x >= 2 && x + w <= 607 && y >= 2 && y + h <= 628);
+  assert.ok(x >= 6 && x + w <= 1821 && y >= 6 && y + h <= 1884);
 }
 console.log('14 combat rigs, loop seams, attack events and independent FX passed');
 const {

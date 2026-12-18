@@ -409,8 +409,8 @@ const skillCells = {
   狐火: 6,
   冰封: 7,
   灵雨: 8,
-  破空: 9,
-  焚天啸: 10,
+  风切: 9,
+  火鼓: 10,
 };
 function skillIcon(skill) {
   const index = skillCells[skill];

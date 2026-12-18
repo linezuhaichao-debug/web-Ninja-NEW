@@ -35,7 +35,7 @@ function portraitRig(id) {
     [265, 183],
     [269, 245],
   ];
-  const heads = { 7: [345, 183], 8: [329, 223], 9: [367, 111], 10: [350, 135], 11: [364, 294] };
+  const heads = { 7: [329,237],8:[328,300],9:[339,222],10:[303,276],11:[347,315] };
   const [nx, ny] = beast ? heads[id] : necks[id];
   joint('core', 0, beast ? 239 : 291, beast ? 285 : 460);
   joint('neck', 1, nx, ny);

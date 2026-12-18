@@ -1,6 +1,6 @@
 'use strict';
 const battleAtlas = new Image();
-battleAtlas.src = 'assets/combat.png';
+battleAtlas.src = 'assets/duel.png';
 const puppets = new Map(combatIds.map((id) => [id, createPuppet(id, battleAtlas)]));
 const tint = (id) => combatTints[combatIds.indexOf(id)] || pigment.gold;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
@@ -243,7 +243,8 @@ function battlePainter(canvas, f) {
     const big = f.wave === FINAL_WAVE && stages[f.index].boss === 6;
     if (clip === 'awaken') {
       const v = t < AWAKEN_HIT ? t / AWAKEN_HIT : 1 + (t - AWAKEN_HIT) / (AWAKEN_DURATION - AWAKEN_HIT);
-      signatureArt(ctx, id, v, reduced);
+      // 觉醒的透视附件自带命中弧光，后景只在蓄力阶段显示。
+      if (t < 1) signatureArt(ctx, id, v, reduced);
     }
     if (clip === 'skill' && id === 12) signatureArt(ctx, id, t / 0.93, reduced);
     const live = !battleAtlas.naturalWidth && actors03.draw(ctx, id, clip, t, blend, big ? id === 1 ? 0.688 : 0.641 : 0.492);
@@ -396,7 +397,7 @@ function battlePainter(canvas, f) {
         const ghost = { ...caster, x: u.x, y: spot(u).y - 0.08 * height, t: castTime(t, hit, end, 0.93) };
         ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68);
         if (ghost.hand) vfx.ninjaMove(id, ghost, foes, allies, phase, big, reduced);
-      } else if (caster?.hand) vfx.ninjaMove(id, caster, foes, allies, phase, big, reduced);
+      } else if (caster?.hand && !big) vfx.ninjaMove(id, caster, foes, allies, phase, big, reduced);
     }
     if (t >= hit && (id === 1 || id === 10)) for (const p of allies) vfx.recovery(p, t - hit, reduced);
   }

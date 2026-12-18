@@ -553,10 +553,10 @@ for (const luck of [false, true]) {
   assert.equal(f.chances, 1); // chakra overflow only, no second refund this wave
 }
 console.log('Battle star rates, matching bonuses, guaranteed triples and once-per-wave refund passed');
-const tiger = reelTest(full, [3, 2, 1]);
-runFor(tiger, 2.12);
-assert.ok(tiger.events.some((e) => e.type === 'summon' && e.id === 7));
-assert.equal(tiger.total, petValue(full, 7) * 2);
+const drummer = reelTest(full, [3, 2, 1]);
+runFor(drummer, 2.12);
+assert.ok(drummer.events.some((e) => e.type === 'summon' && e.id === 7));
+assert.equal(drummer.total, petValue(full, 7) * 2);
 const { combatRig, combatIds, combatLayout } = require('./combatRig');
 for (const id of combatIds) {
   const rig = combatRig(id),
@@ -576,7 +576,9 @@ for (const id of combatIds) {
   }
   for (const slot of rig.slots) {
     assert.ok(parents.has(slot.bone));
-    assert.ok(combatLayout.parts[slot.name]);
+    const normal = combatLayout.parts[slot.name];
+    const piece = rig.skins[0].attachments[slot.name][slot.name];
+    assert.ok(piece && (normal || piece.path.startsWith('strike' + id + '_')));
   }
   for (const clip of Object.values(rig.animations))
     for (const [name, tracks] of Object.entries(clip.bones)) {
@@ -586,7 +588,7 @@ for (const id of combatIds) {
     }
 }
 console.log('Combat skeletons, five waves, draft, reel icons, awakening and payouts passed');
-console.log('Tier odds, ten gear kinds and tiger summon passed');
+console.log('Tier odds, ten gear kinds and drummer summon passed');
 
 // Portraits share atlas sheets but each skeleton has its own weighted mesh.
 const portraitRig = require('./rig.js');

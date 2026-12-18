@@ -430,7 +430,8 @@ function combatRig(id) {
       for (const keys of Object.values(tracks))
         for (const frame of keys) frame.time = combatSeconds(name, frame.time);
   }
-  return rig;
+  const dress = typeof module === 'undefined' ? dressGuard : require('./boardRig').dressGuard;
+  return dress(id, rig);
 }
 const combatLayout = (() => {
   let x = 0;
@@ -457,24 +458,11 @@ function combatSeconds(clip, t) {
 function createPuppet(id, atlas, realtime = false) {
   const beast = id >= 7 && id <= 11;
   const data = beast ? spiritRig(id) : combatRig(id);
-  const { parts, row, ratio } = combatLayout;
-  const index = combatIds.indexOf(id);
   const world = {};
-  const slots = data.slots.map(({ name, color }) => {
+  const slots = data.slots.map(({ name, attachment }) => {
     const region = data.skins[0].attachments[name][name];
-    const part = beast ? spiritRegions[region.path] : parts[name];
-    return {
-      name,
-      ...part,
-      y: part.y + (beast ? 0 : index * row),
-      ox: region.width / 2 - region.x,
-      oy: region.height / 2 + region.y,
-      w: region.width,
-      h: region.height,
-      shade: !!color,
-      sw: part.w,
-      sh: part.h,
-    };
+    const { x, y, w, h } = boardFrames[region.path];
+    return { name, x, y, w, h, region, visible: !!attachment };
   });
   const seconds = (clip, t) => (beast || realtime ? t : combatSeconds(clip, t));
   const tracks = {};
@@ -536,14 +524,25 @@ function createPuppet(id, atlas, realtime = false) {
       m.size = k?.scale ? at(k.scale, t, 'x') : 1;
     }
     if (!ctx) return world;
-    for (const { name, x, y, w, h, ox, oy, sw, sh, shade } of slots) {
+    const layers = data.animations[clip].slots;
+    for (const { name, x, y, w, h, region, visible } of slots) {
+      const frames = layers?.[name];
+      if (frames ? !frames.attachment.findLast((key) => key.time <= t)?.name : !visible) continue;
       const m = world[name];
       if (m.size <= 0.001) continue;
       ctx.save();
+      if (frames?.color) {
+        const keys = frames.color.map((key) => ({
+          time: key.time,
+          alpha: parseInt(key.color.slice(6), 16) / 255,
+        }));
+        ctx.globalAlpha *= at(keys, t, 'alpha');
+      }
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
       if (m.size !== 1) ctx.scale(m.size, m.size);
-      if (shade) ctx.filter = 'brightness(.77)';
-      ctx.drawImage(atlas, x * ratio, y * ratio, sw * ratio, sh * ratio, -ox, -oy, w, h);
+      ctx.translate(region.x, -region.y);
+      if (region.rotation) ctx.rotate((-region.rotation * Math.PI) / 180);
+      ctx.drawImage(atlas, x, y, w, h, -region.width / 2, -region.height / 2, region.width, region.height);
       ctx.restore();
     }
     return world;

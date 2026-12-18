@@ -10,6 +10,8 @@
 <body>
 <script src="art.js"></script>
 <script src="panels.js"></script>
+<script src="poseData.js"></script>
+<script src="boardRig.js"></script>
 <script src="combatMoves.js"></script>
 <script src="combatRig.js"></script>
 <script src="cinematics.js"></script>
@@ -143,7 +145,7 @@
         <h3>素材尺寸与导出规格</h3>
         <dl>
           <dt>立绘</dt><dd>RGBA 图集为 1536 × 1024。人物每张 512 × 1024，横排 3 张。通灵兽每格 512 × 512，排成 3 列 2 行。保留原编号和贴图坐标。</dd>
-          <dt>战斗</dt><dd>使用 Spine 3.8，15 根骨骼、13 个部件，绑定范围 160 × 130。按 3 倍导出，图集为 1827 × 1890，每个部件左右各留 6 像素。</dd>
+          <dt>战斗</dt><dd>使用 Spine 3.8，人形图集 3072 × 3072，通灵兽 1827 × 1890。常态和觉醒按各自剪影分件，四周各留 6 像素。</dd>
           <dt>图标</dt><dd>物品和按钮为 1254 × 1254，排成 4 × 4，品质图集同尺寸排成 3 × 3。分格保留小数。技能和头像均为 1448 × 1086，排成 4 列 3 行。</dd>
           <dt>柜体</dt><dd>召集柜为 992 × 1586，战斗台为 1448 × 1086。图案、倍率和次数单独绘制。山道底图为 1254 × 1254，桥面起点为第 792 行。</dd>
           <dt>场景</dt><dd>战场宽 400 个逻辑单位，设备像素比上限为 3。章节图集 1024 × 1536，纵排 6 张 1024 × 256 的图，地标居中防裁切。</dd>

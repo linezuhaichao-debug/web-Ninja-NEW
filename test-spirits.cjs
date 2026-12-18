@@ -27,16 +27,14 @@ async function check(browser, width, height, reduced) {
       poses = new Set();
     let current;
     const pieces = new Map(
-      Object.entries(spiritRegions).map(([key, p]) => [
-        [p.x, p.y, p.w, p.h].map((n) => 3 * n).join(','),
-        key,
-      ]),
+      Object.entries(spiritRegions).map(([key, p]) => [[p.x, p.y, p.w, p.h].join(','), key]),
     );
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
       if (img === spiritAtlas) {
         const [sx, sy, w, h] = args;
         const key = pieces.get([sx, sy, w, h].join(','));
-        if (!key?.startsWith('beast' + current + '_')) throw Error('Wrong rig region ' + key);
+        if (!key?.startsWith('beast' + current + '_') && !key?.startsWith('strike' + current + '_'))
+          throw Error('Wrong rig region ' + key);
         keys.add(key);
         if (key.endsWith('_head')) {
           const m = this.getTransform();
@@ -99,7 +97,7 @@ async function check(browser, width, height, reduced) {
       const rig = spiritRig(id);
       for (const slot of rig.slots) {
         const part = rig.skins[0].attachments[slot.name][slot.name].path;
-        if (spiritRegions[part].source[0] !== 'signs' && !keys.has(part)) throw Error('Missing part ' + part);
+        if (keys.has(part) !== (big || !!slot.attachment)) throw Error('Wrong visible attachment ' + part);
       }
       return poses.size;
     };

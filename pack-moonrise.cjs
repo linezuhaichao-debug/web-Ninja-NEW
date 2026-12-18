@@ -44,7 +44,10 @@ async function unpack(page, stage, atlas) {
     assert.equal(list.length, sheet.match(/^  rotate:/gm).length);
   }
   const src =
-    'data:image/png;base64,' + fs.readFileSync(path.join(stage, 'assets', atlas + '.png')).toString('base64');
+    'data:image/png;base64,' +
+    fs
+      .readFileSync(path.join(stage, 'assets', (atlas === 'combat' ? 'duel' : atlas) + '.png'))
+      .toString('base64');
   const pngs = await page.evaluate(
     async ({ src, list }) => {
       const image = Object.assign(new Image(), { src });
@@ -78,11 +81,22 @@ async function pack() {
     const sheets = ['combat', 'beasts', 'signs', 'moonlegends', 'moonwanderers', 'moonspirits'];
     for (const name of [
       'Moonrise.html',
+      'output/Moonrise-Contracts.png',
+      'output/Moonrise-Lineup.png',
       ...scripts,
       'assets/OFL.txt',
       'spine',
-      'design/moonrise',
-      ...sheets.map((s) => 'assets/' + s + '.png'),
+      ...[
+        'guard.png',
+        'veil.png',
+        'raid.png',
+        'shrine.png',
+        'swamp.png',
+        'README.md',
+        '绘图提示词.txt',
+        '通灵兽提示词.txt',
+      ].map((n) => 'design/moonrise/' + n),
+      ...sheets.map((s) => 'assets/' + (s === 'combat' ? 'duel' : s) + '.png'),
     ])
       fs.cpSync(path.join(__dirname, name), path.join(stage, name), { recursive: true });
     const browser = await chromium.launch({ channel: 'chrome' });

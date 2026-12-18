@@ -5,7 +5,7 @@ const pose = require('./signatureArt');
 const { combatIds } = require('./combatRig');
 
 /**
- * 另存觉醒后景，避免复用时改动角色的 15 根骨与 13 个绘制槽。
+ * 另存觉醒后景，由引擎按需与角色的分件觉醒叠加。
  * @returns {object} 同原点、同秒数的 Spine 3.8 JSON。只播画面，不重复派发伤害事件。
  */
 function effectRig() {

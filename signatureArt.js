@@ -81,7 +81,9 @@ function signaturePose(id, v, reduced, draw) {
         stamp(5, 18 + 56 * i * lift, -64 + 32 * i * lift, 116, 116, i * swing * 2);
       break;
     case 7:
-      stamp(6, 49 * release, -57, 144, 126, 0.32);
+      // 两道火弧从鼓面向外扩开。
+      for (const side of [-1, 1])
+        stamp(0, 23, -40, side * (85 + 90 * release), 104 + 34 * release, side * swing);
       break;
     case 8:
       for (let i = 0; i < 9; i++) {
@@ -103,7 +105,9 @@ function signaturePose(id, v, reduced, draw) {
       stamp(9, 4, -54, 156, 119, 2 * swing);
       break;
     case 11:
-      stamp(10, 5 + 54 * release, -94 + 52 * release, 146, 114, 1.22);
+      // 镰鼬的上下两束风沿双镰的弧度相向切入。
+      for (const side of [-1, 1])
+        stamp(5, 14 + 36 * release, -49 + side * 15, 162, side * 52, side * (swing - 0.64));
       break;
     case 23:
       stamp(12, 58, -39 - 31 * release, 130, 140, 1.23 - 1.75 * swing);

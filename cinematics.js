@@ -17,8 +17,8 @@ const easePhase = (t, a, b) => {
   const v = clamp01((t - a) / (b - a));
   return v * v * (3 - 2 * v);
 };
-// Weapon tip relative to the grip in each region of combat.png.
-const bladeOffsets = { 0: [51, -1], 2: [58, -3], 3: [45, -7], 4: [61, 0] };
+// Weapon tip relative to the grip in each region of duel.png.
+const bladeOffsets = { 0: [42, -3], 2: [34, 4], 3: [24, -5], 4: [38, 29] };
 const bladeWindows = { attack: [0.2 / 0.66, 0.35 / 0.66], skill: [0.68, 1.18], awaken: [1.05, 1.52] };
 const bladePaths = new Map();
 function bladePath(id, clip) {
@@ -507,20 +507,32 @@ function inkEffects(c) {
       ring(0, 0, 40 * k, pal[1], 3);
       ring(0, 0, 34 * k, paper, 1.5);
       rays(0, 0, 64, k * 0.77, pal, 10);
-    } else if (id === 7 || id === 11) {
-      // Three curved claws vs. two straight feather edges.
-      c.rotate(id === 7 ? -0.95 : 0.58);
-      for (let i = 0; i < (id === 7 ? 3 : 2); i++) {
-        const h = (i === 1 ? 62 : 49) * k,
-          off = (i - 1) * 14;
-        const bend = id === 7 ? 19 : 0;
-        for (let j = 0; j < 3; j++) {
-          const w = [13, 9, 3][j];
-          c.fillStyle = [ink, id === 7 ? red : gold, paper][j];
+    } else if (id === 7) {
+      // 太鼓的回声沿着鼓面上的两道金边扩散。中心留出空间，让敌人的受击反应可见。
+      const radius = (reduced ? 34 : 27 + 18 * p) * k;
+      ring(0, 0, radius, wine, 7);
+      ring(0, 0, radius, red, 5);
+      ring(0, 0, radius - 2, gold, 2);
+      ring(0, 0, radius * 0.68, paper, 1.8, -2.8, 1.2);
+      rays(0, 0, radius * 1.55, 0.88, pal, 13);
+      if (big) {
+        for (let i = 0; i < 3; i++) {
+          c.rotate(fullTurn / 3);
+          ignite(0, -radius, 0.43 * k, 1.13, false);
+        }
+      }
+    } else if (id === 11) {
+      // 腕镰的寒光从两侧错开切入，保留带弧度的刃尖。
+      c.scale(k, k);
+      c.rotate(reduced ? 0.25 : p * 1.3);
+      for (let i = 0; i < 2; i++) {
+        c.rotate(Math.PI);
+        for (const [fill, width] of [[ink, 18], [gold, 13], [paper, 6]]) {
           c.beginPath();
-          c.moveTo(-h, off);
-          c.quadraticCurveTo(0, off - bend - w, h, off);
-          c.quadraticCurveTo(-8, off - bend + w, -h, off);
+          c.moveTo(-41, 19);
+          c.quadraticCurveTo(-14, -40 - width, 33, -27);
+          c.quadraticCurveTo(-14, -40 + width, -41, 19);
+          c.fillStyle = fill;
           c.fill();
         }
       }

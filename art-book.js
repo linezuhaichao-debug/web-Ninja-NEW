@@ -21,7 +21,7 @@ document.querySelector('.icons').innerHTML = [0, 1, 2, 3, 8, 9, 10]
   .map((id) => panels.badge(id))
   .join('');
 const sheet = new Image();
-sheet.src = 'assets/combat.png';
+sheet.src = 'assets/duel.png';
 const plates = ['grove', 'heroes', 'faces', 'badges'].map((name) => {
   const img = new Image();
   img.src = 'assets/' + name + '.png';

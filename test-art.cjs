@@ -48,6 +48,7 @@ for (const [name, size] of Object.entries({
   spirits: [1536, 1024],
   'spirit-actions': [2400, 3480],
   combat: [1827, 1890],
+  duel: [3072, 3072],
   beasts: [1827, 1890],
   signs: [1448, 1448],
   moonlegends: [1536, 1024],
@@ -60,7 +61,7 @@ for (const [name, size] of Object.entries({
 })) {
   const png = fs.readFileSync(path.join(__dirname, 'assets', name + '.png'));
   assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], size, name);
-  if (name.startsWith('moon') || ['beasts', 'signs', 'legends', 'heroes', 'badges', 'wanderers', 'spirits', 'combat', 'spirit-actions'].includes(name))
+  if (name.startsWith('moon') || ['duel', 'beasts', 'signs', 'legends', 'heroes', 'badges', 'wanderers', 'spirits', 'combat', 'spirit-actions'].includes(name))
     assert.equal(png[25], 6, name + ' RGBA');
 }
 for (const id of ['concept', 7, 8, 9, 10, 11]) {
@@ -72,7 +73,7 @@ for (const id of ['concept', 7, 8, 9, 10, 11]) {
 // Sample the same bones and paint as the battlefield. A fixed hip alone
 // doesn't guarantee contact if the sandal was packed above its anchor.
 async function checkStances(page) {
-  const png = fs.readFileSync(path.join(__dirname, 'assets', 'combat.png')).toString('base64');
+  const png = fs.readFileSync(path.join(__dirname, 'assets', 'duel.png')).toString('base64');
   await page.evaluate(async (src) => {
     const atlas = Object.assign(new Image(), { src });
     await atlas.decode();

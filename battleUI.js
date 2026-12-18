@@ -8,21 +8,21 @@ const schoolIcons = {
   气: '明镜',
   灵: '狐火',
   御: '冰封',
-  风: '破空',
-  禁: '焚天啸',
+  风: '风切',
+  禁: '火鼓',
 };
 const scrollIcons = {
   moon: '明镜',
   star: '蝶毒',
   crit: '落雷',
-  echo: '破空',
-  flare: '焚天啸',
+  echo: '风切',
+  flare: '火鼓',
   luck: '狐火',
   starlight: '灵雨',
   trio: '不动阵',
   finale: '烈火斩',
   rebound: '明镜',
-  fortune: '焚天啸',
+  fortune: '火鼓',
 };
 function scrollRow(k, boss) {
   const [tag, name, desc] = scrollBook[k];

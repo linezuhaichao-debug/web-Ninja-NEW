@@ -1,5 +1,5 @@
 'use strict';
-// 前摇和落点由战场决定，翅、尾、爪和龙身直接采样导出的同一套骨架。
+// 前摇和落点由战场决定，鼓槌、狐尾、葫芦和双镰直接采样导出的同一套骨架。
 const spiritAtlas = new Image();
 spiritAtlas.src = 'assets/beasts.png';
 const beasts = new Map([7, 8, 9, 10, 11].map((id) => [id, createPuppet(id, spiritAtlas)]));
@@ -20,7 +20,7 @@ function spiritTrails(c, fx, reduced) {
     c.strokeStyle = edge;
     c.stroke(path);
   }
-  function attack(id, p, x, y, scale, q, big) {
+  function attack(id, p, x, y, scale, q) {
     const tx = p.x,
       ty = p.y - p.size * 53;
     if (id === 8) {
@@ -65,42 +65,31 @@ function spiritTrails(c, fx, reduced) {
       fx.spires(ex, ey, 20 * scale, q, inkPalette[7], true);
       return;
     }
-    const ax = x + (id === 7 ? 51 : id === 10 ? 58 : 26) * scale;
-    const ay = y + (id === 7 ? -41 : id === 10 ? -54 : -41) * scale;
+    const ax = x + (id === 7 ? 28 : 26) * scale;
+    const ay = y - 41 * scale;
     c.save();
     c.translate(ax, ay);
     c.rotate(Math.atan2(ty - ay, tx - ax));
     const length = Math.hypot(tx - ax, ty - ay) * q;
     c.translate(length, 0);
     if (id === 11) {
-      fx.shape(
-        [
-          [-34, 0],
-          [-10, -7],
-          [6, 0],
-          [-6, 7],
-        ],
-        gold,
-      );
-      fx.shape(
-        [
-          [-28, 0],
-          [6, 0],
-          [-6, 4],
-        ],
-        paper,
-      );
-    } else {
-      const tiger = id === 7;
-      const len = Math.min(big ? 77 : 52, length);
-      for (let i = 0; i < (tiger ? 3 : 1); i++) {
-        const offset = tiger ? (i - 1) * 8 : 0;
+      // 镰鼬的两道弧光与腕刃同形。
+      const crescent = new Path2D('M-25 -22Q20 -7 -17 24Q2 -6 -25 -22Z');
+      mark(crescent, gold, ink);
+      c.translate(-8, 2);
+      c.scale(0.78, 0.78);
+      mark(crescent, paper, ink);
+    } else if (id === 7) {
+      // 两圈由鼓面推出的火纹。
+      for (const d of [0, 12]) {
         c.beginPath();
-        c.moveTo(0, offset);
-        c.quadraticCurveTo(-0.5 * len, offset - 12, -len, offset - 2);
-        c.quadraticCurveTo(-len * 0.32, offset, 0, offset + 4);
-        c.fillStyle = tiger ? red : jade;
-        c.fill();
+        c.ellipse(-d, 0, 9, 12 + 9 * q, -0.12, -1.99, 1.99);
+        c.lineWidth = 5;
+        c.strokeStyle = wine;
+        c.stroke();
+        c.lineWidth = 2.75;
+        c.strokeStyle = d ? red : gold;
+        c.stroke();
       }
     }
     c.restore();
@@ -122,7 +111,7 @@ function spiritTrails(c, fx, reduced) {
     c.globalAlpha *= 1 - easePhase(v, 1, 1.12);
     const q = reduced ? 1 : easePhase(v, 0.59, 1);
     if (id === 10) for (const p of allies) rain(x, y, p, q, unit);
-    if (id !== 10 || big) for (const p of foes) attack(id, p, x, y, unit, q, big);
+    else if (!big) for (const p of foes) attack(id, p, x, y, unit, q);
     c.restore();
   };
 }
@@ -142,57 +131,40 @@ function spiritPainter(c, fx, reduced) {
       end = big ? AWAKEN_DURATION : SKILL_DURATION;
     const v = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
     if (v <= 0 || v >= 2 || !spiritAtlas.naturalWidth) return;
-    const tiger = id === 7,
-      bird = id === 11;
-    const unit = Math.min(1, h / 485) * (big ? 1.03 : 0.88);
-    const startX = tiger ? 158 : bird ? 175 : id === 8 ? 183 : 196;
-    // Allow a taller rear silhouette without crossing the enemy warning.
-    const perch = Math.max(h * 0.565, 132 + unit * 132);
+    const unit = Math.min(1, h / 485) * (big ? 1.06 : 0.9);
+    const startX = [154, 185, 168, 169, 144][id - 7];
+    const perch = Math.max(h * 0.565, 118 + unit * 137);
+    const launch = id === 11 ? 0.67 : 0.5;
+    if (!landings.has(cast) && focus?.u && v >= launch)
+      landings.set(cast, { x: focus.u.x, lane: focus.u.lane });
+    const target = landings.get(cast) || focus?.u;
+    const ground = h * (0.675 + (target?.lane ?? 1) * 0.126);
+    const advance = easePhase(v, launch, 1.03),
+      exit = easePhase(v, 1.24, 1.94);
     let x = startX,
-      y = perch;
-    const launch = bird ? 0.57 : 0.37;
-    const travel = easePhase(v, launch, 1.045),
-      exit = easePhase(v, 1.1, 1.95);
-    const aim = focus?.u;
-    if ((tiger || bird) && !landings.has(cast) && aim && v >= launch)
-      landings.set(cast, { x: aim.x, lane: aim.lane });
-    const target = landings.get(cast) || aim;
-    if (!reduced) {
-      if (big && (tiger || bird)) {
-        const tx = Math.min(326, (target?.x ?? 270) - (bird ? 48 : 41) * unit);
-        const ground = h * (0.675 + (target?.lane ?? 1) * 0.126);
-        const u = clamp01((v - launch) / (1.045 - launch));
-        x += (tx - startX) * travel;
-        if (tiger) {
-          // Ballistic arc, then a planted landing and shoulder compression.
-          y += (ground - perch) * travel - 4 * u * (1 - u) * 38 * unit;
-        } else {
-          const high = perch - unit * 8;
-          y = high + (ground - 8 * unit - high) * travel - 106 * unit * exit;
-          x += exit * 134 - (19 - 14 * easePhase(v, 0, 0.62)) * (1 - travel);
-        }
-      } else if (id === 10) {
-        y += unit * (8 * Math.cos(4 * v) - 7 * Math.sin(3 * v));
-        x += unit * (13 * Math.sin(v * 3) - 10 + 32 * exit);
-      } else if (id === 8) {
-        y -= 15 * unit * (1 - easePhase(v, 0, 0.12));
-      }
+      y = perch,
+      floor = perch;
+    if (!reduced && big) {
+      const near = Math.min(275, (target?.x ?? 270) - [46, 73, 48, 62, 40][id - 7] * unit);
+      x += (near - x) * advance;
+      floor += (ground - perch) * advance * (id === 8 ? 0.25 : id === 10 ? 0.4 : 1);
+      // 狸与狛犬落地重击，仙蛙弹跳，狐火向上扬，镰鼬紧贴桥面穿过敌阵。
+      y =
+        floor -
+        unit * ([39, 12, 21, 28, 4][id - 7] * Math.sin(Math.PI * advance) + (id === 8 ? 28 * advance : 0));
+      if (id === 11) x += exit * 180;
     }
     c.save();
     c.globalAlpha *= easePhase(v, 0, 0.14) * (1 - easePhase(v, 1.52, 1.92));
-    if (!bird && id !== 10) {
-      const floor =
-        big && tiger && !reduced ? perch + (h * (0.675 + (target?.lane ?? 1) * 0.126) - perch) * travel : y;
-      fx.oval(x, floor + 2, unit * 47, unit * 5, ink + '9a');
-    }
+    fx.oval(x, floor + 2, unit * 42, unit * 4, ink + '8a');
     c.save();
     c.translate(x, y);
     c.scale(unit, unit);
-    if (big) signatureArt(c, id, v, reduced);
+
     const sample = reduced ? (v < 1 ? hit * 0.58 : hit) : t;
     beasts.get(id)(c, big ? 'awaken' : 'skill', sample);
     c.restore();
-    trails(id, big, v, x, y, unit, foes, allies);
+    if (!big || id === 10) trails(id, big, v, x, y, unit, foes, allies);
     c.restore();
   };
 }

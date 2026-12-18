@@ -44,7 +44,7 @@ const SLOT_STAR = 4,
   BASIC_GAIN = 12.5;
 const reelStops = [0.46, 0.72, 0.98];
 const awakenNames = ['红莲一闪', '千樱乱舞', '山河崩', '幻蝶夜宴', '天雷绝闪', '万镜归一'];
-const spiritFinish = ['炎虎焚世', '九尾流火', '霜天狼啸', '苍岚回春', '金羽裂空'];
+const spiritFinish = ['祭鼓焚天', '九尾流火', '狛神裂冰', '仙瓢回春', '枫岚双镰'];
 // 秘卷只决定追击来源或削韧倍率。弱点读实际攻击阶段和命中类型，沿用同一套破防结算。
 const bossTraits = {
   6: {

@@ -28,3 +28,11 @@ ${sheet}
 `,
   );
 }
+
+// 立绘和战斗 JSON 共用同一次导出，防止运行时和资源包姿势分叉。
+const { combatIds, combatRig } = require('./combatRig');
+const { spiritRig } = require('./spiritRig');
+for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
+  const rig = id >= 7 && id <= 11 ? spiritRig(id) : combatRig(id);
+  fs.writeFileSync(path.join(folder, 'combat-' + id + '.json'), JSON.stringify(rig));
+}
