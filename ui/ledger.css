@@ -1,0 +1,111 @@
+#overlay .historySheet, #overlay .wonSpinSheet, #overlay .missSpinSheet {
+  --frame: url(../assets/ui/art.ledger.webp);
+  --cutTop: 30%; --cutBottom: 14%; --rimTop: 13.9rem; --rimBottom: 6.5rem;
+  --cap: 11.6rem; --foot: 1.1rem; --side: 3.6rem; --titleY: 6.7rem; --titleSize: 4.45rem;
+  --exitX: 1rem; height: calc(100% - 21rem); top: 1.85rem;
+}
+#overlay .historySheet { --foot: 3.55rem; --cap: 10.8rem; }
+#overlay .wonSpinSheet {
+  --frame: url(../assets/ui/art.prizeframe.webp); --titleY: 7.25rem;
+  --rimTop: 12.8rem; --rimBottom: 6rem; --titleSize: 4.4rem;
+}
+#overlay .missSpinSheet { height: 46.5rem; }
+.ledgerTop { position: absolute; left: 50%; translate: -50% 0; width: 17.2rem; height: auto; top: -5.15rem; }
+.wonSpinSheet .ledgerTop { width: 22rem; top: -7.2rem; }
+.ledgerMoon { position: absolute; top: 1.1rem; left: 50%; translate: -50% 0; width: 3.2rem; height: auto; }
+#overlay .wonSpinSheet .sealClose { top: 6.4rem; right: .7rem; }
+#overlay .sheet .mini {
+  width: 14rem; aspect-ratio: 1; gap: 1px; padding: 1px; margin: .75rem auto;
+  border: none; border-radius: .8rem; overflow: hidden; background: #845526; flex: none;
+}
+#overlay .mini span {
+  display: block; background: #fff1d1; border: 0; padding: 4%; border-radius: .5rem; min-width: 0;
+}
+#overlay .mini .badge, #overlay .symbolChances .badge { width: 100%; height: auto; background: none; }
+#overlay .mini .marks path { stroke: #6e3409; stroke-width: .45rem; }
+#overlay .mini .marks path:nth-child(even) { stroke: var(--gold); stroke-width: .27rem; }
+#overlay .sheet .settlement {
+  display: block; flex: 1; margin: 0; padding: 0 .32rem;
+  background: none; border: 0; color: var(--textInk);
+}
+.drawSummary, .recent {
+  background: url(../assets/ui/trim.wash.webp) center/100% 100% no-repeat;
+  padding: .7rem 0; font-size: var(--plain);
+}
+.recent, .prizeLine h3 {
+  width: 95%; margin: .42rem auto; color: white;
+  font: 700 max(14px,1.94rem)/1.14 var(--writing);
+  background: url(../assets/ui/mark.bar.webp) center/100% 100% no-repeat;
+  padding: 1.04rem 0;
+}
+.recent { font-size: var(--plain); }
+.prizeGrid {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem .2rem; padding: .55rem .24rem;
+  border: 1px solid var(--paperLine); border-radius: .86rem;
+}
+.prizePick { font-size: var(--caption); min-width: 0; width: calc(20% - .17rem); }
+.prizeGrid:not(:has(:nth-child(3))) .prizePick { width: 7.6rem; }
+.prizePick > span {
+  display: block; padding: .2rem; aspect-ratio: 1;
+  border-radius: .8rem; background: #ffdb87; border: 1px solid #9b6030;
+}
+.prizePick b { display: block; margin-top: .2rem; }
+.prizePick small { display: block; color: var(--wine); font-size: var(--caption); }
+@container (aspect-ratio > 18/35) {
+  #overlay .wonSpinSheet { height: calc(100% - 17rem); }
+  #overlay .wonSpinSheet .mini { width: 11.85rem; margin: .34rem auto; }
+  .prizeLine h3 { margin: .15rem auto; padding-block: .93rem; }
+}
+.oldPrize { display: flex; gap: .55rem; align-items: center; justify-content: center; }
+#app .oldPrize :is(.uiGear,.uiFace) { width: 5rem; }
+.entryList {
+  flex: 1; display: grid; grid-auto-rows: max(100px, calc(100% / 3)); align-content: start;
+}
+#app .historyCard {
+  width: 100%; gap: .4rem; padding: 1rem .65rem 1rem 1.4rem; color: var(--textInk);
+  background: url(../assets/ui/art.ledgerline.webp) center/100% 100% no-repeat;
+}
+#overlay .historyCard .mini { width: min(31%,10rem); margin: 0; }
+.entryBody { flex: 1; min-width: 0; font-size: var(--plain); }
+.entryBody > div:first-child { padding-bottom: .64rem; border-bottom: 1px solid var(--paperLine); }
+.entryBody b { color: white; background: url(../assets/ui/art.redpaint.webp) center/100% 100%; padding: .32rem 1.45rem; }
+.entryLoot { display: flex; justify-content: space-evenly; align-items: center; margin-top: .5rem; gap: .2rem; }
+.entryLoot span { width: 4.4rem; font-size: var(--caption); min-width: 0; }
+.entryLoot .uiGear { height: auto; aspect-ratio: 1; }
+.entryArrow { width: 1.45rem; }
+#overlay [data-modal="pool"] { --titleSize: 3.42rem; --foot: 2.35rem; }
+#app .journalKey { --skin: url(../assets/ui/art.summoncta.webp); width: 21rem; height: 6.2rem; font-size: 2.8rem; }
+.chances { flex: 1; }
+.symbolChances, .exampleLines, .hitChances, .rarityList, .itemChances {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: .55rem;
+}
+.chances > div > div {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; font-size: var(--plain);
+}
+.chances h3 {
+  font: 700 1.92rem var(--writing); padding: .23rem; color: var(--textInk);
+  border-block: 1px solid var(--paperLine); margin: .9rem 0;
+}
+.symbolChances img, .hitChances div, .rarityList div {
+  border-radius: .65rem; background: #fff4da; border: 1px solid var(--paperLine);
+}
+.chances b { color: var(--wine); font-size: 2.45rem; }
+.exampleLines { grid-template-columns: repeat(3,1fr); }
+#overlay .exampleLines .mini { width: 86%; margin: 0 0 .4rem; }
+.hitChances { grid-template-columns: 1.25fr 1fr; margin-top: .85rem; }
+.hitChances div { padding: .55rem; }
+.hitChances div:first-child { background: #ff503d29; color: var(--wine); }
+.hitChances div + div b { color: var(--ink); }
+.rarityList { grid-template-columns: repeat(5,1fr); }
+.rarityList div { overflow: hidden; }
+.rarityList span { display: block; width: 100%; padding: .35rem; background: #dad4cc; }
+.rarityList div:nth-child(2) span { background: #b6dc72; }
+.rarityList div:nth-child(3) span { background: var(--sky); }
+.rarityList div:nth-child(4) span { background: var(--violet); }
+.rarityList div:nth-child(5) span { background: var(--amber); }
+.chances > strong { display: block; color: var(--wine); margin: .6rem auto; font: 700 2.9rem var(--writing); }
+#overlay .chances p { text-align: left; font-weight: 500; margin: .7rem .5rem; }
+#app .itemChances > div { font-size: var(--caption); }
+#app .itemChances b { font-size: var(--plain); }
+.itemChances .uiGear { height: auto; aspect-ratio: 1; }

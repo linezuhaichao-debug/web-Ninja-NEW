@@ -43,7 +43,10 @@ async function check(browser, width, height) {
       s = { ...old, gold,rubies,tickets };
       header();
       const wallets=[...document.querySelectorAll('.walletPlate')];
-      if(wallets.length!==3 || (rubies===1180 && $('.currency:nth-child(2) .balance').textContent!=='1180'))
+      // 晴岚月轮顶栏用 K/M/B/T 向下截断，完整金额仍由无障碍名称和资源窗提供。
+      const ruby = $('.currency:nth-child(2)');
+      if(wallets.length!==3 || (rubies===1180 &&
+          (ruby.querySelector('.balance').textContent!=='1.1K' || ruby.getAttribute('aria-label')!=='红玉 1,180')))
         throw Error('Wrong wallet values');
       for(const plate of wallets) {
         const [icon,amount,plus]=Array.from(plate.children,n=>n.getBoundingClientRect());

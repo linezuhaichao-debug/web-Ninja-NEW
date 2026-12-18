@@ -1,0 +1,143 @@
+#app #opening {
+  background: url(../assets/ui/bg.summon.webp) center/cover; display: block;
+  padding: 0; overflow: hidden;
+}
+#opening .coverArt {
+  position: absolute; inset: 3% -12% 22%;
+  background: url(../assets/ui/v10.palm.webp) center/contain no-repeat;
+}
+#opening .coverLogo {
+  position: absolute; inset: auto 0 10rem; height: 20rem;
+  background: url(../assets/ui/scene.logo.webp) center/contain no-repeat;
+}
+#app #opening small {
+  display: block; left: 0; width: 100%; bottom: 5rem; color: white; background: none;
+  text-align: center; font: 700 2.55rem var(--writing);
+}
+#opening progress { position: absolute; left: 10%; width: 80%; bottom: 2rem; accent-color: var(--gold); }
+
+#app.moon header { height: max(50px,6.5rem); padding: 0 .25rem; gap: 0; z-index: 3; }
+#app.moon header .player { width: 5.8rem; min-width: 44px; grid-template-columns: 100%; z-index: 1; }
+#app.moon header .coinFace { width: 100%; }
+#app.moon header .settings { width: max(44px,5rem); }
+#app.moon .gearRim {
+  width: 4.32rem; aspect-ratio: 1; border: 0; box-shadow: none;
+  background: url(../assets/ui/hud.settings.webp) center/contain no-repeat;
+}
+#app.moon .gearRim .cog { width: 66%; translate: 0 -3%; }
+#app.moon .resources { position: relative; overflow: visible; gap: 0; grid-template-columns: 1.18fr 1fr 1fr; }
+#app.moon .resources::before {
+  content: ""; position: absolute; inset: 0 -.15rem 0 -3rem; z-index: -1;
+  background: url(../assets/ui/hud.wallet.webp) center/100% 61% no-repeat;
+}
+#app.moon .walletPlate {
+  height: 3.9rem; background: none; padding: 0 .12rem; border: 0; box-shadow: none; gap: .08rem;
+}
+#app.moon .walletPlate .tender { width: max(19px,2.48rem); margin: 0; filter: none; }
+#app.moon .walletPlate .addCoin { width: max(12px,1.72rem); height: auto; background: none; box-shadow: none; }
+#app.moon .balance {
+  font: 700 max(12px,1.55rem)/1 var(--numbers); letter-spacing: -.04rem;
+  color: white; text-align: center;
+}
+#app.moon nav {
+  z-index: 3; height: var(--dockHeight); padding: 0; background: none;
+}
+#app.moon nav::before {
+  content: ""; position: absolute; inset: -1rem -.9rem -.38rem; pointer-events: none;
+  background: url(../assets/ui/nav.plinth.webp) center/100% 100% no-repeat;
+  display: block; clip-path: none; transform: none;
+}
+#app.moon nav button { justify-content: end; padding-bottom: .48rem; min-height: 44px; }
+#app.moon nav .tabArt { height: auto; width: 6.18rem; aspect-ratio: 1; }
+#app.moon nav .chosen .tabArt { width: 6.86rem; }
+#app.moon nav .tabTitle {
+  display: block; margin-top: -.46rem; padding: .19rem .91rem .28rem;
+  font: 700 max(16px,2.04rem)/1 var(--writing); text-shadow: var(--outline);
+}
+#app.moon nav .chosen .tabTitle { font-size: max(17px,2.23rem); }
+#app.moon nav .growthDot { top: 11%; left: auto; right: .2rem; }
+#app.moon :is(header,nav) button:active :is(.tabArt,.gearRim,.coinFace,.addCoin) { scale: .92; }
+
+/* 个人资料和设置共用带蝴蝶结的窄窗。 */
+#overlay .accountSheet {
+  --frame: url(../assets/ui/art.profilebox.webp);
+  --cutTop: 27%; --cutBottom: 22%; --rimTop: 13.4rem; --rimBottom: 10.9rem;
+  --cap: 12.1rem; --foot: 8.3rem; --titleY: 8.16rem; --titleSize: 3.05rem;
+  height: max(376px,44rem);
+}
+.playerCard { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.playerCard .coinFace { width: 14.5rem; }
+.playerCard strong { font: 700 3.3rem var(--writing); }
+.playerCard div div {
+  display: flex; align-items: center; gap: 1rem; margin: .6rem 0;
+  width: 14rem; border-radius: 2rem; background: #efc58380; border: 1px solid #a67643;
+  font-size: 2.32rem;
+}
+.playerCard div span {
+  background: #6d4123; color: white; border-radius: 2rem;
+  padding: .55rem .96rem; font: 700 1.75rem var(--writing);
+}
+.settingRow, .quest, .grantList > div {
+  display: flex; align-items: center; justify-content: space-around;
+  border: 1px solid #975f36; background: #ffe6b658; box-shadow: inset 0 0 0 1px #fff8dc;
+  border-radius: 1.2rem; padding: .55rem;
+}
+.settingRow { font: 700 2.16rem var(--writing); margin: 0 1rem; min-height: 7.1rem; }
+.settingRow > img { width: 3.8rem; }
+#app .settingRow .blueKey { margin: 0; font-size: 2.1rem; }
+.soundSwitch {
+  width: 12rem; height: 5rem; padding-right: 3.5rem;
+  color: white; text-shadow: var(--outline); font: 700 max(14px,1.84rem) var(--writing);
+  background: url(../assets/ui/btn.switch.on.webp) center/contain no-repeat;
+}
+.soundSwitch img { position: absolute; right: .2rem; width: 4.2rem; }
+.soundSwitch[aria-checked="false"] { background-image: url(../assets/ui/btn.switch.off.webp); padding: 0 0 0 3.5rem; }
+.soundSwitch[aria-checked="false"] img { left: .2rem; }
+#overlay .walletSheet {
+  --frame: url(../assets/ui/art.walletbox.webp);
+  --cutTop: 23.5%; --cutBottom: 13%; --rimTop: 11.78rem; --rimBottom: 6.52rem;
+  --cap: 9.6rem; --foot: 2.3rem; --titleY: 5.7rem; --exitX: 1.27rem;
+  height: max(415px,47.8rem);
+}
+.walletSheet .treasure { height: 13rem; min-height: 0; }
+.holding {
+  display: flex; align-items: center; justify-content: center; gap: 1.1rem;
+  height: 4.9rem; background: url(../assets/ui/art.label.webp) center/auto 100% no-repeat;
+  font: 700 max(14px,1.86rem) var(--writing);
+}
+.holding b { color: var(--wine); font: 700 max(15px,2.22rem) var(--numbers); }
+.holding.longAmount { background-size: 100% 100%; gap: .6rem; font-size: var(--plain); }
+.longAmount b { font-size: var(--plain); }
+#app .mint, #app .exchange { width: 26rem; height: 5.85rem; }
+#app .mint { --skin: url(../assets/ui/trim.heal.webp); font-size: 2.86rem; }
+#app .exchange { --skin: url(../assets/ui/trim.yellow.webp); }
+#overlay .suppliesSheet {
+  --frame: url(../assets/ui/art.chance.webp);
+  --cutTop: 21%; --cutBottom: 16%; --rimTop: 14rem; --rimBottom: 10.65rem;
+  --cap: 10.7rem; --foot: 3.65rem; --titleY: 5.45rem; --titleSize: 4.25rem; --exitX: 1.3rem;
+  --side: 3.35rem; height: 87%; top: 4%;
+}
+.luckyFox {
+  flex: 1; min-height: 0;
+  background: url(../assets/ui/art.welcome.webp) center/contain no-repeat;
+  position: relative; container-type: size;
+}
+.luckyFox span { position: absolute; left: 50%; top: 70%; translate: -50% -50%; color: #ffe6a0; font: 700 min(10cqw,12cqh) var(--writing); }
+.grantList { display: grid; grid-template-columns: repeat(3,1fr); gap: .55rem; }
+.grantList > div { flex-direction: column; height: clamp(100px,17cqh,14.1rem); font: 700 2rem var(--writing); }
+.grantList .uiPic { height: 47%; min-height: 0; }
+.grantList b { color: var(--wine); font: 700 2.3rem var(--numbers); }
+#app .suppliesSheet .twinKeys .sunKey { flex: 1.4; }
+.questList { flex: 1; display: grid; gap: .7rem; grid-auto-rows: minmax(max(73px,8.4rem),1fr); }
+.quest { gap: .4rem; padding: .25rem; }
+#app .quest .uiFace { width: 22%; flex: none; }
+.quest > div { flex: 1; }
+.quest strong { display: block; font: 700 2.1rem var(--writing); }
+.quest span { font-size: var(--caption); }
+.quest > span { width: 4.7rem; border-left: 1px solid #95603f66; font-size: 1.8rem; }
+.questMeter {
+  background: linear-gradient(to right,#14816e var(--progress),#252c4e var(--progress));
+  border-radius: .5rem; color: white; text-shadow: var(--outline); font-size: var(--caption);
+}
+#app .quest .smallGold { width: 7.4rem; height: 100%; background-size: contain; font-size: max(14px,1.75rem); margin: 0; }
+#app .quest .smallGold:disabled { --skin: url(../assets/ui/mini.sky.webp); }

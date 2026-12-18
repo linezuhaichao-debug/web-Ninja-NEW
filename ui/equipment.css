@@ -1,0 +1,107 @@
+#overlay .pickerSheet {
+  --frame: url(../assets/ui/v10.geardialog.webp);
+  --cutTop: 24.8%; --cutBottom: 12%; --rimTop: 15.52rem; --rimBottom: 7.48rem;
+  --cap: 10.7rem; --foot: 3.7rem; --titleY: 7.1rem; --side: 3.2rem; --exitX: 1.51rem;
+  width: 37.6rem; height: 61.1rem;
+}
+.slotSummary {
+  display: flex; justify-content: center; gap: .68rem; align-items: center;
+  font: 700 2.2rem var(--writing); background: url(../assets/ui/trim.wash.webp) right center/79% 75% no-repeat;
+}
+.slotSummary b, .choiceTitle b { color: var(--wine); }
+.slotSummary b { font: 700 2.73rem var(--numbers); }
+.slotSummary .coinFace { width: 6.5rem; }
+#overlay .sheet .candidates { padding: 0; margin: 0; flex: 1; max-height: none; }
+.slotChoice {
+  display: grid; align-items: center; justify-items: center; gap: .25rem;
+  grid-template-columns: 7.75rem 1fr 7.25rem 7.25rem;
+  grid-template-rows: 3.32rem max(5rem,44px);
+  background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
+  padding: .75rem .65rem; margin-bottom: .53rem;
+}
+.checkItem { grid-row: span 2; width: 100%; }
+.choiceTitle {
+  grid-column: 2 / span 3; justify-self: stretch; text-align: left; white-space: nowrap;
+  font-size: max(14px,1.73rem); padding-left: .35rem;
+}
+.choiceTitle small { font-size: var(--caption); }
+.choiceValue { display: flex; align-items: center; font-size: var(--caption); }
+.choiceValue b { display: flex; flex-direction: column; }
+.choiceValue .coinFace, .choiceValue .statPic { width: 2.7rem; }
+.better, .trainStat strong, .payment b { color: var(--enough); }
+.worse, .lossWarning { color: var(--lack); }
+#app .slotChoice .uiButton {
+  background-size: contain; width: 100%; height: 100%; font-size: 2rem; padding: 0 0 .28rem;
+}
+#overlay [data-modal="transfer"] { height: 55rem; }
+.moveArt {
+  flex: 1; min-height: 0; background: url(../assets/ui/trim.rays.webp) center/contain no-repeat;
+}
+.moveTitle, .trainName {
+  color: var(--paper); background: url(../assets/ui/trim.gearName.webp) center/contain no-repeat;
+  font: 700 2.56rem/4.07rem var(--writing);
+}
+.moveTitle b, .trainName b { color: var(--gold); }
+.ownerSwap, .trainStat, .payment {
+  display: flex; align-items: center; justify-content: center; gap: 2rem;
+}
+.ownerSwap .coinFace { width: 8.7rem; }
+.ownerSwap .uiPic { width: 5.35rem; }
+
+#overlay .trainSheet {
+  --frame: url(../assets/ui/v10.trainframe.webp);
+  --cutTop: 24.8%; --cutBottom: 12%; --rimTop: 14.8rem; --rimBottom: 7.2rem;
+  --cap: 9.8rem; --foot: 3rem; --titleY: 4.4rem; --side: 3.6rem; --exitX: 1.8rem;
+  width: 37.6rem; height: 56.8rem;
+}
+.trainArt {
+  position: relative; min-height: 7rem; flex: 1;
+  background: url(../assets/ui/v10.gearburst.webp) center/contain no-repeat;
+}
+.trainArt > div {
+  position: absolute; bottom: .22rem; left: 1.55rem; display: grid;
+  justify-items: center; font-size: var(--caption);
+}
+.trainArt .coinFace { width: 6.24rem; }
+.trainArt > span { position: absolute; top: .3rem; right: .6rem; font-size: var(--caption); }
+.trainName {
+  background-image: url(../assets/ui/trim.inkName.webp); font-size: 2.17rem; line-height: 4.7rem;
+}
+.trainStat {
+  font-size: 1.88rem; gap: 1.64rem; padding: .24rem;
+  background: #fffae666; border-radius: .75rem; border: 1px solid #ab7c4e88;
+}
+.trainStat b, .trainStat strong { font-size: 2.4rem; }
+.trainStat .uiPic { width: 2.5rem; height: 2.5rem; }
+.trainProgress, .forgeCosts {
+  padding: .65rem 1.1rem; border: 1px solid #ab7c4e88; border-radius: .75rem; background: #fff3d466;
+}
+.trainProgress .starBar { height: 2.08rem; margin-top: .25rem; }
+.trainProgress:has(.starBar + .starBar) .starBar { height: 3.9rem; }
+.trainSheet .primary img:last-child { transform: scaleX(-1); }
+.forgeCosts > div { display: flex; gap: 1rem; align-items: center; height: 3.55rem; }
+.forgeCosts > div + div { border-top: 1px solid #ab7c4e88; }
+.forgeCosts img, .payment img { width: 2.98rem; height: 2.98rem; }
+.forgeCosts .quantity { margin-left: auto; }
+.chooseOne {
+  background: url(../assets/ui/trim.materialBar.webp) center/contain no-repeat;
+  font: 700 1.84rem/3.4rem var(--writing); color: white;
+}
+#overlay [data-modal="consume"] { height: 61.3rem; }
+#overlay [data-modal="consume"] .trainArt { min-height: 4.4rem; }
+#overlay [data-modal="consume"] .coinFace { width: 4.72rem; }
+.materialList { flex: none; max-height: 12.75rem; }
+#app .sacrifice {
+  width: 100%; gap: .8rem; height: 6rem; border: 1px solid #ab7c4e;
+  border-radius: .84rem; background: #ffe5c57a; font-size: var(--caption);
+}
+#app .sacrifice[aria-pressed="true"] { box-shadow: inset 0 0 0 .26rem var(--gold); }
+.sacrifice + .sacrifice { margin-top: .48rem; }
+.sacrifice > b { font-size: var(--plain); }
+.sacrifice .uiGear { width: 4.42rem; height: 4.42rem; }
+.sacrifice span { width: 3.53rem; height: 3.53rem; background: url(../assets/ui/trim.empty.webp) center/contain no-repeat; }
+.sacrifice[aria-pressed="true"] span { background-image: url(../assets/ui/trim.picked.webp); }
+.payment { gap: .6rem; font-size: 1.77rem; }
+.payment b { font-size: 2.22rem; }
+#app .ivoryKey { --skin: url(../assets/ui/v10.ivorykey.webp); }
+#app .pickerSheet .sunKey, #app .trainSheet .sunKey { flex: 1.32; }

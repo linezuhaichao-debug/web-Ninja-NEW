@@ -1,0 +1,129 @@
+'use strict';
+
+const currencyIcons = ['money.coin', 'money.ruby', 'money.ticket'];
+const currencyNames = ['铜钱', '红玉', '抽卡券'];
+
+/** 按最新余额重绘通用顶栏。读屏及资源窗显示完整数量。@returns {void} */
+function moonHeader() {
+  const wallets = [s.gold, s.rubies, s.tickets]
+    .map((value, i) => {
+      const label = currencyNames[i] + ' ' + fmt(value);
+      const amount = resourceAmount(value);
+      return `<button data-do="wallet:${i}" class="currency" aria-label="${label}" title="${label}">
+      <span class="walletPlate">${piece(currencyIcons[i], 'tender')}<strong class="balance">${amount}</strong>${piece('hud.plus', 'addCoin')}</span>
+    </button>`;
+    })
+    .join('');
+  $('header').innerHTML =
+    `<button data-do="player" class="player" aria-label="影无月，查看等级与战力">${roundFace(0)}</button>
+     <div class="resources">${wallets}</div>
+     <button data-do="settings" class="settings" aria-label="设置">
+       <span class="gearRim"><span class="cog">${piece('glyph.gear')}</span></span></button>`;
+}
+
+/** @param {Array<number|boolean>} indicators 由当前存档推导的养成红点。@returns {string} 五个导航入口。 */
+function moonNav(indicators) {
+  const icons = ['symbol.ninja', 'nav.fox', 'nav.summon', 'nav.bag', 'nav.battle'];
+  return tabs
+    .map(
+      (title, i) =>
+        `<button data-do="nav:${i}" class="${i === page ? 'chosen' : ''}" aria-label="${title}">
+      <span class="tabArt">${piece(icons[i])}</span><span class="tabTitle">${title}</span>
+      ${growthDot(indicators[i], i === 3 ? '忍具可强化' : '可培养')}</button>`,
+    )
+    .join('');
+}
+
+/** @param {number} i 货币索引。@returns {void} 打开当前余额与可用操作。 */
+function wallet(i) {
+  const amount = [s.gold, s.rubies, s.tickets][i];
+  const desc = [
+    '用于升级、进阶和强化。通关可获得铜钱。',
+    '首次通关和每日补给可获得红玉。',
+    '每转消耗与倍率相同的抽卡券。',
+  ][i];
+  const controls =
+    i === 0
+      ? uiButton('nav:4', '前往战斗', 'go')
+      : uiButton('daily', '每日补给', 'mint') + uiButton('buy', '100 红玉换 1 张券', 'exchange');
+  openSheet(
+    'wallet',
+    currencyNames[i],
+    `${piece(['scene.pile', 'art.ruby', 'art.voucher'][i], 'treasure')}
+    <div class="holding ${amount >= 1000000 ? 'longAmount' : ''}">持有 <b>${fmt(amount)}</b></div><p>${desc}</p>${controls}`,
+  );
+}
+
+/** 显示实时等级、出战战力和记录入口。@returns {void} */
+function playerInfo() {
+  openSheet(
+    'player',
+    '个人资料',
+    `<div class="playerCard">${roundFace(0)}<div><strong>影无月</strong>
+      <div><span>等级</span>${s.cleared + 1}</div><div><span>战力</span>${fmt(power(s))}</div>
+    </div></div>
+    <div class="twinKeys">${uiButton('history', piece('mark.journal') + '转盘记录', 'skyKey')}
+    ${uiButton('tasks', piece('mark.gift') + '任务奖励', 'sunKey')}</div>`,
+    'account',
+  );
+}
+
+/** 根据当前浏览器状态及存档重绘设置。@returns {void} */
+function settings() {
+  openSheet(
+    'settings',
+    '游戏设置',
+    `<div class="settingRow">${piece('glyph.sound')}游戏音效
+      <button role="switch" aria-checked="${s.sound}" class="soundSwitch" data-do="sound">
+        ${s.sound ? '已开启' : '已关闭'}${piece('btn.switch.thumb')}</button>
+    </div>
+    <div class="settingRow">${piece('glyph.expand')}显示模式
+      ${uiButton('full', document.fullscreenElement ? '退出全屏' : '进入全屏', 'blueKey')}
+    </div><p>${storageOK ? '进度自动保存在本机当前浏览器。' : '无法写入本机存档，请允许浏览器存储。'}</p>`,
+    'account',
+  );
+}
+
+/** 展示当天补给、已领取状态及任务入口。@returns {void} */
+function daily() {
+  const done = s.daily === day();
+  const rewards = [2, 1, 0]
+    .map((i) => `<div>${piece(currencyIcons[i])}${currencyNames[i]}<b>×${dailyGrant[i]}</b></div>`)
+    .join('');
+  openSheet(
+    'daily',
+    '每日补给',
+    `<div class="luckyFox"><span>福</span></div><p>每日登录即可领取丰厚补给！</p>
+    <div class="grantList">${rewards}</div>
+    <div class="twinKeys">${uiButton(
+      'tasks',
+      '任务奖励' +
+        growthDot(
+          tasks.some((_, i) => ready(i)),
+          '可领取任务奖励',
+        ),
+      'skyKey',
+    )}
+      ${uiButton('claim', piece('mark.gift') + (done ? '今日已领取' : '领取补给'), 'sunKey', done)}
+    </div>`,
+    'supplies',
+  );
+}
+
+/** 根据任务配置显示实际进度和可领取数量。@returns {void} */
+function taskList() {
+  const cards = tasks
+    .map(([title, desc, val, goal, count], i) => {
+      const progress = Math.min(goal, val(s));
+      const text = s.tasks.includes(i) ? '已领取' : ready(i) ? '领取' : '未完成';
+      return `<div class="quest">${itemImage([0, 8, 1, 2, 4][i])}
+      <div><strong>${title}</strong><span>${desc}</span>
+        <div class="questMeter" style="--progress:${(100 * progress) / goal}%">${progress}/${goal}</div>
+      </div>
+      <span>${piece('money.ticket')}×${count}</span>
+      ${uiButton('task:' + i, text, 'smallGold', !ready(i))}
+    </div>`;
+    })
+    .join('');
+  openSheet('tasks', '任务奖励', `<div class="questList scrollPaper">${cards}</div>`, 'supplies');
+}

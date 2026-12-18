@@ -2,6 +2,14 @@
 
 手机重制的美术交付见 [Unity 竖屏 UI 资源规范（尺寸评审稿）](design/ui-spec/README.md) 和 [离线原图量尺](design/ui-spec/UI生产规范.html)。下文记录当前 Web Demo。
 
+## 晴岚月轮 · 召集与养成
+
+[进入游戏](index.html)　·　[单文件离线版](NinjaWars.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/README.md)
+
+召集、图鉴、养成、背包、补给和设置已接入原有存档。左侧吊牌可查概率和最近 60 盘记录，点一盘可回看逐线奖励。右侧吊牌可领取每日补给和任务奖励。顶栏余额用 K、M、B、T 缩写，点开查看完整数量。关卡、布阵和战斗沿用原版。
+
+实机预览用临时新档固定了一次两线命中的抽取，方便对照首获、碎片和图鉴解锁。游戏仍按原概率抽取。
+
 ## 晴岚月轮 · 立绘与战斗动作
 
 [赤影动作连播](Moonrise.html#akakage)　·　[样板拆件和关键姿势](output/Moonrise-Akakage.png)　·　[动图](output/Moonrise-Akakage.gif)　·　[技能与觉醒实战](output/Moonrise-Akakage.mp4)
@@ -18,7 +26,7 @@
 
 首领战中，赤鬼举棒蓄力时削韧翻倍，配合「碎甲」可在落锤前打断。夜叉全体上挑后现身 1.2 秒，受到的伤害提高 35%，分身或接力追击可直接破防。选卷时标出能克制本关首领的秘卷，原有抽取规则保持不变。
 
-## 03 机关工坊定稿
+## 03 机关工坊（历史对照）
 
 [滑动对照原画和实机](Compare-03.html)　·　[直接进入游戏](https://linezuhaichao-debug.github.io/web-Ninja-NEW/)
 
@@ -42,7 +50,11 @@
 
 [四页图解](ArtBible.html)和[印刷版](output/pdf/NinjaWars-Art-Bible.pdf)统一规定角色、道具、场景、界面、图标、特效、动作、载入画面和[横版宣传图](output/Moonlit-Rally.png)的画法。单张素材也沿用同一套规范。使用原创剪影、分级墨线、左上方硬光和成组的蓝紫阴影。先检查动作和交互，再看人物和场景。根目录中的旧截图和录像保留为历史记录。
 
-召集页的空柜体与战斗页的头像框来自 `assets/workbench.png`，美术定稿保存在 `assets/master.png`。资源、九格与导航使用 `assets/badges.png` 的透明图标，肖像使用 `assets/faces.png`。吊牌、摇杆球头和秘卷图标由 `master.js` 绘制，交互样式见 `master.css`。热区独立于图标轮廓，按压反馈只作用于控件。余额过长时用万或亿缩写，点开资源栏查看准确数值。
+新版页面按功能分在 `ui/`，使用 `assets/ui/` 的透明 WebP 切图和 [Moonrise Numerals](design/ui-review/10-match/Fonts/OFL.txt) 数字字体。更换 10-match 原图后运行 `node pack-ui.cjs` 转码，再用 `node bundle.cjs` 生成离线版。两条命令都在仓库根目录执行。转码和浏览器测试需要 Chrome 和 playwright-core。
+
+运行 `node test-ui.cjs` 和 `node test-ui.cjs NinjaWars.html` 分别检查网页版和离线版。测试在临时浏览器中操作，覆盖领取、换券、升级、进阶、忍具转移与强化、刷新恢复、八线命中和历史回看。
+
+工坊版的空柜体与战斗页的头像框来自 `assets/workbench.png`，美术定稿保存在 `assets/master.png`。战斗页保留 `assets/badges.png` 的透明图标，肖像使用 `assets/faces.png`。秘卷图标由 `master.js` 绘制，交互样式见 `master.css`。
 
 场景使用 `assets/pass.png` 补出原画中角色遮住的区域。战场按战斗时钟采样骨骼，`actors03.js` 只在战斗贴图尚未加载时备用。执行 `node preview-workshop.cjs` 重录双屏图和手机尺寸的单页预览，同时在 629 × 916 下对照[四位数红玉](output/Workshop-Wallet.png)和[按下设置](output/Workshop-Gear-Pressed.png)，检查齿轮外的天际和资源栏有无变化。
 

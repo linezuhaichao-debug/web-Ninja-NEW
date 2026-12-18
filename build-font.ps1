@@ -1,7 +1,10 @@
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
-  $characters = Get-Content -Encoding utf8 -Raw -LiteralPath ui.js,game.js,battle.js,battleUI.js,battleView.js,index.html
+  # 页面文案随各界面模块维护，生成字形子集时也要扫描这些模板。
+  $sources = @('ui.js', 'game.js', 'battle.js', 'battleUI.js', 'battleView.js', 'index.html')
+  $sources += (Get-ChildItem -LiteralPath ui -Filter '*.js' -File).FullName
+  $characters = Get-Content -Encoding utf8 -Raw -LiteralPath $sources
   $text = [System.IO.Path]::GetTempFileName()
   $font = [System.IO.Path]::GetTempFileName()
   Set-Content -LiteralPath $text -Value $characters -Encoding utf8
