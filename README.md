@@ -6,7 +6,7 @@
 
 [赤影动作连播](Moonrise.html#akakage)　·　[样板拆件和关键姿势](output/Moonrise-Akakage.png)　·　[动图](output/Moonrise-Akakage.gif)　·　[技能与觉醒实战](output/Moonrise-Akakage.mp4)
 
-赤影的待机、行走和疾跑可并排查看。[原速录像](output/Moonrise-Akakage-Gait.mp4)按每秒 60 帧播放，[慢放动图](output/Moonrise-Akakage-Gait.gif)将行走和疾跑各一个周期对齐，方便比较两脚的落地、蹬地和回收。
+可单独查看赤影的[低身疾跑](output/Moonrise-Akakage-Run.gif)和[握刀近景](output/Moonrise-Akakage-Grip.png)。[原速录像](output/Moonrise-Akakage-Gait.mp4)按每秒 60 帧并排播放待机、行走和疾跑，[慢放动图](output/Moonrise-Akakage-Gait.gif)将行走和疾跑各一个周期对齐，方便比较落地、蹬地和回收。
 
 本轮只给赤影制作新人形样板。连播展示待机、走跑、普攻、烈火斩、红莲一闪、受击和倒地。实战录像使用测试存档和预设转盘结果。所有角色都已分开导出常态与觉醒。每只通灵兽只保留技能、觉醒两段战斗动作，收藏立绘单独保留。
 

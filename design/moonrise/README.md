@@ -6,7 +6,11 @@
 
 [关键姿势设计稿](akakage.png)　·　[原件与组装对照](../../output/Moonrise-Akakage.png)　·　[动作连播](../../Moonrise.html#akakage)　·　[原速动图](../../output/Moonrise-Akakage.gif)
 
-赤影待机约 3.4 头身。头部和马尾以颈部为轴等比缩小 8%，红莲形态同步调整。[常态](parts/0.png)、[下肢与飘带](parts/0-step.png)、[红莲形态](parts/0-fire.png)及[表情](parts/0-face.png)共 31 件。握拳和刀柄各自完整，髋部带动身体，腰带覆盖大腿根部。双飘带与马尾错开跟随。
+赤影待机约 3.4 头身。头部和马尾以颈部为轴等比缩小 8%，红莲形态同步调整。[常态](parts/0.png)、[下肢与飘带](parts/0-step.png)、[红莲形态](parts/0-fire.png)、[表情](parts/0-face.png)和[手型](parts/0-hands.png)共 35 件，含备用空拳。髋部带动身体，腰带覆盖大腿根部。
+
+[疾跑](../../output/Moonrise-Akakage-Run.gif)时躯干从竖直方向前倾约 65°，屈膝压低重心，视线朝前。近臂向后展掌，远臂沿腰线反握刀，双飘带和马尾错开跟随。两步共 0.52 秒，动图按每秒 50 帧原速播放。
+
+[握刀近景](../../output/Moonrise-Akakage-Grip.png)展示待机正握、疾跑反握和向前出刀。腕扣对应 `grip` 骨，拳心对应子骨 `edge`。刀和手套共用拳心，先画整把刀，再由手指覆盖缠绳中段。各手型按腕扣至拳心的距离单独定位。动作册中可分开隐藏「持刀手」和「武器」检查握点。
 
 [走跑原速录像](../../output/Moonrise-Akakage-Gait.mp4)和[对齐步态的慢放](../../output/Moonrise-Akakage-Gait.gif)使用同一套关节轨道。待机时后脚外展，走跑时两脚都用侧面靴，远侧腿压暗。行走先落跟再提踵，疾跑用前掌蹬地后腾空。一个周期含两步，行走用 0.88 秒，疾跑用 0.52 秒。外部播放时每秒分别前进 88 和 256 个骨架单位，角色等比缩放时同步缩放位移。
 
@@ -93,4 +97,4 @@ node preview-parts.cjs --gif
 node pack-moonrise.cjs
 ```
 
-只更新战斗原件时，前两条导出命令可合并为 `node export-combat.cjs`。该命令也会在 `output/Moonrise-Parts/` 写出独立原件。动图生成依赖 FFmpeg，去掉 `--gif` 可以只更新两张装配表。
+只更新战斗原件时，前两条导出命令可合并为 `node export-combat.cjs`。该命令也会在 `output/Moonrise-Parts/` 写出独立原件。动图生成依赖 FFmpeg，去掉 `--gif` 可以只更新两张装配表和握刀近景。

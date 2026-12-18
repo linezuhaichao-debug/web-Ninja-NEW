@@ -55,10 +55,16 @@ function swordsmanRig(id, awake) {
   }
   for (const [name, part] of Object.entries(pieces)) {
     bind(name);
-    rig.slots.push({ name, bone: name, attachment: name });
+    // grip 骨负责翻腕，edge 骨位于拳心。手、刀分开绘制，共用后者的变换，跨动作混合也不脱柄。
+    rig.slots.push({ name, bone: name === 'grip' ? 'edge' : name, attachment: name });
     attachments[name] = { [name]: swordsmanSource.boardPiece(part) };
   }
+  const hands = swordsmanSource.boards[id].hands;
   if (!awake) {
+    const { thrust, reverse, trail } = hands;
+    attachments.grip.thrust = swordsmanSource.boardPiece(thrust);
+    attachments.grip.reverse = swordsmanSource.boardPiece(reverse);
+    attachments.offGrip.trail = swordsmanSource.boardPiece(trail);
     // 宽站姿的近脚朝向镜头，侧向移动时两脚共用同一张完整的侧面靴和踝轴。
     attachments.backFoot.side = swordsmanSource.boardPiece(pieces.foot);
     // 两腿交错时压暗远侧腿，保留近腿上的高光。共用原件和轴心，不额外占用图集。
@@ -78,12 +84,16 @@ function swordsmanRig(id, awake) {
     down: 'rest',
   };
   for (const [name, poses] of Object.entries(swordsmanPoses(awake))) {
-    const clip = (rig.animations[name] = bakeStance(name, poses, pieces));
+    const hold = name === 'run' ? 'reverse' : ['attack', 'skill', 'down'].includes(name) ? 'thrust' : null;
+    const seat = hold && hands[hold].slice(1, 3);
+    const clip = (rig.animations[name] = bakeStance(name, poses, pieces, seat, hands.trail));
     if (expressions[name]) clip.slots = { head: { attachment: [{ time: 0, name: expressions[name] }] } };
     if (name === 'walk' || name === 'run') {
       clip.slots.backFoot = { attachment: [{ time: 0, name: 'side' }] };
       for (const key of ['leg', 'shin', 'foot']) clip.slots[key] = { attachment: [{ time: 0, name: 'far' }] };
     }
+    if (hold) clip.slots.grip = { attachment: [{ time: 0, name: hold }] };
+    if (name === 'run') clip.slots.offGrip = { attachment: [{ time: 0, name: 'trail' }] };
     const hit = { attack: 0.29, skill: 0.38, awaken: 1.31 }[name];
     if (hit) clip.events = [{ name: 'hit', time: hit }];
     if (awake) scarletEffects(clip);
@@ -152,12 +162,15 @@ function poseSpline(keys, loop) {
  * @param {string} name 动作
  * @param {number[][]} rows 表演关键姿势
  * @param {object} parts 原件和父骨偏移
+ * @param {number[]|null} seat 握点相对腕扣的位置，沿用绑定手型时为空
+ * @param {number[]} trail 疾跑时伸掌的腕扣位置
  * @returns {object} 已解算的局部曲线。飘带和发束分别跟随之前的肩、头与风向。
  */
-function bakeStance(name, rows, parts) {
+function bakeStance(name, rows, parts, seat, trail) {
   const fixed = [28, 8, 0, -36, 8, 0];
   const keys = rows.map((row) => (row.length === 11 ? [...row, ...fixed] : row));
   const loop = ['idle', 'run', 'walk'].includes(name);
+  const running = name === 'run';
   const pose = poseSpline(keys, loop);
   const bones = {};
   const n = (v) => +v.toFixed(5);
@@ -190,17 +203,23 @@ function bakeStance(name, rows, parts) {
       tail = pose(time - 0.118);
     tilt('lock', lag[4] - gaze + 0.49 * (lag[10] - 7) + 0.27 * (lean - lag[3]));
     tilt('sash', lag[10] - lean);
-    tilt('streamer', tail[10] * 0.86 - lean - 12 + 0.24 * (tail[3] - lean));
+    tilt('streamer', tail[10] * 0.86 - lean - (running ? 4 : 12) + 0.24 * (tail[3] - lean));
+    if (running) {
+      // 两条围巾在冲刺中展开，跟随不同拍的风向。骨点留在领口，避免遮住后伸的手。
+      const unfurl = (joint, size) => (bones[joint].scale ??= []).push({ time, x: n(size), y: n(size) });
+      unfurl('sash', 1.36 - 0.006 * (lag[10] - 34));
+      unfurl('streamer', 1.24 - 0.01 * (tail[10] - 34));
+    }
     // 大幅挥臂时让两肩沿胸廓反向滑动，保持袖子覆盖袖窿。
     const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
-    tilt('arm', arm - lean, 1.6 * twist, -0.65 * twist);
+    tilt('arm', arm - lean, running ? -16 : 1.6 * twist, running ? -8 : -0.65 * twist);
     tilt('hand', fore - arm);
-    const grip = fore + 0.24 * Math.max(-60, Math.min(60, blade - fore));
-    tilt('grip', grip - fore);
-    tilt('edge', blade - grip);
+    // 刀刃轨迹由手腕带动。刀柄的中轴始终穿过四指和拇指围出的孔，不能相对拳心自转。
+    tilt('grip', blade - fore);
     tilt('offArm', free - lean, -1.6 * twist, 0.65 * twist);
     tilt('offHand', wrist - free);
     if (parts.palm) tilt('palm', 0.27 * (lag[9] - wrist) - 3);
+    else if (running) tilt('offGrip', 0.48 * (lag[9] - wrist) + 4, 0, trail[2] - parts.offGrip[2]);
     else tilt('offGrip', 0.32 * (lag[9] - wrist));
     /**
      * @param {string} leg 大腿 @param {string} shin 小腿 @param {string} foot 脚
@@ -221,6 +240,17 @@ function bakeStance(name, rows, parts) {
     }
     solve('leg', 'shin', 'foot', fx, fy, fr, spread);
     solve('backLeg', 'backShin', 'backFoot', bx, by, br, spread === undefined ? undefined : -spread);
+  }
+  // 一个动作只用一种握法。刀在拳心里没有独立旋转，只为换握法的动作记录固定偏移。
+  if (seat) {
+    const x = n(seat[0] - parts.edge[1]),
+      y = n(seat[1] - parts.edge[2]);
+    bones.edge = {
+      translate: [
+        { time: 0, x, y },
+        { time: duration, x, y },
+      ],
+    };
   }
   return { bones };
 }
@@ -259,7 +289,16 @@ function settleSwordsman(world, blade, sideBoot) {
   };
   leg(world.leg, world.shin, world.foot, true);
   leg(world.backLeg, world.backShin, world.backFoot, sideBoot);
-  if (blade !== undefined) turn(world.edge, blade);
+  if (blade !== undefined) {
+    // 跨跑姿从肩上翻刀时，拳心也必须绕腕扣旋转。
+    const x = world.edge.x - world.grip.x,
+      y = world.edge.y - world.grip.y;
+    const delta = blade - world.grip.r;
+    world.edge.x = world.grip.x + x * Math.cos(delta) - y * Math.sin(delta);
+    world.edge.y = world.grip.y + x * Math.sin(delta) + y * Math.cos(delta);
+    turn(world.grip, blade);
+    turn(world.edge, blade);
+  }
 }
 /** @param {object} clip 觉醒独有的火刃、火星与换装遮挡。烟团在交接时覆盖人物中心。 */
 function scarletEffects(clip) {

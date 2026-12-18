@@ -524,6 +524,8 @@ function bindPuppet(data, atlas, realtime) {
     const { bones, duration } = tracks[clip],
       t = ['idle', 'run', 'walk'].includes(clip) ? time % duration : seconds(clip, time);
     const prev = blend && tracks[blend.clip];
+    // 持刀手和空手的腕扣随各自原件切换。位移和手型在同一拍换，肩肘和腕角保持连续。
+    const oldHands = solved && prev && blend.weight > 0.5;
     for (const b of data.bones) {
       const p = world[b.parent],
         k = bones[b.name],
@@ -537,11 +539,15 @@ function bindPuppet(data, atlas, realtime) {
         const old = prev.bones[b.name],
           sample = blend.clip === 'idle' ? blend.t % prev.duration : seconds(blend.clip, blend.t),
           weight = blend.weight;
-        if (old?.scale) scale += (at(old.scale, sample, 'x', baked) - scale) * weight;
+        if (old?.scale || (solved && k?.scale)) {
+          const before = old?.scale ? at(old.scale, sample, 'x', baked) : 1;
+          scale += (before - scale) * weight;
+        }
         const diff = at(old?.rotate, sample, 'angle', baked) - angle;
         angle += (diff - 360 * Math.round(diff / 360)) * weight;
-        x += (b.x + at(old?.translate, sample, 'x', baked) - x) * weight;
-        y += (-b.y - at(old?.translate, sample, 'y', baked) - y) * weight;
+        const shift = solved && (b.name === 'edge' || b.name === 'offGrip') ? Number(oldHands) : weight;
+        x += (b.x + at(old?.translate, sample, 'x', baked) - x) * shift;
+        y += (-b.y - at(old?.translate, sample, 'y', baked) - y) * shift;
       }
       const r = (-(b.rotation + angle) * Math.PI) / 180 + (p?.r || 0);
       m.x = p ? p.x + (x * p.c - y * p.s) * p.size : 0;
@@ -576,16 +582,20 @@ function bindPuppet(data, atlas, realtime) {
       settleSwordsman(world, blade, !!(rearBoot || layers?.backFoot));
     }
     if (!ctx) return world;
-    for (const { name, attachment } of slots) {
+    for (const { name, bone, attachment } of slots) {
       const key = solved && clip === 'awaken' ? 'pose_' + name : name;
       if (hidden?.has(key)) continue;
       if (layer && (name === 'cloud' ? !layer.cloud : !layer.alpha)) continue;
-      const frames = name === 'backFoot' && rearBoot ? rearBoot : layers?.[name];
-      const value = frames?.attachment ? frames.attachment.findLast((key) => key.time <= t)?.name : attachment;
+      const selected =
+        oldHands && (name === 'grip' || name === 'offGrip') ? data.animations[blend.clip].slots : layers;
+      const frames = name === 'backFoot' && rearBoot ? rearBoot : selected?.[name];
+      const value = frames?.attachment
+        ? frames.attachment.findLast((key) => key.time <= t)?.name
+        : attachment;
       if (!value) continue;
       const region = data.skins[0].attachments[name][value];
       const { x, y, w, h } = boardFrames[region.path];
-      const m = world[name];
+      const m = world[bone];
       if (m.size <= 0.001) continue;
       ctx.save();
       if (layer && name !== 'cloud') ctx.globalAlpha *= layer.alpha;

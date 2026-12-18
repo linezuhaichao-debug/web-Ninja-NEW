@@ -145,7 +145,12 @@ function inspectStride() {
     for (let i = 0; i < frames; i++) {
       const t = (period * i) / frames;
       boots = 0;
-      const { leg, shin, foot, backFoot } = draw(ctx, clip, t);
+      const { leg, shin, foot, backFoot, hip, body, arm, grip, offArm, offGrip } = draw(ctx, clip, t);
+      if (clip === 'run') {
+        // 肩到腕的水平投影应始终朝后，腾空最高点仍低于走姿。
+        if (body.r < Math.PI / 3 || hip.y < -46) throw Error('赤影疾跑时起身过高 ' + i);
+        if (arm.x - grip.x < 20 || offArm.x - offGrip.x < 20) throw Error('疾跑时手臂前摆 ' + i);
+      }
       if (boots !== 2 || foot.c <= 0 || backFoot.c <= 0) throw Error(clip + ' 脚尖朝向异常 ' + i);
       const [x, y] = contact(foot);
       const rear = contact(backFoot)[1];
@@ -216,6 +221,19 @@ async function main() {
     await page.locator('#restore').click();
     assert.ok(full.equals(await shot()), '恢复后没有回到同一画面');
     assert.equal(await page.textContent('#time'), '1.327 秒');
+    await page.click('nav [data-key="0"]');
+    for (const [clip, hand] of [
+      ['run', 'reverse'],
+      ['idle', 'wrap'],
+      ['attack', 'thrust'],
+    ]) {
+      await page.click('#clips [data-key="' + clip + '"]');
+      assert.equal(await page.getAttribute('#pieces [data-slot="grip"]', 'title'), 'c0_' + hand + '.png');
+      if (clip === 'run') {
+        assert.equal(await page.getAttribute('#pieces [data-slot="offGrip"]', 'title'), 'c0_trail.png');
+        assert.ok(await page.isVisible('#hands'));
+      }
+    }
     assert.ok(
       await page.evaluate(
         () =>

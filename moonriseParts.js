@@ -64,6 +64,8 @@ function inspectParts(images, paint) {
     const beast = id >= 7 && id <= 11;
     const separate = beast || id === 0;
     const slots = new Map();
+    const normal = id === 0 && mode !== 'awaken' ? combatRig(id) : null;
+    const clip = mode === 'compare' ? 'skill' : mode;
     const variants =
       mode === 'compare' || mode === 'awaken'
         ? separate && mode === 'awaken'
@@ -73,12 +75,9 @@ function inspectParts(images, paint) {
     for (const variant of variants) {
       for (const [key, itemData] of Object.entries(boards[id][variant])) {
         let [path] = itemData;
-        if (id === 0 && variant === 'base' && (key === 'head' || key === 'backFoot')) {
-          const clip = mode === 'compare' ? 'skill' : mode;
-          const normal = combatRig(id);
-          const selected = normal.animations[clip].slots?.[key]?.attachment[0].name ?? key;
-          path = normal.skins[0].attachments[key][selected].path;
-        }
+        // 表情、握法、后靴随动作变换，预览取当前轨道实际指定的附件。
+        const selected = variant === 'base' && normal?.animations[clip].slots?.[key]?.attachment?.[0].name;
+        if (selected) path = normal.skins[0].attachments[key][selected].path;
         const index = key + '-' + path;
         const item = slots.get(index) || { key, path, names: [] };
         item.names.push((variant === 'strike' ? 'pose_' : '') + key);
@@ -106,7 +105,15 @@ function inspectParts(images, paint) {
         w * s,
         h * s,
       );
-      const specific = id === 0 && { foot: '前靴', backFoot: '后靴', grip: '持刀拳', palm: '前伸手掌' }[key];
+      const specific =
+        id === 0 &&
+        {
+          foot: '前靴',
+          backFoot: '后靴',
+          grip: '持刀手',
+          palm: '前伸手掌',
+          offGrip: mode === 'run' ? '后伸手' : '副手拳',
+        }[key];
       const label =
         specific ||
         (key.startsWith('tail')
@@ -162,6 +169,7 @@ function inspectParts(images, paint) {
         ['#steps', 'step'],
         ['#fire', 'fire'],
         ['#faces', 'face'],
+        ['#hands', 'hands'],
       ]) {
         const a = document.querySelector(link);
         a.hidden = role !== 0;

@@ -2,7 +2,7 @@
 const assembly = require('./joints.cjs');
 /**
  * 赤影样板。原件名与各张画稿的格序一一对应。觉醒复用衣甲，替换头、发、
- * 双飘带、副手和刀。武器本身没有粘上手掌，刀柄从拳头后面穿过。
+ * 双飘带、副手和刀。手指包住握把的中段，两侧露出的缠绳与完整刀柄同轴。
  * @param {number} id 人形编号
  * @param {object} sources 按 Spine 路径索引的原件表
  * @returns {object} 两套形态按远近排列的独立装配表。位置是相对父骨的右、上偏移。
@@ -14,6 +14,7 @@ module.exports = function swordsman(id, sources) {
     ['-step', 'lock sash streamer backLeg leg shin backShin foot backFoot'],
     ['-fire', 'head lock palm sash streamer edge arc cloud spark'],
     ['-face', 'focus shout flinch rest'],
+    ['-hands', 'wrap thrust reverse trail'],
   ]) {
     names.split(' ').forEach((name, cell) => {
       const path = (suffix === '-fire' ? 'strike' : 'c') + id + '_' + name;
@@ -21,6 +22,32 @@ module.exports = function swordsman(id, sources) {
       keys.push(path);
     });
   }
+  /**
+   * @param {number} cell 手型在原稿中的顺序
+   * @param {number[]} size 手套宽高
+   * @param {number[]} cuff 腕扣中心，随小臂末端运动
+   * @param {number[]} hilt 被指节包住的缠绳中心，随腕扣转动
+   * @param {number} roll 刀朝左时，手背仍朝上
+   * @param {boolean} fire 是否装备火刃
+   * @returns {object} 以腕扣为关节的手和以拳心为关节的刀，指节覆盖刀柄
+   */
+  function hold(cell, size, cuff, hilt, roll = 0, fire = false) {
+    const { put, parts } = assembly(keys);
+    const wrist = 12.2;
+    // 插槽都画在拳心上。从手套测出腕扣相对握点的向量，再反向求刀骨相对手腕的位置。
+    const [x, y] = put('grip', cell, [0, -wrist], size, hilt, roll)(...cuff);
+    put(
+      'edge',
+      fire ? 24 : 8,
+      [-x, -wrist - y],
+      fire ? [72, 21.8] : [59, 11.9],
+      fire ? [0.126, 0.688] : [0.153, 0.459],
+    );
+    return parts;
+  }
+  const wrap = hold(32, [13.7, 13.5], [0.327, 0.254], [0.532, 0.764]);
+  const thrust = (fire) => hold(33, [13.75, 10.8], [0.165, 0.445], [0.608, 0.589], 0, fire);
+  const reverse = hold(34, [13.7, 13.5], [0.65, 0.211], [0.418, 0.729], 180);
   /** @param {boolean} big 是否使用红莲形态 @returns {object} 局部轴心和原件尺寸 */
   function mount(big) {
     const { put, parts } = assembly(keys);
@@ -40,11 +67,12 @@ module.exports = function swordsman(id, sources) {
     put('backFoot', 18, [-36, 8], [12.2, 12.4], [0.53, 0.362]);
     put('backShin', 16, [0, -24], [11.2, 30.7], [0.52, 0.185], -1);
     put('backLeg', 13, [-6, -1], [20.5, 34], [0.58, 0.165], -10);
-    // 远臂持刀，近臂作平衡。屈肘、翻腕、握拳与转刀由四个独立的关节控制。
+    // 远臂持刀。拳心对准缠绳中段，同一骨点先绘刀、再压上指节与拇指。
     put('arm', 5, [8.2, 20], [14, 21.4], [0.5, 0.21]);
     put('hand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
-    put('edge', big ? 24 : 8, [0, 0], big ? [72, 21.8] : [59, 11.9], big ? [0.131, 0.704] : [0.143, 0.47]);
-    put('grip', 7, [0, -17.4], [10.6, 13.4], [0.5, 0.68]);
+    const sword = big ? thrust(true) : wrap;
+    parts.edge = sword.edge;
+    parts.grip = sword.grip;
     put('body', 2, [0, 0], [26.5, 33.4], [0.5, 0.91]);
     put('belt', 3, [0, 1], [34, 22.6], [0.5, 0.265]);
     put('head', big ? 19 : 1, [1.6, 27.5], [34.6, 31.4], big ? [0.51, 0.875] : [0.515, 0.865]);
@@ -59,5 +87,11 @@ module.exports = function swordsman(id, sources) {
   ['focus', 'shout', 'flinch', 'rest'].forEach((name, i) =>
     faces.put(name, 28 + i, [1.6, 27.5], [34.6, 31.4], [0.515, 0.865]),
   );
-  return { base: mount(false), strike: mount(true), faces: faces.parts };
+  const hands = assembly(keys);
+  // 替换手型属于刀骨的插槽。沿用手套的绘制区域，局部坐标记录刀骨到腕扣的偏移。
+  for (const [name, { grip, edge }] of Object.entries({ thrust: thrust(false), reverse })) {
+    hands.parts[name] = [grip[0], edge[1], edge[2], ...grip.slice(3)];
+  }
+  hands.put('trail', 35, [0, -12.2], [18.8, 12.8], [0.818, 0.304], -90);
+  return { base: mount(false), strike: mount(true), faces: faces.parts, hands: hands.parts };
 };

@@ -194,7 +194,8 @@ details[hidden] {
 #source,
 #steps,
 #fire,
-#faces {
+#faces,
+#hands {
   padding-inline: 4px;
 }
 #parts {

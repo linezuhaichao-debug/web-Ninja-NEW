@@ -13,7 +13,7 @@ const dest = (name) => path.join(__dirname, 'output', 'Moonrise-' + name);
 /**
  * 在动作册页面创建静态原件总览与半速播放取样器。实际角色和特效由同一游戏播放器生成。
  * @param {object} input 原件与格号对应表、战斗图集
- * @returns {Promise<object>} 全员装配表与赤影原件对照图
+ * @returns {Promise<object>} 全员装配表、赤影原件对照图与握刀近景
  */
 async function renderProof({ table, urls }) {
   // 录制页经由 file 协议打开。后景也使用内嵌图源，保证画布允许逐帧读回。
@@ -100,8 +100,8 @@ async function renderProof({ table, urls }) {
       .map(([key]) => window.materials[key]);
   const flames = sheet('0-fire');
   canvas.width = 1440;
-  canvas.height = 1300;
-  box(0, 0, 1440, 1300, ink);
+  canvas.height = 1445;
+  box(0, 0, canvas.width, canvas.height, ink);
   write('赤影    ／    人形动作样板', 218, 48, paper, 30);
   write('3.4 头身     ·     常态与红莲双骨架', 1185, 47, gold, 24);
   box(12, 75, 584, 397, mist);
@@ -125,19 +125,54 @@ async function renderProof({ table, urls }) {
     ['下肢与飘带', '0-step'],
     ['红莲', '0-fire'],
     ['表情', '0-face'],
+    ['手型', '0-hands'],
   ].entries()) {
     const top = 718 + 145 * i;
     write(label, 96, top + 82, paper, 23);
     box(184, top, 1244, 136, i % 2 ? mist : paper);
     const items = sheet(key);
-    if (key === '0-face') {
+    if (items.length === 4) {
+      const titles = key === '0-hands' ? ['正握', '出刀', '反握', '展掌'] : ['凝神', '出招', '受击', '倒地'];
       items.forEach((img, j) => {
         tiles(0, 198 + j * 310, top, 136, 1, [img]);
-        write(['凝神', '出招', '受击', '倒地'][j], 394 + j * 310, top + 75, ink, 22);
+        write(titles[j], 394 + j * 310, top + 75, ink, 22);
       });
     } else tiles(0, 194, top, 136, 9, items);
   }
   const red = canvas.toDataURL().split(',')[1];
+  // 用同一倍率把拳心对齐，保留其他插槽，以便检查腕扣和刀镡是否被遮住。
+  canvas.width = 1152;
+  canvas.height = 324;
+  box(0, 0, canvas.width, canvas.height, ink);
+  for (const [i, [label, clip, t]] of [
+    ['待机  ·  正握', 'idle', 0],
+    ['疾跑  ·  反握', 'run', 0.216],
+    ['普攻  ·  出刀', 'attack', 0.29],
+  ].entries()) {
+    const x = i * 384 + 2;
+    const { edge } = rigs[0](null, clip, t);
+    box(x, 4, 380, 268, mist);
+    draw(0, x, 4, 380, 268, clip, t, 8, 190 - 8 * edge.x, 148 - 8 * edge.y);
+    write(label, x + 190, 307, paper, 22);
+  }
+  const grip = canvas.toDataURL().split(',')[1];
+  /**
+   * @param {number} frame 从零开始的帧号，每秒 50 帧
+   * @returns {string} 一整步态周期内的原速疾跑。地面刻线按支撑脚的实际速度后移。
+   */
+  function sprint(frame) {
+    canvas.width = 520;
+    canvas.height = 396;
+    const z = 3.55,
+      t = frame / 50;
+    const { period, speed } = swordsmanGait.run;
+    const pitch = (speed * period * z) / 6;
+    box(0, 0, 520, 396, mist);
+    box(0, 369, 520, 2, slate);
+    for (let dx = pitch - ((t * speed * z) % pitch); dx < 520; dx += pitch) box(dx, 371, 3, 8, slate);
+    draw(0, 0, 0, 520, 396, 'run', t, z, 292, 369);
+    return canvas.toDataURL().split(',')[1];
+  }
   /**
    * @param {number} frame 从零开始的帧号
    * @param {boolean} slow 动图把两种步态各一整圈对齐到一次待机呼吸，录像按实际秒数播放
@@ -169,6 +204,7 @@ async function renderProof({ table, urls }) {
     return canvas.toDataURL().split(',')[1];
   }
   window.take = (kind, f) => {
+    if (kind === 'Akakage-Run') return sprint(f);
     if (kind === 'Steps' || kind === 'SlowSteps') return steps(f, kind === 'SlowSteps');
     if (kind === 'Akakage') {
       reel.draw(f / 25);
@@ -201,7 +237,7 @@ async function renderProof({ table, urls }) {
     box(Math.round(canvas.width * 0.655), canvas.height - 9, 3, 9, paper);
     return canvas.toDataURL().split(',')[1];
   };
-  return { still, red };
+  return { still, red, grip };
 }
 
 /**
@@ -226,7 +262,7 @@ async function film(page, kind) {
       '-f',
       'image2pipe',
       '-framerate',
-      video ? '60' : '25',
+      video ? '60' : kind === 'Akakage-Run' ? '50' : '25',
       '-i',
       'pipe:0',
       ...options,
@@ -238,6 +274,7 @@ async function film(page, kind) {
   try {
     const counts = {
       Akakage: Math.ceil(25 * (await page.evaluate(() => window.reelLength))),
+      'Akakage-Run': Math.round(50 * (await page.evaluate(() => swordsmanGait.run.period))),
       SlowSteps: 52,
       Steps: Math.round(11.44 * 60),
     };
@@ -268,8 +305,10 @@ async function main() {
     const proof = await page.evaluate(renderProof, { table: sources, urls });
     fs.writeFileSync(dest('Parts.png'), Buffer.from(proof.still, 'base64'));
     fs.writeFileSync(dest('Akakage.png'), Buffer.from(proof.red, 'base64'));
+    fs.writeFileSync(dest('Akakage-Grip.png'), Buffer.from(proof.grip, 'base64'));
     if (process.argv.includes('--gif'))
-      for (const name of ['SlowSteps', 'Steps', 'Akakage', 'Assembly', 'Motion']) await film(page, name);
+      for (const name of ['Akakage-Run', 'SlowSteps', 'Steps', 'Akakage', 'Assembly', 'Motion'])
+        await film(page, name);
   } finally {
     await browser.close();
   }

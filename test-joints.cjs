@@ -45,7 +45,9 @@ async function sampleJoints(data) {
         if (
           (!beast && key === 'edge') ||
           (id === 0 &&
-            ['foot', 'backFoot', 'leg', 'backLeg', 'shin', 'backShin', 'offGrip', 'palm'].includes(key))
+            ['foot', 'backFoot', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm'].includes(
+              key,
+            ))
         ) {
           // 同一插槽能换不同外形，例如赤影的站姿靴和侧靴。按实际绘制的原件和尺寸复用轮廓。
           const shape = [sx, sy, dw, dh].join(',');
@@ -110,6 +112,16 @@ async function sampleJoints(data) {
           bottom = -Infinity;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
+          if (id === 0) {
+            // 沿刀柄中轴检查拳心和两侧，避免贴图只在拳缘与刀柄相接。
+            const { x, y, c, s } = world.edge;
+            for (const d of [-2, 0, 2]) {
+              const px = x + d * c,
+                py = y + d * s;
+              if (!matrices.grip(px, py) || !matrices.edge(px, py))
+                throw Error(['握点偏移', blend?.clip, clip, t, d].join(' '));
+            }
+          }
           // 允许桥面的两像素接触范围。
           if (!beast && (!Number.isFinite(bottom) || bottom > 2))
             throw Error(

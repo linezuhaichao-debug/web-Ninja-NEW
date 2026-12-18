@@ -738,52 +738,73 @@ c2_edge
   orig: 265, 93
   offset: 0, 0
   index: -1
-c4_edge
+c0_wrap
   rotate: false
   xy: 1011, 1719
+  size: 65, 69
+  orig: 65, 69
+  offset: 0, 0
+  index: -1
+c4_edge
+  rotate: false
+  xy: 1088, 1719
   size: 280, 69
   orig: 280, 69
   offset: 0, 0
   index: -1
 c0_offGrip
   rotate: false
-  xy: 1303, 1719
+  xy: 1380, 1719
   size: 46, 68
   orig: 46, 68
   offset: 0, 0
   index: -1
-c0_grip
+c0_trail
   rotate: false
-  xy: 1361, 1719
-  size: 50, 67
-  orig: 50, 67
+  xy: 1438, 1719
+  size: 94, 68
+  orig: 94, 68
+  offset: 0, 0
+  index: -1
+c0_reverse
+  rotate: false
+  xy: 1544, 1719
+  size: 69, 67
+  orig: 69, 67
   offset: 0, 0
   index: -1
 c0_edge
   rotate: false
-  xy: 1423, 1719
+  xy: 1625, 1719
   size: 295, 63
   orig: 295, 63
   offset: 0, 0
   index: -1
 c0_backFoot
   rotate: false
-  xy: 1730, 1719
+  xy: 1932, 1719
   size: 42, 62
   orig: 42, 62
   offset: 0, 0
   index: -1
 c12_edge
   rotate: false
-  xy: 1784, 1719
+  xy: 1986, 1719
   size: 175, 56
   orig: 175, 56
   offset: 0, 0
   index: -1
 c0_foot
   rotate: false
-  xy: 1971, 1719
+  xy: 2173, 1719
   size: 76, 54
   orig: 76, 54
+  offset: 0, 0
+  index: -1
+c0_thrust
+  rotate: false
+  xy: 2261, 1719
+  size: 69, 49
+  orig: 69, 49
   offset: 0, 0
   index: -1

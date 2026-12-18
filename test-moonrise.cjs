@@ -26,6 +26,29 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   if (id === 0) {
     assert.ok(normal.skins[0].attachments.offGrip && !normal.skins[0].attachments.palm);
     assert.ok(rig.skins[0].attachments.palm && !rig.skins[0].attachments.offGrip);
+    // 刀在指节下层，与手型共用拳心。动作内只允许手腕带刀转动。
+    for (const form of [normal, rig]) {
+      const pair = form.slots.filter((s) => s.name === 'edge' || s.name === 'grip');
+      assert.deepEqual(
+        pair.map((s) => [s.name, s.bone]),
+        [
+          ['edge', 'edge'],
+          ['grip', 'edge'],
+        ],
+      );
+      assert.equal(form.bones.find((b) => b.name === 'edge').parent, 'grip');
+      for (const anim of Object.values(form.animations)) {
+        assert.ok(!anim.bones.edge?.rotate);
+        const seat = anim.bones.edge?.translate;
+        if (seat) assert.ok(seat.every((k) => k.x === seat[0].x && k.y === seat[0].y));
+      }
+    }
+    assert.equal(rig.skins[0].attachments.grip.grip.path, 'c0_thrust');
+    assert.equal(normal.skins[0].attachments.grip.grip.path, 'c0_wrap');
+    for (const key of ['run', 'attack', 'skill', 'down']) {
+      const name = key === 'run' ? 'reverse' : 'thrust';
+      assert.deepEqual(normal.animations[key].slots.grip.attachment, [{ time: 0, name }]);
+    }
     for (const key of ['head', 'sash', 'lock', 'edge']) {
       assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
     }
