@@ -167,18 +167,25 @@ function inspectStride() {
     for (let i = 0; i < frames; i++) {
       const t = (period * i) / frames;
       boots = swords = grips = palms = 0;
-      const { leg, shin, foot, backFoot, hip, body, arm, grip, edge, offArm, offGrip } = draw(ctx, clip, t);
+      const { leg, shin, foot, backFoot, hip, body, arm, hand, grip, edge, offArm, offGrip } = draw(ctx, clip, t);
       if (clip === 'run') {
         // 肩到腕的水平投影应始终朝后，腾空最高点仍保持低姿。
         if (body.r < Math.PI / 3 || hip.y < -46) throw Error('赤影疾跑时起身过高 ' + i);
         if (arm.x - grip.x < 20 || offArm.x - offGrip.x < 20) throw Error('疾跑时手臂前摆 ' + i);
         if (swords || palms !== 2 || grip.y - offGrip.y < 10) throw Error('疾跑应空手且双掌错开 ' + i);
       } else {
-        if (swords !== 1 || grips !== 1 || palms || edge.c < 0.9 || grip.x <= arm.x)
-          throw Error('慢跑时应正握刀向前 ' + i);
+        // 世界角顺时针为正。肘内角取肩到肘、肘到腕两段方向差的补角。
+        const lift = (-edge.r * 180) / Math.PI;
+        const elbow = 180 - ((arm.r - hand.r) * 180) / Math.PI;
+        if (swords !== 1 || grips !== 1 || palms || lift < 35 || lift > 56)
+          throw Error('慢跑时应正握刀指向斜上方 ' + i);
+        if (elbow < 75 || elbow > 110 || grip.x <= hand.x)
+          throw Error('慢跑时持刀侧应屈肘，前臂朝前 ' + i);
         if (body.r < Math.PI / 6 || body.r > Math.PI / 4) throw Error('慢跑前倾角异常 ' + i);
         if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('慢跑时副手遮住刀柄 ' + i);
-        if (edge.x - shin.x < 9) throw Error('慢跑收刀时拳心太靠近同侧膝盖 ' + i);
+        // 刀柄末端在拳心后约 9 个单位，抬刀后它是最靠近膝盖的部位。
+        const pommel = Math.hypot(edge.x - 9 * edge.c - shin.x, edge.y - 9 * edge.s - shin.y);
+        if (edge.x - shin.x < 9 || pommel < 7.5) throw Error('慢跑收刀时刀柄太靠近同侧膝盖 ' + i);
       }
       if (boots !== 2 || foot.c <= 0 || backFoot.c <= 0) throw Error(clip + ' 脚尖朝向异常 ' + i);
       const [x, y] = contact(foot);
