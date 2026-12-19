@@ -5,49 +5,57 @@
   width: 37.48rem; height: 60.74rem;
 }
 #overlay .pickerSheet .sheetInside { gap: .05rem; }
-#overlay [data-modal="candidates"] { --cap: 10.56rem; }
+/* 两个组签加三条忍具时正好露出完整的第三行。窄屏只补足六个按钮的最小热区。 */
+#overlay [data-modal="candidates"] {
+  --cap: 10.56rem; --actionHeight: max(4.55rem,44px);
+  height: calc(33.44rem + 6 * var(--actionHeight));
+}
 .slotSummary {
   display: flex; justify-content: center; gap: .68rem; align-items: center;
   font: 700 2.31rem var(--numbers); background: url(../assets/ui/trim.wash.webp) right center/79% 75% no-repeat;
 }
-.slotSummary b, .choiceTitle b { color: var(--lack); }
-.slotSummary b { font: 700 2.98rem var(--numbers); }
+.slotSummary b { color: var(--lack); font: 700 2.98rem var(--numbers); margin-left: .65rem; }
 .slotSummary b.better { color: var(--enough); }
 .slotSummary .statPic { width: 2.82rem; height: 2.82rem; margin-left: .64rem; }
 .slotSummary .coinFace { width: 6.45rem; }
-.slotSummary b { margin-left: .65rem; }
 .slotGroup h3::after {
   content: ""; position: absolute; top: 50%; left: 98%; width: 17.4rem; border-top: .1rem solid #ab7c4e99;
 }
 .slotGroup h3 { margin: .17rem 0 .26rem; }
 .slotGroup:last-child .slotChoice:last-child { margin-bottom: 0; }
 #overlay .sheet .candidates { padding: 0; margin: 0; flex: 1; max-height: none; }
+/* 武器和护具共用三列。图标跨两行，右侧操作独立占一列，属性变化不与按钮争宽度。 */
 .slotChoice {
-  display: grid; align-items: center; justify-items: center; gap: .25rem;
-  grid-template-columns: 7.93rem 1fr 8.05rem 8.05rem;
-  grid-template-rows: 3.32rem max(5rem,44px);
+  --size: clamp(8.8rem,78px,9.72rem);
+  display: grid; align-items: center; gap: .18rem .68rem;
+  grid-template-columns: var(--size) minmax(0,1fr) 8.75rem;
+  grid-template-rows: repeat(2,var(--actionHeight));
+  grid-template-areas: "icon title train" "icon value equip";
   background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
-  padding: .8rem .68rem; margin-bottom: .83rem;
+  padding: .68rem 1.18rem .68rem .92rem; margin-bottom: .64rem;
 }
-.checkItem { grid-row: span 2; width: 100%; }
+.checkItem { grid-area: icon; width: 100%; }
 .choiceTitle {
-  grid-column: 2 / span 3; justify-self: stretch; text-align: left; white-space: nowrap;
-  font-size: max(14px,1.93rem); padding-left: .35rem;
+  grid-area: title; text-align: left; white-space: nowrap; font-size: max(14px,1.96rem);
 }
-.choiceTitle b { font: 700 2.39rem/1 var(--numbers); margin-left: .35rem; }
-.choiceValue { display: flex; align-items: center; font-size: max(12px,1.45rem); gap: .26rem; }
-.choiceValue b { display: flex; flex-direction: column; }
-.choiceValue .coinFace { width: 4.74rem; }
-.choiceValue .statPic { width: 2.37rem; }
-.choiceValue b { font-size: max(12px,1.61rem); }
+.choiceValue { grid-area: value; display: flex; align-items: center; gap: .35rem; }
+.choiceValue b {
+  display: flex; flex-wrap: wrap; gap: 0 .5rem; font: 700 max(14px,1.8rem)/1.12 var(--numbers);
+}
+.choiceValue .coinFace { width: 4.48rem; translate: 0 -.31rem; }
+.choiceValue .statPic { flex: none; width: 2.46rem; height: 2.46rem; }
+.slotChoice:has(.statPic) .choiceTitle { align-self: end; padding-bottom: .44rem; }
+.choiceValue:has(.statPic) { align-self: start; padding-top: .26rem; }
 .better, .trainStat strong { color: var(--enough); }
 .worse, .lossWarning { color: var(--lack); }
 #app .slotChoice .uiButton {
-  background-size: contain; width: 100%; height: 100%; font-size: 2rem; padding: 0 0 .28rem;
+  grid-area: equip; width: 100%; height: 100%; font-size: max(16px,2rem); padding: 0 0 .28rem;
 }
+#app .slotChoice .smallJade { grid-area: train; }
+#app .slotChoice .growthDot { top: -.23rem; right: -.18rem; }
 #overlay [data-modal="transfer"] { height: 56.22rem; --foot: 3.48rem; --side: 4rem; }
 .moveArt {
-  flex: 1; min-height: 0; background: url(../assets/ui/trim.rays.webp) center/contain no-repeat;
+  position: relative; flex: 1; min-height: 0; background: url(../assets/ui/trim.rays.webp) center/contain no-repeat;
 }
 .moveArt .uiGear { width: 22.59rem; max-width: 94%; height: 100%; margin: auto; translate: 0 -.63rem; }
 #overlay [data-modal="transfer"] .sheetInside { gap: 1.23rem; }
@@ -56,7 +64,9 @@
   color: var(--paper); background: url(../assets/ui/trim.gearName.webp) center/contain no-repeat;
   font: 700 2.56rem/4.07rem var(--writing);
 }
-.moveTitle b, .trainName b { color: #ffe16a; font: 700 2.94rem/1 var(--numbers); vertical-align: -.08rem; }
+.moveArt .levelTag, .trainArt .levelTag {
+  top: 3%; right: 18%; font-size: 3rem; -webkit-text-stroke-width: .34rem;
+}
 #overlay [data-modal="transfer"] p {
   font-size: max(14px,1.81rem); padding: .72rem .15rem; background: url(../assets/ui/trim.wash.webp) center/100% 100% no-repeat;
 }
@@ -148,7 +158,8 @@
 #app .sacrifice[aria-pressed="true"] { background: url(../assets/ui/trim.choice.webp) center/100% 100%; }
 .sacrifice + .sacrifice { margin-top: .39rem; }
 .sacrifice strong { font-size: var(--plain); white-space: nowrap; }
-.sacrifice .itemFrame { width: 4.9rem; }
+.sacrifice .itemFrame { --size: 4.9rem; width: var(--size); }
+.sacrifice .levelTag { top: 0; right: -.23rem; }
 .sacrifice .starBar { height: 1.88rem; margin-top: .1rem; }
 
 .sacrifice .checkMark { height: 3.53rem; background: url(../assets/ui/trim.empty.webp) center/contain no-repeat; }

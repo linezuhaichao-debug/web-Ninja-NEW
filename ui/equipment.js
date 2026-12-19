@@ -17,17 +17,17 @@ function candidateRow({ id, count }, current, bonus) {
   const worn = id === current;
   const transfer = owner != null && !worn;
   const action = worn ? '卸下' : transfer ? '转移' : current == null ? '装配' : '替换';
-  const label = names[kind] + ' ' + star + '星 +' + lv;
+  const label = names[kind] + ' ' + star + '星，强化 +' + lv;
   const ready = owner == null && hints.fillable[activeSlot].has(selected);
   const wornBy = owner == null ? '' : names[owner] + '穿戴';
   return `<div class="slotChoice">
     <button class="checkItem" data-do="copy:${id}" aria-label="查看${label}，${qualityNames[quality[kind]]}色品质 ${wornBy}">
-      ${qualityIcon(kind, { stars: star, badges: count > 1 ? `<span class="copies">×${resourceAmount(count)}</span>` : '' })}
+      ${gearIcon(id, { count })}
     </button>
-    <div class="choiceTitle" title="${wornBy}">${names[kind]}<b>+${lv}</b></div>
+    <div class="choiceTitle" title="${wornBy}">${names[kind]}</div>
     <span class="choiceValue" title="${wornBy} ${gearSlots[activeSlot].stat} +${value}">
       ${owner == null ? statPic(gearSlots[activeSlot].stat) : wearerFace(owner)}
-      <b class="${owner == null ? '' : 'srOnly'}">+${value} ${change}</b></span>
+      <b class="${owner == null ? '' : 'srOnly'}"><span>+${value}</span>${change}</b></span>
     ${uiButton('copy:' + id, '养成' + gearDot(id), 'smallJade')}
     ${uiButton((transfer ? 'transfer:' : 'wear:') + id, action + growthDot(ready, '可装配'), worn ? 'smallRed' : 'smallGold')}
   </div>`;
@@ -67,8 +67,8 @@ function confirmTransfer(id) {
   openSheet(
     'transfer',
     '转移忍具',
-    `<div class="moveArt">${itemImage(kind)}</div>${starBar(star, maxGearStars)}
-      <div class="moveTitle">${names[kind]} <b>+${lv}</b></div>
+    `<div class="moveArt">${itemImage(kind)}${gearLevel(lv)}</div>${starBar(star, maxGearStars)}
+      <div class="moveTitle">${names[kind]}</div>
       <div class="ownerSwap"><div title="${names[owner]}">${wearerFace(owner)}<span class="srOnly">${names[owner]}</span></div>
         ${piece('trim.transfer')}<div title="${names[selected]}">${wearerFace(selected)}<span class="srOnly">${names[selected]}</span></div></div>
       <p>${replacement}</p>
@@ -87,10 +87,10 @@ function gearPreview(id, full, confirm = false) {
   const { stat, type } = gearSlots[slotOf(id)];
   const name = confirm
     ? `<div class="trainCompare"><strong>${names[kind]}</strong><b>${star} 星${piece('trim.gain')}<em>${star + 1} 星</em></b></div>`
-    : `<div class="trainName">${names[kind]} <b>+${lv}</b></div>${starBar(star, maxGearStars)}`;
+    : `<div class="trainName">${names[kind]}</div>${starBar(star, maxGearStars)}`;
   const badge = !confirm && owner != null ? `<div title="${names[owner]}穿戴">${wearerFace(owner)}</div>` : '';
   const meta = `<span class="srOnly">${grade(kind)} ${type}，${owner == null ? '闲置' : names[owner] + '穿戴'}</span>`;
-  return `<div class="trainArt">${itemImage(kind)}${badge}${meta}</div>
+  return `<div class="trainArt">${itemImage(kind)}${gearLevel(lv)}${badge}${meta}</div>
     ${name}
     <div class="trainStat">${statPic(stat)}${stat} <b>${full ? '+' : ''}${gearValue(s, id)}</b>
       ${full ? '' : piece('trim.gain') + '<strong>' + gearValue(s, id, 1) + '</strong>'}</div>`;
@@ -170,8 +170,8 @@ function chooseMaterial() {
     .map(({ id, count }) => {
       const { kind, lv, star } = s.equips[id];
       return `<button class="sacrifice" data-do="material:${id}" aria-pressed="${id === first}">
-      ${qualityIcon(kind)}
-      <strong>${names[kind]} <b>+${lv}</b>${starBar(star, maxGearStars)}</strong><b>×${resourceAmount(count)}</b><span class="checkMark"></span>
+      ${qualityIcon(kind, { level: lv })}
+      <strong>${names[kind]}${starBar(star, maxGearStars)}</strong><b>×${resourceAmount(count)}</b><span class="checkMark"></span>
     </button>`;
     })
     .join('');

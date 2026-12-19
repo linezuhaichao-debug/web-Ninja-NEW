@@ -167,9 +167,11 @@
   flex: 1; min-width: 0; background: url(../assets/ui/mount.paper.webp) center/100% 100%;
 }
 .mountSlot.filled { container-type: size; }
-.mountSlot .gearSquare { position: absolute; top: 2%; width: min(94%,calc(100cqh - 3rem)); }
+.mountSlot .gearSquare {
+  --size: min(94cqw,calc(100cqh - 3rem));
+  position: absolute; top: 2%; width: var(--size);
+}
 .mountSlot > .uiPic { position: absolute; top: 3%; height: 82%; width: 83%; }
-.mountSlot strong b { font: 700 1.91rem var(--numbers); color: #ffe16a; }
 .mountSlot:not(.filled) .uiPic { width: 35%; }
 .mountSlot strong {
   position: absolute; bottom: .1rem; width: 87%; color: var(--paper); font: 700 max(14px,1.94rem)/3.2rem var(--writing);
@@ -177,3 +179,4 @@
 }
 .mountSlot:not(.filled) strong { width: 80%; background-image: url(../assets/ui/mount.name.webp); }
 #app .mountSlot .growthDot { top: .84rem; right: .9rem; width: 2.6rem; }
+#app .mountSlot.filled .growthDot { top: 36%; right: .52rem; }

@@ -136,12 +136,13 @@ function currencyFrame(key) {
 
 /**
  * @param {number} id 图鉴编号。忍具实例必须先取 kind，不用实例键、强化等级或奖池次序推断品质。
- * @param {object} [options] 大图标可显示实例星级，小图标可附加数量或首获标记。
+ * @param {object} [options] 实例图标可显示星级、强化等级和堆叠数量。
  * @param {number} [options.stars] 实例星级。未指定时不画星托。
+ * @param {number} [options.level] 忍具强化等级。奖池和通用材料不传此值。
  * @param {boolean} [options.shard] 碎片沿用头像和图鉴品质，但使用带拼图片的道具框。
  * @param {string} [options.badges] 业务层提供的角标。@returns {string} 方形品质图标。
  */
-function qualityIcon(id, { stars = 0, shard = false, badges = '' } = {}) {
+function qualityIcon(id, { stars = 0, level = 0, shard = false, badges = '' } = {}) {
   const tier = quality[id];
   const equipment = id >= 12 && id < scrollId;
   const rank = equipment && stars;
@@ -149,14 +150,33 @@ function qualityIcon(id, { stars = 0, shard = false, badges = '' } = {}) {
   const resource = id === stoneId ? 'stoneSquare' : id === scrollId ? 'scrollSquare' : '';
   const portrait = !shard && id < 12;
   const classes = resource || 'q' + tier + (equipment ? ' gearSquare' : portrait ? ' portraitFrame' : ' shardSquare');
-  const label = names[id] + (shard ? '碎片' : '') + (resource ? '' : ' · ' + qualityNames[tier] + '色品质') + (rank ? ' · ' + stars + '星' : '');
+  const label = names[id] + (shard ? '碎片' : '') + (resource ? '' : ' · ' + qualityNames[tier] + '色品质') +
+    (rank ? ' · ' + stars + '星' : '') + (level ? ' · 强化 +' + level : '');
   const attrs = `data-kind="${id}" data-tier="${tier ?? 'none'}" title="${label}" role="img" aria-label="${label}"`;
   if (portrait) return `<span class="itemFrame ${classes}" ${attrs}>
     ${itemImage(id)}${piece('art.slot', 'portraitBorder')}${badges}
   </span>`;
   return `<span class="itemFrame ${classes}${rank ? ' ranked' : ''}" ${attrs}>
-    ${itemLayers(itemImage(id), tier, shard, rank)}${badges}
+    ${itemLayers(itemImage(id), tier, shard, rank)}${badges}${level ? gearLevel(level) : ''}
   </span>`;
+}
+
+/** @param {number} level 忍具当前强化等级。@returns {string} 方形图标和忍具大图共用的右上角标。 */
+function gearLevel(level) {
+  return `<b class="levelTag" aria-label="强化 +${level}">+${level}</b>`;
+}
+
+/**
+ * @param {number} id 忍具实例键。@param {object} [options] 左上角标的显示方式。
+ * @param {number} [options.count] 同星同强化的闲置堆叠数。@param {boolean} [options.showOwner] 是否在图标上显示穿戴者。
+ * @returns {string} 背包、装配槽和候选列表共用的忍具图标，星级与强化等级始终取自同一实例。
+ */
+function gearIcon(id, { count = 1, showOwner = false } = {}) {
+  const { kind, lv, star, owner } = s.equips[id];
+  let badges = '';
+  if (showOwner && owner != null) badges = wearerFace(owner);
+  else if (count > 1) badges = `<span class="copies${count >= 100 ? ' many' : ''}" title="共 ${count} 件">×${resourceAmount(count)}</span>`;
+  return qualityIcon(kind, { stars: star, level: lv, badges });
 }
 
 /** @param {number} id 忍具穿戴者。@returns {string} 与出战小队同款的品质头像。 */

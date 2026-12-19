@@ -8,15 +8,8 @@ function bagTile({ id, count }) {
   const { kind, lv, star, owner } = s.equips[id];
   const title = owner == null ? '闲置 ×' + count : names[owner] + '穿戴';
   const label = `${names[kind]}，${qualityNames[quality[kind]]}色，${star}星，强化 +${lv}，${title}`;
-  const extra =
-    owner != null
-      ? wearerFace(owner)
-      : count > 1
-        ? `<span class="copies${count >= 100 ? ' many' : ''}" title="共 ${count} 件">×${resourceAmount(count)}</span>`
-        : '';
-  const marks = `${extra}<b class="levelTag">+${lv}</b>`;
   return `<button data-do="select:${id}" class="stockTile" aria-label="${label}" title="${label}">
-    ${qualityIcon(kind, { stars: star, badges: marks })}<strong>${names[kind]}</strong>${gearDot(id)}
+    ${gearIcon(id, { count, showOwner: true })}<strong>${names[kind]}</strong>${gearDot(id)}
   </button>`;
 }
 

@@ -38,9 +38,24 @@ function inspectFrames(selector) {
       throw Error(selector + ' 框体越界 ' + names[kind]);
     const copies = frame.querySelector('.copies');
     const level = frame.querySelector('.levelTag');
+    if (item && (level?.textContent !== '+' + item.lv || rect(level).right > icon.right ||
+        rect(level).left < icon.left + icon.width / 2 || rect(level).bottom > icon.top + icon.height / 2))
+      throw Error(selector + ' 未在图标右上角显示实际强化等级 ' + names[kind]);
     if (copies && level && rect(copies).right > rect(level).left)
       throw Error(selector + ' 数量与强化等级重叠 ' + names[kind]);
+    const row = frame.closest('.slotChoice');
+    if (row) {
+      const title = row.querySelector('.choiceTitle');
+      const [train, equip] = [...row.querySelectorAll('.uiButton')].map(rect);
+      if (title.textContent !== names[kind] || title.scrollWidth > title.clientWidth + 1 ||
+          rect(title).right > train.left || rect(row.querySelector('.choiceValue')).right > equip.left)
+        throw Error('名称或属性挤入操作区 ' + names[kind]);
+      if (Math.abs(train.left - equip.left) > 1 || train.bottom > equip.top ||
+          train.height < 44 || equip.height < 44 || train.left < icon.right || equip.right > rect(row).right)
+        throw Error('养成与换装按钮未完整上下排列 ' + names[kind]);
+    }
     if (button == null) {
+      if (level) throw Error('奖池预览不应显示玩家的强化等级');
       const title = frame.nextElementSibling;
       const clip = rect(document.querySelector('.chances'));
       if (icon.top < clip.top - 1 || icon.bottom > clip.bottom + 1 || title.scrollWidth > title.clientWidth + 1)

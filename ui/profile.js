@@ -116,11 +116,11 @@ function loadout(hero) {
     .map(({ type, stat }, slot) => {
       const key = equippedItem(s, hero, slot);
       const item = s.equips[key];
-      const label = item ? names[item.kind] + ' ' + item.star + '星 +' + item.lv : type;
-      const tip = type + '，' + (item ? label + '，' + stat + ' +' + gearValue(s, key) : '点击装配');
-      const image = item ? qualityIcon(item.kind, { stars: item.star }) : piece('mount.plus');
+      const label = item ? names[item.kind] : type;
+      const tip = item ? `${type}，${label}，${item.star}星，强化 +${item.lv}，${stat} +${gearValue(s, key)}` : type + '，点击装配';
+      const image = item ? gearIcon(key) : piece('mount.plus');
       return `<button data-do="slot:${slot}" class="mountSlot ${item ? 'filled' : ''}" aria-label="${tip}" title="${tip}">
-      ${image}<strong>${item ? names[item.kind] + ' <b>+' + item.lv + '</b>' : label}</strong>
+      ${image}<strong>${label}</strong>
       ${item ? gearDot(key) : growthDot(hints.fillable[slot].has(hero), '可装配' + type)}</button>`;
     })
     .join('');

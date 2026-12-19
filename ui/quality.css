@@ -52,10 +52,10 @@
   position: absolute; inset: auto 15% 11.2%; height: 12%; gap: .6%; z-index: 2;
 }
 .itemFrame .starBar .unlit { opacity: .65; filter: grayscale(1) brightness(.95); }
-.itemFrame :is(.coinFace,.copies,.levelTag) { position: absolute; z-index: 2; }
+.itemFrame :is(.coinFace,.copies), .levelTag { position: absolute; z-index: 2; }
 .itemFrame .coinFace { width: 37%; left: -4%; top: -3.5%; }
-.itemFrame .levelTag {
-  top: 8%; right: 7%; color: var(--gold); font: 700 calc(var(--size) * .196)/1 var(--numbers);
+.levelTag {
+  top: 8%; right: 7%; color: var(--gold); font: 700 max(12px,calc(var(--size,8rem) * .196))/1 var(--numbers);
   -webkit-text-stroke: .22rem var(--ink); paint-order: stroke fill; text-shadow: 0 .13rem var(--ink);
 }
 .gearSquare.q4 .levelTag { color: var(--paper); -webkit-text-stroke-width: .28rem; }
@@ -64,4 +64,7 @@
   background: var(--night); box-shadow: 0 .1rem var(--ink), inset 0 0 0 1px var(--tier);
   color: white; border-radius: .52rem; padding: .25rem .38rem;
 }
-.itemFrame .copies.many { font-size: var(--caption); }
+.itemFrame .copies.many {
+  left: -1%; padding-inline: .22rem; font-size: var(--caption); letter-spacing: -.04em;
+}
+.itemFrame .copies.many ~ .levelTag { right: 4%; }
