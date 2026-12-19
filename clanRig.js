@@ -2,9 +2,10 @@
 // 赤影和其他人形共用姿势插值、落脚及两节腿反解。战场和 JSON 导出只维护一套关节数据。
 const clanSource =
   typeof module === 'undefined'
-    ? { boards, boardPiece, jointTracks, bakeStance, poseSpline, combatMoves, clanFlight, clanRelics, sakuraReach, fitSakuraCoat, bindSakuraSilk, drapeSakuraSilk }
+    ? { boards, boardPiece, jointTracks, combatGrid, bakeStance, poseSpline, combatMoves, clanFlight, clanRelics, sakuraReach, fitSakuraCoat, bindSakuraSilk, drapeSakuraSilk }
     : {
         ...require('./boardRig'),
+        ...require('./combatMesh'),
         ...require('./swordsmanRig'),
         combatMoves: require('./combatMoves'),
         ...require('./clanAwake'),
@@ -73,6 +74,7 @@ function clanRig(id, awake) {
     attachments[name] = { [name]: region };
   }
   if (id === 1) clanSource.bindSakuraSilk(rig, awake);
+  if (id === 3) bindButterflyBoots(rig);
   const rest = combatMoves(id);
   const home = awake && id === 1 ? [...rest.idle[0], 24, 5.3, 0, -36, 12.6, 49] : rest.idle[0];
   const actions = awake ? { awaken: id === 2 ? clanFlight[id] : [home, ...clanFlight[id], [2, ...home.slice(1)]] } : rest;
@@ -85,10 +87,11 @@ function clanRig(id, awake) {
     attachments.offGrip.palm = boardPiece(hands.palm);
     if (hands.fist) attachments.offGrip.fist = { ...boardPiece(hands.fist), color: attachments.offGrip.offGrip.color };
   }
+  const stance = id === 3 ? butterflyStance : id === 2 ? armoredStance : id === 1 && !awake ? sandalStance : null;
   for (const [name, rows] of Object.entries(actions)) {
     const running = name === 'run';
     const skill = name === 'skill';
-    const poses = id === 2 ? rows.map(armoredStance) : id === 1 && !awake ? rows.map(sandalStance) : rows;
+    const poses = stance ? rows.map(stance) : rows;
     // 不动阵的五列握锤目标单独交给 steadyHammer。通用烘焙只需基准臂角和实际腿姿。
     if (id === 2 && skill)
       for (const pose of poses) pose.splice(5, 5, ...home.slice(5, 10));
@@ -175,6 +178,41 @@ function clanRig(id, awake) {
   }
   bindStance(rig, awake ? 'awaken' : 'idle');
   return rig;
+}
+/**
+ * @param {object} rig 夜蝶的常态或觉醒骨架
+ * @returns {void} 以紫色踝带为靴轴，靴面置于护胫之前，避免露出护胫底面的椭圆封口。
+ */
+function bindButterflyBoots(rig) {
+  const parts = rig.skins[0].attachments;
+  const index = name => rig.bones.findIndex(bone => bone.name === name);
+  for (const [boot, shin] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
+    const leg = index(shin), ankle = index(boot);
+    const wrap = parts[shin][shin], shoe = parts[boot][boot];
+    // 金扣和交叉绑带随胫骨转动。踝点距膝 23，下沿再深入鞋内 3.3，分摊两骨的折角。
+    const calf = clanSource.combatGrid(wrap, 1, [0, 0.45, 0.69, 1], (x, y, u, row) => {
+      const across = (u - 0.5) * [9.9, 9, 8.4, 7.35][row];
+      return row === 3 ? [ankle, across, -3.3, 0.6, leg, across, -26.3, 0.4] : [leg, across, y, 1];
+    });
+    // 原画上方 31% 为俯视的空鞋筒。侧视时收成紫带上的窄缘，保留整张鞋图和鞋底厚度。
+    const sandal = clanSource.combatGrid(shoe, 1, [0, 0.31, 1], (x, y, u, row) =>
+      [ankle, (u - 0.25) * [13.2, 14.4, 15.1][row], [1.4, 0.56, -8.16][row], 1]);
+    if (wrap.color) calf.color = wrap.color;
+    if (shoe.color) sandal.color = shoe.color;
+    parts[shin][shin] = calf;
+    parts[boot][boot] = sandal;
+    const i = rig.slots.findIndex(slot => slot.name === boot);
+    const j = rig.slots.findIndex(slot => slot.name === shin);
+    [rig.slots[i], rig.slots[j]] = [rig.slots[j], rig.slots[i]];
+  }
+}
+/**
+ * @param {number[]} row 夜蝶单个姿势
+ * @returns {number[]} 前脚踩平，后膝弯曲时抬跟，后掌外缘固定在桥面。
+ */
+function butterflyStance(row) {
+  if (row.length === 11) return [...row, 26, 8, 0, -37, 13.05, 53];
+  return row;
 }
 /**
  * @param {number[]} row 岩藏常态或觉醒姿势，最后六列可指定两只脚的踝点和脚掌角。

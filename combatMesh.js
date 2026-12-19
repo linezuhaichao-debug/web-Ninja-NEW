@@ -1,5 +1,37 @@
 'use strict';
 /**
+ * @param {object} region 透明原件，保持 UV、边距和画稿尺寸
+ * @param {number} columns 横向格数 @param {number[]} levels 自上而下的 UV 高度
+ * @param {Function} bind 返回此顶点的骨号、骨内坐标和权重，每项四个数
+ * @returns {object} 外圈逆时针编号的 Spine 网格，网页和导出文件共用
+ */
+function combatGrid(region, columns, levels, bind) {
+  const { path, x, y, width, height } = region;
+  const mesh = { type: 'mesh', path, width, height, uvs: [], vertices: [], triangles: [], hull: 0 };
+  const grid = [], rows = levels.length - 1;
+  /** @param {number} i 网格列 @param {number} j 网格行 @returns {void} 同步登记纹理坐标与骨权重。 */
+  function vertex(i, j) {
+    const u = i / columns, v = levels[j];
+    const weights = bind(x + width * (u - 0.5), y + height * (0.5 - v), u, j);
+    grid[j * (columns + 1) + i] = mesh.uvs.length / 2;
+    mesh.uvs.push(u, v);
+    mesh.vertices.push(weights.length / 4, ...weights);
+  }
+  for (let i = 0; i < columns; i++) vertex(i, 0);
+  for (let i = 0; i < rows; i++) vertex(columns, i);
+  for (let i = columns; i > 0; i--) vertex(i, rows);
+  for (let i = rows; i > 0; i--) vertex(0, i);
+  mesh.hull = mesh.uvs.length / 2;
+  for (let j = 1; j < rows; j++) for (let i = 1; i < columns; i++) vertex(i, j);
+  for (let j = 0; j < rows; j++) for (let i = 0; i < columns; i++) {
+    const a = j * (columns + 1) + i, b = a + columns + 1;
+    mesh.triangles.push(grid[a], grid[a + 1], grid[b], grid[b], grid[a + 1], grid[b + 1]);
+  }
+  return mesh;
+}
+if (typeof module !== 'undefined') module.exports = { combatGrid };
+
+/**
  * @param {object} mesh Spine 加权网格附件（UV 左上为零，顶点相对各自的骨骼）
  * @param {object[]} bones 骨架 JSON 中按索引排列的骨骼
  * @param {object} frame 该附件在战斗图集里的矩形

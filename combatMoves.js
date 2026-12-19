@@ -187,6 +187,11 @@ function combatMoves(id) {
           if (id === 1) k[7] -= 14;
         }
       }
+      // 夜蝶受击失衡及倒地时，后脚保持前掌支撑。沿用起落高度，避免赤影的平底站靴角度折断踝线。
+      if (id === 3 && (name === 'break' || name === 'down') && k.length > 11) {
+        k[15] = Math.max(k[15], 13.05);
+        k[16] = Math.max(k[16], 53);
+      }
       // 重兵器的锤头更长，急停接举锤时先抬腕。
       if (name === 'win' && heavy && k[0] === 0.15) k[7] = 5;
       if (name === 'walk' || name === 'run') {

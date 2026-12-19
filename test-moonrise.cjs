@@ -46,6 +46,24 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       for (const key of id === 1 ? ['head'] : ['head', 'edge'])
         assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
   }
+  if (id === 3) {
+    // 常态、觉醒都应将护腿末端绑在踝点，鞋帮压住护腿，不能把鞋换到小腿后面。
+    for (const form of [normal, rig]) {
+      const order = form.slots.map(slot => slot.name);
+      for (const [boot, shin] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
+        const parts = form.skins[0].attachments;
+        assert.ok(order.indexOf(boot) > order.indexOf(shin));
+        assert.equal(parts[boot][boot].type, 'mesh');
+        const calf = parts[shin][shin];
+        assert.equal(calf.type, 'mesh');
+        const bones = new Set();
+        for (let i = 0; i < calf.vertices.length;) {
+          for (let n = calf.vertices[i++]; n > 0; n--, i += 4) bones.add(form.bones[calf.vertices[i]].name);
+        }
+        assert.deepEqual(bones, new Set([shin, boot]));
+      }
+    }
+  }
   if (id === 2) {
     const { offGrip, grip } = normal.skins[0].attachments;
     assert.equal(offGrip.offGrip.path, 'clan_iwazoInward');
