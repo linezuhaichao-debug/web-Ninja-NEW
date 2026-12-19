@@ -89,8 +89,7 @@ async function checkStances(page) {
       if (id !== 1 && id !== 5) {
         // Screen Y increases downwards. Check the painted tip, not just the wrist.
         const tip = (clip, time) => {
-          const [dx, dy] = id === 0 && clip === 'awaken' ? [61, -11] :
-            bladeOffsets[id] ?? [id === 12 ? 34 : 60, 0];
+          const [dx, dy] = bladeTipOffset(id, clip) ?? [id === 12 ? 34 : 60, 0];
           const edge = draw(null, clip, time).edge;
           return edge.y + edge.s * dx + edge.c * dy;
         };
@@ -98,8 +97,21 @@ async function checkStances(page) {
         const hit = tip('attack', 0.29 / 0.66);
         const below = tip('attack', 0.35 / 0.66);
         if (hit - above < 30 || below - hit < 16) throw Error('Reversed cut on ' + id);
-        // 烈火斩先压刀，刀尖到 250ms 才到最高点。
-        for (let ms = id === 0 ? 255 : 225; ms <= 345; ms += 5) {
+        // 烈火斩先压刀。岩藏先向肩后收锤，方钉绕过盔顶才下劈，两段都要连续。
+        if (id === 2) {
+          const back = structuredClone(draw(null, 'attack', 185 / 660));
+          const raised = structuredClone(draw(null, 'attack', 235 / 660));
+          const contact = draw(null, 'attack', 290 / 660);
+          if (back.edge.c > -0.85 || back.edge.x > back.head.x - 8 ||
+              contact.arm.x - back.arm.x < 25 || contact.hand.y - raised.hand.y < 20 ||
+              contact.edge.x - back.edge.x < 52 || contact.edge.y - raised.edge.y < 45)
+            throw Error('岩藏收锤或肩肘挥幅不足');
+          if (Math.abs(hit + 47) > 5 || contact.edge.s > -0.2 || contact.edge.s < -0.55)
+            throw Error('岩藏下劈角度或命中高度异常');
+          for (let ms = 205; ms <= 235; ms += 5)
+            if (tip('attack', ms / 660) >= tip('attack', (ms - 5) / 660)) throw Error('岩藏举锤中途回落');
+        }
+        for (let ms = id === 0 ? 255 : id === 2 ? 240 : 225; ms <= 345; ms += 5) {
           if (tip('attack', ms / 660) < tip('attack', (ms - 5) / 660) - 0.25)
             throw Error('Blade reversal on ' + id + ' at ' + ms);
         }

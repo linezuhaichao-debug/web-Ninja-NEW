@@ -140,6 +140,13 @@ function clanRig(id, awake) {
           { time: 0, name: 'steady' }, { time: 1.13, name: 'head' }, { time: 1.57, name: 'steady' },
         ] };
       } else if (skill) steadyHammer(bones, parts);
+      else if (name === 'attack') {
+        const hold = bones.edge.rotate[0].angle;
+        swingHammer(bones, hold);
+        // 拇指扣在靠锤头一侧。提腕时攥紧，回腕后换回待机手型，首尾完全一致。
+        attachments.grip.hammer = { ...boardPiece(strike.grip), rotation: hold, y: parts.edge[2] };
+        slots.grip.attachment.push({ time: 0.056, name: 'hammer' }, { time: 0.52, name: 'grip' });
+      }
       bones.lock = { rotate: bones.sash.rotate.map(({ time, angle }) => ({ time, angle: angle * 0.38 })) };
       bones.sash = { rotate: bones.arm.rotate.map(({ time, angle }) => ({ time, angle: angle * 0.28 })) };
     }
@@ -213,6 +220,27 @@ function bindStance(rig, clip) {
         f.y = +(f.y - y).toFixed(5);
       }
     }
+  }
+}
+/**
+ * @param {object} bones 普攻的父骨局部轨道，尚未扣除绑定姿势
+ * @param {number} hold 待机握柄在拳心坐标系下的固定角度
+ * @returns {void} 提肩绕过盔角，再向前下方送肩。腕骨带动手指和短柄同时转动。
+ */
+function swingHammer(bones, hold) {
+  // 按世界坐标标出肩窝的前送和提起量，再投影回躯干，避免沉腰时把手臂抬离护肩。
+  const shoulder = clanSource.poseSpline([
+    [0, 0, 0], [0.13, -2, 1], [0.185, -1, 4], [0.234, 3, 7],
+    [0.29, 6, 0], [0.36, 3, -1], [0.5, 0, 0],
+  ], false);
+  for (const [i, edge] of bones.edge.rotate.entries()) {
+    const [, dx, dy] = shoulder(edge.time);
+    const a = -bones.body.rotate[i].angle * Math.PI / 180;
+    const shift = bones.arm.translate[i];
+    shift.x = +(shift.x + dx * Math.cos(a) - dy * Math.sin(a)).toFixed(5);
+    shift.y = +(shift.y + dx * Math.sin(a) + dy * Math.cos(a)).toFixed(5);
+    bones.grip.rotate[i].angle = +(edge.angle - hold).toFixed(5);
+    edge.angle = hold;
   }
 }
 /**

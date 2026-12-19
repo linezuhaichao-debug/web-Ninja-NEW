@@ -19,12 +19,21 @@ const easePhase = (t, a, b) => {
 };
 // Weapon tip relative to the grip in each region of duel.png.
 const bladeOffsets = { 0: [50, -5.5], 2: [47, 0], 3: [32, -9], 4: [47, 0] };
+/**
+ * @param {number} id 角色编号 @param {string} clip 动作名
+ * @returns {number[]|undefined} 碰撞画面与拖尾共用的武器局部坐标。岩藏短锤取末端方钉下缘。
+ */
+function bladeTipOffset(id, clip) {
+  if (id === 0 && clip === 'awaken') return [61, -11];
+  if (id === 2 && clip === 'attack') return [39, 9];
+  return bladeOffsets[id];
+}
 const bladeWindows = { attack: [0.2 / 0.66, 0.35 / 0.66], skill: [0.68, 1.18], awaken: [1.05, 1.52] };
 const bladePaths = new Map();
 function bladePath(id, clip) {
   const key = id + clip;
   if (bladePaths.has(key)) return bladePaths.get(key);
-  const [dx, dy] = id === 0 && clip === 'awaken' ? [61, -11] : bladeOffsets[id];
+  const [dx, dy] = bladeTipOffset(id, clip);
   const [start, end] = bladeWindows[clip];
   const sample = createPuppet(id, null);
   const path = [];

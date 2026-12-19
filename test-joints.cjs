@@ -259,6 +259,19 @@ async function sampleJoints(data) {
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
           if (id === 2) {
+            // 短锤在拳心内不可自转。检查整段出招的腕角、肘弯及握柄两端的实际遮挡。
+            if (clip === 'attack' && !blend) {
+              const { arm, hand, grip, edge } = world;
+              const deg = 180 / Math.PI;
+              const elbow = (arm.r - hand.r) * deg;
+              if (Math.abs((edge.r - grip.r) * deg - 60) > 0.01 || Math.abs(grip.r - hand.r) * deg > 20 ||
+                  elbow < 15 || elbow > 135 || visible.indexOf('grip') < visible.indexOf('edge'))
+                throw Error('岩藏普攻翻腕或肘部反折 ' + t);
+              for (const u of [-3, 0, 3]) {
+                const x = edge.x + u * edge.c, y = edge.y + u * edge.s;
+                if (!matrices.grip(x, y) || !matrices.edge(x, y)) throw Error('岩藏短柄滑出拳心 ' + t);
+              }
+            }
             // 旧护腕的开口和鞋尖也会产生大片重叠。要在踝轴上同时采到护胫和靴帮的实色。
             for (const [shoe, calf] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
               const ankle = world[shoe], shin = world[calf];

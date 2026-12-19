@@ -692,10 +692,13 @@ function battlePainter(canvas, f) {
         ellipse(0, 0, 4, 1.65, j % 3 ? pigment.red : pigment.amber);
         ctx.restore();
       }
+    // 同排贴身劈锤时按落脚深度绘制，踏入时的离地高度不应把锤头排到敌人身后。
+    const depth = (p) => p.u.id === 2 && p.clip === 'attack' && p.u.action.basic === 'close'
+      ? p.y + p.air + 0.01 : p.y;
     const actors = [...f.units, ...f.enemies]
       .map(actor)
       .map(transition)
-      .sort((a, b) => a.y - b.y);
+      .sort((a, b) => depth(a) - depth(b));
     fx = fx.filter((e) => effectTime(e) < (e.cast ? skillTiming(e.id).duration : 1));
     // 焰雨阵随施法采样一次。用原始站位定行高，敌人突进、击退、倒地都不会带走火阵。
     const rain = !cinematic && fx.find((e) => e.type === 'cast' && e.id === 0 &&
