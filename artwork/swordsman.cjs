@@ -37,7 +37,7 @@ module.exports = function swordsman(id, sources) {
    */
   function hold(cell, size, cuff, hilt, roll = 0, fire = false) {
     const { put, parts } = assembly(keys);
-    const wrist = 12.2;
+    const wrist = fire ? 14.4 : 12.2;
     // 插槽都画在拳心上。从手套测出腕扣相对握点的向量，再反向求刀骨相对手腕的位置。
     const [x, y] = put('grip', cell, [0, -wrist], size, hilt, roll)(...cuff);
     put(
@@ -53,46 +53,68 @@ module.exports = function swordsman(id, sources) {
   const thrust = (fire) => hold(33, [13.75, 10.8], [0.165, 0.445], [0.608, 0.589], 0, fire);
   const reverse = hold(34, [13.7, 13.5], [0.65, 0.211], [0.418, 0.729], 180);
   const fistPivot = [0, -16.7];
-  /** @param {boolean} big 是否使用红莲形态 @returns {object} 局部轴心和原件尺寸 */
-  function mount(big) {
+  /** @returns {object} 红莲专用的腾空装配。双腿从髋部向外展开，鞋尖朝后，前掌夸张透视。 */
+  function lotus() {
     const { put, parts } = assembly(keys);
-    if (big) {
-      put('arc', 25, [58, 64], [134, 144], [0.5, 0.5]);
-      put('spark', 27, [-45, 71], [27, 21]);
-      put('sparkLow', 27, [-39, 45], [16, 13]);
-    }
+    put('arc', 25, [0, 0], [126, 131]);
+    put('spark', 27, [0, 0], [27, 21]);
+    put('sparkLow', 27, [0, 0], [16, 13]);
+    put('streamer', 23, [-6, 27], [78, 62], [0.91, 0.3]);
+    put('sash', 22, [-6, 27], [90, 65], [0.91, 0.49]);
+    put('lock', 20, [-7.8, 13.4], [39, 29], [0.86, 0.72]);
+    put('foot', 17, [0, -22], [14.2, 10], [0.235, 0.325], 0, true);
+    put('shin', 15, [0, -23], [11.6, 30.7], [0.54, 0.185], -4);
+    put('leg', 14, [6, -1], [20, 34], [0.46, 0.165], 6);
+    put('backFoot', 17, [0, -23], [15.2, 11.6], [0.235, 0.325], 0, true);
+    put('backShin', 16, [0, -24], [11.2, 30.7], [0.52, 0.185], -1);
+    put('backLeg', 13, [-6, -1], [22, 36], [0.58, 0.165], -10);
+    put('arm', 5, [3, 27], [13.5, 23], [0.5, 0.21]);
+    put('hand', 6, [0, -15.7], [9, 21], [0.49, 0.16], 4);
+    const sword = thrust(true);
+    parts.edge = sword.edge;
+    parts.grip = sword.grip;
+    put('body', 2, [0, 0], [26.5, 33.4], [0.5, 0.91]);
+    put('belt', 3, [0, 1], [34, 22.6], [0.5, 0.265]);
+    put('head', 19, [4, 29], [34.6, 31.4], [0.51, 0.875]);
+    put('offArm', 4, [-7.2, 19.6], [14, 22], [0.5, 0.21]);
+    put('offHand', 6, [0, -13.6], [10.5, 19.7], [0.49, 0.16], 4);
+    put('palm', 21, [0, -15.5], [24, 21.5], [0.18, 0.71]);
+    put('cloud', 26, [0, 0], [157, 148]);
+    // 斜切镜头会放大到每个骨架单位约 9 像素。给眼部和近肩保留双倍采样密度。
+    for (const name of ['head', 'offArm', 'body']) sources[parts[name][0]].closeUpScale = 2;
+    return parts;
+  }
+  /** @returns {object} 常态原件尺寸和局部轴心 */
+  function mount() {
+    const { put, parts } = assembly(keys);
     // 丝带在领口交叠，两根分别受风，发束的铜环藏在鬓发后方。
-    put('streamer', big ? 23 : 12, [-6, 27], big ? [74, 54] : [53, 35], big ? [0.91, 0.3] : [0.944, 0.437]);
-    put('sash', big ? 22 : 11, [-6, 27], big ? [83, 58] : [63, 31], big ? [0.91, 0.49] : [0.92, 0.13]);
-    put('lock', big ? 20 : 10, [-7.8, 13.4], [39, 29], big ? [0.86, 0.72] : [0.85, 0.69]);
+    put('streamer', 12, [-6, 27], [53, 35], [0.944, 0.437]);
+    put('sash', 11, [-6, 27], [63, 31], [0.92, 0.13]);
+    put('lock', 10, [-7.8, 13.4], [39, 29], [0.85, 0.69]);
     // 脚踝是独立的控制点，固定脚底时膝盖可弯曲，移步时脚掌也可以蹬地。
     put('foot', 17, [28, 8], [15.2, 11.6], [0.235, 0.325]);
     put('shin', 15, [0, -24], [11.6, 30.7], [0.54, 0.185], -4);
     put('leg', 14, [6, -1], [20, 34], [0.46, 0.165], 6);
     // 常态宽站姿的靴身随脚掌，踝带随胫骨。两件绕同一踝点交叠，屈膝时仍遮住绑腿末端。
-    if (big) put('backFoot', 18, [-36, 8], [12.2, 12.4], [0.53, 0.362]);
-    else put('backFoot', 38, [-36, 8], [12.5, 10.25], [0.61, 0.225]);
+    put('backFoot', 38, [-36, 8], [12.5, 10.25], [0.61, 0.225]);
     put('backShin', 16, [0, -24], [11.2, 30.7], [0.52, 0.185], -1);
-    if (!big) put('backCuff', 39, [0, -23], [8, 7.8], [0.5, 0.61]);
+    put('backCuff', 39, [0, -23], [8, 7.8], [0.5, 0.61]);
     put('backLeg', 13, [-6, -1], [20.5, 34], [0.58, 0.165], -10);
     // 两侧短袖等宽，单独调节附件尺寸，保持肩肘间距和前臂比例。
     const sleeve = [12.1, 21.4];
     // 常态持刀臂固定在右肩，红莲保留独立肩轴。保持图集录入顺序，绘制顺序由骨架定义。
-    put('arm', 5, big ? [8.2, 20] : [-8.1, 18.8], sleeve, [0.5, 0.21]);
+    put('arm', 5, [-8.1, 18.8], sleeve, [0.5, 0.21]);
     put('hand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
-    const sword = big ? thrust(true) : wrap;
-    parts.edge = sword.edge;
-    parts.grip = sword.grip;
+    parts.edge = wrap.edge;
+    parts.grip = wrap.grip;
     put('body', 2, [0, 0], [26.5, 33.4], [0.5, 0.91]);
     // 颈根固定在领口。下缘贴着红巾内侧的弧线，盖住后领，留出前襟。头部另在上方转动。
-    if (!big) put('neck', 36, [0, 27.5], [11.4, 9.6], [0.39, 0.925]);
+    put('neck', 36, [0, 27.5], [11.4, 9.6], [0.39, 0.925]);
     put('belt', 3, [0, 1], [34, 22.6], [0.5, 0.265]);
-    put('head', big ? 19 : 1, [1.6, big ? 27.5 : 0], [34.6, 31.4], big ? [0.51, 0.875] : [0.515, 0.865]);
-    put('offArm', 4, big ? [-7.9, 20.4] : [5.5, 22.5], sleeve, [0.5, 0.21]);
+    put('head', 1, [1.6, 0], [34.6, 31.4], [0.515, 0.865]);
+    put('offArm', 4, [5.5, 22.5], sleeve, [0.5, 0.21]);
     put('offHand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
-    if (big) put('palm', 21, [0, -15.5], [21, 18.5], [0.18, 0.71], 103);
-    else put('offGrip', 37, fistPivot, [13.4, 9.4], [0.555, 0.5], 90);
-    if (big) put('cloud', 26, [0, 52], [157, 148]);
+    put('offGrip', 37, fistPivot, [13.4, 9.4], [0.555, 0.5], 90);
     return parts;
   }
   const faces = assembly(keys);
@@ -109,5 +131,5 @@ module.exports = function swordsman(id, sources) {
   const cuff = [0.818, 0.304];
   hands.put('trail', 35, [0, 0], [18.8, 12.8], cuff, -45);
   hands.put('farTrail', 35, [0, -12.2], [17.5, 11.8], cuff, 177, true);
-  return { base: mount(false), strike: mount(true), faces: faces.parts, hands: hands.parts };
+  return { base: mount(), strike: lotus(), faces: faces.parts, hands: hands.parts };
 };

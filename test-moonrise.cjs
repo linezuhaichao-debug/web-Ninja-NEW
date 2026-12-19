@@ -24,6 +24,12 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.throws(() => make(id, 'run'));
   }
   if (id === 0) {
+    // 空中双靴以胫骨为父级，常态仍由地面控制点反解双膝。两套姿势不能串用。
+    for (const [boot, calf] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
+      assert.equal(rig.bones.find((b) => b.name === boot).parent, calf);
+      assert.equal(normal.bones.find((b) => b.name === boot).parent, 'root');
+    }
+    assert.ok(rig.animations.awaken.bones.palm.scale.some((k) => k.x > 1.1));
     assert.ok(normal.skins[0].attachments.offGrip && !normal.skins[0].attachments.palm);
     assert.ok(rig.skins[0].attachments.palm && !rig.skins[0].attachments.offGrip);
     // 刀在指节下层，与手型共用拳心。动作内只允许手腕带刀转动。

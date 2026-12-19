@@ -98,14 +98,13 @@ async function checkSwitch(src) {
         visible.clear();
         render(c, 'awaken', time, undefined, undefined, reduced);
         const edge = Math.min(time, 2 - time);
-        if (Math.abs(edge - 0.12) < 1e-4) {
-          const allowed = id === 0 && !reduced ? ['strike0_cloud'] : [];
-          if ([...visible].join() !== allowed.join() || c.getImageData(155, 158, 1, 1).data[3] < 245)
+        if (id === 0) {
+          // 独立演出在首尾也只使用空中骨架，绝不切回常态脸和站姿靴。
+          if (!visible.has('strike0_head') || visible.has('c0_focus') || visible.has('c0_stance'))
+            throw Error('红莲演出混入常态 ' + time);
+        } else if (Math.abs(edge - 0.12) < 1e-4) {
+          if (visible.size || c.getImageData(155, 158, 1, 1).data[3] < 245)
             throw Error('换装点缺少遮挡 ' + id + ' ' + time);
-        } else if (id === 0) {
-          const expected = edge < 0.12 ? 'c0_focus' : 'strike0_head';
-          if (!visible.has(expected) || (visible.has('c0_focus') && visible.has('strike0_head')))
-            throw Error('双重面孔或丢失角色 ' + time);
         }
       }
     }
@@ -260,6 +259,19 @@ async function main() {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href);
     await page.waitForSelector('#plates canvas');
+    // 独立演出的镜头和粒子都应可倒放、跳帧。直接定位和回拖到探掌姿势须逐像素一致。
+    await page.click('#clips [data-key="awaken"]');
+    const lotus = page.locator('#plates canvas');
+    const seek = async (ms) => {
+      await page.locator('input').evaluate((bar, t) => {
+        bar.value = t / 2;
+        bar.dispatchEvent(new Event('input'));
+      }, ms);
+      return lotus.screenshot();
+    };
+    const palm = await seek(1040);
+    assert.ok(!palm.equals(await seek(1310)));
+    assert.ok(palm.equals(await seek(1040)));
     await page.click('#clips [data-key="reel"]');
     await page.click('#hit');
     assert.equal(await page.textContent('#time'), '8.190 秒');

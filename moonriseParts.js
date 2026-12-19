@@ -114,6 +114,8 @@ function inspectParts(images, paint) {
           foot: '前靴',
           backFoot: '后靴',
           backCuff: '后靴踝带',
+          arc: '回旋火刃',
+          cloud: '红莲焰',
           grip: mode === 'run' ? '主手展掌' : '持刀手',
           palm: '前伸手掌',
           offGrip: mode === 'run' ? '副手展掌' : '副手拳',

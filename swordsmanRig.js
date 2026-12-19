@@ -1,15 +1,14 @@
 'use strict';
 // 只在构造骨架时求解。战场、逐帧预览和导出文件共用同一组局部轨道。
 const swordsmanSource =
-  typeof module === 'undefined' ? { boards, boardPiece, jointTracks } : require('./boardRig');
+  typeof module === 'undefined' ? { boards, boardPiece } : require('./boardRig');
 const swordsmanPoses = typeof module === 'undefined' ? swordsmanMoves : require('./swordsmanMoves');
 /**
  * @param {number} id 已制作新式人形原件的角色
- * @param {boolean} awake 使用觉醒原件、手型与表演
  * @returns {object} 独立可播的 Spine 3.8 骨架
  */
-function swordsmanRig(id, awake) {
-  const pieces = swordsmanSource.boards[id][awake ? 'strike' : 'base'];
+function swordsmanRig(id) {
+  const pieces = swordsmanSource.boards[id].base;
   const attachments = {};
   const rig = {
     skeleton: { spine: '3.8.99', x: -122, y: -26, width: 306, height: 236, images: '../assets/' },
@@ -28,7 +27,7 @@ function swordsmanRig(id, awake) {
     body: 'hip',
     belt: 'hip',
     neck: 'body',
-    head: awake ? 'body' : 'neck',
+    head: 'neck',
     lock: 'head',
     sash: 'body',
     streamer: 'body',
@@ -39,7 +38,6 @@ function swordsmanRig(id, awake) {
     offArm: 'body',
     offHand: 'offArm',
     offGrip: 'offHand',
-    palm: 'offHand',
   };
   const bound = new Set(['root', 'hip']);
   /** @param {string} name 骨骼名。递归保证父骨在前，插槽仍按画稿遮挡顺序排列 */
@@ -48,22 +46,20 @@ function swordsmanRig(id, awake) {
     const parent = parents[name] || 'root';
     bind(parent);
     const [, x, y] = pieces[name];
-    // 缩放中心在围巾上缘。马尾是头的子骨，所有表情与红莲形态共用此比例。
+    // 缩放中心在围巾上缘。马尾是头的子骨，常态各表情共用此比例。
     const bone = { name, parent, x, y };
     if (name === 'head') bone.scaleX = bone.scaleY = 0.92;
     rig.bones.push(bone);
     bound.add(name);
   }
   // 常态朝右时，左臂在衣身后，右手与刀在腰带前。统一绑定层序，避免转入慢跑时两肩互换。
-  const layers = awake
-    ? Object.keys(pieces)
-    : [
-        'streamer', 'sash', 'lock',
-        'foot', 'shin', 'leg', 'backFoot', 'backShin', 'backCuff', 'backLeg',
-        'offArm', 'offHand', 'offGrip',
-        'body', 'neck', 'belt', 'head',
-        'arm', 'hand', 'edge', 'grip',
-      ];
+  const layers = [
+    'streamer', 'sash', 'lock',
+    'foot', 'shin', 'leg', 'backFoot', 'backShin', 'backCuff', 'backLeg',
+    'offArm', 'offHand', 'offGrip',
+    'body', 'neck', 'belt', 'head',
+    'arm', 'hand', 'edge', 'grip',
+  ];
   // 手和刀共用拳心。踝带直接挂在胫骨末端，跨动作混合时跟随重新求解的膝踝方向。
   const shared = { grip: 'edge', backCuff: 'backShin' };
   for (const name of layers) {
@@ -75,20 +71,18 @@ function swordsmanRig(id, awake) {
     attachments[name] = { [name]: region };
   }
   const hands = swordsmanSource.boards[id].hands;
-  if (!awake) {
-    // 常态只有右手持刀。左拳掌心向内，远侧的手掌、护腕和衣袖共用暗度。
-    const shade = 'd8d8d8ff';
-    attachments.grip.trail = swordsmanSource.boardPiece(hands.trail);
-    attachments.offGrip.trail = { ...swordsmanSource.boardPiece(hands.farTrail), color: shade };
-    for (const key of ['offArm', 'offHand', 'offGrip']) attachments[key][key].color = shade;
-    // 宽站姿的近脚朝向镜头，侧向移动时两脚共用同一张完整的侧面靴和踝轴。
-    attachments.backFoot.side = swordsmanSource.boardPiece(pieces.foot);
-    // 两腿交错时压暗远侧腿，保留近腿上的高光。共用原件和轴心，不额外占用图集。
-    for (const name of ['leg', 'shin', 'foot'])
-      attachments[name].far = { ...attachments[name][name], color: 'b8b8b8ff' };
-    for (const [face, part] of Object.entries(swordsmanSource.boards[id].faces))
-      attachments.head[face] = swordsmanSource.boardPiece(part);
-  }
+  // 常态只有右手持刀。左拳掌心向内，远侧的手掌、护腕和衣袖共用暗度。
+  const shade = 'd8d8d8ff';
+  attachments.grip.trail = swordsmanSource.boardPiece(hands.trail);
+  attachments.offGrip.trail = { ...swordsmanSource.boardPiece(hands.farTrail), color: shade };
+  for (const key of ['offArm', 'offHand', 'offGrip']) attachments[key][key].color = shade;
+  // 宽站姿的近脚朝向镜头，侧向移动时两脚共用同一张完整的侧面靴和踝轴。
+  attachments.backFoot.side = swordsmanSource.boardPiece(pieces.foot);
+  // 两腿交错时压暗远侧腿，保留近腿上的高光。共用原件和轴心，不额外占用图集。
+  for (const name of ['leg', 'shin', 'foot'])
+    attachments[name].far = { ...attachments[name][name], color: 'b8b8b8ff' };
+  for (const [face, part] of Object.entries(swordsmanSource.boards[id].faces))
+    attachments.head[face] = swordsmanSource.boardPiece(part);
   const expressions = {
     idle: 'focus',
     walk: 'focus',
@@ -99,20 +93,19 @@ function swordsmanRig(id, awake) {
     break: 'flinch',
     down: 'rest',
   };
-  for (const [name, poses] of Object.entries(swordsmanPoses(awake))) {
+  for (const [name, poses] of Object.entries(swordsmanPoses())) {
     const clip = (rig.animations[name] = bakeStance(name, poses, pieces));
-    if (!awake) equipSwordsman(clip, name, pieces, hands);
+    equipSwordsman(clip, name, pieces, hands);
     if (expressions[name]) clip.slots.head = { attachment: [{ time: 0, name: expressions[name] }] };
-    const hit = { attack: 0.29, skill: 0.38, awaken: 1.31 }[name];
+    const hit = { attack: 0.29, skill: 0.38 }[name];
     if (hit) clip.events = [{ name: 'hit', time: hit }];
-    if (awake) scarletEffects(clip);
   }
   // Spine 编辑器在打开 JSON 时先显示绑定姿势。把起势烘进骨骼本身，再从所有轨道扣除，
   // 保证暂停、清空轨道或重新混合时也能看见完整持刀姿态。
-  const start = rig.animations[awake ? 'awaken' : 'idle'].bones;
+  const start = rig.animations.idle.bones;
   for (const bone of rig.bones) {
     const tracks = start[bone.name];
-    if (!tracks?.rotate || ['arc', 'cloud', 'spark', 'sparkLow'].includes(bone.name)) continue;
+    if (!tracks?.rotate) continue;
     const angle = tracks.rotate[0].angle;
     const { x = 0, y = 0 } = tracks.translate?.[0] || {};
     bone.rotation = angle;
@@ -127,10 +120,6 @@ function swordsmanRig(id, awake) {
       }
     }
   }
-  if (awake)
-    for (const slot of rig.slots) {
-      if (rig.animations.awaken.slots[slot.name]?.color) slot.color = 'ffffff00';
-    }
   return rig;
 }
 /**
@@ -208,7 +197,6 @@ function poseSpline(keys, loop) {
  * @returns {object} 已解算的局部曲线。飘带和发束分别跟随之前的肩、头与风向。
  */
 function bakeStance(name, rows, parts) {
-  const awake = name === 'awaken';
   const fixed = [28, 8, 0, -36, 8, 0];
   const keys = rows.map((row) => (row.length === 11 ? [...row, ...fixed] : row));
   const loop = ['idle', 'run', 'walk'].includes(name);
@@ -244,8 +232,7 @@ function bakeStance(name, rows, parts) {
     tilt('belt', 0.34 * (lean - 14) + 1.1 * turn);
     tilt('body', lean);
     // 颈根固定在领口。前倾时下颌向颈轴收拢，后仰时随胸口打开，头部始终留在颈部上缘。
-    if (awake) tilt('head', gaze - lean);
-    else if (jogging) tilt('head', gaze - lean, -1.65, 4.6 + 0.16 * (48 - y));
+    if (jogging) tilt('head', gaze - lean, -1.65, 4.6 + 0.16 * (48 - y));
     else {
       const tuck = Math.max(0, Math.min(1, (lean - gaze) / 60));
       tilt('head', gaze - lean, -0.65 - 1.15 * tuck, 4.8 - 0.75 * tuck);
@@ -262,31 +249,26 @@ function bakeStance(name, rows, parts) {
       unfurl('streamer', 1.24 - 0.01 * (tail[10] - 34));
     }
     // 近侧袖山在肩轴下方，摆动时补偿这段偏心距，让袖口始终盖住肩窝。
-    const sleeve = (((awake ? free : arm) - lean) * Math.PI) / 180;
+    const sleeve = ((arm - lean) * Math.PI) / 180;
     const sx = 1.9 * Math.sin(sleeve),
       sy = 1.9 * (Math.cos(sleeve) - 1);
     // 慢跑随步子转肩。举刀和劈斩时让右肩随上臂前送，刀镡从脸前经过，袖山仍覆盖肩窝。
     const reach = jogging
       ? Math.cos((time * 2 * Math.PI) / duration + 0.4)
       : Math.max(0, Math.min(1, (lean - arm) / 100));
-    if (awake) {
-      const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
-      tilt('arm', arm - lean, 1.6 * twist, -0.65 * twist);
-    } else if (running) tilt('arm', arm - lean, sx + 0.2, sy + 1.6);
+    if (running) tilt('arm', arm - lean, sx + 0.2, sy + 1.6);
     else if (jogging) tilt('arm', arm - lean, sx + 1.6 * reach, sy - 0.25 * reach);
     else tilt('arm', arm - lean, sx + 1.9 * reach, sy - 0.45 * reach);
     tilt('hand', fore - arm);
     // 刀刃轨迹由手腕带动。刀柄的中轴始终穿过四指和拇指围出的孔，不能相对拳心自转。
     // 疾跑藏刀时先提起刀轴，抵消展掌附件的安装角，混合至持刀动作时刀尖不扫入地面。
     tilt('grip', running ? 0.48 * (lag[6] - fore) + 4 - 45 : roll - fore);
-    if (awake) tilt('offArm', free - lean, sx, sy);
-    else if (jogging)
+    if (jogging)
       tilt('offArm', free - lean, 2 - 2.2 * reach - parts.offArm[1], 26 - 0.4 * reach - parts.offArm[2]);
     else if (running) tilt('offArm', free - lean, -7.8 - parts.offArm[1], 12 - parts.offArm[2]);
     else tilt('offArm', free - lean, 0, 0);
     tilt('offHand', wrist - free);
-    if (parts.palm) tilt('palm', 0.27 * (lag[9] - wrist) - 3);
-    else if (running) tilt('offGrip', roll - wrist);
+    if (running) tilt('offGrip', roll - wrist);
     else tilt('offGrip', 0.32 * (lag[9] - wrist));
     /**
      * @param {string} leg 大腿 @param {string} shin 小腿 @param {string} foot 脚
@@ -344,56 +326,5 @@ function settleSwordsman(world, sideBoot) {
   };
   leg(world.leg, world.shin, world.foot, true);
   leg(world.backLeg, world.backShin, world.backFoot, sideBoot);
-}
-/** @param {object} clip 觉醒独有的火刃、火星与换装遮挡。烟团在交接时覆盖人物中心。 */
-function scarletEffects(clip) {
-  clip.slots = {};
-  const effect = (name, keys) => {
-    const track = swordsmanSource.jointTracks(keys);
-    clip.bones[name] = track.bones;
-    clip.slots[name] = { attachment: [{ time: 0, name }], color: track.color };
-  };
-  effect('arc', [
-    [0, -130, 0, 0, 0.12, 0],
-    [1.05, -130, 0, 0, 0.12, 0],
-    [1.17, -92, 0, 48, 0.48, 0.36],
-    [1.25, -48, 22, 29, 0.8, 0.88],
-    [1.31, -9, 32, 6, 1, 1],
-    [1.44, 29, 26, -8, 1.07, 0.9],
-    [1.59, 71, 8, -18, 0.92, 0],
-    [2, 110, 2, 4, 0.1, 0],
-  ]);
-  effect('spark', [
-    [0, 0, 0, 0, 0.05, 0],
-    [0.26, 0, 0, 0, 0.16, 0],
-    [0.57, -45, 0, 26, 0.88, 1],
-    [0.9, -94, -38, 54, 0.3, 0],
-    [1.12, -47, 22, 31, 0.5, 0],
-    [1.36, 15, -20, 17, 0.98, 1],
-    [1.72, 63, -49, 46, 0.46, 0],
-    [2, 76, 0, 0, 0.05, 0],
-  ]);
-  effect('sparkLow', [
-    [0, -12, 0, 0, 0.06, 0],
-    [0.36, -6, -7, 4, 0.4, 0],
-    [0.62, 36, -39, 0, 1, 1],
-    [0.96, 7, -63, 29, 0.35, 0],
-    [1.18, 0, 12, 16, 0.56, 0],
-    [1.48, 30, -27, -15, 0.96, 0.94],
-    [1.76, 53, -52, -22, 0.4, 0],
-    [2, 74, 2, 5, 0.05, 0],
-  ]);
-  effect('cloud', [
-    [0, -72, 0, -10, 0.08, 0],
-    [0.047, -49, 0, 2, 0.69, 0.92],
-    [0.098, -12, 0, 14, 1, 1],
-    [0.15, 23, 0, 19, 1.02, 1],
-    [0.259, 71, -6, 21, 0.12, 0],
-    [1.741, 98, -6, 21, 0.12, 0],
-    [1.85, 145, 0, 19, 1.02, 1],
-    [1.902, 184, 0, 14, 1, 1],
-    [1.953, 219, 0, 2, 0.69, 0.92],
-    [2, 250, 0, -10, 0.08, 0],
-  ]);
 }
 if (typeof module !== 'undefined') module.exports = swordsmanRig;

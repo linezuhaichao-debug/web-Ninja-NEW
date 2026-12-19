@@ -297,15 +297,24 @@ async function check(browser, width, height, reducedMotion) {
   await inspect(page, 'in combat');
   await page.evaluate(() => window.testFight.scrolls.splice(0, 1));
   await page.locator('.spinKey:enabled').waitFor();
-  await spin([0.3, 0.3, 0.3]);
+  // 按实际站位指定赤影，二倍速和暂停都不能让战场时钟越过演出。
+  const slot = await page.evaluate(() => window.testFight.units.findIndex((u) => u.id === 0));
+  assert.ok(slot >= 0);
+  await spin(Array(3).fill(0.3 + slot * 0.2));
   await page.locator('.awakeStrip:visible').waitFor();
   await page.locator('.casting .duel canvas:visible').waitFor();
   assert.equal(await page.locator('.raid canvas').count(), 1);
   const start = await page.evaluate(() => window.testFight.time);
+  assert.ok(await page.locator('.raid.lotus').isVisible());
   await view('pause');
+  const paused = await page.evaluate(() => window.testFight.awake.elapsed);
+  await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => window.testFight.awake.elapsed), paused);
   await tap('resume');
   await page.waitForFunction(() => window.testFight.awake?.landed);
-  assert.ok((await page.evaluate(() => window.testFight.time)) > start);
+  const [caster, current] = await page.evaluate(() => [window.testFight.awake.cast.id, window.testFight.time]);
+  assert.equal(caster, 0);
+  assert.equal(current, start);
   await inspect(page, 'live awakening');
   await checkWaveBar(1, false);
   assert.equal(await page.evaluate(() => window.testFight.awakenings), 1);

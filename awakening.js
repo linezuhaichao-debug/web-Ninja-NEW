@@ -11,12 +11,12 @@
  */
 function playAwakening(shot, ctx, time, hidden, reduced) {
   const { normal, awake, id } = shot;
+  // 赤影整段使用专属腾空骨架。场景层负责取景与遮挡，不混入站姿。
+  if (id === 0) return awake(ctx, 'awaken', time, undefined, hidden);
   const t = Math.max(0, Math.min(time, 2 - time));
   if (t >= 0.26) return awake(ctx, 'awaken', time, undefined, hidden);
   const previous = t < 0.12;
   const alpha = easePhase(Math.abs(t - 0.12), 0.017, 0.088);
-  const cover = id === 0 && !reduced;
-  const layer = { alpha: previous ? 0 : alpha, cloud: cover };
   let pose;
   if (previous) {
     ctx.save();
@@ -24,11 +24,8 @@ function playAwakening(shot, ctx, time, hidden, reduced) {
     pose = normal(ctx, 'idle', t, undefined, hidden);
     ctx.restore();
   }
-  if (cover || !previous) {
-    const incoming = awake(ctx, 'awaken', time, undefined, hidden, layer);
-    if (!previous) pose = incoming;
-  }
-  if (!cover && !hidden?.has('pose_cloud')) {
+  if (!previous) pose = awake(ctx, 'awaken', time, undefined, hidden, { alpha });
+  if (!hidden?.has('pose_cloud')) {
     // 没有专属烟团的角色共用局部墨印。只遮挡当前角色，预警、血条和其他角色保持可见。
     const strength = 1 - easePhase(Math.abs(t - 0.12), 0.022, 0.12);
     ctx.save();

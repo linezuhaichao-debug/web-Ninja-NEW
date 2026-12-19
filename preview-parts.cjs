@@ -68,6 +68,12 @@ async function renderProof({ table, urls }) {
     c.beginPath();
     c.rect(x, y, w, h);
     c.clip();
+    if (id === 0 && clip === 'awaken') {
+      c.translate(x, y);
+      lotusScene(c, rigs[id], t, w, h, false);
+      c.restore();
+      return;
+    }
     c.translate(x + cx, y + cy);
     c.scale(z, z);
     rigs[id](c, clip, t, undefined, undefined, false);
@@ -107,7 +113,7 @@ async function renderProof({ table, urls }) {
   box(12, 75, 584, 397, mist);
   draw(0, 12, 75, 584, 397, 'idle', 0, 3.25, 258, 360);
   box(608, 75, 820, 397, slate);
-  draw(0, 608, 75, 820, 397, 'awaken', 1.31, 2.5, 335, 366);
+  draw(0, 608, 75, 820, 397, 'awaken', 1.04);
   for (const [i, [title, clip, t]] of [
     ['疾跑', 'run', 0.195],
     ['普攻', 'attack', 0.29],

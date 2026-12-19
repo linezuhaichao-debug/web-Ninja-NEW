@@ -114,7 +114,7 @@ async function sampleJoints(data) {
         for (const b of rig.bones) {
           if (!armed.includes(b.name)) continue;
           const name = b.name.replace(/^pose_/, '');
-          if (['arc', 'sprig', 'spark', 'spray', 'flare', 'wing', 'orb', 'drum'].includes(name)) continue;
+          if (['arc', 'sprig', 'spark', 'sparkLow', 'spray', 'flare', 'wing', 'orb', 'drum'].includes(name)) continue;
           const joins = id === 0 && { foot: 'shin', backFoot: 'backShin', leg: 'belt', backLeg: 'belt' };
           const parent = joins?.[b.name] || (b.parent === 'hip' ? 'body' : b.parent);
           if (!armed.includes(parent) || b.name === parent) continue;

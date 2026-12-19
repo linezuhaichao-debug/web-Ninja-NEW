@@ -1752,6 +1752,11 @@ body:not([data-page='2']) .book { padding-bottom: .25rem; }
 }
 .raid .castCue:not([hidden]) { z-index: 1; }
 .raidHead:has(.castCue:not([hidden])) .forecast { top: calc(100% + 2.6rem); }
+/* 红莲演出期间暗下转盘。时停不显示实时人数，保留暂停入口、招式名与敌人的出手预警。 */
+.raid.lotus .orders { filter: brightness(.39) saturate(.72); }
+.raid.lotus .raidHead > :not(.raidTools, .forecast, .castCue) { opacity: .64; }
+.raid.lotus .forecast:not(.warn) { visibility: hidden; }
+.raid.lotus .castCue { background: var(--ink); }
 .raid .slotWindow .skillIcon { border-radius: 0; }
 .raid .slotWindow .skillIcon i { border-radius: 0; }
 .memberArt { min-height: 4.85rem; }

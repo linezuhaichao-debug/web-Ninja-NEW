@@ -58,26 +58,28 @@ function swordsmanReel(canvas, atlas, reduced) {
       const distance = reduced ? 0 : travel(time);
       for (let n = Math.floor(distance / 16) - 15; n < distance / 16 + 15; n++)
         c.fillRect(355 + (16 * n - distance) * z, 440, 2, n % 4 === 0 ? 13 : 6);
-      c.save();
-      c.translate(355, 438);
-      c.scale(z, z);
-      if (name === 'awaken') signatureArt(c, 0, t < 1.31 ? t / 1.31 : 1 + (t - 1.31) / 0.69, reduced);
-      c.globalAlpha = 0.27;
-      const air = name === 'awaken' ? easePhase(t, 0.55, 0.97) - easePhase(t, 1.15, 1.5) : 0;
-      fx.oval(0, 0, 39 - 16 * air, 3.5, ink);
-      c.globalAlpha = 1;
-      const rig = draw(c, name, t, mix, undefined, reduced);
-      from.hand = rig.edge;
-      if (name === 'attack') {
-        from.t = t / 0.66;
-        fx.meleeSweep(from, t - 0.29, reduced);
+      if (name === 'awaken') {
+        lotusScene(c, draw, t, 780, 461, reduced);
+      } else {
+        c.save();
+        c.translate(355, 438);
+        c.scale(z, z);
+        c.globalAlpha = 0.27;
+        fx.oval(0, 0, 39, 3.5, ink);
+        c.globalAlpha = 1;
+        const rig = draw(c, name, t, mix, undefined, reduced);
+        from.hand = rig.edge;
+        if (name === 'attack') {
+          from.t = t / 0.66;
+          fx.meleeSweep(from, t - 0.29, reduced);
+        }
+        if (name === 'skill') {
+          const v = t < 0.38 ? t / 0.38 : 1 + (t - 0.38) / 0.44;
+          from.t = v < 1 ? 0.93 * v : 0.93 + 1.07 * (v - 1);
+          fx.ninjaMove(0, from, [], [], v, false, reduced);
+        }
+        c.restore();
       }
-      if (name === 'skill') {
-        const v = t < 0.38 ? t / 0.38 : 1 + (t - 0.38) / 0.44;
-        from.t = v < 1 ? 0.93 * v : 0.93 + 1.07 * (v - 1);
-        fx.ninjaMove(0, from, [], [], v, false, reduced);
-      }
-      c.restore();
       c.fillStyle = ink;
       c.fillRect(0, 466, 780, 54);
       c.font = 'bold 20px "Microsoft YaHei",sans-serif';
@@ -93,7 +95,7 @@ function swordsmanReel(canvas, atlas, reduced) {
       });
       c.fillStyle = red;
       c.fillRect(0, 461, (780 * time) / duration, 5);
-      c.fillStyle = night;
+      c.fillStyle = name === 'awaken' ? paper : night;
       c.font = 'bold 25px "Microsoft YaHei",sans-serif';
       c.fillText('赤影   /   ' + caption, 114, 43);
       // 演示结尾淡出仅用于循环衔接，战斗内的死亡退场由战场时钟决定。

@@ -248,6 +248,7 @@ function battleUI(f, onEnd) {
       lastSpin = null;
     }
     wrap.classList.toggle('casting', !!f.awake);
+    wrap.classList.toggle('lotus', lotusPlaying(f));
     wrap.classList.toggle('jackpot', !!(r?.index && r.triple));
     wrap.classList.toggle('hasSpin', !!f.chances && !f.outro);
     button.disabled = !!r || !f.chances || f.phase !== 'battle';

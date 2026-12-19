@@ -132,7 +132,7 @@ function battlePainter(canvas, f) {
       t = f.sceneTime + u.slot * 0.58,
       air = 0;
     if (f.transition && u.hp) return { ...p, clip, t, side, hurt, air, opacity: 1 };
-    const awake = awakeningTime() < AWAKEN_DURATION && f.awake.cast.u === u && f.awake.cast.slot !== 3;
+    const awake = !lotusPlaying(f) && awakeningTime() < AWAKEN_DURATION && f.awake.cast.u === u && f.awake.cast.slot !== 3;
     if (awake || (u.hp && a?.ult)) {
       const move = awake ? f.awake.cast : a;
       const dt = awake ? awakeningTime() : now - a.start;
@@ -657,7 +657,8 @@ function battlePainter(canvas, f) {
       .map(actor)
       .map(transition)
       .sort((a, b) => a.y - b.y);
-    const awake = awakeningTime() < AWAKEN_DURATION && f.awake;
+    const lotus = lotusPlaying(f);
+    const awake = !lotus && awakeningTime() < AWAKEN_DURATION && f.awake;
     const caster = awake && awake.cast.slot !== 3 && actors.find((p) => p.u === awake.cast.u);
     for (const p of actors) if (p !== caster) fighter(p);
     if (caster) fighter(caster);
@@ -675,6 +676,9 @@ function battlePainter(canvas, f) {
     for (const e of fx) if (!e.amount) effect(e, actors);
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();
+    // 在镜头震动和角色缩放之外合成，开场与收势透出原站位。伤害只由战斗时钟结算。
+    if (lotus && battleAtlas.naturalWidth)
+      lotusScene(ctx, puppets.get(0), f.awake.elapsed, 400, height, reduced, undefined, true);
   }
   return { draw, stop: () => observer.disconnect() };
 }

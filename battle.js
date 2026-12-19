@@ -498,8 +498,16 @@ function impact(f, u, a) {
   if (has('fire') || has('flare')) kindle(f, u, t);
   if (has('bolt') && ++f.strikes % (t.burn > f.time ? 2 : 4) === 0) lightning(f, u, t);
 }
-// In double speed the arena advances twice per real second. The banner and
-// cast retain their authored durations, without stopping attacks or cooldowns.
+/**
+ * 红莲一闪接管镜头期间只推进演出时钟。转盘揭晓和其他人物的觉醒仍在实战中播放。
+ * @param {object} f 当前战斗
+ * @returns {boolean} 是否暂停场内移动、冷却、增益、普攻和增援
+ */
+function lotusPlaying(f) {
+  return f.awake?.cast.id === 0;
+}
+
+/** @param {object} f 当前战斗 @param {number} elapsed 现实秒数，倍速不改变觉醒命中拍 */
 function advanceAwakening(f, elapsed) {
   if (f.banner) {
     f.banner.elapsed += elapsed;
@@ -522,7 +530,8 @@ function advanceAwakening(f, elapsed) {
       castImpact(f, a.cast);
     }
   }
-  if (a.elapsed >= AWAKEN_DURATION) {
+  // 按 1/60 秒累加可能只到 1.9999999999999993，不能因此再暂停一帧。
+  if (a.elapsed >= AWAKEN_DURATION - 1e-9) {
     f.awake = null;
     f.spin = null;
   }
@@ -586,12 +595,19 @@ function stepFight(f, dt, auto = false, realDt = dt) {
     return;
   }
   if (f.phase !== 'battle' || f.over) return;
+  if (lotusPlaying(f)) {
+    advanceAwakening(f, realDt);
+    // 收势后再处理清场、补位或结算，防止最后一击提前切走镜头。
+    if (!f.awake) updateFront(f);
+    return;
+  }
   f.time += dt;
   const now = f.time;
   f.activeTime += dt;
   advanceLine(f, dt);
   if (now - f.lastHit > 2.5) f.combo = 0;
   advanceAwakening(f, realDt);
+  if (lotusPlaying(f)) return;
   if (auto && !f.spin && f.chances) startSpin(f);
   spinStep(f);
   if (f.pending && f.activeTime >= f.pending.impactAt) {

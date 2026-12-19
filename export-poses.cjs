@@ -48,7 +48,8 @@ async function build() {
     for (const pose of Object.values(role)) {
       for (const [key, , , w, h] of Object.values(pose)) {
         const set = layers[sources[key].group];
-        set[key] = Math.max(set[key] || 0, w, h);
+        // 特写保留更多原画细节，共用原件仍只打包一次。pack 会把上限限制在原稿分辨率。
+        set[key] = Math.max(set[key] || 0, Math.max(w, h) * (sources[key].closeUpScale ?? 1));
       }
     }
   }

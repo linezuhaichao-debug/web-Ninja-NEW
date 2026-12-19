@@ -134,8 +134,12 @@ for (const pose of Object.values(guardPoses)) {
 }
 function combatRig(id, action = 'idle') {
   if (id === 0) {
+    if (action === 'awaken') {
+      const lotus = typeof module !== 'undefined' ? require('./lotusRig') : lotusRig;
+      return lotus();
+    }
     const make = typeof module !== 'undefined' ? require('./swordsmanRig') : swordsmanRig;
-    return make(id, action === 'awaken');
+    return make(id);
   }
   const rig = {
     skeleton: { spine: '3.8.99', x: -80, y: 0, width: 160, height: 130, images: '../assets/' },

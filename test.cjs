@@ -738,7 +738,7 @@ for (let a = 0; a < 5; a++)
     [0, 0, 8],
   );
 }
-// Test every caster, every pet, and the all-wild fallback. The arena clock advances through both the reveal and the cast.
+// Test every caster, every pet, and the all-wild fallback. Only the lotus cut-in freezes the battlefield.
 for (const id of [...ids[0], ...ids[1], -1]) {
   const party = initial();
   let slot = 4;
@@ -763,8 +763,11 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   runFor(f, 1);
   assert.equal(f.banner, null);
   assert.equal(f.awake.cast, winningCast);
-  assert.ok(f.time > before + 0.99);
+  const inScene = f.time;
+  if (winningCast.id === 0) assert.ok(inScene > before && inScene < before + 1);
+  else assert.ok(f.time > before + 0.99);
   runFor(f, 1.2);
+  if (winningCast.id === 0) assert.equal(f.time, inScene);
   assert.equal(f.awakenings, 0);
   assert.ok(f.awake.elapsed < 1.31);
   runFor(f, 0.1);
@@ -1052,10 +1055,38 @@ for (const speed of [1, 2]) {
   }
 }
 console.log('Wave fade, final slow motion and one-time settlement passed at 1x and 2x');
+// 红莲一闪在现实时间 1.31 秒命中。受击后仍等演出结束再补位或结算，冻结期间不能偷跑冷却。
+for (const speed of [1, 2]) {
+  const state = initial();
+  const f = reelTest(state, Array(3).fill(state.team.indexOf(0)));
+  const tick = () => stepFight(f, 1 / 60, false, 1 / (speed * 60));
+  for (let i = 0; i < 240 && !f.awake; i++) tick();
+  assert.equal(f.awake.cast.id, 0);
+  f.units[0].cd = f.time;
+  f.incoming.length = 0;
+  for (const v of f.enemies) v.hp = 1;
+  const stateOfArena = () => [f.time, f.sceneTime, f.activeTime, f.chakra, f.units[0].x, f.units[0].cd];
+  const held = stateOfArena();
+  const first = f.awake.elapsed;
+  for (let i = 1; i <= 2 * speed * 60 && f.awake; i++) {
+    tick();
+    assert.deepEqual(stateOfArena(), held);
+    if (f.awake) {
+      assert.equal(f.phase, 'battle');
+      assert.ok(Math.abs(f.awake.elapsed - first - i / (60 * speed)) < 1e-8);
+      assert.equal(f.awakenings, Number(f.awake.elapsed >= 1.31));
+    }
+  }
+  assert.equal(f.awake, null);
+  assert.equal(f.casts, 1);
+  assert.equal(f.phase, 'fall');
+  assert.equal(f.events.filter((e) => e.kind === 'awakening').length, f.enemies.length);
+}
 // At 2x, the caster uses real seconds while attacks and chakra tick at 2x.
 // An enemy killed during the wind-up is never hit by the finisher.
 {
-  const f = reelTest(initial(), [1, 1, 1]);
+  const party = initial();
+  const f = reelTest(party, Array(3).fill(party.team.indexOf(1)));
   const step = (n) => {
     for (let i = 0; i < n; i++) stepFight(f, 1 / 60, false, 1 / 120);
   };

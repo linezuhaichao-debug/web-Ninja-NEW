@@ -4,7 +4,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 (async function preview() {
   const get = (selector) => document.querySelector(selector);
   const notes = {
-    0: '沉身横斩。红莲卷起时换上火刃，腾空挥斩后屈膝落地。',
+    0: '烈火斩贴地横扫。红莲一闪定住战场，赤影腾空探掌，回旋火刃一斩破阵。',
     1: '小扇回春，觉醒时踏风送出双环樱雨。',
     2: '横架守阵，觉醒时高举重兵砸出岩壁。',
     3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
@@ -46,7 +46,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   await signatureSheet.decode();
   const inspector = inspectParts(images, paint);
   let id = 0,
-    mode = location.hash === '#akakage' ? 'reel' : 'compare',
+    mode = location.hash === '#lotus' ? 'awaken' : location.hash === '#akakage' ? 'reel' : 'compare',
     playing = !reduced,
     progress = reduced ? 0.655 : 0,
     rate = 1,
@@ -115,6 +115,8 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       draw(t) {
         c.resetTransform();
         c.clearRect(0, 0, 780, 624);
+        if (id === 0 && clip === 'awaken')
+          return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden);
         const center = {
           0: 28,
           1: 4,
@@ -131,7 +133,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
           10: 17,
           11: 0,
         };
-        const zoom = id === 0 ? (clip === 'awaken' ? 2.29 : cast || clip === 'attack' ? 2.92 : 3.36) : 2.67;
+        const zoom = id === 0 ? (cast || clip === 'attack' ? 2.92 : 3.36) : 2.67;
         // 单独看赤影慢跑时，镜头跟随角色。每步经过三格，暂停、拖动和循环都按落脚时刻定位。
         if (id === 0 && clip === 'walk') {
           const { speed, period } = swordsmanGait.walk;
