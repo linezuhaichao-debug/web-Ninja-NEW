@@ -625,7 +625,9 @@ console.log('Battle star rates, matching bonuses, guaranteed triples and once-pe
 const drummer = reelTest(full, [3, 2, 1]);
 runFor(drummer, 2.12);
 assert.ok(drummer.events.some((e) => e.type === 'summon' && e.id === 7));
-assert.equal(drummer.total, petValue(full, 7) * 2);
+// 开场两名敌人分居两路，太鼓狸只应命中其中一人。
+assert.equal(drummer.total, petValue(full, 7));
+assert.equal(drummer.events.filter((e) => e.kind === 'pet').length, 1);
 const { combatRig, combatIds, combatLayout } = require('./combatRig');
 for (const id of combatIds) {
   const rig = combatRig(id),
@@ -705,7 +707,7 @@ for (const pet of ids[1]) {
   const run = reelTest(party, [3, 2, 1]);
   run.units.forEach((u) => (u.hp -= 50));
   runFor(run, 2.12);
-  if (pet === 9) assert.ok(run.freeze > run.time);
+  if (pet === 9) assert.equal(run.enemies.filter((v) => v.frozenUntil > run.time).length, 1);
   if (pet === 10) assert.ok(run.units.every((u) => u.hp === u.max));
   if (pet === 11) assert.equal(run.chakra, 35);
   assert.equal(fight(party, 0).over, '胜利');
@@ -888,7 +890,7 @@ for (const speed of [1, 2]) {
       e.dead = f.sceneTime;
     };
     for (const u of f.units) u.cd = Infinity;
-    f.freeze = Infinity;
+    for (const e of all) e.frozenUntil = Infinity;
     f.enemies[0].hp -= 1000;
     assert.equal(waveStatus(f).hp, max - 1000);
     runFor(f, 3);

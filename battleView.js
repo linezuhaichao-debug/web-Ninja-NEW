@@ -202,8 +202,9 @@ function battlePainter(canvas, f) {
         const reach = inDuel ? (p.boss ? 122 : 110) :
           (dest.boss || p.boss ? 88 : u.enemy ? 65 : 80) * Math.min(1, height / 490);
         const step = Math.max(0, side * (dest.x - p.x) - reach);
-        x += side * Math.min(58, step) * travel;
-        const laneShift = !u.enemy && dest.y > p.y ? 1 : 0.72;
+        // 敌人按目标实际纵深出刀，收势后退回阵线，不改变战斗中的行号和站位。
+        x += side * (u.enemy ? step : Math.min(58, step)) * travel;
+        const laneShift = u.enemy || dest.y > p.y ? 1 : 0.72;
         air = Math.sin(travel * Math.PI) * 6;
         y += (dest.y - p.y) * travel * laneShift * (inDuel ? .22 : 1) - air;
       }
@@ -280,7 +281,7 @@ function battlePainter(canvas, f) {
         const speed = p.u.id === 0 ? swordsmanGait.run.speed : 132;
         p.t = prev.clip === 'run' ? (prev.t + ((p.x - prev.x) * p.side) / (speed * p.size) + 0.52) % 0.52 : 0;
       }
-      if (p.u.enemy && f.freeze > f.time && p.clip === 'idle') p.t = prev.clip === 'idle' ? prev.t : 0;
+      if (p.u.enemy && p.u.frozenUntil > f.time && p.clip === 'idle') p.t = prev.clip === 'idle' ? prev.t : 0;
       if (prev.clip !== p.clip) {
         prev.blend = { clip: prev.clip, t: prev.t, dx: prev.x - p.x, dy: prev.y - p.y, start: f.sceneTime };
       }
@@ -371,7 +372,7 @@ function battlePainter(canvas, f) {
       }
     }
     if (!silhouette && u.enemy && u.hp && f.phase !== 'fall') {
-      if (f.freeze > f.time) vfx.spires(x, y, 31 * size, 1, inkPalette[7], true);
+      if (u.frozenUntil > f.time) vfx.spires(x, y, 31 * size, 1, inkPalette[7], true);
       const yy = y - 119 * size;
       if (!p.boss) {
         ctx.fillStyle = pigment.ink;
@@ -379,10 +380,10 @@ function battlePainter(canvas, f) {
         ctx.fillStyle = pigment.red;
         ctx.fillRect(x - 19, yy + 1, (38 * u.hp) / u.max, 3);
       }
-      if (u.broken > f.time || f.freeze > f.time)
+      if (u.broken > f.time || u.frozenUntil > f.time)
         label(u.broken > f.time ? '破防' : '冰封', x, yy - 11, 17, pigment.paper);
       const opening = bossOpening(u, f.time);
-      if (opening && f.freeze <= f.time)
+      if (opening && u.frozenUntil <= f.time)
         label('◇ ' + opening.cue, Math.min(324, x), yy - 10, 16, pigment.gold);
       if (u.burn > f.time)
         for (let i = 0; i < 10; i++) {
@@ -405,7 +406,10 @@ function battlePainter(canvas, f) {
     if (t < 0 || t >= end) return;
     const { id, u } = cast;
     const allies = actors.filter((p) => !p.u.enemy && p.u.hp);
-    const foes = actors.filter((p) => p.u.enemy && p.u.hp);
+    // 前摇只向选中行发射。命中后沿用已结算的名单，避免把刚入场的增援画成受击者。
+    const foes = actors.filter(({ u: foe }) => foe.enemy && (cast.targets
+      ? cast.targets.includes(foe)
+      : foe.hp && (big || foe.lane === cast.target?.lane)));
     const focus = foes.find((p) => p.u === cast.target) || foes[0];
     if (cast.slot === 3) {
       spirit(cast, t, height, foes, allies, focus);

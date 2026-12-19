@@ -1,6 +1,6 @@
 'use strict';
 
-const partyPositions = ['前排', '中排', '后排', '通灵兽'];
+const partyPositions = [...teamLanes.map((lane) => laneNames[lane]), '通灵兽'];
 // 仅在调整页存在候选人，确认之前不改存档或计算战力。
 let memberChoice;
 

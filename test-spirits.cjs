@@ -88,7 +88,8 @@ async function check(browser, width, height, reduced) {
       if (f.casts) throw Error('Early impact');
       run(7);
       if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');
-      if (id === 9 && f.freeze <= f.time) throw Error('Missing freeze');
+      if (id === 9 && f.enemies.filter((e) => e.frozenUntil > f.time).length !== (big ? 2 : 1))
+        throw Error('雪狛冰封范围不符');
       if (id === 10 && !f.units.some((u) => u.hp === u.max)) throw Error('Missing healing');
       run(big ? 42 : 20);
       if (f.casts !== 1) throw Error('Duplicate impact');

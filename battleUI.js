@@ -42,25 +42,23 @@ function battlePortrait(id) {
   return art(id);
 }
 // A short statement of the outcome stays beside the action, away from the reels.
-function castSummary(id, big) {
+/**
+ * @param {number} id 忍者或通灵兽编号 @param {boolean} big 是否觉醒
+ * @param {number} lane 当前选中的行号
+ * @returns {string} 转盘出招提示。普通技能报出实际落点，觉醒报出全体伤害倍率。
+ */
+function castSummary(id, big, lane) {
+  if (id === 1 || id === 10) return big ? '全体 1 倍 · 群疗' : '治疗全队';
+  if (big) return '全体 2 倍伤害';
+  const row = laneNames[lane] || '一行';
   switch (id) {
-    case 1:
-    case 10:
-      return big ? '伤敌并治疗全队' : '治疗全队';
-    case 2:
-      return big ? '全队减伤 5 秒' : '全队减伤 3 秒';
-    case 3:
-      return big ? '敌人易伤 6 秒' : '敌人易伤 4 秒';
-    case 4:
-      return big ? '重创全体敌人' : '半血以下增伤';
-    case 5:
-      return big ? '全队增攻 6 秒' : '全队增攻 4 秒';
-    case 9:
-      return big ? '全体冰封 4.5 秒' : '全体冰封 3 秒';
-    case 11:
-      return big ? '查克拉 +55' : '查克拉 +35';
-    default:
-      return big ? '重创全体敌人' : '攻击全体敌人';
+    case 2: return row + ' · 全队减伤';
+    case 3: return row + '易伤 4 秒';
+    case 4: return row + ' · 残血增伤';
+    case 5: return row + ' · 全队增攻';
+    case 9: return row + '冰封 3 秒';
+    case 11: return row + ' · 查克拉 +35';
+    default: return '攻击' + row + '敌人';
   }
 }
 function battleUI(f, onEnd) {
@@ -360,22 +358,22 @@ function battleUI(f, onEnd) {
     if (!cue.hidden) {
       const id = slotId(f, r.icons[r.slot]);
       set(cue.firstElementChild, r.triple ? finisher(id) : slotSkill(id));
-      set(cue.lastElementChild, castSummary(id, r.triple));
+      set(cue.lastElementChild, castSummary(id, r.triple, r.lane));
       cue.style.setProperty('--move', castColors[id]);
     }
     const opening = bossOpening(boss, f.time);
     let alert;
     if (windup?.boss && windup.action.all) alert = '全体 · ' + bossTraits[boss.id].move;
-    else if (windup) alert = windup.action.all ? '全体重击' : '前排遇袭';
+    else if (windup) alert = windup.action.all ? '全体重击' : laneNames[windup.action.target.lane] + '遇袭';
     else if (broken) alert = '破防 · 伤害提升';
-    else if (f.freeze > f.time) alert = '冰封';
+    else if (foes.some((e) => e.frozenUntil > f.time)) alert = '冰封';
     else if (opening) alert = opening.cue;
     else if (boss) alert = '韧性耗尽触发破防';
     else alert = foes.length + ' 名敌人' + (f.incoming.length ? ' · 援军 ' + f.incoming.length + ' 名' : '');
     if (f.enraged) alert += '　狂暴';
     if (f.guard > f.time) alert += '　减伤';
     if (f.buff > f.time) alert += '　强攻';
-    if (f.weak > f.time) alert += '　蝶毒';
+    if (foes.some((e) => e.weakUntil > f.time)) alert += '　蝶毒';
     set(hud['.forecast'], hp && f.phase === 'battle' ? alert : '');
     hud['.forecast'].classList.toggle('heavy', alert==='全体重击' && !!hp && f.phase==='battle');
     hud['.forecast'].classList.toggle('extended', alert.length>6);
@@ -389,17 +387,11 @@ function battleUI(f, onEnd) {
   }
 
   function memberRow(id, u) {
-    const position = u ? ['前排', '中排', '后排'][u.slot] : '通灵兽';
+    const position = u ? laneNames[u.lane] : '通灵兽';
     const level = u ? `Lv.${s.roster[id].lv} · ${s.roster[id].star} 星` : `${s.pets[id].rank} 阶`;
     const stat = u ? `攻击 <b>${fmt(u.atk)}</b>` : `威力 <b>${fmt(f.value)}</b>`;
-    const brief = {
-      2: '全场伤害，全队减伤 65% 持续 3 秒',
-      3: '伤害 140%，敌方易伤 45% 持续 4 秒',
-      4: '伤害 180%，半血以下升至 280%',
-      5: '全场伤害，全队增攻 35% 持续 4 秒',
-      11: '全场伤害，获得 35 点查克拉',
-    };
-    const skill = brief[id] || (u ? heroes[id][3] : petInfo(id)[2]);
+    const skill = u ? heroes[id][3] : petInfo(id)[2];
+    const damage = id === 1 ? '全体 1 倍攻击伤害' : id === 10 ? '全体 1 倍威力伤害' : '全体承受技能的 2 倍伤害';
     const extra = {
       1: '，治疗全队',
       2: '，全队减伤 65% 持续 5 秒',
@@ -419,7 +411,7 @@ function battleUI(f, onEnd) {
         </div>
       </div>
       <div class="moveInfo"><span>技能</span><b>${slotSkill(id)}</b><div>${skill}</div></div>
-      <div class="moveInfo ultimate"><span>觉醒</span><b>${finisher(id)}</b><div>重创全场${extra[id] || ''}</div></div>
+      <div class="moveInfo ultimate"><span>觉醒</span><b>${finisher(id)}</b><div>${damage}${extra[id] || ''}</div></div>
     </li>`;
   }
   function battleRules() {
@@ -429,13 +421,15 @@ function battleUI(f, onEnd) {
         '普攻蓄力',
         `命中 +${BASIC_GAIN + (f.scrolls.includes('focus') ? 4 : 0)} 查克拉，满 ${CHAKRA_MAX} 点转一次。`,
       ],
+      ['选敌顺序', '双方优先攻击同路对手。该路无人时选对手最多的一路，人数相同选最近的目标。'],
+      ['攻击范围', '普攻打单体，攻击技能打一行。通灵兽选敌人最多的一行。雪樱和蛙仙治疗全队。'],
       ['自动转动', '开启后有次数就转，次数可跨波保留。'],
       ['连续迎敌', '前 4 波为普通敌人，第 5 波首领单独登场。击倒小怪后，援军陆续进场。击退一波自动回血。'],
       ['本波血量', '红条显示本波剩余生命，含尚未进场的敌人。守关百分比表示本波已打掉的血量。'],
       ['秘卷三选一', `前 ${FINAL_WAVE - 1} 波结束后各选一卷。第 ${FORBIDDEN_WAVE} 波结束后可选禁术。`],
       ['技能顺序', '从左到右出招，重复连放，倒下由分身代打。'],
-      ['万能星', '复制最左边的头像，三颗星由前排觉醒。'],
-      ['三连觉醒', '三个相同头像让对应忍者或通灵兽在战场出招，命中时重创全场。'],
+      ['万能星', '复制最左边的头像，三颗星由中路忍者觉醒。'],
+      ['三连觉醒', '三个相同头像触发全体攻击，伤害为技能的 2 倍。雪樱和蛙仙治疗全队，并对全体敌人造成自身攻击或威力的 1 倍伤害。'],
       [names[stageInfo.boss] + ' · ' + bossTraits[stageInfo.boss].move, bossTraits[stageInfo.boss].hint],
       ['每格概率', `万能星 ${starRate}%，四种头像各 ${(100 - starRate) / 4}%。`],
     ];

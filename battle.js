@@ -124,6 +124,47 @@ function waveStatus(f) {
     progress: Math.floor((100 * (max - hp)) / max),
   };
 }
+// 槽位决定转盘顺序，行号按战场从上到下编号。两者不能互换。
+const teamLanes = [1, 2, 0];
+const laneNames = ['上路', '中路', '下路'];
+
+/**
+ * @param {object[]} group 对方已进场的单位列表，可能含倒地者
+ * @param {object|null} source 攻击者。通灵兽传 null，没有固定行，从我方一侧选敌。
+ * @param {object} locked 仍符合优先规则时，保持前摇的落点，避免敌人移动导致弹道换行。
+ * @returns {object|undefined} 同行优先，否则选人数最多的一行。并列时优先最近者，等距保留出场顺序。
+ */
+function battleTarget(group, source, locked) {
+  const count = [0, 0, 0];
+  for (const v of group) if (v.hp > 0) count[v.lane]++;
+  const own = source?.lane;
+  const most = Math.max(...count);
+  let chosen, nearest = Infinity;
+  for (const v of group) {
+    if (v.hp <= 0 || (count[own] ? v.lane !== own : count[v.lane] !== most)) continue;
+    if (v === locked) return v;
+    const distance = Math.abs(v.x - (source?.x ?? 0));
+    if (distance < nearest) {
+      chosen = v;
+      nearest = distance;
+    }
+  }
+  return chosen;
+}
+
+/**
+ * @param {object} f 战斗 @param {object} cast 当前技能或觉醒
+ * @returns {object|undefined} 起手、前摇和结算共用的目标。通灵兽不借用代放者的站位。
+ */
+function aimCast(f, cast) {
+  const pet = cast.slot === 3;
+  const target = battleTarget(f.enemies, pet ? null : cast.u, cast.target);
+  cast.target = target;
+  if (!pet && cast.u.action?.ult && target) cast.u.action.target = target;
+  if (f.spin) f.spin.lane = target?.lane;
+  return target;
+}
+
 function startFight(s, index, rng = Math.random) {
   const f = {
     index,
@@ -144,7 +185,7 @@ function startFight(s, index, rng = Math.random) {
     units: s.team.map((id, slot) => ({
       ...stats(s, id),
       slot,
-      lane: [1, 2, 0][slot],
+      lane: teamLanes[slot],
       action: null,
       x: [83, 39, 23][slot],
       cd: 0.65 + slot * 0.39,
@@ -177,8 +218,6 @@ function startFight(s, index, rng = Math.random) {
     burns: 0,
     guard: 0,
     buff: 0,
-    weak: 0,
-    freeze: 0,
   };
   sendReinforcements(f);
   return f;
@@ -207,6 +246,8 @@ function sendReinforcements(f) {
       poise: 0,
       broken: 0,
       burn: 0,
+      weakUntil: 0,
+      frozenUntil: 0,
       action: null,
       attacks: 0,
     };
@@ -331,9 +372,9 @@ function spinStep(f) {
     (r.trio ? 1.5 : 1) *
     (r.finale && r.slot === 2 ? 1.8 : 1);
   const u = slot === 3 ? living(f.units)[0] : f.units[slot];
-  const target = living(f.enemies)[0];
   const title = slotSkill(id);
-  const cast = { slot, id, u, power, target, super: r.triple, impactAt: now + SKILL_HIT };
+  const cast = { slot, id, u, power, super: r.triple, impactAt: now + SKILL_HIT };
+  const target = aimCast(f, cast);
   if (r.triple) {
     // The reel announces the cast. Everyone keeps fighting during the reveal.
     f.banner = { cast, elapsed: 0 };
@@ -347,62 +388,73 @@ function spinStep(f) {
   // Keep the cast separate from melee. A fallen ally still answers its portrait as a spirit.
   f.pending = cast;
 }
-function freezeEnemies(f, seconds) {
-  f.freeze = f.time + seconds;
-  for (const e of f.enemies) {
+/**
+ * @param {object} f 战斗 @param {number} seconds 持续秒数
+ * @param {object[]} targets 本次实际命中的敌人。后续增援不继承冰封。
+ * @returns {void} 只打断受冰封者的蓄力，重复施放不会缩短已有控制时间。
+ */
+function freezeEnemies(f, seconds, targets = living(f.enemies)) {
+  for (const e of targets) {
+    e.frozenUntil = Math.max(e.frozenUntil, f.time + seconds);
     e.action = null;
-    e.cd = f.freeze + 0.1;
+    e.cd = e.frozenUntil + 0.1;
   }
 }
+
+/**
+ * @param {number} id 出招者编号 @param {object} target 命中前的目标
+ * @returns {number} 单个目标的基础倍率。治疗者只在觉醒时使用默认的 1 倍攻击。
+ */
+function skillFactor(id, target) {
+  if (id === 0) return 2;
+  if (id === 3) return 1.4;
+  if (id === 4) return target.hp <= target.max / 2 ? 2.8 : 1.8;
+  return 1;
+}
+
+/**
+ * @param {object} f 当前战斗 @param {object} cast 已到命中帧的技能或觉醒
+ * @returns {void} 同一批在场目标共用伤害、控制和演出。治疗与队伍增益独立结算。
+ */
 function castImpact(f, cast) {
   cast.hitOffset = f.extraTime;
   const { slot, id, u, super: big } = cast;
-  if (!big && slot !== 3 && u.action?.ult) u.action.hitOffset = f.extraTime;
+  const pet = slot === 3;
+  const healer = id === 1 || id === 10;
   const has = (k) => f.scrolls.includes(k);
-  const t = cast.target?.hp ? cast.target : living(f.enemies)[0];
-  const amp = big ? 3.4 * (has('nova') ? 1.4 : 1) : cast.power,
-    atk = u.atk * amp;
+  if (!big && !pet && u.action?.ult) u.action.hitOffset = f.extraTime;
+  const t = aimCast(f, cast);
+  const targets = living(f.enemies).filter((v) => big || (!healer && v.lane === t?.lane));
+  cast.targets = targets;
+  const power = pet ? f.value * (has('pact') ? 1.5 : 1) : u.atk;
+  const amp = big ? (has('nova') ? 1.4 : 1) : cast.power ?? 1;
   f.casts++;
-  if (big) {
-    f.awakenings++;
-    // One combined impact per target, including the signature effect of the matching portrait.
-    const party = f.units.reduce((sum, v) => sum + v.atk, 0);
-    const bonus = slot === 3 ? f.value * (has('pact') ? 1.5 : 1) : u.atk * [2, 0, 1, 1.4, 2.8, 1][id];
-    for (const v of living(f.enemies)) {
-      hurt(f, u, v, (party * 2.7 + bonus) * amp, 'awakening', 92, id);
-      if (v.hp) {
-        v.slam = f.sceneTime;
-        v.pushedUntil = f.time + 0.26;
-        v.pushedTo = v.x + (v.boss ? 15 : 36);
-      }
+  if (big) f.awakenings++;
+  if (healer) {
+    // 保留原治疗量。治疗觉醒的攻击独立按 1 倍自身攻击或通灵兽威力计算。
+    healParty(f, power * (pet ? 1 : 1.25) * amp * (big ? 3.4 : 1));
+  }
+  if (id === 2) f.guard = f.time + (big ? 5 : 3);
+  if (id === 3)
+    for (const v of targets) v.weakUntil = Math.max(v.weakUntil, f.time + (big ? 6 : 4));
+  if (id === 5) f.buff = f.time + (big ? 6 : 4);
+  if (id === 9) freezeEnemies(f, big ? 4.5 : 3, targets);
+  if (id === 11) gainChakra(f, big ? 55 : 35);
+  if (pet && has('pact')) gainChakra(f, 15);
+
+  const kind = big ? 'awakening' : pet ? 'pet' : 'ult';
+  const force = big ? 92 : pet ? 22 : 28;
+  const base = power * amp * (big && !healer ? 2 : 1);
+  for (const v of targets) {
+    hurt(f, u, v, base * skillFactor(id, v), kind, force, id);
+    if (big && v.hp) {
+      v.slam = f.sceneTime;
+      v.pushedUntil = f.time + 0.26;
+      v.pushedTo = v.x + (v.boss ? 15 : 36);
     }
-    if (id === 1 || id === 10)
-      healParty(f, (id === 1 ? u.atk * 1.25 : f.value * (has('pact') ? 1.5 : 1)) * amp);
-    if (id === 2) f.guard = f.time + 5;
-    if (id === 3) f.weak = f.time + 6;
-    if (id === 5) f.buff = f.time + 6;
-    if (id === 9) freezeEnemies(f, 4.5);
-    if (id === 11) gainChakra(f, 55);
-    if (slot === 3 && has('pact')) gainChakra(f, 15);
-    return;
   }
-  if (slot === 3) {
-    const value = f.value * amp * (has('pact') ? 1.5 : 1);
-    if (has('pact')) gainChakra(f, 15);
-    if (id === 9) freezeEnemies(f, 3);
-    if (id === 11) gainChakra(f, 35);
-    if (id === 10) healParty(f, value);
-    else for (const v of living(f.enemies)) hurt(f, u, v, value, 'pet', 22, id);
-    return;
-  }
+  if (big || pet) return;
   f.ninjaCasts = (f.ninjaCasts || 0) + 1;
-  if (id === 1) healParty(f, atk * 1.25);
-  if (id === 2) f.guard = f.time + 3;
-  if (id === 3) f.weak = f.time + 4;
-  if (id === 5) f.buff = f.time + 4;
-  if (id !== 1)
-    for (const v of living(f.enemies))
-      hurt(f, u, v, atk * [2, 0, 1, 1.4, v.hp <= v.max / 2 ? 2.8 : 1.8, 1][id], 'ult', 28);
   if (f.lastCaster !== u && f.time - f.lastCast <= 3)
     f.queue.push({ at: f.time + 0.22, u, target: t, base: u.atk * (has('chain') ? 2 : 1), kind: 'link' });
   f.lastCast = f.time;
@@ -411,7 +463,7 @@ function castImpact(f, cast) {
     for (let i = 0; i < (has('echo') ? 2 : 1); i++)
       f.queue.push({ at: f.time + 0.28 + i * 0.24, u, target: t, base: u.atk * 1.2, kind: 'shadow' });
   }
-  if (has('storm')) lightning(f, u, t);
+  if (has('storm') && t) lightning(f, u, t);
   if (has('sun'))
     for (const v of living(f.enemies)) {
       kindle(f, u, v);
@@ -438,7 +490,7 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
   let factor = enemy
     ? (f.guard > f.time ? 0.35 : 1) * (has('guard') ? 0.78 : 1)
     : (f.buff > f.time ? 1.35 : 1) *
-      (f.weak > f.time ? 1.45 : 1) *
+      (target.weakUntil > f.time ? 1.45 : 1) *
       (target.broken > f.time ? (has('crush') ? 1.9 : 1.5) : 1) *
       (crit ? (has('crit') ? 2 : 1.6) : 1);
   const amount = Math.min(target.hp, Math.max(1, Math.round(base * factor * (opening?.damage ?? 1))));
@@ -485,7 +537,7 @@ function kindle(f, u, t) {
   t.source = u;
 }
 function impact(f, u, a) {
-  const t = a.target.hp ? a.target : living(u.enemy ? f.units : f.enemies)[0],
+  const t = a.target?.hp ? a.target : battleTarget(u.enemy ? f.units : f.enemies, u),
     has = (k) => f.scrolls.includes(k);
   if (!t) return;
   a.target = t;
@@ -528,7 +580,7 @@ function advanceAwakening(f, elapsed) {
   const lotus = lotusPlaying(f);
   a.elapsed += elapsed;
   if (!a.landed) {
-    if (!a.cast.target?.hp) a.cast.target = living(f.enemies)[0];
+    if (!a.cast.target?.hp) aimCast(f, a.cast);
     if (a.elapsed >= (lotus ? LOTUS_HIT : AWAKEN_HIT)) {
       a.landed = true;
       castImpact(f, a.cast);
@@ -550,22 +602,21 @@ function advanceLine(f, dt) {
   const allies = living(f.units),
     foes = living(f.enemies);
   if (!allies.length || !foes.length) return;
-  const lead = allies[0];
-  // Close ranks if the vanguard falls. Reach is measured from the current
-  // formation, so a stagger or a fresh column actually moves the line.
+  // 保持阵线间距。前排倒下时队友依次前移，但每人的行号保持不变。
   const front = Math.max(146, Math.min(182, ...foes.map((e) => e.x - (e.boss ? 104 : 82))));
   allies.forEach((u, i) => {
     u.moving = false;
     if (!u.action && !(f.awake?.cast.u === u && f.awake.cast.slot !== 3))
       approach(u, front - [0, 45, 85][i], 128, dt);
   });
+  const leadX = Math.max(...allies.map((u) => u.x));
   const lanes = [0, 0, 0];
   for (const e of foes) {
     e.moving = false;
-    const contact = lead.x + (e.boss ? 104 : 78) + (e.lane === 1 ? 0 : 19);
+    const contact = leadX + (e.boss ? 104 : 78) + (e.lane === 1 ? 0 : 19);
     const x = Math.min(364, Math.max(contact, lanes[e.lane]));
     if (f.time < e.pushedUntil) approach(e, Math.min(366, e.pushedTo), 148, dt);
-    else if (!(e.broken > f.time || f.freeze > f.time || e.action))
+    else if (!(e.broken > f.time || e.frozenUntil > f.time || e.action))
       approach(e, x, e.boss ? 67 : 94 + (e.slot % 3) * 7, dt);
     lanes[e.lane] = e.x + (e.boss ? 89 : 56);
   }
@@ -615,12 +666,13 @@ function stepFight(f, dt, auto = false, realDt = dt) {
   if (lotusPlaying(f)) return;
   if (auto && !f.spin && f.chances) startSpin(f);
   spinStep(f);
+  if (f.pending && f.activeTime < f.pending.impactAt) aimCast(f, f.pending);
   if (f.pending && f.activeTime >= f.pending.impactAt) {
     castImpact(f, f.pending);
     f.pending = null;
   }
   for (const q of f.queue.filter((q) => q.at <= now)) {
-    const t = q.target.hp ? q.target : living(f.enemies)[0];
+    const t = q.target?.hp ? q.target : battleTarget(f.enemies, q.u);
     if (t) for (const v of q.all ? living(f.enemies) : [t]) hurt(f, q.u, v, q.base, q.kind, 5);
   }
   f.queue = f.queue.filter((q) => q.at > now);
@@ -638,8 +690,8 @@ function stepFight(f, dt, auto = false, realDt = dt) {
     if (!u.hp || !targets.length) continue;
     if (u.action) {
       const a = u.action;
-      if (!a.done && !a.target.hp) {
-        a.target = targets[0];
+      if (!a.done && !a.target?.hp) {
+        a.target = battleTarget(targets, u);
         if (!a.ult) a.basic = basicForm(u, a.target);
       }
       if (now >= a.hit && !a.done) {
@@ -648,16 +700,13 @@ function stepFight(f, dt, auto = false, realDt = dt) {
         if (!a.ult) impact(f, u, a);
       }
       if (now >= a.end) u.action = null;
-    } else if (now >= u.cd && (!u.enemy || now >= f.freeze)) {
+    } else if (now >= u.cd && (!u.enemy || now >= u.frozenUntil)) {
       const foe = u.enemy;
-      const target = foe
-        ? targets[0]
-        : targets.reduce((a, b) =>
-            b.x + (b.lane === u.lane ? 0 : 35) < a.x + (a.lane === u.lane ? 0 : 35) ? b : a,
-          );
-      const distance = Math.abs(u.x - target.x);
-      if (foe && distance > (u.boss ? 117 : 114)) continue;
-      if (!foe && distance > 232) continue;
+      const target = battleTarget(targets, u);
+      // 敌人到达我方阵线即可向选中的后排突进。站位仍留在本侧，攻击距离不改变选敌优先级。
+      const reach = foe ? (u.boss ? 117 : 114) : 232;
+      const line = foe ? Math.max(...targets.map((v) => v.x)) : target.x;
+      if (Math.abs(u.x - line) > reach) continue;
       const basic = basicForm(u, target);
       const all = foe && ++u.attacks % (u.id === nightBoss ? 2 : 3) === 0;
       const delay = foe ? (all ? 1.18 : 0.78) : 0.29;

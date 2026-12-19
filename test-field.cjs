@@ -28,7 +28,10 @@ const { chromium } = require(
           f.result = f.spin;
           spinStep(f);
         } else {
-          u.action = { target: f.enemies[0], basic: 'distant', start: 0, hit: 0.29, end: 0.66 };
+          // 让下路赤影自动选敌。上路敌人更近，但下路在射程内时应优先命中下路。
+          u.x = 145;
+          u.cd = 0;
+          stepFight(f, 0);
         }
         const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 650 });
         const painter = battlePainter(canvas, f);
@@ -51,8 +54,8 @@ const { chromium } = require(
       return result;
     });
     assert.deepEqual(strikes, [
-      { hits: [[18, 'cut', 0]], rain: false },
-      { hits: [[23, 'ult', 0], [23, 'ult', 1]], rain: true },
+      { hits: [[18, 'cut', 1]], rain: false },
+      { hits: [[23, 'ult', 1]], rain: true },
     ]);
     // 一个敌人阵亡、一个存活。记录真实战斗画布上的数字，单次扣血和跳字必须在同一帧出现。
     const slash = await page.evaluate(async () => {
@@ -145,7 +148,8 @@ const { chromium } = require(
       assert.equal(await page.locator('#teamView .memberRow:visible').count(), 4);
       if (i === 0) {
         await click('inspect:rules');
-        assert.equal(await page.locator('#rulesView .ruleList li:visible').count(), 10);
+        assert.equal(await page.locator('#rulesView .ruleList li:visible').count(), 12);
+        assert.match(await page.locator('#rulesView').innerText(), /普攻打单体[\s\S]*通灵兽选敌人最多的一行/);
         assert.match(await page.locator('#rulesView').innerText(), /崩山锤[\s\S]*削韧翻倍/);
         assert.match(await page.locator('#rulesView').innerText(), /前 4 波为普通敌人，第 5 波首领单独登场/);
         assert.equal(await page.locator('#teamView').isVisible(), false);

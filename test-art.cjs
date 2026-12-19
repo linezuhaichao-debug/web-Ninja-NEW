@@ -330,8 +330,8 @@ async function check(browser, width, height, reducedMotion) {
   // Time, movement, skills and reels must all hold until the player chooses.
   await page.evaluate(() => (window.testFight.rng = () => 0.75));
   const choices = page.locator('.decision [role="dialog"] .choices');
-  // The longer opening wave can take several more basic attack cycles after awakening.
-  await page.waitForFunction(() => window.testFight.phase === 'fall', null, { timeout: 45000 });
+  // 只转两次，单行技能与新版觉醒后由普攻收尾，固定种子实测还需约 49 秒。
+  await page.waitForFunction(() => window.testFight.phase === 'fall', null, { timeout: 75000 });
   assert.equal(await choices.count(), 0);
   const landing = await page.evaluate(() => window.testFight.time);
   await choices.waitFor();
@@ -401,7 +401,6 @@ async function check(browser, width, height, reducedMotion) {
       f.incoming = [];
       f.queue = [];
       f.pending = f.spin = f.awake = f.banner = null;
-      f.freeze = 0;
       sendReinforcements(f);
       const boss = f.enemies[0];
       boss.hp = lost ? 1000 : 1;
