@@ -294,19 +294,17 @@ async function main() {
     assert.equal(await page.textContent('#time'), '1.327 秒');
     await page.click('nav [data-key="0"]');
     assert.equal(await page.textContent('#clips [data-key="walk"]'), '慢跑');
-    for (const [clip, hand] of [
-      ['walk', 'wrap'],
-      ['run', 'trail'],
-      ['idle', 'wrap'],
-      ['attack', 'thrust'],
+    for (const [clip, hand, offHand] of [
+      ['walk', 'wrap', 'inward'],
+      ['run', 'trail', 'trail'],
+      ['idle', 'wrap', 'offGrip'],
+      ['attack', 'thrust', 'offGrip'],
     ]) {
       await page.click('#clips [data-key="' + clip + '"]');
       assert.equal(await page.getAttribute('#pieces [data-slot="grip"]', 'title'), 'c0_' + hand + '.png');
+      assert.equal(await page.getAttribute('#pieces [data-slot="offGrip"]', 'title'), 'c0_' + offHand + '.png');
       assert.equal(await page.locator('#pieces [data-slot="edge"]').count(), clip === 'run' ? 0 : 1);
-      if (clip === 'run') {
-        assert.equal(await page.getAttribute('#pieces [data-slot="offGrip"]', 'title'), 'c0_trail.png');
-        assert.ok(await page.isVisible('#hands'));
-      }
+      if (clip === 'run') assert.ok(await page.isVisible('#hands'));
     }
     assert.ok(
       await page.evaluate(

@@ -68,8 +68,10 @@ function swordsmanRig(id, awake) {
     // 远手到上臂使用同一暗度，交叠时仍能分清两侧手腕和袖口。
     const shade = 'd8d8d8ff';
     attachments.grip.trail = { ...swordsmanSource.boardPiece(hands.farTrail), color: shade };
-    for (const key of ['arm', 'hand', 'offArm', 'offHand', 'offGrip'])
+    for (const key of ['arm', 'hand', 'offArm', 'offHand'])
       attachments[key].far = { ...attachments[key][key], color: shade };
+    // 慢跑时副手在远侧，能看见弯向掌心的指腹。其他持刀动作沿用近侧拳背。
+    attachments.offGrip.inward = { ...swordsmanSource.boardPiece(hands.inward), color: shade };
     attachments.offGrip.trail = swordsmanSource.boardPiece(trail);
     // 宽站姿的近脚朝向镜头，侧向移动时两脚共用同一张完整的侧面靴和踝轴。
     attachments.backFoot.side = swordsmanSource.boardPiece(pieces.foot);
@@ -159,7 +161,7 @@ function equipSwordsman(clip, name, parts, hands) {
     grip: running ? 'trail' : thrust ? 'thrust' : 'grip',
     offArm: jogging ? 'far' : 'offArm',
     offHand: jogging ? 'far' : 'offHand',
-    offGrip: running ? 'trail' : jogging ? 'far' : 'offGrip',
+    offGrip: running ? 'trail' : jogging ? 'inward' : 'offGrip',
   };
   clip.slots = {};
   for (const [slot, value] of Object.entries(selected))

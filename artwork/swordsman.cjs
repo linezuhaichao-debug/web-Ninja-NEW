@@ -16,6 +16,7 @@ module.exports = function swordsman(id, sources) {
     ['-face', 'focus shout flinch rest'],
     ['-hands', 'wrap thrust reverse trail'],
     ['-neck.svg', 'neck'],
+    ['-inward.svg', 'inward'],
   ]) {
     names.split(' ').forEach((name, cell) => {
       const path = (suffix === '-fire' ? 'strike' : 'c') + id + '_' + name;
@@ -49,6 +50,7 @@ module.exports = function swordsman(id, sources) {
   const wrap = hold(32, [13.7, 13.5], [0.327, 0.254], [0.532, 0.764]);
   const thrust = (fire) => hold(33, [13.75, 10.8], [0.165, 0.445], [0.608, 0.589], 0, fire);
   const reverse = hold(34, [13.7, 13.5], [0.65, 0.211], [0.418, 0.729], 180);
+  const fistPivot = [0, -16.7];
   /** @param {boolean} big 是否使用红莲形态 @returns {object} 局部轴心和原件尺寸 */
   function mount(big) {
     const { put, parts } = assembly(keys);
@@ -83,7 +85,7 @@ module.exports = function swordsman(id, sources) {
     put('offArm', 4, [-7.9, 20.4], sleeve, [0.5, 0.21]);
     put('offHand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
     if (big) put('palm', 21, [0, -15.5], [21, 18.5], [0.18, 0.71], 103);
-    else put('offGrip', 9, [0, -16.7], [10.2, 13.6], [0.47, 0.59]);
+    else put('offGrip', 9, fistPivot, [10.2, 13.6], [0.47, 0.59]);
     if (big) put('cloud', 26, [0, 52], [157, 148]);
     return parts;
   }
@@ -100,5 +102,7 @@ module.exports = function swordsman(id, sources) {
   const cuff = [0.818, 0.304];
   hands.put('trail', 35, [0, -12.2], [18.8, 12.8], cuff, -90);
   hands.put('farTrail', 35, [0, 0], [17.5, 11.8], cuff, 177, true);
+  // 远侧空拳的原稿腕口朝左。把拳心转到前臂轴上，腕带仍接在距肘约 12.2 的位置。
+  hands.put('inward', 37, fistPivot, [13.4, 9.4], [0.555, 0.5], 90);
   return { base: mount(false), strike: mount(true), faces: faces.parts, hands: hands.parts };
 };

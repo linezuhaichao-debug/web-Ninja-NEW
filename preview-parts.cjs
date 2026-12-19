@@ -135,27 +135,32 @@ async function renderProof({ table, urls }) {
       // 颈部单独出稿，排在常态原有九件之后。
       tiles(0, 194, top + 7, 122, 10, [...items, ...sheet('0-neck.svg')]);
     } else if (items.length === 4) {
-      const titles = key === '0-hands' ? ['正握', '出刀', '反握', '展掌'] : ['凝神', '出招', '受击', '倒地'];
+      const hands = key === '0-hands';
+      if (hands) items.push(...sheet('0-inward.svg'));
+      const titles = hands ? ['正握', '出刀', '反握', '展掌', '空拳'] : ['凝神', '出招', '受击', '倒地'];
+      const step = 1240 / items.length;
       items.forEach((img, j) => {
-        tiles(0, 198 + j * 310, top, 136, 1, [img]);
-        write(titles[j], 394 + j * 310, top + 75, ink, 22);
+        tiles(0, 198 + j * step, top, 136, 1, [img]);
+        write(titles[j], 198 + j * step + (136 + step) / 2, top + 75, ink, 22);
       });
     } else tiles(0, 194, top, 136, 9, items);
   }
   const red = canvas.toDataURL().split(',')[1];
-  // 持刀时对齐拳心，空手时取两个腕扣的中点，保留相邻的衣袖和飘带检查遮挡。
-  canvas.width = 1152;
+  // 慢跑对齐远侧空拳，疾跑取两个腕扣的中点，其余对齐刀柄，保留邻近的衣袖检查遮挡。
+  canvas.width = 1536;
   canvas.height = 324;
   box(0, 0, canvas.width, canvas.height, ink);
   for (const [i, [label, clip, t]] of [
     ['待机  ·  正握', 'idle', 0],
+    ['慢跑  ·  拳心向内', 'walk', 0.34],
     ['疾跑  ·  展掌', 'run', 0.216],
     ['普攻  ·  出刀', 'attack', 0.29],
   ].entries()) {
     const x = i * 384 + 2;
     const { edge, grip, offGrip } = rigs[0](null, clip, t);
-    const cx = clip === 'run' ? (grip.x + offGrip.x) / 2 : edge.x;
-    const cy = clip === 'run' ? (grip.y + offGrip.y) / 2 : edge.y;
+    const focus = clip === 'walk' ? offGrip : edge;
+    const cx = clip === 'run' ? (grip.x + offGrip.x) / 2 : focus.x;
+    const cy = clip === 'run' ? (grip.y + offGrip.y) / 2 : focus.y;
     box(x, 4, 380, 268, mist);
     const z = clip === 'run' ? 7.2 : 8;
     draw(0, x, 4, 380, 268, clip, t, z, 190 - z * cx, 134 - z * cy);

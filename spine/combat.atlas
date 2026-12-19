@@ -815,3 +815,10 @@ c0_neck
   orig: 57, 48
   offset: 0, 0
   index: -1
+c0_inward
+  rotate: false
+  xy: 2411, 1719
+  size: 67, 46
+  orig: 67, 46
+  offset: 0, 0
+  index: -1
