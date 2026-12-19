@@ -258,6 +258,23 @@ async function sampleJoints(data) {
           visible = open ? (moving ? empty : palms) : moving ? side : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
+          if (id === 2 && clip === 'awaken') {
+            // 两拳都要压住柄的实色中轴。按实际绘制顺序检查，防止副手隔着锤柄空握。
+            const { edge, head } = world;
+            for (const [key, d] of [['grip', 0], ['offGrip', 16]]) {
+              const x = edge.x + d * edge.c, y = edge.y + d * edge.s;
+              if (Math.hypot(x - world[key].x, y - world[key].y) > 0.25 ||
+                  visible.indexOf(key) < visible.indexOf('edge')) throw Error('握锤滑动 ' + key + ' ' + t);
+              for (const u of [-2, 0, 2]) {
+                const a = x + u * edge.c, b = y + u * edge.s;
+                if (!matrices[key](a, b) || !matrices.edge(a, b)) throw Error('锤柄穿拳 ' + key + ' ' + t);
+              }
+            }
+            if (t >= 0.93 && t <= 1.15 && (edge.x - head.x < 25 || edge.y > head.y - 5))
+              throw Error('高举遮脸 ' + t);
+            if (t >= 1.31 && t <= 1.6 && Math.abs(edge.y + 58 * edge.s + 11 * edge.c) > 0.9)
+              throw Error('末端方钉没有压住地面 ' + t);
+          }
           if (id === 1) {
             // 除了轮廓交叠，两形态的足踝都应在草履内。腰头应始终收在同一条腰封里。
             for (const [child, parent] of [['skirt', 'body'], ['foot', 'shin'], ['backFoot', 'backShin']]) {

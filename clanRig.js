@@ -2,7 +2,7 @@
 // 赤影和其他人形共用姿势插值、落脚及两节腿反解。战场和 JSON 导出只维护一套关节数据。
 const clanSource =
   typeof module === 'undefined'
-    ? { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics, sakuraReach, fitSakuraCoat, bindSakuraSilk, drapeSakuraSilk }
+    ? { boards, boardPiece, jointTracks, bakeStance, poseSpline, combatMoves, clanFlight, clanRelics, sakuraReach, fitSakuraCoat, bindSakuraSilk, drapeSakuraSilk }
     : {
         ...require('./boardRig'),
         ...require('./swordsmanRig'),
@@ -75,7 +75,7 @@ function clanRig(id, awake) {
   if (id === 1) clanSource.bindSakuraSilk(rig, awake);
   const rest = combatMoves(id);
   const home = awake && id === 1 ? [...rest.idle[0], 24, 5.3, 0, -36, 12.6, 49] : rest.idle[0];
-  const actions = awake ? { awaken: [home, ...clanFlight[id], [2, ...home.slice(1)]] } : rest;
+  const actions = awake ? { awaken: id === 2 ? clanFlight[id] : [home, ...clanFlight[id], [2, ...home.slice(1)]] } : rest;
   const effects = awake || id === 6 || id === 23 ? clanRelics(id) : {};
   // 编辑器载入绑定姿势时先隐藏法术，避免未播放时的碎岩和雷鼓堆在脚下。
   for (const slot of rig.slots) if (effects[slot.name]) slot.color = 'ffffff00';
@@ -133,7 +133,13 @@ function clanRig(id, awake) {
       swap('edge', running ? null : 'edge');
     }
     if (id === 2) {
-      if (awake || skill) steadyHammer(bones, parts);
+      if (awake) {
+        braceHammer(bones, parts, rows);
+        attachments.head.steady = boardPiece(base.head);
+        slots.head = { attachment: [
+          { time: 0, name: 'steady' }, { time: 1.13, name: 'head' }, { time: 1.57, name: 'steady' },
+        ] };
+      } else if (skill) steadyHammer(bones, parts);
       bones.lock = { rotate: bones.sash.rotate.map(({ time, angle }) => ({ time, angle: angle * 0.38 })) };
       bones.sash = { rotate: bones.arm.rotate.map(({ time, angle }) => ({ time, angle: angle * 0.28 })) };
     }
@@ -231,6 +237,42 @@ function steadyHammer(bones, parts) {
       elbow.angle +
       ((bend(lower, upper) + bend(upper, lower)) / degree - elbow.angle) * w
     ).toFixed(5);
+  }
+}
+/**
+ * @param {object} bones 共用步态解算后、尚未扣除绑定姿势的骨骼轨道
+ * @param {object} parts 岩藏觉醒部件，提供左右肩、肘和指根偏移
+ * @param {number[][]} rows 含近拳、锤柄角和躯干倾角的动作表
+ * @returns {void} 从同一根长柄向两肩反解，手腕吸收翻锤角，指节和锤柄不相对滑动。
+ */
+function braceHammer(bones, parts, rows) {
+  const sample = clanSource.poseSpline(rows, false);
+  const rad = Math.PI / 180;
+  const arms = [['arm', 'hand', 'grip', 0], ['offArm', 'offHand', 'offGrip', 16]];
+  for (const [i, edge] of bones.edge.rotate.entries()) {
+    const [, , , lean, , x, y, roll] = sample(edge.time);
+    const c = Math.cos(lean * rad), s = Math.sin(lean * rad);
+    edge.angle = 0;
+    for (const [arm, hand, grip, offset] of arms) {
+      const [, sx, sy] = parts[arm];
+      // 翻锤时肩胛顺势前送，柄从面甲外侧经过，下降到胸口以下才收肩。
+      const lift = Math.max(0, Math.min(1, (y - 20) / 15));
+      const reach = Math.max(0, Math.min(1, (y - 3) / 24)) * 6 + 4 * lift;
+      const dx = x + offset * Math.cos(roll * rad) - sx * c - sy * s;
+      const drop = sy * c - sx * s - y + offset * Math.sin(roll * rad);
+      const d = Math.hypot(dx, drop);
+      const upper = -parts[hand][2], lower = -parts[grip][2];
+      if (d > upper + lower || d < Math.abs(upper - lower)) throw Error('锤柄超出臂展 ' + edge.time);
+      const bend = (a, b) => Math.acos((a * a + d * d - b * b) / (2 * a * d)) / rad;
+      const direction = Math.atan2(-dx, drop) / rad;
+      const shoulder = direction + bend(upper, lower);
+      const fore = direction - bend(lower, upper);
+      bones[arm].translate[i].x = +(reach * c - 6 * lift * s).toFixed(5);
+      bones[arm].translate[i].y = +(reach * s + 6 * lift * c).toFixed(5);
+      bones[arm].rotate[i].angle = +(lean - shoulder).toFixed(5);
+      bones[hand].rotate[i].angle = +(shoulder - fore).toFixed(5);
+      bones[grip].rotate[i].angle = +(fore - roll).toFixed(5);
+    }
   }
 }
 if (typeof module !== 'undefined') module.exports = clanRig;

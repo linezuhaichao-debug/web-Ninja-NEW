@@ -14,6 +14,10 @@ const clanInk = {
   drum: 'crowns6',
   mirror: 'crowns7',
   spike: 'crowns8',
+  crag: '2-quake-fx0',
+  peaks: '2-quake-fx1',
+  impact: '2-quake-fx2',
+  dust: '2-quake-fx3',
 };
 /**
  * @param {CanvasRenderingContext2D} c 当前画布 @param {HTMLImageElement} atlas 人形图集

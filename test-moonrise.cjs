@@ -215,7 +215,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
     }
   }
-  // 仅雪樱合眼行礼、睁眼送花时切换同轴表情，肢体和服饰从首帧开始一直由骨骼驱动。
+  // 雪樱行礼、岩藏落锤时切换同轴表情，肢体和服饰从首帧开始一直由骨骼驱动。
   if (rig) {
     const awake = rig.animations.awaken;
     const live = [];
@@ -225,6 +225,10 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
         if (id === 1 && slot.name === 'head') {
           assert.deepEqual(keys.map(k => k.name), ['gaze', 'head', 'gaze']);
           assert.ok(keys[1].time > 0 && keys[1].time < 0.16 && keys[2].time > 1.075 && keys[2].time < 1.31);
+        } else if (id === 2 && slot.name === 'head') {
+          assert.deepEqual(keys.map(k => k.name), ['steady', 'head', 'steady']);
+          assert.deepEqual(rig.skins[0].attachments.head.steady, normal.skins[0].attachments.head.head);
+          assert.ok(keys[1].time > 1.1 && keys[1].time < 1.31 && keys[2].time > 1.5);
         } else assert.equal(keys.length, 1, 'mid-clip switch ' + id + ' ' + slot.name);
         assert.equal(keys[0].time, 0);
       }

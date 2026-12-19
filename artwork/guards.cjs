@@ -99,7 +99,6 @@ const costume = {
 };
 const arsenal = {
   1: [3, 52, 37, 0.5, 0.88],
-  2: [6, 69, 27, 0.19, 0.54],
   3: [4, 49, 31, 0.23, 0.42],
   4: [7, 69, 19, 0.18, 0.55],
   5: [5, 54, 38, 0.51, 0.88],
@@ -138,12 +137,24 @@ module.exports = function human(id, keys, sources) {
   }
   function form(awake) {
     const { put, link, parts } = assembly(keys);
+    const hammer = awake && id === 2;
+    /** @param {string} sheet 原稿名 @param {string} name 附件名 @param {number} closeUpScale 特写倍率
+     * @returns {number} 单件原图的部件索引，不进入九宫格拆分。
+     */
+    function single(sheet, name, closeUpScale) {
+      const i = add(sheet, 0, name);
+      Object.assign(sources[keys[i]], { single: true, closeUpScale });
+      return i;
+    }
     const mantle = (key, cell, [x, y, w, h, u, v]) => put(key, cell, [x, y], [w, h], [u, v]);
     const spell = (name, sheet, cell, w, h) => put(name, add(sheet, cell), [0, 0], [w, h]);
     // 觉醒法器使用独立骨骼，位于发尾与披风之后。首领的破地和挑斩只挂在技能上。
     if (awake) {
       if (id === 1) spell('blossom', 'crowns', 5, 91, 91);
-      if (id === 2) for (const n of ['ridge', 'ridgeL', 'ridgeR']) spell(n, 'crowns', 8, 31, 72);
+      if (id === 2) {
+        spell('ridge', '2-quake-fx', 1, 94, 72);
+        for (const k of ['ridgeL', 'ridgeR']) spell(k, '2-quake-fx', 0, 52, 64);
+      }
       if (id === 3) for (const n of ['wing', 'wingLow']) spell(n, 'sleeves', 8, 104, 66);
       if (id === 4) for (const n of ['drum', 'drumL', 'drumR']) spell(n, 'crowns', 6, 39, 39);
       if (id === 5) for (const n of ['mirror', 'mirrorL', 'mirrorR']) spell(n, 'crowns', 7, 60, 61);
@@ -169,6 +180,17 @@ module.exports = function human(id, keys, sources) {
     const limb = (near) => {
       const shoulder = near ? [heavy ? -11 : -8, 20] : [heavy ? 10 : 6, 22];
       link(near ? 'arm' : 'offArm', 5, shoulder, [shoulder[0], shoulder[1] - armLen], joints[id][0]);
+      if (hammer) {
+        // 远侧护腕在躯干后。握点由同一根长柄确定，两拳都必须压在柄前。
+        put(near ? 'hand' : 'offHand', wrap, [0, -armLen], [12.5, 24], [0.5, 0.13]);
+        if (near) {
+          const knuckles = single('2-grip', 'ironFist', 1.5);
+          put('edge', single('2-kanabo', 'ironHead', 1.35), [0, 0], [84, 24], [0.22, 0.53]);
+          put('grip', knuckles, [0, -20], [15.6, 12.5], [0.5, 0.51]);
+          put('offGrip', knuckles, [0, -20], [15.6, 12.5], [0.5, 0.51], 0, true);
+        }
+        return;
+      }
       put(
         near ? 'hand' : 'offHand',
         sleeve === undefined ? wrap : add('sleeves', sleeve),
@@ -199,7 +221,7 @@ module.exports = function human(id, keys, sources) {
     const [w, h, u, v] = face;
     put(
       'head',
-      awake ? add('crowns', id - 1) : 1,
+      hammer ? single('2-roar', 'roar', 1.85) : awake ? add('crowns', id - 1) : 1,
       [1.6, 0],
       [w, awake ? [0, 33, 49, 40, 36, 41][id] : h],
       [u, v],
@@ -207,7 +229,11 @@ module.exports = function human(id, keys, sources) {
     if (id === 2 || id === 5) mantle('lock', 3, lock);
     if (id === 2) mantle('sash', 4, sash);
     limb(true);
-    if (awake || id === 6 || id === 23) {
+    if (hammer) {
+      sources[keys[1]].closeUpScale = 1.85;
+      spell('arc', '2-quake-fx', 3, 76, 39);
+      spell('burst', '2-quake-fx', 2, 86, 52);
+    } else if (awake || id === 6 || id === 23) {
       const cell = id === 6 ? 6 : id === 23 ? 7 : id - 1;
       spell(
         'arc',
@@ -217,13 +243,20 @@ module.exports = function human(id, keys, sources) {
       );
     }
     if (awake && id === 3) spell('butterfly', 'rites-fx', 5, 30, 25);
-    if (awake && id === 2) spell('burst', 'rites-fx', 8, 65, 62);
     if (id === 1) {
       return require('./sakura.cjs')(keys, add, sources, parts, awake);
     }
     return parts;
   }
   const actor = { base: form(false), strike: id < 6 ? form(true) : {}, hands: trail.parts };
+  if (id === 2) {
+    // 常态技能仍可从图集取用原来的岩刺、地裂和火星。
+    const stones = assembly(keys);
+    stones.put('spike', add('crowns', 8), [0, 0], [31, 72]);
+    stones.put('rock', add('rites-fx', 1), [0, 0], [110, 105]);
+    stones.put('star', add('rites-fx', 8), [0, 0], [65, 62]);
+    actor.stones = stones.parts;
+  }
   if (id === 1) {
     // 睁眼是头骨的另一张附件。沿用闭眼稿的轴心和取样倍率，不在身体上另挂一个头。
     const gaze = keys[add('1-gaze', 0, 'sakuraGaze')];

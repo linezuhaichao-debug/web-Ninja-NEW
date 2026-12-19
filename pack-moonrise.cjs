@@ -78,6 +78,7 @@ async function unpack(page, stage, atlas) {
  * @returns {string} 生成的 ZIP 路径。压缩成功后才替换上次的可用包。
  */
 function archive(stage, label, entries = ['.']) {
+  for (const entry of entries) assert.ok(fs.existsSync(path.join(stage, entry)), '导出包缺少 ' + entry);
   const output = path.join(__dirname, 'output', 'Moonrise-' + label + 'Spine-3.8.zip');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   const zip = stage + '.zip';
@@ -92,10 +93,10 @@ function archive(stage, label, entries = ['.']) {
 }
 
 /**
- * @param {number} id 通灵兽编号
+ * @param {number} id 有独立觉醒骨架的忍者或通灵兽编号
  * @returns {string[]} 两份骨架及其实际引用的去重散件。编辑器可直接按 skeleton.images 找图。
  */
-function spiritFiles(id) {
+function fighterFiles(id) {
   const rigs = ['combat', 'awaken'].map(clip => 'spine/' + clip + '-' + id + '.json');
   const files = new Set(rigs);
   for (const file of rigs) {
@@ -138,6 +139,7 @@ async function pack() {
       'output/Moonrise-Parts.png',
       'output/Moonrise-Five.png',
       'output/Moonrise-Finishes.mp4',
+      'output/Moonrise-Iwazo.mp4',
       'output/Moonrise-Sakura-vs-Akakage.mp4',
       'output/Moonrise-Sakura-Dance.mp4',
       'output/Moonrise-Sakura-Joints.png',
@@ -224,14 +226,17 @@ async function pack() {
             );
     }
     assert.equal(fs.readdirSync(path.join(stage, 'portraits')).length, 11);
+    console.log(archive(stage, 'Iwazo-', [
+      ...fighterFiles(2), 'design/moonrise/realms/hammer.png', 'output/Moonrise-Iwazo.mp4',
+    ]));
     console.log(archive(stage, 'Inari-', [
-      ...spiritFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png',
+      ...fighterFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png',
       'output/Moonrise-Inari-Stance.png', 'output/Moonrise-Inari-Foxfire.png', 'output/Moonrise-Inari-Blaze.png',
     ]));
     // 每个单兽包附带两种构图的场景原画，保留独立文件，避免把战场背景绑到躯干。
     for (const [id, name] of [[7, 'Taiko'], [9, 'Komainu'], [10, 'Kaeru'], [11, 'Kamaitachi']]) {
       console.log(archive(stage, name + '-', [
-        ...spiritFiles(id),
+        ...fighterFiles(id),
         ...fs.readdirSync(path.join(stage, 'design/moonrise/parts'))
           .filter(file => file.startsWith(id + '-') && file.endsWith('.png'))
           .map(file => 'design/moonrise/parts/' + file),

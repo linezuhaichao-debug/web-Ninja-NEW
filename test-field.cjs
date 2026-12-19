@@ -111,7 +111,28 @@ const { chromium } = require(
           if (check(hit + 0.2).bloom !== 5 || check(hit - 0.01).bloom)
             throw Error('雪樱花冠与全队结算未对齐');
         }
-        if (id === 2 && first.t !== sample(1.68).t) throw Error('落锤未压住');
+        if (id === 2) {
+          if (first.t !== sample(1.68).t || first.t >= sample(hit).t) throw Error('落锤停留或屈膝时序异常');
+          // 检查镜头实际绘制的头和锤头，防止起跳后角色飞出画面、落地前只剩特效。
+          for (let frame = 44; frame <= 92; frame++) {
+            let seen = false;
+            const track = (g, ...args) => {
+              const world = puppet(g, ...args);
+              if (!g || g.globalAlpha < 0.9) return world;
+              const m = g.getTransform();
+              const { head, edge } = world;
+              for (const [joint, offset] of [[head, 0], [edge, 34], [edge, 65]]) {
+                const point = m.transformPoint({ x: joint.x + offset * joint.c, y: joint.y + offset * joint.s });
+                if (point.x < 10 || point.x > 390 || point.y < 12 || point.y > 315)
+                  throw Error('岩藏或锤头越出镜头 ' + frame);
+              }
+              seen = true;
+              return world;
+            };
+            clanScene(ctx, battleAtlas, track, id, frame / 60, 400, 320, false, null, { targets: [] });
+            if (!seen) throw Error('举锤或下砸丢帧 ' + frame);
+          }
+        }
         if (id === 3 && first.a * sample(1.51).a >= 0) throw Error('第二斩未折返');
         sample(hit, true);
         if (JSON.stringify(first) !== JSON.stringify(sample(lead))) throw Error('回拖后动作不同 ' + id);

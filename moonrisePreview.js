@@ -7,7 +7,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const notes = {
     0: '普攻烈火斩压刀前劈，焰雨阵跃起落掌，唤出火焰苦无刺入敌阵。红莲一闪腾空探掌，穿过敌阵，停刀后斩痕齐发。',
     1: '雪樱合眼点水，展扇起舞，掌心开出一朵樱花。睁眼时以扇接花，花风托起敌人，回流治疗全队。',
-    2: '双手压锤震出岩阵。觉醒时蹬地跃起，举锤砸回战场。锤头压住一拍，地裂传到敌阵后岩脊破土。',
+    2: '不动阵双手压锤立起岩阵。山河崩先沉腰锁柄，蹬地收膝把锤头举过盔角，俯身砸地。方钉压住地面，金色裂隙冲入敌阵，三道岩脊先后破土。',
     3: '短镰后收，左手放出毒蝶。觉醒时化蝶穿阵，折返回勾留下交叉刃痕，合翼时引爆。',
     4: '举刃落雷。觉醒时三声鼓响，抬剑接雷，沉肩俯冲。剑尖贯穿敌阵，回雷随后落下。',
     5: '金扇引镜。觉醒时三面镜子依次映出敌人，镜光折回掌心，推掌时镜面碎裂，金光横扫敌阵。',
@@ -223,6 +223,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     else get('#awakeJson').href = 'spine/awaken-' + id + '.json';
     get('#awakeJson').hidden = monster || !['compare', 'awaken', 'reel'].includes(mode);
     get('#sakuraDuel').hidden = id > 1 || get('#awakeJson').hidden;
+    get('#iwazoDuel').hidden = id !== 2 || get('#awakeJson').hidden;
     get('#finishes').hidden = id < 1 || id > 5 || get('#awakeJson').hidden;
     get('#plates').replaceChildren();
     frames = (mode === 'compare' ? (monster ? ['attack', 'skill'] : ['skill', 'awaken']) : [mode]).map(plate);

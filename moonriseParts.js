@@ -159,6 +159,10 @@ function inspectParts(images, paint) {
           offGrip: names.includes('pose_offGrip') ? '托花掌' : mode === 'walk' ? '副手收拳' : '副手展掌',
           leg: '前侧内褶', backLeg: '后侧内褶', foot: '前足草履', backFoot: '后足草履',
         }[key]) ||
+        (id === 2 && names.includes('pose_' + key) && {
+          head: '咬牙与发力', edge: '长柄方钉锤', grip: '近侧握锤手', offGrip: '远侧握锤手',
+          arc: '地裂与扬尘', burst: '迸石', ridgeL: '近岩脊', ridge: '主峰', ridgeR: '远岩脊',
+        }[key]) ||
         ([7,10].includes(id) && {
           arm: '近侧肩袖', armFar: '远侧肩袖', fore: '近侧前臂', foreFar: '远侧前臂',
           leg: '近侧大腿', legFar: '远侧大腿', ribbon: id === 7 ? '祭头带' : '流云披帛',

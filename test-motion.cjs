@@ -26,10 +26,14 @@ async function inspect(sources) {
   // 捕获纹理采样区域。即使两个姿势轮廓相近，中途改换附件也会被检出。
   const paint = ctx.drawImage.bind(ctx);
   const parts = [];
-  const eyes = ['clan_sakuraGaze', 'clan_sakuraGrace'].map(key => {
+  const texture = key => {
     const { x, y, w, h } = boardFrames[key];
     return [x, y, w, h].join(',');
-  });
+  };
+  const faces = {
+    1: ['clan_sakuraGaze', 'clan_sakuraGrace'].map(texture),
+    2: ['c2_head', 'clan_roar'].map(texture),
+  };
   ctx.drawImage = (...args) => {
     parts.push(args.slice(1, 5).join(','));
     paint(...args);
@@ -51,12 +55,13 @@ async function inspect(sources) {
       const joints = render(ctx,role,f/120*({attack:.66,skill:1.55,awaken:2}[role]));
       const { x, y, r } = joints[beast ? 'pose_head' : 'head'];
       heads.add([x, y, r].map((v) => v.toFixed(3)).join(','));
-      if (id === 1) {
-        // 只在两次眼神变化时允许替换同一张脸。验证实际绘制次数、时间和插槽顺序。
-        const expected = eyes[Number(f >= 7 && f < 70)];
-        const used = parts.filter(part => eyes.includes(part));
-        if (used.length !== 1 || used[0] !== expected) throw Error('雪樱扇舞表情错误 ' + f);
-        parts[parts.indexOf(expected)] = 'sakuraHead';
+      if (faces[id]) {
+        // 分别检查行礼合眼和下锤发力。只消除同一头骨的预期切换，保留所有其他附件的严格比对。
+        const change = id === 1 ? f >= 7 && f < 70 : f >= 68 && f < 95;
+        const expected = faces[id][Number(change)];
+        const used = parts.filter(part => faces[id].includes(part));
+        if (used.length !== 1 || used[0] !== expected) throw Error('觉醒表情错误 ' + id + ' 帧 ' + f);
+        parts[parts.indexOf(expected)] = 'head';
       }
       textures ??= parts.join('|');
       if (!textures || textures !== parts.join('|')) throw Error('附件跳变 ' + id + ' 帧 ' + f);
@@ -467,6 +472,13 @@ async function main() {
       const hit = id < 6 ? [0, 2.30, 1.80, 2.10, 1.50, 2.45][id] : id === 12 ? 0.29 : 1.18;
       assert.equal(await page.textContent('#time'), hit.toFixed(3) + ' 秒');
       assert.equal(await page.isVisible('#finishes'), id < 6);
+      assert.equal(await page.isVisible('#iwazoDuel'), id === 2);
+      if (id === 2) {
+        const source = key => page.getAttribute('#pieces [data-slot="pose_' + key + '"]', 'title');
+        assert.equal(await source('head'), 'c2_head.png / clan_roar.png');
+        assert.equal(await source('edge'), 'clan_ironHead.png');
+        for (const key of ['grip', 'offGrip']) assert.equal(await source(key), 'clan_ironFist.png');
+      }
       await page.click('#back');
       await page.click('#forward');
     }
