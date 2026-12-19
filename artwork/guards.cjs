@@ -211,8 +211,7 @@ module.exports = function human(id, keys, sources) {
     if (awake && id === 3) spell('butterfly', 'rites-fx', 5, 30, 25);
     if (awake && id === 2) spell('burst', 'rites-fx', 8, 65, 62);
     if (awake && id === 1) {
-      Object.assign(parts, require('./sakura.cjs')(keys, add, sources));
-      parts.neck[2] = 17.5;
+      return require('./sakura.cjs')(keys, add, sources, parts);
     }
     return parts;
   }

@@ -1,232 +1,188 @@
 'use strict';
 /**
- * @param {object} stage 战场、伤害时钟和真实受击者 @param {number} bridge 实景显影比例
- * @returns {void} 水面破开时先出墨色剪影，花冠从敌人脚后展开。受击位移不改变战斗坐标。
+ * @param {number[][]} points 出发、拐弯、到达三个控制点 @param {number} u 路程比例
+ * @returns {number[]} 扇风和花流的共用二次曲线采样。
  */
-function sakuraField(stage, bridge) {
-  const { c, x, y, h, age, quiet, targets, effect, hidden } = stage;
-  const { paper, sky } = pigment;
-  const print = !quiet && effect && !hidden('blossom') && age >= 0 && age < 0.058;
-  const burst = 1 - (1 - clamp01((age - 0.038) / 0.215)) ** 4;
-  const bloom = quiet ? 1 : burst;
-  const decay = easePhase(age, 0.25, 0.84);
-  const lifted = quiet ? 0 : (1 - (1 - clamp01(age / 0.153)) ** 3) * (1 - easePhase(age, 0.17, 0.51));
-  const shake = quiet || age < 0 ? 0 : (1 - easePhase(age, 0, 0.24)) * Math.cos(age * 101);
-  c.save();
-  const zoom = quiet || age < 0 ? 1 : 1 + 0.145 * (1 - easePhase(age, 0, 0.224));
-  c.translate(x + 7 * shake, y - 13 * shake);
-  c.scale(zoom, zoom);
-  c.translate(-x, -y);
-  if (print) {
-    // 反白沿花冠原画的轮廓爆开，暗部仍留少许花脉。与下一拍使用相同的爆心。
-    const point = [Math.min(x - 7, 238), Math.min(h - 27, y + 70)];
-    const w = Math.min(440, h * 1.27) * (0.89 + age * 2);
-    c.save();
-    c.filter = 'grayscale(1) brightness(2.65) sepia(0.26)';
-    sakuraPrint(c, sakuraBreak, [0.456, 0.88], point, w, -0.095, 1);
-    c.restore();
-    sakuraCrest(c, [x - 202, y + 78], [x + 177, y - 146], 1, 1);
-  }
-  if (!print && effect && !hidden('blossom') && age >= 0) {
-    const r = Math.min(392, h * 1.07);
-    const w = r * (0.23 + 0.77 * bloom + (quiet ? 0 : 0.09 * decay));
-    const base = Math.min(h - 27, y + 70);
-    sakuraPrint(
-      c,
-      sakuraBreak,
-      [0.456, 0.88],
-      [Math.min(x - 7, 238), base],
-      w,
-      quiet ? 0 : 0.16 - bloom * 0.23 - decay * 0.086,
-      1 - decay,
-    );
-    if (!quiet && age < 0.46) {
-      for (let i = 0; i < 13; i++) {
-        const a = -2.87 + (2.61 * i) / 12;
-        const d = (120 + ((i * 41) % 163)) * bloom;
-        const dx = Math.cos(a) * d,
-          dy = Math.sin(a) * d;
-        stage.stroke(
-          [
-            [x, base],
-            [x + dx * 0.53, base + dy * 0.32],
-            [x + dx, base + dy],
-          ],
-          easePhase(age, 0.09, 0.41),
-          1,
-          i % 3 === 0 ? 9 : 3,
-          i % 2 ? paper : sky,
-          0.91,
-        );
-      }
-    }
-  }
-  for (const p of targets) {
-    c.save();
-    c.globalAlpha *= bridge;
-    const force = lifted / Math.max(1, p.size);
-    c.translate((9 + (p.x - x) * 0.12) * force, -29 * force);
-    if (force) {
-      c.translate(p.x, p.y);
-      c.rotate(0.21 * force);
-      c.translate(-p.x, -p.y);
-    }
-    if (print) c.filter = 'brightness(0)';
-    p.paint(c, print, age);
-    c.restore();
-  }
-  c.restore();
+function sakuraPath([a, b, d], u) {
+  const v = 1 - u;
+  return a.map((n, k) => v * v * n + 2 * v * u * b[k] + u * u * d[k]);
 }
 
 /**
- * @param {object} stage 战场画笔 @param {number[]|null} rim 第二扇切出时的扇沿，浪头离开后不再取样
- * @returns {void} 两股水线夹着浪头冲出，浪过后在脚下留一道水镜。最后一瓣落水才出现伤害。
+ * @param {object} stage 实战绘制参数 @param {number} bridge 战场显影进度
+ * @returns {void} 两道花风把敌人向内拢起，五瓣依次在身后张开。花开产生的上升气流由近及远托起敌人。
  */
-function sakuraTide(stage, rim) {
-  const { c, age, quiet, x, y, stroke, targets } = stage;
-  const { jade, paper } = pigment;
-  const q = (a, b) => easePhase(age, a, b);
-  const pass = q(-0.62, -0.188);
-  const line = q(-0.4, -0.2) - q(0.01, 0.163);
-  if (rim) {
-    const fade = 1 - q(-0.352, -0.147);
-    const w = 118 + 233 * pass;
-    sakuraPrint(
-      c,
-      sakuraSurge,
-      [0.67, 0.51],
-      [rim[0] + (463 - rim[0]) * pass, rim[1] + (y - rim[1]) * pass],
-      w,
-      0.88 - 0.45 * pass,
-      q(-0.62, -0.485) * fade,
-    );
+function sakuraField(stage, bridge) {
+  const { c, targets, age, quiet, x, y, h, effect, hidden } = stage;
+  const wind = quiet ? 0 : easePhase(age, -0.41, 0.04) - easePhase(age, 0.04, 0.39);
+  const visible = effect && !hidden('blossom');
+  const r = Math.min(109, h * 0.256);
+  const u = x - 27,
+    v = y - 19;
+  if (visible) {
+    const draw = easePhase(age, -0.36, -0.036) - easePhase(age, 0.18, 0.5);
     for (const d of [-1, 1]) {
-      const offset = d * 44;
-      const front = [rim[0] + (465 - rim[0]) * pass, rim[1] + (y + offset - rim[1]) * pass];
-      const trail = q(-0.406, -0.147);
-      const from = [rim[0] + (390 - rim[0]) * trail, rim[1] + (y - rim[1]) * trail];
-      sakuraCrest(c, from, front, d, fade);
+      const a = (quiet ? 0 : age * 2.21) + d * 0.26;
+      sakuraInk(c, d < 0 ? 'silk' : 'veil', x + d * 5, v, r * 1.76, a, draw, d);
     }
-  }
-  if (line > 0) {
-    const span = 152 + (quiet ? 0 : 47 * q(-0.4, -0.076));
-    const path = [
-      [x - span, y + 34],
-      [x, y + 13],
-      [x + span, y - 32],
-    ];
-    stroke(path, 0, 1, 3.2, jade, line);
-    // 花瓣落在水镜正中，薄薄的内外圈分开推进，给命中前最后一拍留白。
-    for (let j = 0; j < 3; j++) {
-      const v = quiet ? 1 : q(-0.32 + j * 0.04, 0.087);
-      c.save();
-      c.translate(x, y + 7);
-      c.rotate(-0.15);
-      c.globalAlpha *= line * (j ? 0.65 : 0.85);
-      c.lineWidth = j ? 1.1 : 1.6;
-      c.strokeStyle = j ? jade : paper;
-      c.beginPath();
-      c.ellipse(0, 0, (39 + j * 47) * v, (6 + j * 6) * v, 0, 0.23 + j, 5.84 + j);
-      c.stroke();
-      c.restore();
-    }
-    if (!quiet) {
-      for (let i = 0; i < 10; i++) {
-        const offset = Math.sin(18 * i + 1) * 119;
-        sakuraPetal(
+    // 旋转中由同一花心逐瓣展开，瓣尖沿风向依次翻出，随后顺风离开。
+    if (age >= 0) {
+      for (let i = 0; i < 5; i++) {
+        const phase = age - i * 0.023;
+        const open = quiet ? 1 : 1 - (1 - clamp01(phase / 0.24)) ** 3;
+        const loose = quiet ? 0 : easePhase(phase, 0.26, 0.76);
+        const opacity = 1 - easePhase(phase, 0.26, 0.65);
+        const turn = (2 * Math.PI * i) / 5 - 0.28 + (quiet ? 0 : age * 0.87 - 0.5 * (1 - open));
+        const radius = r * loose * 0.78;
+        sakuraInk(
           c,
-          x + offset,
-          y + 7 - offset * 0.164 + 9 * Math.cos(i * 4),
-          2 + (i % 3),
-          age * 1.3 + i,
-          age * 5 + 1.4 * i,
-          line,
+          'petal',
+          u + radius * Math.sin(turn),
+          v - radius * Math.cos(turn) - loose * 49,
+          r * open,
+          turn + loose * 0.8,
+          opacity * 0.92,
         );
       }
-    }
-    stroke(path, 0.08, 0.89, 1.55, paper, line);
-    if (!quiet) {
-      const drop = q(-0.293, 0.015);
-      sakuraPetal(c, x + 35 * (1 - drop), y + 7 - 93 * (1 - drop), 12, drop * 2.86, drop * 4.15, line);
-      sakuraGleam(stage, x, y + 7, 15 + drop * 26, -0.15, drop * line);
+      const glow = easePhase(age, 0, 0.13) - easePhase(age, 0.24, 0.59);
+      sakuraInk(c, 'flower', u, v, r * 0.82, quiet ? 0 : age, glow);
+      if (!quiet) sakuraGleam(stage, u, v, 32, age, glow);
     }
   }
-  if (age < 0 || quiet || age > 0.31) return;
-  const pierce = 1 - (1 - clamp01(age / 0.12)) ** 3;
-  // 掠起的亮刃贴着各自胸口通过，跟随后仰。公共花冠只画一次。
-  for (const [i, p] of targets.entries()) {
-    const a = p.x + 8,
-      b = p.y - 18 * pierce;
-    const k = 40 + 14 * p.size;
-    sakuraCrest(
-      c,
-      [a - k * (0.5 + pierce), b + k],
-      [a + k, b - 104 * pierce],
-      i % 2 ? -1 : 1,
-      1 - q(0.106, 0.251),
+  for (const p of targets) {
+    // 保留血条和原立绘，用卷起、翻转与回落表达受力。不同排只错开受力峰值，同时扣血。
+    const depth = clamp01(0.5 + (p.y - y) / 172);
+    const lift = quiet
+      ? 0
+      : (1 - (1 - clamp01((age + 0.055) / (0.2 + depth * 0.084))) ** 3) *
+        (1 - easePhase(age, 0.21, 0.52 + depth * 0.09));
+    const a = lift / Math.max(1, p.size);
+    c.save();
+    c.globalAlpha *= bridge;
+    c.translate(p.x - (p.x - x) * wind * 0.33 + a * 16, p.y - 8 * wind - a * (17 + depth * 19));
+    c.rotate(a * 0.23 - 0.1 * wind);
+    c.translate(-p.x, -p.y);
+    p.paint(c, false, age);
+    c.restore();
+  }
+}
+
+/**
+ * @param {object} stage 实战坐标和时钟 @param {number[]} start 送扇时扇沿位置
+ * @returns {void} 从一柄折扇分出的两道花流，先在空中分岔，再绕过敌阵上下两侧合拢。
+ */
+function sakuraBraid(stage, start) {
+  const { c, age, x, y, h, quiet, stroke } = stage;
+  const spread = Math.min(106, h * 0.227);
+  for (const d of [-1, 1]) {
+    const path = [start, [x - 41, y + spread * d * 1.97 - 23], [Math.min(379, x + 101), y - 28 * d - 19]];
+    const lead = quiet ? 1 : easePhase(age, -0.5, -0.065 + d * 0.019);
+    const tail = quiet ? 0 : easePhase(age, -0.19, 0.245);
+    const show = easePhase(age, -0.517, -0.39) - easePhase(age, 0.037, 0.266);
+    stroke(path, tail, lead, d === 1 ? 14 : 11, pigment.jade, show);
+    stroke(
+      path.map(([a, b], i) => [a, b + (i === 1 ? 22 : 0) * d]),
+      tail,
+      lead,
+      2.6,
+      pigment.gold,
+      show,
     );
-    sakuraGleam(stage, a, b, 36 + 8 * (i % 2), -0.8 + i * 0.27, 1 - q(0.045, 0.205));
+    const [cx, cy] = sakuraPath(path, lead);
+    if (!quiet) {
+      sakuraInk(c, 'veil', cx, cy, 97, 1.23 * d * (2 * lead - 1), show * 0.91);
+      for (let i = 0; i < 21; i++) {
+        const u = clamp01(lead - 0.041 * i + 0.51 * tail);
+        const [px, py] = sakuraPath(path, u);
+        const a = i * 13 + d * 3 + age * 8;
+        const alpha = show * clamp01(u * 6) * clamp01((1 - u) * 6);
+        if (i % 5 === 0)
+          sakuraInk(c, 'flower', px + 13 * Math.cos(a), py + Math.sin(a) * 17, 22 - i / 2, a * 0.27, alpha);
+        else sakuraPetal(c, px + Math.cos(a) * 22, py + Math.sin(a) * 21, 3 + (i % 5), a, a * 0.5, alpha);
+      }
+    }
+    if (!quiet && age > -0.23) {
+      const spin = easePhase(age, -0.23, 0.47);
+      const rot = d * 1.57 + 2.74 * spin;
+      const width = 29 + 48 * spin;
+      const alpha = Math.sin(Math.PI * spin);
+      sakuraInk(
+        c,
+        'veil',
+        x + Math.sin(rot) * width,
+        y - Math.cos(rot) * width,
+        103 + 78 * spin,
+        rot - 1.16,
+        alpha * 0.93,
+      );
+    }
   }
 }
 
 /**
  * @param {object} stage 战场和仍然在场的队友
- * @returns {void} 命中时全队同时亮起水纹。花瓣随后逆流回到各自掌心，仅作余韵，不重复结算。
+ * @returns {void} 从大樱花回到队友的三股风逐一散成小花，脚下随受疗同时泛起水纹。
  */
 function sakuraReturn(stage) {
   const { c, age, x, y, allies, quiet, stroke, fade } = stage;
   const q = (a, b) => easePhase(age, a, b);
-  const { jade, gold } = pigment;
-  for (const [j, p] of allies.entries()) {
-    const base = p.floor ?? p.y + 39;
+  for (const [i, p] of allies.entries()) {
     const rise = quiet ? 1 : q(0, 0.25);
+    const base = p.floor ?? p.y + 39;
     for (const d of [-1, 1]) {
-      const rim = [
-        [p.x - 34, base + 2],
-        [p.x - d * 14, base + 12 * d],
-        [p.x + 37, base - 3],
-      ];
-      stroke(rim, q(0.34, 0.82), rise, 3, jade, fade * 0.87);
-      const from = [p.x - 32 * d, base - 2],
-        to = [p.x + d * 15, base - 82];
-      stroke([from, [p.x + d * 63, base - 33], to], q(0.28, 0.79), rise, 3.1, jade, fade * 0.78);
-    }
-    if (quiet) continue;
-    const u = q(0.058 + j * 0.054, 0.487 + j * 0.057);
-    const path = [
-      [x, y + 26],
-      [(x + p.x) * 0.5, y + 128 - j * 96],
-      [p.x, p.y + 4],
-    ];
-    stroke(path, q(0.246 + j * 0.05, 0.707 + j * 0.05), u, j === 1 ? 6 : 4, j === 1 ? gold : jade, fade * 0.89);
-    for (let i = 0; i < 6; i++) {
-      const v = clamp01(u - i * 0.075 + 0.41 * q(0.48, 0.86)),
-        s = 1 - v;
-      const [px, py] = path[1].map((n, k) => s * s * path[0][k] + 2 * v * s * n + v * v * path[2][k]);
-      const flurry = age * 8 + i * 2 + j;
-      sakuraPetal(
-        c,
-        px + 17 * Math.sin(flurry),
-        py + Math.cos(flurry) * 10 - q(0.6, 1.1) * 54,
-        i ? 5 : 10,
-        flurry,
-        i + age * 6,
-        v * fade,
+      stroke(
+        [
+          [p.x - 34, base + 1],
+          [p.x - 11, base + d * 14],
+          [p.x + 38, base - 5],
+        ],
+        q(0.37, 0.7),
+        rise,
+        3,
+        pigment.jade,
+        fade,
       );
     }
-    sakuraGleam(stage, p.x, p.y + 6, 21, age * 2, u * (1 - q(0.62, 0.98)));
+    const delay = 0.054 * i;
+    const t = q(delay, 0.434 + delay);
+    if (!quiet) {
+      const path = [
+        [x, y],
+        [x - 93, y - 150 + 123 * i],
+        [p.x, base - 5],
+      ];
+      stroke(path, q(0.285 + delay, 0.67 + delay), t, 6, pigment.jade, fade);
+      for (let j = 0; j < 6; j++) {
+        const u = clamp01(t - j * 0.067 + 0.4 * q(0.45, 0.8));
+        const [tx, ty] = sakuraPath(path, u);
+        const a = j + age * 10;
+        sakuraPetal(
+          c,
+          tx + 13 * Math.cos(a),
+          ty + 6 * Math.sin(a) - q(0.46, 1) * 73,
+          j ? 4 : 9,
+          a,
+          a * 0.62,
+          u * fade,
+        );
+      }
+      const orbit = age * 3 + i;
+      for (const d of [-1, 1])
+        sakuraInk(c, 'veil', p.x + 17 * d, p.y, 96, orbit, d === 1 ? rise * fade * 0.7 : rise * fade, d);
+    }
+    const light = q(0.19 + delay, 0.44 + delay) - q(0.63 + delay, 0.96);
+    sakuraInk(c, 'flower', p.x + 24, p.y - (quiet ? 22 : 33 * q(0.22, 0.91)), 22, quiet ? 0 : age, light);
   }
   if (quiet) return;
-  for (let i = 0; i < 48; i++) {
-    const a = 3.23 + ((i * 0.821) % 1) * 3.26;
-    const u = clamp01((age - 0.026 * (i % 6)) / 0.99);
-    const reach = (1 - (1 - u) ** 5) * (63 + (i % 9) * 27);
-    const px = x + Math.cos(a) * reach + Math.sin(u * 8 + i) * 16 - u * 68;
-    const py = y + 38 + Math.sin(a) * reach + 123 * u * u;
-    sakuraPetal(c, px, py, i % 11 ? 3 + (i % 5) : 14, a + 3.4 * u, u * 8 + i, fade * Math.min(1, u * 12));
+  for (let i = 0; i < 38; i++) {
+    const phase = clamp01((age - (i % 7) * 0.027) / 0.94);
+    const a = 2 * Math.PI * ((i * 0.618) % 1) + phase * 2.1;
+    const r = (1 - (1 - phase) ** 4) * (59 + (i % 7) * 25);
+    const px = x + Math.cos(a) * r - 87 * phase,
+      py = y + Math.sin(a) * r * 0.59 - 124 * Math.sin(phase * 2.84);
+    sakuraPetal(c, px, py, 3 + (i % 7), a + phase * 4, i + phase * 8, fade * clamp01(phase * 9));
   }
 }
-
 /**
  * @param {object} stage 受疗队友与画布 @returns {void} 水光照回队友。只在雪樱收起觉醒扇后补回常态本人。
  */

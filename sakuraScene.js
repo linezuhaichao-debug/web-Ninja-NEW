@@ -1,5 +1,5 @@
 'use strict';
-// 节点是实秒和骨架秒。两次发力都穿过中间帧，停顿落在展扇和落樱前，伤害之后不冻结。
+// 节点是实秒和骨架秒。两次发力都穿过中间帧，展扇时让手腕稍缓，花风回旋时不断拍。
 const sakuraKeys = [
   [0, 0],
   [0.32, 0.16],
@@ -50,7 +50,7 @@ function sakuraPose({ h, floor, quiet, allies, arena }, time) {
   }
   const scale = near + 0.25 * (1 - rise);
   const z = scale + (1.19 - scale) * bridge;
-  const x = 148 + 16 * rise - 89 * bridge;
+  const x = 174 - 4 * rise - 95 * bridge;
   const y = foot + (floor - 34 * (1 - land) - foot) * bridge;
   const settle = home ? easePhase(time, 2.31, 2.815) : 0;
   return {
@@ -104,109 +104,91 @@ function sakuraPool({ c, elapsed: t, stroke, quiet }, pool) {
 }
 
 /**
- * @param {object} stage 实战镜头 @param {Function} tip 当前或历史扇沿位置
- * @returns {void} 扇缘留墨。曲线随同一骨架的三次取样重建，暂停、跳帧、回拖都不会断线。
+ * @param {object} stage 画笔与战场 @param {object} frame 取景数据 @param {number[]} tip 扇尖
+ * @param {boolean} front 是否叠在裙摆前 @returns {void} 两道绢风穿插，后侧托起雪樱，前侧从足尖绕到展开的扇沿。
  */
-function sakuraSweep(stage, tip) {
-  const { elapsed: t, quiet, c } = stage;
-  if (quiet || t < 0.72 || t > 1.99) return;
-  const up = t < 1.58;
-  const base = up ? 0.76 : 1.58;
-  const power = up
-    ? easePhase(t, 0.76, 0.98) - easePhase(t, 1.22, 1.52)
-    : easePhase(t, 1.59, 1.74) - easePhase(t, 1.8, 1.988);
-  if (power <= 0) return;
-  const past = Math.max(base, t - (up ? 0.465 : 0.235));
-  const start = tip(past),
-    middle = tip((t + past) / 2),
-    end = tip(t);
-  const control = middle.map((p, i) => 2 * p - (start[i] + end[i]) / 2);
-  sakuraCrest(c, start, end, up ? -1 : 1, power);
-  for (let i = 0; i < 11; i++) {
-    const u = i / 11,
-      v = 1 - u;
-    const [x, y] = start.map((p, k) => v * v * p + 2 * u * v * control[k] + u * u * end[k]);
-    sakuraPetal(
-      c,
-      x + Math.cos(i * 7) * 25,
-      y + Math.sin(11 * i) * 22,
-      3 + (i % 4),
-      i + t * 7,
-      i * 3 + t * 5,
-      power,
+function sakuraLift(stage, frame, tip, front) {
+  const { c, quiet, elapsed: t } = stage;
+  const { x, y, scale: z } = frame;
+  const q = (a, b) => easePhase(t, a, b);
+  const show = q(0.72, 1.05) - q(1.61, 1.88);
+  if (show <= 0) return;
+  const rise = quiet ? 1 : q(0.79, 1.25);
+  const spin = quiet ? 0 : q(0.86, 1.76);
+  const u = x - 6 * z,
+    v = y - (27 + rise * 46) * z;
+  const r = (27 + rise * 34) * z;
+  const sweep = quiet ? 0 : 1.5 * (1 - rise) - 0.67 * spin;
+  if (!front) {
+    sakuraInk(c, 'silk', u + 0.04 * r, v, 2.11 * r, sweep + 0.35, show, -1);
+    sakuraInk(c, 'veil', u + 0.37 * r, v, 2.11 * r, sweep - 0.31, show);
+  } else if (!quiet) {
+    // 扇尖离水后牵起的风带向下绕过裙摆，内侧始终留出手腕和两只鞋的轮廓。
+    const [px, py] = tip;
+    const curve = [
+      [px, py],
+      [px + 0.73 * r, v + 0.83 * r],
+      [u - 0.88 * r, v + 0.88 * r],
+    ];
+    const turn = q(0.77, 1.16);
+    const leave = q(1.4, 1.81);
+    stage.stroke(curve, leave, turn, 6, pigment.jade, show * 0.9);
+    stage.stroke(
+      curve.map(([a, b], i) => [a + i * 3, b + i * 6]),
+      leave,
+      turn,
+      2,
+      pigment.gold,
+      show * 0.88,
     );
+    sakuraInk(c, 'silk', u + r * 0.34, v + r * 0.27, 1.48 * r, 1.69 - spin * 0.95, show * 0.88);
+    sakuraGleam(stage, px, py, 28, -0.36 + t, show * (1 - q(1.26, 1.58)));
   }
-  sakuraGleam(stage, ...end, 28 * power, t, power);
-}
-
-/**
- * @param {object} stage 当前画面 @param {number} rim 扇缘高度 @param {number} pool 水面高度
- * @returns {void} 以扇尖挑起前景的水，浪头滞后一拍越过肩膀。两层花瓣的速度随距离变化。
- */
-function sakuraSpring(stage, rim, pool) {
-  const { c, h, elapsed: t, quiet } = stage;
-  const rise = quiet ? 1 : easePhase(t, 0.87, 1.23),
-    cast = easePhase(t, 1.64, 1.91);
-  const width = quiet ? 310 : Math.min(496, h * 1.1) * (0.38 + 0.62 * rise);
-  const height = quiet ? h * 0.64 : pool - rise * (pool - Math.max(rim + 24, h * 0.43));
-  sakuraPrint(
-    c,
-    sakuraSurge,
-    [0.82, 0.17],
-    [166 + 165 * rise + (quiet ? 0 : cast * 163), height + (quiet ? 0 : 56 * cast)],
-    width,
-    quiet ? -0.1 : 0.49 - rise * 0.65 + 0.24 * cast,
-    easePhase(t, 0.86, 1.07) * (1 - cast),
-  );
-  if (quiet) return;
-  const show = easePhase(t, 0.38, 0.71) * (1 - cast);
-  for (let i = 0; i < 29; i++) {
-    const u = (i * 0.671 + t * (0.12 + (i % 3) * 0.03)) % 1;
-    const x = 435 - u * 475 + Math.sin(t * 5 + i) * 19;
-    const y = pool - ((0.618 * i) % 1) * h * 0.6 + 19 * Math.cos(i + u * 11) - rise * (56 + 31 * Math.sin(i));
-    sakuraPetal(c, x, y, 2 + (i % 5), i + u * 7, t * 5 + i * 2, show);
+  const count = quiet ? 9 : 32;
+  for (let i = 0; i < count; i++) {
+    const a = (2 * Math.PI * i) / count + (quiet ? 0 : (t - 0.7) * 2.3 + 1.62 * spin);
+    const depth = Math.sin(a);
+    if (front !== depth > 0) continue;
+    const spread = 0.94 + Math.sin(13 * i) * 0.16;
+    const x0 = u + Math.cos(a) * r * spread;
+    const y0 = v + depth * r * 0.74 + Math.cos(17 * i) * r * 0.28;
+    const size = (0.74 + depth * 0.19) * z;
+    if (i % 7 === 0) sakuraInk(c, 'flower', x0, y0, 10 * size, a, show);
+    else sakuraPetal(c, x0, y0, (2 + (i % 3)) * size, a + 0.94, i + 3 * a, show);
   }
 }
 
+/** @param {number} t 实秒 @returns {number} 扇面展开比例，初始保留小扇形，触水后完全展开。 */
+function sakuraOpening(t) {
+  return 0.23 + 0.77 * easePhase(t, 0.86, 1.064) - 0.72 * easePhase(t, 2.67, 2.98);
+}
+
 /**
- * @param {object} stage 取景、战场目标与骨架播放器
- * @returns {void} 压扇入潭，卷水起跳，挥下后让敌阵在一片花瓣落水时绽开。
+ * @param {object} stage 取景、战场目标和骨架播放器
+ * @returns {void} 踏水展扇，花风从身侧送往敌阵，双股合拢后转而回护全队。
  */
 function sakuraScene(stage) {
   const { elapsed: t, hero, set, age, quiet, effect, hidden } = stage;
-  const { pose, x, y, scale, pool, bridge } = sakuraPose(stage, t);
-  const focus = easePhase(t, 1.82, 2.04) - easePhase(age, 0.21, 0.83);
-  set(0.78 + 0.16 * focus, 1 - bridge);
-  const tip = (time) => {
-    const frame = sakuraPose(stage, time);
-    return hero(frame.pose, frame.x, frame.y, frame.scale, { alpha: 0, localScale: true })('edge', 0, -34);
-  };
-  if (effect && t > 0.38 && t < 1.92) {
+  const frame = sakuraPose(stage, t);
+  const { pose, x, y, scale, pool, bridge } = frame;
+  // 花潭留在战场后方，完整花开时逐渐透回桥上的日光。
+  const after = easePhase(age, 0.18, 0.82);
+  set(0.56 - 0.24 * after, 1 - bridge);
+
+  if (effect && t < 1.9) {
     sakuraPool(stage, pool);
-    sakuraSpring(stage, quiet || t < 0.86 ? pool : tip(t)[1], pool);
+    sakuraLift(stage, frame, null, false);
   }
   if (bridge > 0) sakuraField(stage, bridge);
-  // 招式结束时在原站位收扇、落脚，与常态骨架交叠四帧。
-  const open = 0.09 + 0.91 * easePhase(t, 0.89, 1.064) - 0.72 * easePhase(t, 2.7, 3.28);
   if (age >= 0) sakuraTeam(stage);
+  const open = sakuraOpening(t);
   const joint = hero(pose, x, y, scale, {
     paintEdge: sakuraFold(open),
     alpha: (1 - easePhase(age, 0.526, 0.599)) * (quiet ? Math.abs(1 - 2 * bridge) : 1),
     localScale: true,
   });
   if (!effect) return;
-  if (t < 2 && !hidden('edge')) {
-    const rim = joint('edge', 0, -34);
-    sakuraSweep(stage, tip);
-    if (!quiet && t > 0.56 && t < 1.7) {
-      const glow =
-        easePhase(t, 0.59, 0.7) -
-        easePhase(t, 0.8, 0.93) +
-        easePhase(t, 1.067, 1.18) -
-        easePhase(t, 1.25, 1.54);
-      sakuraGleam(stage, ...rim, glow * 42, 0.18, glow);
-    }
-  }
-  if (t > 1.68 && age < 0.31) sakuraTide(stage, age < -0.13 && !quiet ? tip(1.78) : null);
+  if (t < 1.88 && !hidden('edge')) sakuraLift(stage, frame, joint('edge', 0, -34), true);
+  if (t > 1.78 && age < 0.48) sakuraBraid(stage, joint('edge', 0, -34));
   if (age >= 0) sakuraReturn(stage);
 }

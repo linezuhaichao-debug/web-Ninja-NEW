@@ -1,22 +1,27 @@
 'use strict';
-// 两张整件原画各保留一个受力点。水浪从尾端伸出，花冠从底部撞击点绽开。
-const sakuraSurge = Object.assign(new Image(), { src: 'assets/sakura-surge.webp' });
-const sakuraBreak = Object.assign(new Image(), { src: 'assets/sakura-break.webp' });
-
+// 原画按四格留白拆分。双股绢风沿曲线运行，花瓣的转轴在瓣根，整花的转轴在花蕊。
+const sakuraDance = Object.assign(new Image(), { src: 'assets/sakura-dance.webp' });
+const sakuraCells = {
+  silk: [32, 0, 580, 620, 0.29, 0.5],
+  veil: [770, 28, 424, 536, 0.2, 0.5],
+  petal: [59, 632, 498, 596, 0.429, 0.974],
+  flower: [631, 632, 618, 580, 0.491, 0.541],
+};
 /**
- * @param {CanvasRenderingContext2D} c 镜头画布 @param {HTMLImageElement} image 透明原画
- * @param {number[]} pin 原画的归一化锚点 @param {number[]} point 实战锚点
- * @param {number} w 等比宽度 @param {number} angle 旋转弧度 @param {number} alpha 浓度
- * @returns {void} 相对锚点缩放，退场只改变透明度。
+ * @param {CanvasRenderingContext2D} c 镜头画笔 @param {string} name 原画格
+ * @param {number} x,y 旋转中心 @param {number} size 高度，等比保留笔触
+ * @param {number} angle 弧度 @param {number} opacity 透明度 @param {number} side 左右镜像
+ * @returns {void} 仅改变绕心旋转、大小和透明度。
  */
-function sakuraPrint(c, image, pin, point, w, angle, alpha) {
-  if (alpha <= 0 || w < 1 || !image.naturalWidth) return;
-  const h = (w * image.naturalHeight) / image.naturalWidth;
+function sakuraInk(c, name, x, y, size, angle, opacity = 1, side = 1) {
+  if (!sakuraDance.naturalWidth || size < 0.4 || opacity <= 0) return;
+  const [sx, sy, w, h, u, v] = sakuraCells[name];
   c.save();
-  c.globalAlpha *= clamp01(alpha);
-  c.translate(...point);
+  c.globalAlpha *= clamp01(opacity);
+  c.translate(x, y);
   c.rotate(angle);
-  c.drawImage(image, -w * pin[0], -h * pin[1], w, h);
+  c.scale((side * size) / h, size / h);
+  c.drawImage(sakuraDance, sx, sy, w, h, -w * u, -h * v, w, h);
   c.restore();
 }
 
@@ -111,24 +116,5 @@ function sakuraGleam({ c, stroke }, x, y, size, theta, opacity) {
     );
     c.rotate(Math.PI / 2);
   }
-  c.restore();
-}
-
-const sakuraSlice = Object.assign(new Image(), { src: 'assets/sakura-slice.webp' });
-/**
- * @param {CanvasRenderingContext2D} c 画布 @param {number[]} start 起锋 @param {number[]} end 收锋
- * @param {number} side 1 向左上拱，-1 翻转 @param {number} opacity 弧光浓度
- * @returns {void} 原画两端位于宽度的 5% 与 95%。以这两点拟合笔锋，短距离时自然收尖。
- */
-function sakuraCrest(c, start, end, side, opacity) {
-  if (opacity <= 0) return;
-  const dx = end[0] - start[0],
-    dy = end[1] - start[1];
-  const width = Math.hypot(dx, dy) / 0.9;
-  c.save();
-  c.translate(...start);
-  c.rotate(Math.atan2(dy, dx));
-  c.scale(1, side);
-  sakuraPrint(c, sakuraSlice, [0.05, 0.813], [0, 0], width, 0, opacity);
   c.restore();
 }

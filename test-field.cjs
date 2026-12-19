@@ -17,7 +17,7 @@ const { chromium } = require(
     const scenes = await page.evaluate(async () => {
       await Promise.all([battleAtlas.decode(), clanRealms.decode()]);
       if (!clanRealms.src.startsWith('data:image/webp')) throw Error('离线版缺少五人觉醒场景');
-      const petals = [sakuraSlice, sakuraSurge, sakuraBreak];
+      const petals = [sakuraDance];
       if (!petals.every(img => img.src.startsWith('data:image/webp'))) throw Error('离线版缺少雪樱花浪');
       await Promise.all(petals.map(img => img.decode()));
       const views = new Set();
@@ -89,16 +89,16 @@ const { chromium } = require(
         const lead = [0, 2.14, 1.59, 1.085, 1.487, 1.61][id];
         const first = sample(lead);
         if (id === 1) {
-          // 扇骨先折后展，水浪先行，花冠只能在命中后出现一次。回拖不能遗留上一帧的花冠。
+          // 扇骨先折后展，双股花风先行，命中后才从花心展开五瓣。回拖也要撤回花瓣。
           const draw = ctx.drawImage.bind(ctx);
           const fan = boardFrames[combatRig(1, 'awaken').skins[0].attachments.edge.edge.path];
           const check = (at) => {
             let panels = 0, crest = 0, bloom = 0, wave = 0;
             ctx.drawImage = (img, ...args) => {
               if (img === battleAtlas && args[0] === fan.x && args[1] === fan.y) panels++;
-              if (img === sakuraSlice) crest++;
-              if (img === sakuraSurge) wave++;
-              if (img === sakuraBreak) bloom++;
+              if (img === sakuraDance && args[0] === sakuraCells.silk[0]) crest++;
+              if (img === sakuraDance && args[0] === sakuraCells.veil[0]) wave++;
+              if (img === sakuraDance && args[0] === sakuraCells.petal[0]) bloom++;
               draw(img, ...args);
             };
             clanScene(ctx, battleAtlas, puppet, 1, at, 400, 320, false, null, { targets: [] });
@@ -107,8 +107,8 @@ const { chromium } = require(
           };
           const open = check(1.18);
           if (check(0.75).panels <= 1 || open.panels !== 1 || !open.crest || !open.wave)
-            throw Error('雪樱折扇或扬浪丢失');
-          if (check(hit + 0.2).bloom !== 1 || check(hit - 0.01).bloom)
+            throw Error('雪樱折扇或两股花风丢失');
+          if (check(hit + 0.2).bloom !== 5 || check(hit - 0.01).bloom)
             throw Error('雪樱花冠与全队结算未对齐');
         }
         if (id === 2 && first.t !== sample(1.68).t) throw Error('落锤未压住');
