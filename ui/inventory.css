@@ -78,10 +78,10 @@
   border-image: url(../assets/ui/art.stage.webp) 19.4% 0 10% fill / 12.06rem 0 6.22rem;
 }
 .materialPage h1 { background: none; padding: 0 0 .82rem; font-size: 3.33rem; }
-/* 06L 保留四列和双列的碎片布局。缩短组间空白，让下方的货币栏露出，内容多时整页纵滚。 */
+/* 手册 06L 从第一枚组签开始三等分。库存增加时只增长本组，保留四列和双列的阅读顺序。 */
 .materialPage .collection {
-  --band: max(9.8rem,calc((100cqh - var(--dockHeight) - 26rem) / 4));
-  --faceSize: min(6.89rem,calc(var(--band) * .54));
+  --band: calc((100cqh - var(--dockHeight) - 23.85rem) / 3);
+  --faceSize: min(6.89rem,calc(var(--band) * .51));
   position: absolute; inset: 13.905rem 3.7rem 3.46rem; scrollbar-width: none;
 }
 .materialsBook {
@@ -128,11 +128,3 @@
 .petShards .shardCell { grid-template-columns: 7.48rem 1fr; font-size: var(--plain); }
 .petShards .itemFrame { grid-row: span 2; }
 .petShards .shardCell strong { font-size: max(14px,1.59rem); }
-.currencyList { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin: .45rem 0 .35rem; }
-#app .currencyCell {
-  display: grid; grid-template-columns: 4.75rem 1fr; align-items: center; justify-items: center;
-  width: 100%; min-height: 44px; color: var(--textInk);
-}
-.currencyCell .moneySquare { grid-row: span 2; width: 4.75rem; }
-.currencyCell strong { font: 700 max(14px,1.54rem)/1.1 var(--writing); }
-.currencyCell b { font: 700 max(12px,1.48rem)/1.1 var(--numbers); }

@@ -158,5 +158,6 @@ body #app.moon nav {
 .holding.longAmount { background-size: 100% 100%; gap: .6rem; font-size: var(--plain); }
 .longAmount b { font-size: var(--plain); }
 #app .mint, #app .exchange { width: 26.22rem; height: 5.96rem; }
-#app .mint { --skin: url(../assets/ui/trim.heal.webp); font-size: 2.86rem; }
+#app .mint, #app .walletSheet [data-do="recharge"] { font-size: 2.86rem; }
+#app .mint { --skin: url(../assets/ui/trim.heal.webp); }
 #app .exchange { --skin: url(../assets/ui/trim.yellow.webp); }

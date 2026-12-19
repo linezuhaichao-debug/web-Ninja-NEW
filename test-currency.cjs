@@ -60,14 +60,18 @@ function checkCurrencies() {
   bag = 1;
   render();
   raw('.resources', order);
-  inspect('.currencyList', order);
+  // 背包只通过顶栏打开钱包，材料列表里不重复显示任何货币。
+  raw('.materialsBook', []);
+  if (document.querySelectorAll('[data-do^="wallet:"]').length !== order.length)
+    throw Error('背包内有重复的钱包入口');
   for (const [i, key] of order.entries()) {
-    const cell = document.querySelectorAll('.currencyCell')[i];
-    if (cell.dataset.do !== 'wallet:' + i || cell.querySelector('b').textContent !== resourceAmount(s[key]) ||
-        cell.clientHeight < 44 || cell.scrollWidth > cell.clientWidth + 1)
-      throw Error(key + ' 背包余额或详情入口错误');
-    cell.click();
+    const button = document.querySelector('.resources [data-do="wallet:' + i + '"]');
+    if (button.querySelector('.balance').textContent !== resourceAmount(s[key]))
+      throw Error(key + ' 背包顶栏余额错误');
+    button.click();
     raw('.holding', []);
+    if (document.querySelector('.holding b').textContent !== fmt(s[key]))
+      throw Error(key + ' 详情余额错误');
     closeModal();
   }
   bag = 0;

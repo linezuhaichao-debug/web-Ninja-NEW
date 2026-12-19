@@ -91,9 +91,20 @@ async function checkUI(browser, width, height) {
   });
   await tap('settings', 'sound', 'close', 'daily', 'claim');
   assert.equal(await button('claim').isDisabled(), true);
-  await tap('close', 'wallet:1', 'buy', 'close', 'wallet:0', 'close');
+  await tap('close', 'wallet:1');
+  assert.equal(await button('buy').count(), 0);
+  assert.equal(await button('recharge').textContent(), '充值');
+  // 每次只增加红玉，弹窗保留，顶栏、精确余额和本地存档同步变化。
+  const beforeRecharge = await data();
+  for (const rubies of [1780, 2780]) {
+    await tap('recharge');
+    assert.deepEqual(await data(), { ...beforeRecharge, rubies });
+    assert.equal(await page.locator('.holding b').textContent(), rubies.toLocaleString('en-US'));
+    assert.equal(await button('wallet:1').locator('.balance').textContent(), Math.floor(rubies / 100) / 10 + 'K');
+  }
+  await tap('close', 'wallet:2', 'buy', 'close', 'wallet:0', 'close');
   const stock = await data();
-  assert.deepEqual([stock.sound, stock.gold, stock.rubies, stock.tickets], [false, 14800, 680, 36]);
+  assert.deepEqual([stock.sound, stock.gold, stock.rubies, stock.tickets], [false, 14800, 2680, 36]);
 
   // 已拥有、未获得、满级和材料不足均走真实的 improvement / gearUpgrade 分支。
   await tap('nav:0', 'select:0', 'profile:1', 'upgrade:0', 'profile:2', 'upgrade:1');
@@ -163,6 +174,7 @@ async function checkUI(browser, width, height) {
   );
   assert.equal((await data()).equips[12].owner, null);
   await page.reload();
+  assert.equal(await page.evaluate(() => s.rubies), stock.rubies);
   assert.equal(await page.evaluate(() => s.pets[9].rank), 8);
   assert.deepEqual(await page.evaluate(() => [s.equips[12].lv, s.equips[12].star, s.stones]), [12, 2, 0]);
 

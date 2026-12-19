@@ -32,19 +32,27 @@ function moonNav(indicators) {
     .join('');
 }
 
+// 本地存档直接发放，弹窗说明和实际到账使用同一面额。
+const rubyRecharge = 1000;
+
 /** @param {number} i 货币索引。@returns {void} 打开当前余额与可用操作。 */
 function wallet(i) {
   const key = walletKeys[i];
   const amount = s[key];
   const desc = [
     '用于升级、进阶和强化。<br>通关可获得铜钱。',
-    '每日补给可获得红玉。',
+    `每次充值获得 ${fmt(rubyRecharge)} 红玉。`,
     '首通、每日补给和任务可得抽卡券。',
   ][i];
-  const controls =
-    i === 0
-      ? uiButton('nav:4', '前往战斗', 'go')
-      : uiButton('daily', '每日补给', 'mint') + uiButton('buy', '100 红玉换 1 张券', 'exchange');
+  let controls;
+  if (key === 'gold') {
+    controls = uiButton('nav:4', '前往战斗', 'go');
+  } else {
+    const action = key === 'rubies'
+      ? uiButton('recharge', '充值', 'exchange')
+      : uiButton('buy', '100 红玉换 1 张券', 'exchange');
+    controls = uiButton('daily', '每日补给', 'mint') + action;
+  }
   openSheet(
     'wallet',
     currencies[key].name,

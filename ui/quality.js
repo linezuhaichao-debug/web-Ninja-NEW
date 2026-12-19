@@ -126,7 +126,7 @@ function currencyIcon(key, cls = '') {
   return piece(currencies[key].icon, 'currencyArt ' + cls);
 }
 
-/** @param {'gold'|'rubies'|'tickets'} key 货币字段。@returns {string} 仅用于背包物品格、养成消耗、关卡奖励。 */
+/** @param {'gold'|'rubies'|'tickets'} key 货币字段。@returns {string} 仅用于养成消耗与关卡奖励的品质框。 */
 function currencyFrame(key) {
   const { name, tier } = currencies[key];
   const label = name + ' · ' + qualityNames[tier] + '色品质';

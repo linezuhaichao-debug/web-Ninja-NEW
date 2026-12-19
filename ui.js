@@ -336,6 +336,14 @@ document.addEventListener('click', (ev) => {
     case 'wallet':
       wallet(i);
       break;
+    case 'recharge':
+      s.rubies += rubyRecharge;
+      save();
+      // 仅刷新顶栏与红玉弹窗，连续充值时保持当前页面和背包滚动位置。
+      header();
+      wallet(1);
+      toast('红玉 +' + fmt(rubyRecharge));
+      break;
     case 'buy':
       if (s.rubies < 100) return toast('红玉不足，每日补给可得');
       s.rubies -= 100;

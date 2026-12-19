@@ -141,7 +141,7 @@ async function check(browser, width, height) {
     items.push(await capture(page));
     await tap('bag:1');
     items.push(await capture(page));
-    await savePreview(browser, items, ['顶栏与转盘扣券', '紫色与金橙色忍具', '背包货币与碎片'], 'ItemQuality');
+    await savePreview(browser, items, ['顶栏与转盘扣券', '紫色与金橙色忍具', '养成材料与碎片'], 'ItemQuality');
   }
   assert.deepEqual(errors, []);
   await page.close();

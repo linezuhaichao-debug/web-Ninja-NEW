@@ -105,18 +105,7 @@ function supplyCell(id, count, page, action) {
   </button>`;
 }
 
-/**
- * @param {'gold'|'rubies'|'tickets'} key 货币字段。@param {number} index 对应的货币详情页编号。
- * @returns {string} 背包内独立的货币物品格，数量直接读取钱包。
- */
-function currencyCell(key, index) {
-  const label = currencies[key].name;
-  return `<button class="currencyCell" data-do="wallet:${index}" aria-label="${label} ${fmt(s[key])}，查看详情">
-    ${currencyFrame(key)}<strong>${label}</strong><b>${resourceAmount(s[key])}</b>
-  </button>`;
-}
-
-/** @returns {string} 卷轴、强化石、碎片和货币库存，超出纸面的内容可纵向滚动。 */
+/** @returns {string} 06L 养成材料、四列忍者碎片及两列通灵兽碎片，超出纸面的内容可纵向滚动。 */
 function materials() {
   const shards = (group) => ids[group].filter(owned).map(shardCell).join('');
   return `<div class="materialsBook">
@@ -128,6 +117,5 @@ function materials() {
     </section>
     <section><h3>忍者碎片</h3><div class="shardList">${shards(0)}</div></section>
     <section><h3>通灵兽碎片</h3><div class="shardList petShards">${shards(1)}</div></section>
-    <section><h3>货币</h3><div class="currencyList">${walletKeys.map(currencyCell).join('')}</div></section>
   </div>`;
 }
