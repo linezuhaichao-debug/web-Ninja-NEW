@@ -4,7 +4,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 (async function preview() {
   const get = (selector) => document.querySelector(selector);
   const notes = {
-    0: '烈火斩贴地横扫。红莲一闪腾空探掌，穿过敌阵，停刀后斩痕齐发。',
+    0: '普攻烈火斩压刀前劈，焰雨阵跃起落掌，唤出火焰苦无刺入敌阵。红莲一闪腾空探掌，穿过敌阵，停刀后斩痕齐发。',
     1: '小扇回春，觉醒时踏风送出双环樱雨。',
     2: '横架守阵，觉醒时高举重兵砸出岩壁。',
     3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
@@ -43,7 +43,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       },
     ),
   );
-  await Promise.all([signatureSheet.decode(), lotusInk.image.decode(), lotusEdge.image.decode(), lotusMoon.decode()]);
+  await Promise.all([emberRain.image.decode(), signatureSheet.decode(), lotusInk.image.decode(), lotusEdge.image.decode(), lotusMoon.decode()]);
   const example = lotusExample(images.human, images.bridge);
   const inspector = inspectParts(images, paint);
   let id = 0,
@@ -81,7 +81,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const label = document.createElement('figcaption');
     const cast = clip === 'awaken' || clip === 'skill';
     const move = monster ? bossTraits[id]?.move || '飞袭' : finisher(id);
-    label.textContent =
+    label.textContent = id === 0 && clip === 'attack' ? '普攻 · 烈火斩' :
       clipName(clip) + (cast ? ' · ' + (clip === 'awaken' ? move : monster ? '突击' : slotSkill(id)) : '');
     fig.append(canvas, label);
     get('#plates').append(fig);
@@ -136,7 +136,8 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
           10: 17,
           11: 0,
         };
-        const zoom = id === 0 ? (cast || clip === 'attack' ? 2.92 : 3.36) : 2.67;
+        const strike = id === 0 && (clip === 'attack' || clip === 'skill');
+        const zoom = id !== 0 ? 2.67 : clip === 'skill' ? 2.51 : strike ? 2.84 : 3.36;
         // 单独看赤影慢跑时，镜头跟随角色。每步经过三格，暂停、拖动和循环都按落脚时刻定位。
         if (id === 0 && clip === 'walk') {
           const { speed, period } = swordsmanGait.walk;
@@ -146,13 +147,14 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
           c.fillRect(0, 535, canvas.width, 2);
           for (let x = -(travel % pitch); x < canvas.width; x += pitch) c.fillRect(x, 537, 3, 10);
         }
-        c.translate(390 - (clip === 'awaken' ? center[id] * zoom : beast ? 18 : 38), 535);
+        c.translate(390 - (strike ? 130 : clip === 'awaken' ? center[id] * zoom : beast ? 18 : 38), 535);
         c.scale(zoom, zoom);
         const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
         if (clip === 'awaken' && !beast) signatureArt(c, id, v, reduced);
         const world = player(c, clip, t, undefined, inspector.hidden, reduced);
         if (trails && (clip === 'skill' || id === 10)) trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
-        if (clip === 'skill' && !beast && !monster) {
+        if (strike) redCombatPreview(fx, world, clip, t, reduced);
+        else if (clip === 'skill' && !beast && !monster) {
           const from = {
             x: 0,
             y: 0,

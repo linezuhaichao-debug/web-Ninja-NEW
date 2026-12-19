@@ -104,6 +104,7 @@ async function sampleJoints(data) {
           .map((s) => s.name);
         const side = armed.filter((key) => key !== 'backCuff');
         const empty = side.filter((key) => key !== 'edge');
+        const palms = armed.filter((key) => key !== 'edge');
         // 红巾和上衣共用一张图。颈部须盖住后领的暗面，头部再盖住颈部上缘。
         if (
           switching &&
@@ -125,11 +126,11 @@ async function sampleJoints(data) {
           index = 0;
           bottom = -Infinity;
           const pose = blend?.weight > 0.5 ? blend.clip : clip;
-          const running = switching && pose === 'run';
+          const open = switching && ['run', 'skill'].includes(pose);
           const moving =
             switching &&
             (['walk', 'run'].includes(clip) || (blend?.weight > 0.15 && ['walk', 'run'].includes(blend.clip)));
-          visible = running ? empty : moving ? side : armed;
+          visible = open ? (moving ? empty : palms) : moving ? side : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
           if (switching) {
@@ -172,7 +173,7 @@ async function sampleJoints(data) {
                 throw Error(['颈根偏离领口', blend?.clip, clip, t, u, v].join(' '));
             }
           }
-          if (running) {
+          if (open) {
             unarmed++;
             for (const key of ['grip', 'offGrip']) {
               const { x, y } = world[key];
@@ -227,7 +228,7 @@ async function sampleJoints(data) {
           if (blend) transitions++;
           else frames++;
           for (const [child, parent] of joints) {
-            if (running && child === 'edge') continue;
+            if (open && child === 'edge') continue;
             const { x, y } = world[child];
             const a = matrices[child],
               b = matrices[parent];
@@ -284,8 +285,8 @@ async function main() {
     assert.equal(frames, 6359);
     // 八组进待机，八组从待机出发，另外两种跑姿各自转向其余七种动作。
     assert.equal(transitions, (8 + 8 + 2 * 7) * 16 * 12);
-    // 跑步 33 帧，另有 10 组涉及进出疾跑的过渡，各一半采样是空手，少一处刀柄接触。
-    assert.equal(unarmed, 33 + 10 * 16 * 6);
+    // 疾跑 33 帧、焰雨阵 51 帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
+    assert.equal(unarmed, 33 + 51 + (10 + 4) * 16 * 6);
     // 赤影常态 490 帧、觉醒 121 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。
     assert.equal(count, 77260 + 490 + 121 + 19 * transitions - unarmed);
     assert.deepEqual(issues, {});

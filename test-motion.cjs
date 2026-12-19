@@ -248,7 +248,8 @@ function inspectStride() {
 
 /** @returns {Promise<void>} 检查动作册的手机布局、逐帧键和慢放倍率，并在离线环境回放全员觉醒。 */
 async function main() {
-  const browser = await chromium.launch({ channel: 'chrome' });
+  // 用同一软件栅格器做逐像素回拖检查，避免浏览器在播放中切换 GPU 合成造成单色阶舍入差。
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-accelerated-2d-canvas'] });
   try {
     const page = await browser.newPage({
       viewport: { width: 360, height: 640 },
@@ -406,7 +407,7 @@ async function main() {
       ['run', 'trail', 'trail'],
       ['idle', 'wrap', 'inward'],
       ['attack', 'wrap', 'inward'],
-      ['skill', 'wrap', 'inward'],
+      ['skill', 'trail', 'trail'],
       ['hurt', 'wrap', 'inward'],
       ['break', 'wrap', 'inward'],
       ['down', 'wrap', 'inward'],
@@ -415,7 +416,7 @@ async function main() {
       await page.click('#clips [data-key="' + clip + '"]');
       assert.equal(await page.getAttribute('#pieces [data-slot="grip"]', 'title'), 'c0_' + hand + '.png');
       assert.equal(await page.getAttribute('#pieces [data-slot="offGrip"]', 'title'), 'c0_' + offHand + '.png');
-      assert.equal(await page.locator('#pieces [data-slot="edge"]').count(), clip === 'run' ? 0 : 1);
+      assert.equal(await page.locator('#pieces [data-slot="edge"]').count(), hand === 'trail' ? 0 : 1);
       const moving = clip === 'walk' || clip === 'run';
       const boot = page.locator('#pieces [data-slot="backFoot"]');
       assert.equal(await boot.getAttribute('title'), moving ? 'c0_foot.png' : 'c0_stance.png');

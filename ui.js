@@ -223,6 +223,8 @@ const skillCells = {
   火鼓: 10,
 };
 function skillIcon(skill) {
+  if (skill === '焰雨阵')
+    return `<span class="skillIcon" aria-hidden="true"><i style="background:url(${uiSource('detail.emberrain')}) center/cover"></i></span>`;
   const index = skillCells[skill];
   const x = ((index % 4) * 100) / 3,
     y = Math.floor(index / 4) * 50;

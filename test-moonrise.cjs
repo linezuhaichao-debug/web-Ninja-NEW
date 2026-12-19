@@ -99,7 +99,10 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       const moving = key === 'walk' || key === 'run';
       assert.deepEqual(clip.slots.backFoot.attachment, [{ time: 0, name: moving ? 'side' : 'backFoot' }]);
       assert.deepEqual(clip.slots.backCuff.attachment, [{ time: 0, name: moving ? null : 'backCuff' }]);
-      if (key === 'run') continue;
+      if (key === 'run' || key === 'skill') {
+        for (const name of ['edge', 'grip', 'offGrip']) assert.deepEqual(clip.slots[name], run[name]);
+        continue;
+      }
       for (const name of ['edge', 'grip', 'offGrip'])
         assert.deepEqual(clip.slots[name].attachment, [{ time: 0, name }]);
       assert.deepEqual(clip.bones.edge.translate[0], { time: 0, x: 0, y: 0 });

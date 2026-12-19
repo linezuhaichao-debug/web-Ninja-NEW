@@ -287,6 +287,8 @@ function battleUI(f, onEnd) {
           : '结印完成';
     }
     if (f.transition) msg = '敌人进场后自动继续';
+    // 赤影落掌在场地底部，招式顺序靠右让出前手与落点。
+    message.classList.toggle('rainCue', !!r?.index && !r.triple && slotId(f, r.icons[r.slot]) === 0);
     message.classList.toggle('srOnly', !r && !full && !f.outro && !f.scrolls.includes('fortune'));
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
     for (const u of f.units) {

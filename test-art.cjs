@@ -98,7 +98,8 @@ async function checkStances(page) {
         const hit = tip('attack', 0.29 / 0.66);
         const below = tip('attack', 0.35 / 0.66);
         if (hit - above < 30 || below - hit < 16) throw Error('Reversed cut on ' + id);
-        for (let ms = 225; ms <= 345; ms += 5) {
+        // 烈火斩先压刀，刀尖到 250ms 才到最高点。
+        for (let ms = id === 0 ? 255 : 225; ms <= 345; ms += 5) {
           if (tip('attack', ms / 660) < tip('attack', (ms - 5) / 660) - 0.25)
             throw Error('Blade reversal on ' + id + ' at ' + ms);
         }
@@ -107,6 +108,14 @@ async function checkStances(page) {
             ['skill', 0.81, 0.93, 1.18],
             ['awaken', 1.18, 1.31, 1.52],
           ]) {
+            if (id === 0 && clip === 'skill') {
+              const { foot, backFoot, grip } = draw(null, clip, 0.6);
+              if (foot.y > -50 || backFoot.y > -45 || grip.y > -105) throw Error('焰雨阵腾空幅度不足');
+              const pose = draw(null, clip, strike);
+              if (pose.grip.y < -11 || pose.grip.y > -5 || pose.grip.x < pose.foot.x + 12)
+                throw Error('焰雨阵掌印未落在前脚外侧');
+              continue;
+            }
             const contact = tip(clip, strike);
             if (contact - tip(clip, lift) < 30 || tip(clip, follow) < contact - 1 || contact > 0)
               throw Error('Invalid ' + clip + ' contact on ' + id);

@@ -18,8 +18,8 @@ const dest = (name) => path.join(__dirname, 'output', 'Moonrise-' + name);
 async function renderProof({ table, urls, layers }) {
   // 录制页经由 file 协议打开。后景也使用内嵌图源，保证画布允许逐帧读回。
   signatureSheet.src = urls[2];
-  [lotusMoon.src, lotusInk.image.src, lotusEdge.image.src] = layers;
-  await Promise.all([signatureSheet.decode(), lotusMoon.decode(), lotusInk.image.decode(), lotusEdge.image.decode()]);
+  [lotusMoon.src, lotusInk.image.src, lotusEdge.image.src, emberRain.image.src] = layers;
+  await Promise.all([emberRain.image.decode(), signatureSheet.decode(), lotusMoon.decode(), lotusInk.image.decode(), lotusEdge.image.decode()]);
   const atlas = await Promise.all(
     urls.map(async (src) => {
       const img = Object.assign(new Image(), { src });
@@ -78,7 +78,8 @@ async function renderProof({ table, urls, layers }) {
     }
     c.translate(x + cx, y + cy);
     c.scale(z, z);
-    rigs[id](c, clip, t, undefined, undefined, false);
+    const pose = rigs[id](c, clip, t, undefined, undefined, false);
+    if (id === 0) redCombatPreview(inkEffects(c), pose, clip, t, false);
     c.restore();
   };
   box(0, 0, canvas.width, canvas.height, ink);
@@ -120,14 +121,14 @@ async function renderProof({ table, urls, layers }) {
   draw(0, 608, 75, 820, 397, 'awaken', 0.81);
   for (const [i, [title, clip, t]] of [
     ['疾跑', 'run', 0.195],
-    ['普攻', 'attack', 0.29],
-    ['烈火斩', 'skill', 0.43],
+    ['普攻 · 烈火斩', 'attack', 0.31],
+    ['技能 · 焰雨阵', 'skill', 0.446],
     ['受击', 'hurt', 0.083],
     ['倒地', 'down', 0.75],
   ].entries()) {
     const x = 12 + 284 * i;
     box(x, 484, 280, 184, paper);
-    draw(0, x, 484, 280, 184, clip, t, 1.41, i === 1 || i === 2 ? 106 : 140, 164);
+    draw(0, x, 484, 280, 184, clip, t, i === 2 ? 0.94 : i === 1 ? 1.18 : 1.41, i === 2 ? 78 : i === 1 ? 88 : 140, 164);
     write(title, x + 140, 698, gold, 21);
   }
   for (const [i, [label, key]] of [
@@ -184,6 +185,17 @@ async function renderProof({ table, urls, layers }) {
     write(label, x + 190, 307, paper, 22);
   }
   const grip = canvas.toDataURL().split(',')[1];
+  // README 的普攻分解图与动作册取自同一条曲线，显示命中前后刀光和飞焰的衔接。
+  canvas.width = 1500;
+  canvas.height = 272;
+  box(0, 0, 1500, 272, ink);
+  for (const [i, t] of [0.145, 0.25, 0.29, 0.332, 0.51].entries()) {
+    const x = 300 * i;
+    box(x + 2, 2, 296, 224, mist);
+    draw(0, x + 2, 2, 296, 224, 'attack', t, 1.27, 100, 205);
+    write(['沉身', '挑刀', '命中', '压刀', '收势'][i] + '   ' + Math.round(t * 1000) + ' ms', x + 150, 256, i === 2 ? gold : paper, 20);
+  }
+  const cuts = canvas.toDataURL().split(',')[1];
   /**
    * @param {'walk'|'run'} clip 持刀慢跑或空手疾跑
    * @param {number} frame 从零开始的帧号，每秒 50 帧
@@ -270,7 +282,7 @@ async function renderProof({ table, urls, layers }) {
     box(Math.round(canvas.width * hit / duration), canvas.height - 9, 3, 9, paper);
     return canvas.toDataURL().split(',')[1];
   };
-  return { still, red, grip };
+  return { still, red, grip, cuts };
 }
 
 /**
@@ -344,10 +356,12 @@ async function main() {
     const layers = ['moon', 'ink', 'edge'].map(
       (id) => 'data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'assets', 'lotus-' + id + '.webp'), 'base64'),
     );
+    layers.push('data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'assets', 'ember-rain.webp'), 'base64'));
     const proof = await page.evaluate(renderProof, { table: sources, urls, layers });
     fs.writeFileSync(dest('Parts.png'), Buffer.from(proof.still, 'base64'));
     fs.writeFileSync(dest('Akakage.png'), Buffer.from(proof.red, 'base64'));
     fs.writeFileSync(dest('Akakage-Grip.png'), Buffer.from(proof.grip, 'base64'));
+    fs.writeFileSync(path.join(__dirname, 'output', 'cut-frames.png'), Buffer.from(proof.cuts, 'base64'));
     if (process.argv.includes('--gif'))
       for (const name of ['walk', 'run', 'SlowSteps', 'Steps', 'Akakage', 'Assembly', 'Motion'])
         await film(page, name);

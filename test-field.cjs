@@ -13,6 +13,47 @@ const { chromium } = require(
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'NinjaWars.html')).href);
+    // 在实际战场上对照两种命中。副刃和火浪只出现在技能里，前后多帧特效只扣一次血。
+    const strikes = await page.evaluate(async () => {
+      await Promise.all([emberRain.image.decode(), battleAtlas.decode(), lotusEdge.image.decode()]);
+      if (!emberRain.image.src.startsWith('data:image/webp') || emberRain.image.naturalWidth !== 1254 ||
+          emberRain.image.naturalHeight !== 1254) throw Error('焰雨阵图集未正确打包');
+      const result = [];
+      for (const skill of [false, true]) {
+        const f = startFight(initial(), 0, () => 0.8);
+        const u = f.units.find((p) => p.id === 0);
+        for (const p of [...f.units, ...f.enemies]) p.cd = 10;
+        if (skill) {
+          f.spin = { start: 0, next: 0, icons: [u.slot, 0, 2], index: 0 };
+          f.result = f.spin;
+          spinStep(f);
+        } else {
+          u.action = { target: f.enemies[0], basic: 'distant', start: 0, hit: 0.29, end: 0.66 };
+        }
+        const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 650 });
+        const painter = battlePainter(canvas, f);
+        const ctx = canvas.getContext('2d');
+        const draw = ctx.drawImage.bind(ctx);
+        let blades = 0;
+        const hits = [];
+        ctx.drawImage = (img, ...args) => {
+          if (img === emberRain.image && args[0] === 0 && args[1] === 0) blades++;
+          draw(img, ...args);
+        };
+        for (let n = 1; n <= 46; n++) {
+          stepFight(f, 1 / 60);
+          for (const e of f.events) if (e.type === 'hit') hits.push([n, e.kind, f.enemies.indexOf(e.target)]);
+          painter.draw(1 / 60);
+        }
+        painter.stop();
+        result.push({ hits, rain: blades > 0 });
+      }
+      return result;
+    });
+    assert.deepEqual(strikes, [
+      { hits: [[18, 'cut', 0]], rain: false },
+      { hits: [[23, 'ult', 0], [23, 'ult', 1]], rain: true },
+    ]);
     // 一个敌人阵亡、一个存活。记录真实战斗画布上的数字，单次扣血和跳字必须在同一帧出现。
     const slash = await page.evaluate(async () => {
       // 单文件必须自带场景与两张透明图集。阻止丢图的离线包只靠战斗数值通过。

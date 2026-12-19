@@ -87,7 +87,7 @@ function swordsmanRig(id) {
     idle: 'focus',
     walk: 'focus',
     run: 'focus',
-    attack: 'focus',
+    attack: 'shout',
     skill: 'shout',
     hurt: 'flinch',
     break: 'flinch',
@@ -133,10 +133,11 @@ function swordsmanRig(id) {
 function equipSwordsman(clip, name, parts, hands) {
   const running = name === 'run';
   const moving = running || name === 'walk';
+  const unarmed = running || name === 'skill';
   const selected = {
-    edge: running ? null : 'edge',
-    grip: running ? 'trail' : 'grip',
-    offGrip: running ? 'trail' : 'offGrip',
+    edge: unarmed ? null : 'edge',
+    grip: unarmed ? 'trail' : 'grip',
+    offGrip: unarmed ? 'trail' : 'offGrip',
     // 侧靴自带靴筒，站姿的独立踝带只与正面靴同时出现。
     backFoot: moving ? 'side' : 'backFoot',
     backCuff: moving ? null : 'backCuff',
@@ -153,8 +154,8 @@ function equipSwordsman(clip, name, parts, hands) {
       x: +(part[1] - rest[1]).toFixed(5),
       y: +(part[2] - rest[2]).toFixed(5),
     }));
-  clip.bones.edge = { translate: offset(running ? hands.trail : parts.edge, parts.edge) };
-  clip.bones.offGrip.translate = offset(running ? hands.farTrail : parts.offGrip, parts.offGrip);
+  clip.bones.edge = { translate: offset(unarmed ? hands.trail : parts.edge, parts.edge) };
+  clip.bones.offGrip.translate = offset(unarmed ? hands.farTrail : parts.offGrip, parts.offGrip);
 }
 /**
  * @param {number[][]} keys 时间及整身控制量
@@ -269,6 +270,7 @@ function bakeStance(name, rows, parts) {
     else tilt('offArm', free - lean, 0, 0);
     tilt('offHand', wrist - free);
     if (running) tilt('offGrip', roll - wrist);
+    else if (name === 'skill') tilt('offGrip', -104 + 0.18 * (lag[9] - wrist));
     else tilt('offGrip', 0.32 * (lag[9] - wrist));
     /**
      * @param {string} leg 大腿 @param {string} shin 小腿 @param {string} foot 脚

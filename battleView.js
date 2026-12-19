@@ -121,6 +121,29 @@ function battlePainter(canvas, f) {
   function awakeningTime() {
     return f.awake ? f.awake.elapsed + recovery(f.awake.cast) : Infinity;
   }
+  /**
+   * @param {object} p 起始站位 @param {object} target 追击目标 @param {boolean} awake 是否为觉醒
+   * @param {number} progress 蓄力进度 @param {number} follow 收招进度
+   * @returns {object} 跨排突进与回跳的位置，air 保留脚底阴影距地面的高度。
+   */
+  function chase(p, target, awake, progress, follow) {
+    const { u } = p;
+    const dest = spot(target || u);
+    const close = u.id !== 1 && u.id !== 5;
+    const reach = (awake ? [123, 0, 106, 94, 113, 0] : [94, 0, 94, 74, 100, 0])[u.id] * p.size;
+    const launch = u.id === 4 ? 0.68 : u.id === 3 ? 0.46 : 0.29;
+    const dash = easePhase(progress, launch, 1);
+    const retreat = easePhase(follow, 0.24, 0.99);
+    const travel = dash - retreat;
+    const dx = close ? dest.x - p.x - reach : 13;
+    const x = p.x + travel * dx;
+    const y = p.y + (close ? travel * (dest.y - p.y) : 0);
+    const jump = clamp01((progress - 0.22) / 0.78);
+    const heightLimit = Math.min(height * 0.16, (awake ? [26, 14, 43, 2, 35, 4] : [5, 3, 6, 13, 7, 0])[u.id]);
+    let air = 4 * jump * (1 - jump) * heightLimit;
+    if (close) air += Math.min(21, Math.abs(dx) * 0.22 + 7) * 4 * retreat * (1 - retreat);
+    return { x, y: y - air, air };
+  }
   function actor(u) {
     const p = spot(u),
       now = f.time + recovery(u.action),
@@ -146,22 +169,9 @@ function battlePainter(canvas, f) {
       clip = awake ? 'awaken' : 'skill';
       const contact = awake ? AWAKEN_HIT : 0.93;
       t = castTime(dt, hit, end, contact);
-      if (!reduced) {
-        const dest = spot(move.target || u);
-        const close = u.id !== 1 && u.id !== 5;
-        const reach = (awake ? [123, 0, 106, 94, 113, 0] : [94, 0, 94, 74, 100, 0])[u.id] * p.size;
-        const launch = u.id === 4 ? 0.68 : u.id === 3 ? 0.46 : 0.29;
-        const dash = easePhase(progress, launch, 1);
-        const retreat = easePhase(follow, 0.24, 0.99);
-        const travel = dash - retreat;
-        const dx = close ? dest.x - p.x - reach : 13;
-        x += travel * dx;
-        if (close) y += travel * (dest.y - p.y);
-        const jump = clamp01((progress - 0.22) / 0.78);
-        const heightLimit = Math.min(height * 0.16, (awake ? [26, 14, 43, 2, 35, 4] : [5, 3, 6, 13, 7, 0])[u.id]);
-        air = 4 * jump * (1 - jump) * heightLimit;
-        if (close) air += Math.min(21, Math.abs(dx) * 0.22 + 7) * 4 * retreat * (1 - retreat);
-        y -= air;
+      // 焰雨阵的腾空和落掌都在骨架内完成，根节点保留原站位。
+      if (!reduced && u.id !== 0) {
+        ({ x, y, air } = chase(p, move.target, awake, progress, follow));
       }
     } else if (!u.hp) {
       clip = 'down';
@@ -179,12 +189,15 @@ function battlePainter(canvas, f) {
       t = 2.45 - (u.broken - f.time);
       y -= Math.sin(Math.min(1, t / 0.61) * Math.PI) * 35;
     } else if (a) {
-      const dest = spot(a.target),
-        until = a.hit - now,
+      const until = a.hit - now,
         dt = now - a.start;
-      let travel = until > 0 ? clamp01((0.26 - until) / 0.18) : clamp01(1 - (-until - 0.105) / 0.258);
-      travel = travel * travel * (3 - 2 * travel);
-      if (a.basic === 'close' && !reduced) {
+      if (u.id === 0 && !reduced) {
+        // 保留烈火斩原有的追身距离、跨排突进和回跳，按普攻的命中与收势时钟重排。
+        ({ x, y, air } = chase(p, a.target, false, dt / 0.29, -until / 0.37));
+      } else if (a.basic === 'close' && !reduced) {
+        const dest = spot(a.target);
+        let travel = until > 0 ? clamp01((0.26 - until) / 0.18) : clamp01(1 - (-until - 0.105) / 0.258);
+        travel = travel * travel * (3 - 2 * travel);
         const inDuel = f.wave === FINAL_WAVE && stages[f.index].boss === 6;
         const reach = inDuel ? (p.boss ? 122 : 110) :
           (dest.boss || p.boss ? 88 : u.enemy ? 65 : 80) * Math.min(1, height / 490);
@@ -467,10 +480,13 @@ function battlePainter(canvas, f) {
               ? pigment.gold
               : tint(e.u?.id);
     ctx.save();
-    const technique = e.kind === 'pet' || e.kind === 'ult' || e.kind === 'awakening';
+    const flameCut = e.kind === 'cut' && e.school === 0;
+    const technique = flameCut || e.kind === 'pet' || e.kind === 'ult' || e.kind === 'awakening';
     if (technique && t < 0.48) {
       const hit = actors.find((p) => p.u === e.target) || e.pos;
-      vfx.castHit(e.school, hit.x, hit.y - 55 * hit.size, hit.size, t, e.kind === 'awakening', reduced);
+      // 苦无锁定命中瞬间的地面。击退和倒地不会拖动钉在地面的刀尖。
+      if (e.school === 0 && e.kind === 'ult') vfx.rainHit(e.pos, t, reduced);
+      else vfx.castHit(e.school, hit.x, hit.y - 55 * hit.size, hit.size, t, e.kind === 'awakening', reduced);
     }
     if (e.type === 'break') {
       ctx.globalAlpha = clamp01(0.8 - t * 1.5);
@@ -681,6 +697,15 @@ function battlePainter(canvas, f) {
       .map(actor)
       .map(transition)
       .sort((a, b) => a.y - b.y);
+    // 压低明亮远景的对比，保留战斗和预警。落刃后在火星熄灭前逐渐恢复。
+    const rain = actors.find((p) => p.u.id === 0 && p.clip === 'skill');
+    if (rain && !lotus && !reduced) {
+      ctx.save();
+      ctx.globalAlpha = 0.32 * easePhase(rain.t, 0, 0.48) * (1 - easePhase(rain.t, 1, 1.86));
+      ctx.fillStyle = pigment.ink;
+      ctx.fillRect(-10, -10, 420, height + 20);
+      ctx.restore();
+    }
     const awake = !lotus && awakeningTime() < AWAKEN_DURATION && f.awake;
     const caster = awake && awake.cast.slot !== 3 && actors.find((p) => p.u === awake.cast.u);
     const targets = [];
@@ -715,7 +740,9 @@ function battlePainter(canvas, f) {
     // Keep the cutting edge visible even when the target occupies a nearer lane.
     for (const p of actors) {
       if (p.clip !== 'attack' || p.u.enemy || p.u.action.basic === 'fan' || p.hand?.c === undefined) continue;
-      vfx.meleeSweep(p, f.time + recovery(p.u.action) - p.u.action.hit, reduced);
+      const action = p.u.action;
+      const target = p.u.id === 0 ? actors.find((other) => other.u === action.target) : null;
+      vfx.meleeSweep(p, f.time + recovery(action) - action.hit, reduced, target);
     }
     if (awake) showMove(awake.cast, awakeningTime(), actors);
     fx = fx.filter((e) => effectTime(e) < 1);

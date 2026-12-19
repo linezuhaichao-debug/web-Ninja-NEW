@@ -56,8 +56,7 @@ function profileOverview(id) {
     : hero
       ? ''
       : uiButton('pet:' + id, inTeam(id) ? '已出战' : '设为出战', 'primary', inTeam(id));
-  const image =
-    id === 0 || id === 8 ? piece(id === 0 ? 'detail.flamecut' : 'detail.spiritfire') : skillIcon(skill);
+  const image = id === 8 ? piece('detail.spiritfire') : skillIcon(skill);
   return `${attributes}<div class="abilityInfo">
     <span class="abilityFrame">${image}</span><div><strong>${skill}</strong><p>${desc}</p></div>
     </div>${action}`;

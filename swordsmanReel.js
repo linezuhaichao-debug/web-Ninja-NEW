@@ -55,8 +55,8 @@ function swordsmanReel(canvas, atlas, reduced, example) {
     ['idle', '待机', 2.08],
     ['walk', '慢跑', 2 * swordsmanGait.walk.period],
     ['run', '疾跑', 3 * swordsmanGait.run.period],
-    ['attack', '普攻', 0.66],
-    ['skill', '烈火斩', 0.82],
+    ['attack', '烈火斩', 0.66],
+    ['skill', '焰雨阵', 0.82],
     ['awaken', '红莲一闪', LOTUS_DURATION],
     ['hurt', '受击', 0.28],
     ['down', '倒地', 1.14],
@@ -73,7 +73,6 @@ function swordsmanReel(canvas, atlas, reduced, example) {
   const travel = (t) =>
     Math.max(0, Math.min(t - clocks[1], actions[1][2])) * swordsmanGait.walk.speed +
     Math.max(0, Math.min(t - clocks[2], actions[2][2])) * swordsmanGait.run.speed;
-  const from = { x: 0, y: 0, size: 1, u: { id: 0 } };
   return {
     duration,
     hit: clocks[5] + LOTUS_HIT,
@@ -92,7 +91,9 @@ function swordsmanReel(canvas, atlas, reduced, example) {
         easePhase(time, clocks[3] - 0.22, clocks[3] + 0.16) - easePhase(time, clocks[6], clocks[6] + 0.24);
       const fire =
         easePhase(time, clocks[5] - 0.17, clocks[5] + 0.34) - easePhase(time, clocks[6] - 0.33, clocks[6]);
-      const z = reduced ? 2.23 : 3.07 - 0.45 * wide - 0.46 * fire;
+      // 技能取景给空中展开的三把苦无预留高度，不裁掉红绸和上方的尾焰。
+      const rain = easePhase(time, clocks[4] - 0.2, clocks[4] + 0.14) - easePhase(time, clocks[4] + 0.47, clocks[5]);
+      const z = reduced ? 2.23 : 3.07 - 0.45 * wide - 0.46 * fire - 0.47 * rain;
       c.resetTransform();
       c.fillStyle = mist;
       c.fillRect(0, 0, 780, 520);
@@ -105,22 +106,13 @@ function swordsmanReel(canvas, atlas, reduced, example) {
         lotusScene(c, draw, t, 780, 461, reduced, undefined, example(461 / 780));
       } else {
         c.save();
-        c.translate(355, 438);
+        c.translate(355 - 53 * wide - 26 * rain, 438);
         c.scale(z, z);
         c.globalAlpha = 0.27;
         fx.oval(0, 0, 39, 3.5, ink);
         c.globalAlpha = 1;
         const rig = draw(c, name, t, mix, undefined, reduced);
-        from.hand = rig.edge;
-        if (name === 'attack') {
-          from.t = t / 0.66;
-          fx.meleeSweep(from, t - 0.29, reduced);
-        }
-        if (name === 'skill') {
-          const v = t < 0.38 ? t / 0.38 : 1 + (t - 0.38) / 0.44;
-          from.t = v < 1 ? 0.93 * v : 0.93 + 1.07 * (v - 1);
-          fx.ninjaMove(0, from, [], [], v, false, reduced);
-        }
+        redCombatPreview(fx, rig, name, t, reduced);
         c.restore();
       }
       c.fillStyle = ink;
@@ -150,4 +142,23 @@ function swordsmanReel(canvas, atlas, reduced, example) {
       }
     },
   };
+}
+
+/**
+ * @param {object} fx 同实战的笔触和命中特效 @param {object} rig 当前姿势的骨骼世界坐标
+ * @param {string} clip 动作名 @param {number} t 动作秒数 @param {boolean} reduced 减少动态效果
+ * @returns {void} 动作册、连播、拆件图共用一个模拟落点。实战仅由伤害事件触发。
+ */
+function redCombatPreview(fx, rig, clip, t, reduced) {
+  if (clip !== 'attack' && clip !== 'skill') return;
+  const p = { x: clip === 'skill' ? 138 : 107, y: 0, size: 0.87 };
+  const from = { x: 0, y: 0, size: 1, u: { id: 0 }, hand: rig.edge, t: t / 0.66 };
+  if (clip === 'attack') {
+    fx.meleeSweep(from, t - 0.29, reduced, p);
+    if (t >= 0.29) fx.castHit(0, p.x, p.y - 55 * p.size, p.size, t - 0.29, false, reduced);
+  } else {
+    const phase = t < 0.38 ? t / 0.38 : 1 + (t - 0.38) / 0.44;
+    fx.ninjaMove(0, from, [p], [], phase, false, reduced);
+    if (t >= 0.38) fx.rainHit(p, t - 0.38, reduced);
+  }
 }
