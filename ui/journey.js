@@ -34,7 +34,7 @@ function stageLoot(rewards) {
   ];
   return rows.filter(([, , amount]) => amount > 0)
     .map(([image, label, amount, first]) => `<div>
-      ${typeof image === 'number' ? qualityIcon(image) : currencyIcon(image)}
+      ${typeof image === 'number' ? qualityIcon(image) : currencyFrame(image)}
       ${first ? '<em class="firstDrop">首通</em>' : ''}<span>${label}</span><b>×${amount}</b>
     </div>`)
     .join('');

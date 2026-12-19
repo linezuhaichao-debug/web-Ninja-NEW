@@ -23,6 +23,10 @@ function inspectFrames(selector) {
     const ink = style.getPropertyValue('--tier');
     if (Number(frame.dataset.kind) !== kind || Number(frame.dataset.tier) !== tier || ink !== window.testPalette[tier])
       throw Error(selector + ' 品质不一致 ' + names[kind]);
+    for (const layer of ['sunField', 'sunGlints']) {
+      if (!!frame.querySelector('use[href="#' + layer + '"]') !== (tier === 4))
+        throw Error(selector + ' 金橙切面或高光不符 ' + names[kind]);
+    }
     if (frame.querySelectorAll('.starBar img').length !== 5 ||
         frame.querySelectorAll('.starBar img:not(.unlit)').length !== (item?.star ?? 1))
       throw Error(selector + ' 星数不一致 ' + names[kind]);
@@ -91,8 +95,14 @@ async function check(browser, width, height) {
     return window.testPalette;
   });
   assert.equal(new Set(colors).size, 5);
-  // 忍具与道具保留琥珀橙，角色专用的金色框不应覆盖这一档。
-  assert.equal(colors[4].trim().toLowerCase(), require('./art.js').pigment.amber.toLowerCase());
+  // 按最终 sRGB 像素检查色相，避免依赖浏览器对 color-mix 的序列化方式。
+  const [red, green, blue] = await page.evaluate(() => {
+    const ctx = document.createElement('canvas').getContext('2d');
+    ctx.fillStyle = getComputedStyle(document.querySelector('.rarityList .q4')).backgroundColor;
+    ctx.fillRect(0, 0, 1, 1);
+    return Array.from(ctx.getImageData(0, 0, 1, 1).data);
+  });
+  assert.ok(red === 255 && green >= 145 && green <= 170 && blue < 75, '橙档应为高饱和金橙色');
   assert.deepEqual(await page.evaluate(inspectFrames, '.gearChances'), catalog);
   if (preview) shots.push(await capture(page));
   await tap('close', 'nav:0', 'select:3', 'profile:3', 'slot:0');
@@ -113,23 +123,46 @@ async function check(browser, width, height) {
   await tap('close', 'slot:1');
   const armor = await page.evaluate(inspectFrames, '.candidates');
   assert.deepEqual(kinds([...weapons, ...armor]), kinds(catalog));
+  if (preview) {
+    await savePreview(browser, shots, ['忍具奖池', '选择武器', '背包'], 'Quality');
+    // 用同一份演示库存并排检查橙、紫忍具和货币。仅重置当前临时页面。
+    await tap('close', 'backProfile', 'nav:2');
+    await page.evaluate(() => {
+      s = initial();
+      s.roster[5] = newHero();
+      s.pets[7] = newPet();
+      s.equips[12].owner = s.equips[13].owner = null;
+      [16, 17, 21].forEach((kind, i) => Object.assign(s.equips[addGear(s, kind)], { owner: i, lv: 3, star: 4 }));
+      for (const kind of [16, 17, 20, 21]) addGear(s, kind);
+      render();
+    });
+    const items = [await capture(page)];
+    await tap('nav:3');
+    items.push(await capture(page));
+    await tap('bag:1');
+    items.push(await capture(page));
+    await savePreview(browser, items, ['顶栏与转盘扣券', '紫色与金橙色忍具', '背包货币与碎片'], 'ItemQuality');
+  }
   assert.deepEqual(errors, []);
   await page.close();
-  if (preview) await savePreview(browser, shots);
   console.log(width, height, '五档品质、十件忍具的奖池、装配和背包核对通过');
 }
 
-/** @param {object} browser 浏览器。@param {string[]} shots 三屏截图。@returns {Promise<void>} 输出并排对照图。 */
-async function savePreview(browser, shots) {
+/**
+ * @param {object} browser 浏览器。@param {string[]} shots 三屏截图。
+ * @param {string[]} titles 对应页面标题。@param {string} name 文件名后缀。
+ * @returns {Promise<void>} 输出并排对照图。
+ */
+async function savePreview(browser, shots, titles, name) {
   const sheet = await browser.newPage({ viewport: { width: 1218, height: 918 }, deviceScaleFactor: 1.5 });
   await sheet.setContent(`<style>
     body{margin:0;background:#101328;color:#fff2cf;display:flex;gap:12px;padding:0 12px}
     section{width:390px;text-align:center;font:700 20px/60px "Microsoft YaHei",sans-serif}
     img{display:block;width:100%;height:844px}
   </style>` + shots.map((src, i) =>
-    `<section>${['忍具奖池','选择武器','背包'][i]}<img src="data:image/png;base64,${src}"></section>`
+    `<section>${titles[i]}<img src="data:image/png;base64,${src}"></section>`
   ).join(''));
-  await sheet.screenshot({ path: 'output/Moonrise-Quality.jpg', quality: 96 });
+  await sheet.screenshot({ path: 'output/Moonrise-' + name + '.jpg', quality: 96 });
   await sheet.close();
 }
 

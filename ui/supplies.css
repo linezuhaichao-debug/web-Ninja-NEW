@@ -38,7 +38,7 @@
   position: absolute; inset: calc(var(--cap) + 839 * var(--pitch)) var(--side) auto;
 }
 .grantList > div { flex-direction: column; height: calc(351 * var(--pitch)); font: 700 1.93rem/1 var(--writing); }
-.grantList .moneySquare { width: min(6.12rem,calc(351 * var(--pitch) - 6.12rem)); }
+.grantList .uiPic { height: 7.26rem; min-height: 0; }
 .grantList b { color: var(--wine); font: 700 2.37rem/1 var(--numbers); }
 #app .suppliesSheet .twinKeys {
   position: absolute; top: calc(var(--cap) + 1324 * var(--pitch)); translate: -50% -50%; left: 51%;
@@ -61,7 +61,7 @@
   width: 5.78rem; border-left: 1px solid #95603f66; line-height: .95;
   font-size: 1.96rem; margin-right: .26rem;
 }
-.quest .moneySquare { width: 4.6rem; margin: 0 auto .1rem; }
+.quest > span img { height: 5rem; margin: -.25rem 0 -.11rem; }
 .questMeter {
   position: relative; isolation: isolate; margin: 0 auto; height: 1.82rem; width: min(10.37rem,100%);
   color: white; text-shadow: var(--outline); font-size: max(12px,1.59rem); line-height: 1.82rem;
@@ -140,8 +140,8 @@
 .spinExample { margin: 1rem auto .57rem; gap: 1.21rem; }
 #overlay .spinExample .mini { width: 9.46rem; margin: 0; }
 .spinExample > div + div { display: grid; gap: .42rem; }
-.spinExample > div > span { display: flex; align-items: center; justify-content: center; font-size: 1.86rem; }
-.spinExample .moneySquare { width: 3.52rem; margin-right: .3rem; }
+.spinExample span { display: flex; align-items: center; justify-content: center; font-size: 1.86rem; }
+.spinExample span .uiPic { width: 3.96rem; height: auto; }
 .spinExample b { font-size: 2.11rem; }
 .spinExample small { font-size: var(--caption); }
 .poolLegend, .poolTip { color: #76442a; font-size: max(14px,1.53rem); }

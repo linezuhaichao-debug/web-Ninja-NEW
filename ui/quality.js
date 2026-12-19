@@ -9,10 +9,24 @@ document.body.insertAdjacentHTML('afterbegin', `
         <path fill="var(--ink)" d="M16 2H104L118 16V104L104 118H16L2 104V16Z"/>
         <path fill="var(--shade)" d="M17 4H103L116 17V103L103 116H17L4 103V17Z"/>
         <path fill="var(--glaze)" d="M11 19L19 11H101L109 19V101L101 109H19L11 101Z"/>
+      </g>
+      <g id="cloudField">
         <path fill="var(--tier)" d="M11 32L19 17L51 11H101L109 19V59L96 75L79 85L49 94L11 94Z"/>
         <path fill="white" opacity=".34" d="M12 56L46 42L22 14L48 29L43 11H53L61 27L75 11H83L76 31L108 21L82 45L109 46L91 56L107 68L77 66L86 87L59 74L39 95L42 70L12 83L32 60Z"/>
         <path fill="white" opacity=".4" d="M13 25L24 14H46Q24 20 14 44ZM26 78Q45 63 66 64L38 74L76 68Q37 83 17 89Z"/>
         <path fill="var(--shade)" opacity=".35" d="M11 90Q14 74 27 75C38 75 39 87 30 87Q24 87 24 81Q28 86 31 82C28 74 12 86 26 91L48 91L40 97H11ZM109 66Q101 57 94 63Q85 68 91 76Q99 81 101 72Q96 77 94 72Q94 65 103 68C114 85 78 88 63 91H109Z"/>
+      </g>
+      <!-- 橙档用金黄放射切面衬托主图，左右两道亮缘让小尺寸和灰度下也能辨认。 -->
+      <g id="sunField">
+        <path fill="var(--tier)" d="M11 19L19 11H101L109 19V66L91 87L63 95L11 81Z"/>
+        <path fill="var(--gold)" d="M11 26L41 34L26 11H49L57 30L75 11H94L78 36L109 25V41L89 53L109 66L80 67L94 88L68 74L59 99L46 74L15 84L32 65L11 63L26 45Z"/>
+        <path fill="var(--paper)" d="M13 41L43 48L27 22L60 44L99 17L76 51L101 55L69 63L60 86L46 62L21 69L38 54Z"/>
+        <path fill="var(--shade)" d="M11 86L30 95L24 91L65 101L109 78V101L101 109H19L11 101Z"/>
+        <path fill="var(--paper)" d="M15 21L23 14H44L25 18L15 28Z"/>
+      </g>
+      <g id="sunGlints">
+        <path fill="var(--paper)" d="M30 5H58L46 9H25ZM73 5H82L77 9H67ZM4 48L9 33V54L4 64ZM111 75L116 64V87L111 95ZM65 111H91L83 116H57Z"/>
+        <path fill="white" d="M18 25L21 34L29 36L21 38L18 49L16 38L9 36L16 34ZM104 59L106 66L113 68L106 70L104 79L102 70L96 68L102 66Z"/>
       </g>
       <g id="itemCorner">
         <path fill="#6c361d" stroke="#241622" stroke-width="2.1" d="M2 28L1 16L16 1L30 2L24 8L16 10L9 17L8 23Z"/>
@@ -24,7 +38,7 @@ document.body.insertAdjacentHTML('afterbegin', `
       </g>
       <g id="itemRim" stroke-linejoin="round">
         <path fill="none" stroke="var(--ink)" stroke-width="2.3" d="M19 10H101L110 19V101L101 110H19L10 101V19Z"/>
-        <path fill="var(--tier)" d="M4 17L17 4H103L116 17V103L103 116H17L4 103ZM9 19V101L19 111H101L111 101V19L101 9H19Z"/>
+        <path fill="var(--metal,var(--tier))" d="M4 17L17 4H103L116 17V103L103 116H17L4 103ZM9 19V101L19 111H101L111 101V19L101 9H19Z"/>
         <path fill="var(--shade)" opacity=".55" d="M116 17V103L103 116H17L14 113H102L113 102Z"/>
         <path fill="white" opacity=".86" d="M6 62L4 21L19 4H71L59 6H20L7 20ZM83 4H102L111 14L101 6Z"/>
         <path fill="var(--glaze)" d="M20 8H100L111 19L99 10H18ZM8 91L6 74V35L8 24Z"/>
@@ -93,22 +107,31 @@ const currencies = {
 const walletKeys = Object.keys(currencies);
 
 /**
- * @param {string} art 主图。@param {boolean} [shard] 是否使用碎片框。@param {number} [stars] 忍具当前星数。
+ * @param {string} art 主图。@param {number|undefined} tier 图鉴品质，通用材料无品质。
+ * @param {boolean} [shard] 是否使用碎片框。@param {number} [stars] 忍具当前星数。
  * @returns {string} 道具和货币共用的底纹、切角包边及可选星托。
  */
-function itemLayers(art, shard = false, stars = 0) {
-  return `<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#itemField"/></svg>
+function itemLayers(art, tier, shard = false, stars = 0) {
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#itemField"/><use href="#${tier === 4 ? 'sunField' : 'cloudField'}"/></svg>
     ${art}
-    <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#${shard ? 'faceRim' : 'itemRim'}"/>${stars ? '<use href="#itemStars"/>' : ''}</svg>
+    <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#${shard ? 'faceRim' : 'itemRim'}"/>${tier === 4 ? '<use href="#sunGlints"/>' : ''}${stars ? '<use href="#itemStars"/>' : ''}</svg>
     ${stars ? starBar(stars, maxGearStars) : ''}${shard ? piece('art.stamp', 'shardSeal') : ''}`;
 }
 
-/** @param {'gold'|'rubies'|'tickets'} key 存档中的货币字段。@returns {string} 所有入口使用相同的图标和品质框。 */
-function currencyIcon(key) {
-  const { name, icon, tier } = currencies[key];
+/**
+ * @param {'gold'|'rubies'|'tickets'} key 货币字段。@param {string} [cls] 所在控件的图标样式。
+ * @returns {string} 顶栏、转盘、补给和任务默认使用透明切图。
+ */
+function currencyIcon(key, cls = '') {
+  return piece(currencies[key].icon, 'currencyArt ' + cls);
+}
+
+/** @param {'gold'|'rubies'|'tickets'} key 货币字段。@returns {string} 仅用于背包物品格、养成消耗、关卡奖励。 */
+function currencyFrame(key) {
+  const { name, tier } = currencies[key];
   const label = name + ' · ' + qualityNames[tier] + '色品质';
   return `<span class="itemFrame moneySquare q${tier}" data-currency="${key}" data-tier="${tier}"
-    title="${label}" role="img" aria-label="${label}">${itemLayers(piece(icon, 'uiGear'))}</span>`;
+    title="${label}" role="img" aria-label="${label}">${itemLayers(currencyIcon(key, 'uiGear'), tier)}</span>`;
 }
 
 /**
@@ -132,7 +155,7 @@ function qualityIcon(id, { stars = 0, shard = false, badges = '' } = {}) {
     ${itemImage(id)}${piece('art.slot', 'portraitBorder')}${badges}
   </span>`;
   return `<span class="itemFrame ${classes}${rank ? ' ranked' : ''}" ${attrs}>
-    ${itemLayers(itemImage(id), shard, rank)}${badges}
+    ${itemLayers(itemImage(id), tier, shard, rank)}${badges}
   </span>`;
 }
 

@@ -104,7 +104,7 @@ function growthView(id, star) {
     ${hero ? `<strong class="expenseName">${u.title}消耗</strong>` : ''}
     <div class="materialCosts">
       <div>${qualityIcon(star ? id : scrollId, { shard: star })}<span>${u.material}${quantity(u.material, u.have, u.cost)}</span></div>
-      <div>${currencyIcon('gold')}<span>铜钱${quantity('铜钱', s.gold, u.gold)}</span></div>
+      <div>${currencyFrame('gold')}<span>铜钱${quantity('铜钱', s.gold, u.gold)}</span></div>
     </div>
     ${uiButton('upgrade:' + Number(star), '确认' + u.title + growthDot(!u.missing, '可' + u.title))}`;
 }

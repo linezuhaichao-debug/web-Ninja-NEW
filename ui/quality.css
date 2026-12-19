@@ -1,6 +1,12 @@
-/* 角色橙档使用原金框。忍具与养成材料保留 comic.css 中的琥珀橙，卷轴和强化石无品质。 */
+/* 角色橙档使用原金框。橙色物品用朱红、金黄的暖色切面，避开通用的灰蓝叠色。 */
 :is(.itemFrame,.characterPlaque,.qualityGem).q0, .rarityList .q0 { --tier: color-mix(in srgb,white 80%,var(--mist)); }
 :is(.portraitFrame,.qualityGem).q4 { --tier: var(--gold); }
+.itemFrame.q4:not(.portraitFrame), .rarityList .q4 {
+  --tier: color-mix(in srgb,var(--gold) 62%,var(--red));
+  --glaze: color-mix(in srgb,var(--red) 84%,var(--gold));
+  --shade: color-mix(in srgb,var(--red) 55%,var(--wine));
+  --metal: var(--gold);
+}
 .stoneArt svg { display: block; width: 100%; height: 100%; }
 .scrollSquare, .stoneSquare { --tier: var(--mist); }
 .itemFrame, .characterPlaque, .qualityGem {
@@ -17,6 +23,10 @@
 .itemFrame > svg:last-of-type { z-index: 1; }
 #app .itemFrame > .uiGear {
   position: absolute; width: 83%; height: 83%; filter: drop-shadow(0 .16rem .09rem #10132899);
+}
+/* 火焰和金甲本身偏暖，用收紧的接触影保住剪影。 */
+#app .gearSquare.q4 > .uiGear {
+  filter: drop-shadow(.08rem .13rem .05rem var(--ink)) drop-shadow(0 0 .09rem var(--wine));
 }
 #app .itemFrame.ranked > .uiGear { width: 77%; height: 70.5%; top: 6.6%; }
 /* 同一张透明切图覆盖图鉴、队员、奖池与装备穿戴者。滤镜只施加到金属框。 */
@@ -48,6 +58,7 @@
   top: 8%; right: 7%; color: var(--gold); font: 700 calc(var(--size) * .196)/1 var(--numbers);
   -webkit-text-stroke: .22rem var(--ink); paint-order: stroke fill; text-shadow: 0 .13rem var(--ink);
 }
+.gearSquare.q4 .levelTag { color: var(--paper); -webkit-text-stroke-width: .28rem; }
 .itemFrame .copies {
   left: 3%; top: 5%; font: 700 max(12px,calc(var(--size,8rem) * .15))/1 var(--numbers);
   background: var(--night); box-shadow: 0 .1rem var(--ink), inset 0 0 0 1px var(--tier);

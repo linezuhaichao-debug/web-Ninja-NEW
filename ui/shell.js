@@ -8,7 +8,7 @@ function header() {
       const label = currencies[key].name + ' ' + fmt(value);
       const amount = resourceAmount(value);
       return `<button data-do="wallet:${i}" class="currency${amount.length > (i ? 3 : 5) ? ' longBalance' : ''}" aria-label="${label}" title="${label}">
-      <span class="walletPlate">${currencyIcon(key)}<strong class="balance">${amount}</strong>${piece('hud.plus', 'addCoin')}</span>
+      <span class="walletPlate">${currencyIcon(key, 'tender')}<strong class="balance">${amount}</strong>${piece('hud.plus', 'addCoin')}</span>
     </button>`;
     })
     .join('');
@@ -49,7 +49,7 @@ function wallet(i) {
     'wallet',
     currencies[key].name,
     `${piece(['scene.pile', 'art.ruby', 'art.voucher'][i], 'treasure')}
-    <div class="holding ${amount >= 1000000 ? 'longAmount' : ''}">持有 ${currencyIcon(key)}<b>${fmt(amount)}</b></div><p>${desc}</p>${controls}`,
+    <div class="holding ${amount >= 1000000 ? 'longAmount' : ''}">持有 <b>${fmt(amount)}</b></div><p>${desc}</p>${controls}`,
   );
 }
 
