@@ -275,9 +275,7 @@ function battleUI(f, onEnd) {
         if (r.refund) msg += ' · 回轮 +1 次';
         if (r.starGain) msg += ' · 追星 +' + r.starGain;
       } else if (r.index) {
-        msg = names[slotId(f, r.icons[r.slot])] + '  ·  第 ' + r.index + ' / 3 招';
-        if (r.trio) msg += ' · 三才';
-        if (r.finale && r.slot === 2) msg += ' · 压轴';
+        msg = names[slotId(f, r.icons[r.slot])] + '  ·  ' + moveOrder(r);
       } else if (r.starGain) msg = '追星 · 查克拉 +' + r.starGain;
       else
         msg = r.raw.includes(SLOT_STAR)
@@ -285,8 +283,8 @@ function battleUI(f, onEnd) {
           : '结印完成';
     }
     if (f.transition) msg = '敌人进场后自动继续';
-    // 赤影落掌在场地底部，招式顺序靠右让出前手与落点。
-    message.classList.toggle('rainCue', !!r?.index && !r.triple && slotId(f, r.icons[r.slot]) === 0);
+    // 下路火阵横贯敌方半场，顺序合并到顶部技能提示，空出落掌和火阵的空间。
+    message.hidden = !!r?.index && !r.triple && slotId(f, r.icons[r.slot]) === 0 && !f.transition && !f.outro;
     message.classList.toggle('srOnly', !r && !full && !f.outro && !f.scrolls.includes('fortune'));
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
     for (const u of f.units) {
@@ -328,6 +326,14 @@ function battleUI(f, onEnd) {
     intro.style.clipPath = `inset(0 ${(1 - reveal) * 100}% 0 ${leave * 100}%)`;
     intro.firstElementChild.style.transform = `translateX(${(reveal + leave - 1) * 18}px)`;
   }
+  /**
+   * @param {object} r 已进入施法阶段的转盘
+   * @returns {string} 当前招式在三格中的顺序及叠加的秘卷提示。
+   */
+  function moveOrder(r) {
+    return '第 ' + r.index + ' / 3 招' + (r.trio ? ' · 三才' : '') +
+      (r.finale && r.slot === 2 ? ' · 压轴' : '');
+  }
   function refresh() {
     if (f.outro && !wrap.inert) wrap.inert = true;
     refreshIntro();
@@ -358,7 +364,8 @@ function battleUI(f, onEnd) {
     if (!cue.hidden) {
       const id = slotId(f, r.icons[r.slot]);
       set(cue.firstElementChild, r.triple ? finisher(id) : slotSkill(id));
-      set(cue.lastElementChild, castSummary(id, r.triple, r.lane));
+      const order = id === 0 && !r.triple ? ' · ' + moveOrder(r) : '';
+      set(cue.lastElementChild, castSummary(id, r.triple, r.lane) + order);
       cue.style.setProperty('--move', castColors[id]);
     }
     const opening = bossOpening(boss, f.time);

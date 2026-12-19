@@ -20,14 +20,12 @@ const easePhase = (t, a, b) => {
 // Weapon tip relative to the grip in each region of duel.png.
 const bladeOffsets = { 0: [50, -5.5], 2: [34, 4], 3: [24, -5], 4: [38, 29] };
 const bladeWindows = { attack: [0.2 / 0.66, 0.35 / 0.66], skill: [0.68, 1.18], awaken: [1.05, 1.52] };
-// 赤影的烈火斩已改用普攻时钟，按命中点两侧的比例换算原技能的刀尖采样范围。
-const flameWindow = [(0.29 * 0.68) / (0.66 * 0.93), (0.29 + (0.37 * 0.25) / 1.07) / 0.66];
 const bladePaths = new Map();
 function bladePath(id, clip) {
   const key = id + clip;
   if (bladePaths.has(key)) return bladePaths.get(key);
   const [dx, dy] = id === 0 && clip === 'awaken' ? [61, -11] : bladeOffsets[id];
-  const [start, end] = id === 0 && clip === 'attack' ? flameWindow : bladeWindows[clip];
+  const [start, end] = bladeWindows[clip];
   const sample = createPuppet(id, null);
   const path = [];
   for (let i = 0; i <= 60; i++) {
@@ -173,26 +171,10 @@ function inkEffects(c) {
   /**
    * @param {object} p 角色、手部世界坐标和普攻进度
    * @param {number} t 距命中的秒数 @param {boolean} reduced 减少动态效果
-   * @param {object} target 本次普攻锁定的唯一目标
-   * @returns {void} 烈火斩的刀锋跟随骨架，飞焰在结算帧交给受击特效。
+   * @returns {void} 赤影的烈火斩沿实际刀尖展开，其他刀刃使用通用拖尾。
    */
-  function meleeSweep(p, t, reduced, target) {
-    if (p.u.id === 0) {
-      const v = t < 0 ? 1 + t / 0.29 : 1 + t / 0.37;
-      c.save();
-      c.globalAlpha *= easePhase(v, 0.12, 0.53) * (1 - easePhase(v, 1.04, 1.33));
-      bladeInk(p, 'attack', easePhase(v, 1.12, 1.38), reduced);
-      if (p.hand && target && v > 0.57 && v < 1) {
-        const { x, y } = p.hand;
-        const amount = reduced ? 1 : easePhase(v, 0.57, 1);
-        const dx = target.x - x, dy = target.y - target.size * 51 - y;
-        c.translate(x + dx * amount, y + dy * amount - 18 * Math.sin(Math.PI * amount));
-        c.rotate(Math.atan2(dy - 18 * Math.PI * Math.cos(Math.PI * amount), dx));
-        crescent(-25, 0, 30, 0.37, 0.81, inkPalette[0], 0.74);
-      }
-      c.restore();
-      return;
-    }
+  function meleeSweep(p, t, reduced) {
+    if (p.u.id === 0) return emberSlash(c, p, t, reduced);
     if (t < -0.09 || t >= 0.145) return;
     bladeInk(p, 'attack', easePhase(t, 0.045, 0.145), reduced);
   }
@@ -216,7 +198,7 @@ function inkEffects(c) {
   }
   function bladeInk(p, clip, fade, reduced) {
     const id = p.u.id;
-    const [begin, end] = id === 0 && clip === 'attack' ? flameWindow : bladeWindows[clip];
+    const [begin, end] = bladeWindows[clip];
     if (p.t <= begin || fade >= 1) return;
     if (p.hand?.tx!=null) {
       const {x,y,tx,ty}=p.hand;
@@ -241,7 +223,7 @@ function inkEffects(c) {
       (id === 2 ? 22 : id === 3 ? 13 : 16) *
       (reduced ? 0.6 : 1) *
       strength *
-      (clip === 'awaken' ? 1.65 : clip === 'skill' || id === 0 ? 1.35 : 1);
+      (clip === 'awaken' ? 1.65 : clip === 'skill' ? 1.35 : 1);
     c.save();
     c.translate(p.x, p.y);
     c.scale(p.size, p.size);
@@ -477,6 +459,7 @@ function inkEffects(c) {
   // One cause and one result per cast. Bursts are emitted by damage events,
   // never by a second scan for nearby enemies after the hit.
   function castHit(id, x, y, size, t, big, reduced) {
+    if (id === 0 && !big) return emberContact(c, x, y, size, t, reduced);
     const p = clamp01(t / (big ? 0.48 : 0.37));
     if (p >= 1) return;
     const pal = inkPalette[styleFor[id]];
@@ -585,7 +568,7 @@ function inkEffects(c) {
     c.restore();
   }
   function ninjaMove(id, from, foes, allies, v, big, reduced) {
-    if (id === 0 && !big) return emberCast(c, from, foes, v, reduced);
+    if (id === 0 && !big) return emberCast(c, from, v, reduced);
     const pal = inkPalette[styleFor[id]];
     const { x, y } = from.hand;
     const phase = reduced ? 0 : v;
@@ -676,7 +659,7 @@ function inkEffects(c) {
     spires,
     rays,
     castHit,
-    rainHit: (p, t, reduced) => emberImpact(c, p, t, reduced),
+    rainLine: (area, t, reduced) => emberImpact(c, area, t, reduced),
     recovery,
     ninjaMove,
   };

@@ -363,7 +363,7 @@ async function main() {
     assert.ok(dash.equals(await seek(1040)));
     await page.click('#clips [data-key="reel"]');
     await page.click('#hit');
-    assert.equal(await page.textContent('#time'), '8.290 秒');
+    assert.equal(await page.textContent('#time'), '8.710 秒');
     for (const key of ['nav [data-key="10"]', '#clips [data-key="awaken"]', '#hit', '#back'])
       await page.locator(key).click();
     assert.equal(await page.textContent('#time'), '1.293 秒');

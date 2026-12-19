@@ -434,10 +434,14 @@ const combatLayout = (() => {
     }
   return { parts, width: x, row: 70, ratio: 3 };
 })();
-/** @returns {number} 将刀光、旧战斗时钟的相位换算为骨架时间（秒）。 */
-function combatSeconds(clip, t) {
+/**
+ * @param {string} clip 动作名 @param {number} t 战场采样相位
+ * @param {number} hit 技能命中事件秒数 @param {number} recovery 命中后收势秒数
+ * @returns {number} 以命中帧为分界映射到骨架时间，保留不同角色的前摇和收势长度。
+ */
+function combatSeconds(clip, t, hit = 0.38, recovery = 0.44) {
   if (clip === 'attack') return t * 0.66;
-  if (clip === 'skill') return t <= 0.93 ? (t * 0.38) / 0.93 : 0.38 + ((t - 0.93) * 0.44) / 1.07;
+  if (clip === 'skill') return t <= 0.93 ? (t * hit) / 0.93 : hit + ((t - 0.93) * recovery) / 1.07;
   return t;
 }
 /**
@@ -468,8 +472,9 @@ function bindPuppet(data, atlas, realtime) {
   const solved = data.bones.some((bone) => bone.name === 'shin');
   const world = {};
   const slots = data.slots;
-  const seconds = (clip, t) => (realtime ? t : combatSeconds(clip, t));
   const tracks = {};
+  const skillHit = data.animations.skill?.events?.[0]?.time;
+  const seconds = (clip, t) => realtime ? t : combatSeconds(clip, t, skillHit, skillRecovery);
   for (const b of data.bones) {
     b.x ??= 0;
     b.y ??= 0;
@@ -488,6 +493,7 @@ function bindPuppet(data, atlas, realtime) {
       ),
       duration: Object.values(Object.values(clip.bones)[0])[0].at(-1).time,
     };
+  const skillRecovery = skillHit && tracks.skill.duration - skillHit;
   function at(keys, t, prop, linear = false) {
     if (!keys) return 0;
     if (linear) {

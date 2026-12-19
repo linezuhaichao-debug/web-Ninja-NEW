@@ -259,7 +259,6 @@ body:not([data-page="2"]) #app .book { top:9.5%; bottom:15.5%; }
   font-size:max(13px,1.41rem); line-height:1.4; width:max-content; max-width:96%;
   border:1px solid var(--honey); background:var(--night); box-shadow:0 1px 1px var(--ink);
 }
-#app .orders .slotMessage.rainCue:not(.srOnly) { left:auto; right:1%; transform:none; max-width:49%; }
 #app .raid .litReel .skillFace b { color:var(--ink); background:var(--gold); }
 #app .orders .spinKey {
   position:absolute; inset:62.05% auto auto 13.64%; width:69.985%; height:34.115%;

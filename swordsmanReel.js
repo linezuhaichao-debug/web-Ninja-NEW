@@ -56,7 +56,7 @@ function swordsmanReel(canvas, atlas, reduced, example) {
     ['walk', '慢跑', 2 * swordsmanGait.walk.period],
     ['run', '疾跑', 3 * swordsmanGait.run.period],
     ['attack', '烈火斩', 0.66],
-    ['skill', '焰雨阵', 0.82],
+    ['skill', '焰雨阵', emberTiming.duration],
     ['awaken', '红莲一闪', LOTUS_DURATION],
     ['hurt', '受击', 0.28],
     ['down', '倒地', 1.14],
@@ -92,7 +92,7 @@ function swordsmanReel(canvas, atlas, reduced, example) {
       const fire =
         easePhase(time, clocks[5] - 0.17, clocks[5] + 0.34) - easePhase(time, clocks[6] - 0.33, clocks[6]);
       // 技能取景给空中展开的三把苦无预留高度，不裁掉红绸和上方的尾焰。
-      const rain = easePhase(time, clocks[4] - 0.2, clocks[4] + 0.14) - easePhase(time, clocks[4] + 0.47, clocks[5]);
+      const rain = easePhase(time, clocks[4] - 0.2, clocks[4] + 0.14) - easePhase(time, clocks[4] + emberTiming.hit + 0.11, clocks[5]);
       const z = reduced ? 2.23 : 3.07 - 0.45 * wide - 0.46 * fire - 0.47 * rain;
       c.resetTransform();
       c.fillStyle = mist;
@@ -106,7 +106,7 @@ function swordsmanReel(canvas, atlas, reduced, example) {
         lotusScene(c, draw, t, 780, 461, reduced, undefined, example(461 / 780));
       } else {
         c.save();
-        c.translate(355 - 53 * wide - 26 * rain, 438);
+        c.translate(355 - 53 * wide - 53 * rain, 438);
         c.scale(z, z);
         c.globalAlpha = 0.27;
         fx.oval(0, 0, 39, 3.5, ink);
@@ -147,18 +147,19 @@ function swordsmanReel(canvas, atlas, reduced, example) {
 /**
  * @param {object} fx 同实战的笔触和命中特效 @param {object} rig 当前姿势的骨骼世界坐标
  * @param {string} clip 动作名 @param {number} t 动作秒数 @param {boolean} reduced 减少动态效果
- * @returns {void} 动作册、连播、拆件图共用一个模拟落点。实战仅由伤害事件触发。
+ * @returns {void} 动作册、连播、拆件图共用一个缩窄的敌方区域，整套火阵按一次施法采样。
  */
 function redCombatPreview(fx, rig, clip, t, reduced) {
   if (clip !== 'attack' && clip !== 'skill') return;
   const p = { x: clip === 'skill' ? 138 : 107, y: 0, size: 0.87 };
   const from = { x: 0, y: 0, size: 1, u: { id: 0 }, hand: rig.edge, t: t / 0.66 };
   if (clip === 'attack') {
-    fx.meleeSweep(from, t - 0.29, reduced, p);
+    fx.meleeSweep(from, t - 0.29, reduced);
     if (t >= 0.29) fx.castHit(0, p.x, p.y - 55 * p.size, p.size, t - 0.29, false, reduced);
   } else {
-    const phase = t < 0.38 ? t / 0.38 : 1 + (t - 0.38) / 0.44;
-    fx.ninjaMove(0, from, [p], [], phase, false, reduced);
-    if (t >= 0.38) fx.rainHit(p, t - 0.38, reduced);
+    const { hit, duration } = emberTiming;
+    const phase = t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
+    fx.rainLine({ ...p, x: 129, width: 154 }, t - hit, reduced);
+    fx.ninjaMove(0, from, [], [], phase, false, reduced);
   }
 }

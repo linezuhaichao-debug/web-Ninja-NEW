@@ -27,7 +27,9 @@ const plates = ['grove', 'heroes', 'faces', 'badges'].map((name) => {
   img.src = 'assets/' + name + '.png';
   return img.decode();
 });
-const readyForPrint = Promise.all([sheet.decode(), document.fonts.ready, ...plates]).then(() => {
+const readyForPrint = Promise.all([
+  sheet.decode(), lotusEdge.image.decode(), lotusInk.image.decode(), emberRain.image.decode(), document.fonts.ready, ...plates,
+]).then(() => {
   function pen(canvas) {
     const ctx = canvas.getContext('2d');
     ctx.scale(2, 2);
@@ -38,8 +40,10 @@ const readyForPrint = Promise.all([sheet.decode(), document.fonts.ready, ...plat
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(size, Math.abs(size));
-    createPuppet(id, sheet)(ctx, time ? 'attack' : 'idle', time ? time / 0.66 : 0);
+    const { edge } = createPuppet(id, sheet)(ctx, time ? 'attack' : 'idle', time ? time / 0.66 : 0);
     ctx.restore();
+    // 返回战场同款握柄坐标，手册上的刀光也从当帧刀尖发出。
+    return { x: x + edge.x * size, y: y + edge.y * Math.abs(size), c: edge.c, s: edge.s };
   }
   const silhouettes = pen(document.querySelector('#shapes'));
   [0, 1, 2].forEach((id, i) => pose(silhouettes, id, 78 + i * 150, 92, 0.69));
@@ -76,7 +80,8 @@ const readyForPrint = Promise.all([sheet.decode(), document.fonts.ready, ...plat
     ctx.fillRect(0, 0, 330, 150);
     brush.oval(atHit ? 151 : 131, 134, 69, 6, pigment.ink);
     if (atHit) brush.rays(210, 65, 105, 0.53, inkPalette[0], 16);
-    pose(ctx, 0, atHit ? 146 : 130, 134, 1.08, t);
+    const size = 0.9; // 让最高的一缕刀焰留在分解图的上缘以内。
+    const hand = pose(ctx, 0, atHit ? 146 : 130, 134, size, t);
     if (atHit) {
       brush.shape(
         [
@@ -95,7 +100,7 @@ const readyForPrint = Promise.all([sheet.decode(), document.fonts.ready, ...plat
         ],
         pigment.paper,
       );
-      brush.meleeSweep({ u: { id: 0 }, x: 146, y: 134, size: 1.08, t: t / 0.66 }, 0, false);
+      brush.meleeSweep({ u: { id: 0 }, x: 146, y: 134, size, hand, t: t / 0.66 }, 0, false);
     }
   }
 });

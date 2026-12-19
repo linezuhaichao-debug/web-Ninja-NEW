@@ -97,7 +97,7 @@ function swordsmanRig(id) {
     const clip = (rig.animations[name] = bakeStance(name, poses, pieces));
     equipSwordsman(clip, name, pieces, hands);
     if (expressions[name]) clip.slots.head = { attachment: [{ time: 0, name: expressions[name] }] };
-    const hit = { attack: 0.29, skill: 0.38 }[name];
+    const hit = { attack: 0.29, skill: 0.62 }[name];
     if (hit) clip.events = [{ name: 'hit', time: hit }];
   }
   // Spine 编辑器在打开 JSON 时先显示绑定姿势。把起势烘进骨骼本身，再从所有轨道扣除，
@@ -207,7 +207,7 @@ function bakeStance(name, rows, parts) {
   const bones = {};
   const n = (v) => +v.toFixed(5);
   const duration = keys.at(-1)[0];
-  // 保留每个原始节拍，避免 0.29、0.38 和 1.31 秒的动作被取整到邻帧。
+  // 保留每个原始节拍，避免 0.29、0.62 和 1.31 秒的动作被取整到邻帧。
   const times = new Set(keys.map((row) => n(row[0])));
   // 步态按相位等分，每个关键姿势细分成相同段数，左右腿在半周期后取到完全对应的帧。
   const samples = name === 'run' ? 64 : name === 'walk' ? 48 : 0;

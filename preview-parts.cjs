@@ -122,7 +122,7 @@ async function renderProof({ table, urls, layers }) {
   for (const [i, [title, clip, t]] of [
     ['疾跑', 'run', 0.195],
     ['普攻 · 烈火斩', 'attack', 0.31],
-    ['技能 · 焰雨阵', 'skill', 0.446],
+    ['技能 · 焰雨阵', 'skill', emberTiming.hit + 0.11],
     ['受击', 'hurt', 0.083],
     ['倒地', 'down', 0.75],
   ].entries()) {

@@ -45,6 +45,16 @@ const SLOT_STAR = 4,
   SKILL_DURATION = 0.82,
   CHAKRA_MAX = 100,
   BASIC_GAIN = 12.5;
+// 普通技能按出招者排队。赤影在空中聚火，落掌后给整行火浪留足展开和熄灭的时间。
+const emberTiming = { hit: 0.62, duration: 1.24 };
+const defaultTiming = { hit: SKILL_HIT, duration: SKILL_DURATION };
+/**
+ * @param {number} id 出招的忍者或通灵兽编号
+ * @returns {{hit:number,duration:number}} 单次技能的命中秒数和完整时长，转盘和战场共用。
+ */
+function skillTiming(id) {
+  return id === 0 ? emberTiming : defaultTiming;
+}
 const reelStops = [0.46, 0.72, 0.98];
 const awakenNames = ['红莲一闪', '千樱乱舞', '山河崩', '幻蝶夜宴', '天雷绝闪', '万镜归一'];
 const spiritFinish = ['祭鼓焚天', '九尾流火', '狛神裂冰', '仙瓢回春', '枫岚双镰'];
@@ -365,7 +375,8 @@ function spinStep(f) {
   const slot = r.icons[r.index],
     id = slotId(f, slot);
   r.slot = r.index++;
-  r.next = now + SKILL_DURATION;
+  const { hit, duration } = skillTiming(id);
+  r.next = now + duration;
   const pair = !r.triple && r.icons.filter((i) => i === slot).length === 2;
   const power =
     (pair && f.scrolls.includes('double') ? 1.35 : 1) *
@@ -373,7 +384,7 @@ function spinStep(f) {
     (r.finale && r.slot === 2 ? 1.8 : 1);
   const u = slot === 3 ? living(f.units)[0] : f.units[slot];
   const title = slotSkill(id);
-  const cast = { slot, id, u, power, super: r.triple, impactAt: now + SKILL_HIT };
+  const cast = { slot, id, u, power, super: r.triple, impactAt: now + hit };
   const target = aimCast(f, cast);
   if (r.triple) {
     // The reel announces the cast. Everyone keeps fighting during the reveal.
@@ -382,8 +393,8 @@ function spinStep(f) {
   }
   f.events.push({ type: slot === 3 ? 'summon' : 'cast', id, title, u, target, cast, at: f.time });
   if (slot !== 3 && u.hp) {
-    u.action = { start: f.time, target, ult: true, hit: f.time + SKILL_HIT, end: f.time + SKILL_DURATION };
-    u.cd = Math.max(u.cd, f.time + SKILL_DURATION + 0.05);
+    u.action = { start: f.time, target, ult: true, hit: f.time + hit, end: f.time + duration };
+    u.cd = Math.max(u.cd, f.time + duration + 0.05);
   }
   // Keep the cast separate from melee. A fallen ally still answers its portrait as a spirit.
   f.pending = cast;

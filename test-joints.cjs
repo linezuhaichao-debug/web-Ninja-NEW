@@ -282,13 +282,14 @@ async function main() {
     console.log(frames + ' frames, ' + transitions + ' blended frames, ' + count + ' joint contacts');
     if (Object.keys(issues).length) console.table(issues);
     // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
-    assert.equal(frames, 6359);
+    const rainFrames = 1 + Math.ceil(1.24 * 60);
+    assert.equal(frames, 6308 + rainFrames);
     // 八组进待机，八组从待机出发，另外两种跑姿各自转向其余七种动作。
     assert.equal(transitions, (8 + 8 + 2 * 7) * 16 * 12);
-    // 疾跑 33 帧、焰雨阵 51 帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
-    assert.equal(unarmed, 33 + 51 + (10 + 4) * 16 * 6);
-    // 赤影常态 490 帧、觉醒 121 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。
-    assert.equal(count, 77260 + 490 + 121 + 19 * transitions - unarmed);
+    // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
+    assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
+    // 赤影常态除焰雨阵外 439 帧、觉醒 121 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。
+    assert.equal(count, (76342 + 18 * rainFrames) + (439 + rainFrames) + 121 + 19 * transitions - unarmed);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

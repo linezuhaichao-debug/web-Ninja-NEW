@@ -162,8 +162,8 @@ function battlePainter(canvas, f) {
     if (awake || (u.hp && a?.ult)) {
       const move = awake ? f.awake.cast : a;
       const dt = awake ? awakeningTime() : now - a.start;
-      const hit = awake ? AWAKEN_HIT : SKILL_HIT,
-        end = awake ? AWAKEN_DURATION : SKILL_DURATION;
+      const hit = awake ? AWAKEN_HIT : a.hit - a.start,
+        end = awake ? AWAKEN_DURATION : a.end - a.start;
       const progress = dt / hit;
       const follow = clamp01((dt - hit) / (end - hit));
       clip = awake ? 'awaken' : 'skill';
@@ -401,8 +401,9 @@ function battlePainter(canvas, f) {
   }
   function showMove(cast, t, actors) {
     const big = cast.super,
-      hit = big ? AWAKEN_HIT : SKILL_HIT,
-      end = big ? AWAKEN_DURATION : SKILL_DURATION;
+      timing = skillTiming(cast.id),
+      hit = big ? AWAKEN_HIT : timing.hit,
+      end = big ? AWAKEN_DURATION : timing.duration;
     if (t < 0 || t >= end) return;
     const { id, u } = cast;
     const allies = actors.filter((p) => !p.u.enemy && p.u.hp);
@@ -486,11 +487,10 @@ function battlePainter(canvas, f) {
     ctx.save();
     const flameCut = e.kind === 'cut' && e.school === 0;
     const technique = flameCut || e.kind === 'pet' || e.kind === 'ult' || e.kind === 'awakening';
-    if (technique && t < 0.48) {
+    // 焰雨阵由施法事件绘制一次，每个命中事件只负责自己的跳字。
+    if (technique && t < 0.48 && !(e.school === 0 && e.kind === 'ult')) {
       const hit = actors.find((p) => p.u === e.target) || e.pos;
-      // 苦无锁定命中瞬间的地面。击退和倒地不会拖动钉在地面的刀尖。
-      if (e.school === 0 && e.kind === 'ult') vfx.rainHit(e.pos, t, reduced);
-      else vfx.castHit(e.school, hit.x, hit.y - 55 * hit.size, hit.size, t, e.kind === 'awakening', reduced);
+      vfx.castHit(e.school, hit.x, hit.y - 55 * hit.size, hit.size, t, e.kind === 'awakening', reduced);
     }
     if (e.type === 'break') {
       ctx.globalAlpha = clamp01(0.8 - t * 1.5);
@@ -701,11 +701,15 @@ function battlePainter(canvas, f) {
       .map(actor)
       .map(transition)
       .sort((a, b) => a.y - b.y);
-    // 压低明亮远景的对比，保留战斗和预警。落刃后在火星熄灭前逐渐恢复。
-    const rain = actors.find((p) => p.u.id === 0 && p.clip === 'skill');
-    if (rain && !lotus && !reduced) {
+    fx = fx.filter((e) => effectTime(e) < (e.cast ? skillTiming(e.id).duration : 1));
+    // 焰雨阵随施法采样一次。用原始站位定行高，敌人突进、击退、倒地都不会带走火阵。
+    const rain = !lotus && fx.find((e) => e.type === 'cast' && e.id === 0 &&
+      e.cast.target && (!f.outro || e.cast.hitOffset != null));
+    const rainAge = rain && effectTime(rain) - emberTiming.hit;
+    const area = rain && { x: 290, y: spot(rain.cast.target).y, width: 212, size: Math.min(1, height / 500) };
+    if (area && !reduced) {
       ctx.save();
-      ctx.globalAlpha = 0.32 * easePhase(rain.t, 0, 0.48) * (1 - easePhase(rain.t, 1, 1.86));
+      ctx.globalAlpha = 0.39 * easePhase(rainAge, -0.6, -0.245) * (1 - easePhase(rainAge, 0.12, 0.54));
       ctx.fillStyle = pigment.ink;
       ctx.fillRect(-10, -10, 420, height + 20);
       ctx.restore();
@@ -719,8 +723,14 @@ function battlePainter(canvas, f) {
     // 回场用原两秒轨道的局部时间，停刀延长后仍与火莲消散同步。
     const lotusTime = lotus ? AWAKEN_HIT + lotusImpactAge(f.awake.elapsed) : 0;
     const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(lotusTime, 1.64, 1.96)) : 0;
+    // 按脚底深度插入整行火阵，让前一层未命中的敌人自然遮住后方火浪。
+    let pendingLine = area;
     for (const p of actors) {
       if (p === caster) continue;
+      if (pendingLine && p.y > area.y + 0.04 * height) {
+        vfx.rainLine(area, rainAge, reduced);
+        pendingLine = null;
+      }
       if (lotus && f.awake.elapsed > 0.25) {
         // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。穿阵时不在原地重复绘制赤影。
         p.x -= pan;
@@ -736,6 +746,7 @@ function battlePainter(canvas, f) {
       }
       fighter(p);
     }
+    if (pendingLine) vfx.rainLine(area, rainAge, reduced);
     if (caster) fighter(caster);
     if (f.transition) {
       ctx.restore();
@@ -745,11 +756,9 @@ function battlePainter(canvas, f) {
     for (const p of actors) {
       if (p.clip !== 'attack' || p.u.enemy || p.u.action.basic === 'fan' || p.hand?.c === undefined) continue;
       const action = p.u.action;
-      const target = p.u.id === 0 ? actors.find((other) => other.u === action.target) : null;
-      vfx.meleeSweep(p, f.time + recovery(action) - action.hit, reduced, target);
+      vfx.meleeSweep(p, f.time + recovery(action) - action.hit, reduced);
     }
     if (awake) showMove(awake.cast, awakeningTime(), actors);
-    fx = fx.filter((e) => effectTime(e) < 1);
     for (const e of fx) if (!e.amount) effect(e, actors);
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();

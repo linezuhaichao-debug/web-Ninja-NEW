@@ -15,15 +15,17 @@ const { chromium } = require(
     await page.goto(pathToFileURL(path.join(__dirname, 'NinjaWars.html')).href);
     // 在实际战场上对照两种命中。副刃和火浪只出现在技能里，前后多帧特效只扣一次血。
     const strikes = await page.evaluate(async () => {
-      await Promise.all([emberRain.image.decode(), battleAtlas.decode(), lotusEdge.image.decode()]);
+      await Promise.all([emberRain.image.decode(), battleAtlas.decode(), lotusEdge.image.decode(), lotusInk.image.decode()]);
       if (!emberRain.image.src.startsWith('data:image/webp') || emberRain.image.naturalWidth !== 1254 ||
           emberRain.image.naturalHeight !== 1254) throw Error('焰雨阵图集未正确打包');
       const result = [];
-      for (const skill of [false, true]) {
+      // 单人和双人同路的刀数、火浪数及覆盖宽度必须相同。
+      for (const count of [0, 1, 2]) {
         const f = startFight(initial(), 0, () => 0.8);
         const u = f.units.find((p) => p.id === 0);
         for (const p of [...f.units, ...f.enemies]) p.cd = 10;
-        if (skill) {
+        if (count === 2) f.enemies[0].lane = u.lane;
+        if (count) {
           f.spin = { start: 0, next: 0, icons: [u.slot, 0, 2], index: 0 };
           f.result = f.spin;
           spinStep(f);
@@ -37,25 +39,39 @@ const { chromium } = require(
         const painter = battlePainter(canvas, f);
         const ctx = canvas.getContext('2d');
         const draw = ctx.drawImage.bind(ctx);
-        let blades = 0;
+        let blades, waves, widest = 0, peakBlades = 0, peakWaves = 0, fire = false;
         const hits = [];
         ctx.drawImage = (img, ...args) => {
           if (img === emberRain.image && args[0] === 0 && args[1] === 0) blades++;
+          if (img === lotusInk.image && args[1] === 719) fire = true;
+          if (img === emberRain.image && args[1] === 748) {
+            waves++;
+            widest = Math.max(widest, ctx.getTransform().a * args[2]);
+          }
           draw(img, ...args);
         };
-        for (let n = 1; n <= 46; n++) {
+        for (let n = 1; n <= (count ? 74 : 46); n++) {
+          blades = waves = 0;
           stepFight(f, 1 / 60);
           for (const e of f.events) if (e.type === 'hit') hits.push([n, e.kind, f.enemies.indexOf(e.target)]);
           painter.draw(1 / 60);
+          peakBlades = Math.max(peakBlades, blades);
+          peakWaves = Math.max(peakWaves, waves);
+          if (count && f.spin.index !== 1) throw Error('火阵收势前抢放下一招');
+        }
+        if (count) {
+          stepFight(f, 1 / 60);
+          if (f.spin.index !== 2) throw Error('焰雨阵归位后未接下一招');
         }
         painter.stop();
-        result.push({ hits, rain: blades > 0 });
+        result.push({ hits, peakBlades, peakWaves, fire, fullRow: widest >= 200 });
       }
       return result;
     });
     assert.deepEqual(strikes, [
-      { hits: [[18, 'cut', 1]], rain: false },
-      { hits: [[23, 'ult', 1]], rain: true },
+      { hits: [[18, 'cut', 1]], peakBlades: 0, peakWaves: 0, fire: true, fullRow: false },
+      { hits: [[38, 'ult', 1]], peakBlades: 3, peakWaves: 1, fire: true, fullRow: true },
+      { hits: [[38, 'ult', 0], [38, 'ult', 1]], peakBlades: 3, peakWaves: 1, fire: true, fullRow: true },
     ]);
     // 一个敌人阵亡、一个存活。记录真实战斗画布上的数字，单次扣血和跳字必须在同一帧出现。
     const slash = await page.evaluate(async () => {

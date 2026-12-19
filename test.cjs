@@ -597,13 +597,13 @@ for (const luck of [false, true]) {
   f.scrolls.push('trio', 'finale', 'fortune', 'starlight', 'rebound');
   runFor(f, 1.8);
   assert.equal(f.pending.power, 1.5);
-  runFor(f, 1.65);
+  runFor(f, 2.08); // 岩藏和赤影依次收招，最后一格获得压轴。
   assert.equal(f.pending.power, 2.7);
   runFor(f, 0.9);
   for (let i = 0; i < 2; i++) {
     gainChakra(f, 100);
     roll(f, [4, 1, 2]);
-    runFor(f, 4.4);
+    runFor(f, 5.1);
     assert.equal(f.result.trio, false);
   }
   assert.equal(f.chakra, 50);
@@ -784,7 +784,7 @@ for (let a = 0; a < 5; a++)
   assert.equal(f.spin.index, 0);
   assert.equal(f.banner, null);
   assert.equal(f.pending, undefined);
-  runFor(f, 2.5);
+  runFor(f, 3.12); // 两次焰雨阵先后完整施放，最后一格通灵兽随后命中。
   assert.equal(f.casts, 3);
   assert.equal(f.awakenings, 0);
   assert.deepEqual(
