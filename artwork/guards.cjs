@@ -210,8 +210,8 @@ module.exports = function human(id, keys, sources) {
     }
     if (awake && id === 3) spell('butterfly', 'rites-fx', 5, 30, 25);
     if (awake && id === 2) spell('burst', 'rites-fx', 8, 65, 62);
-    if (awake && id === 1) {
-      return require('./sakura.cjs')(keys, add, sources, parts);
+    if (id === 1) {
+      return require('./sakura.cjs')(keys, add, sources, parts, awake);
     }
     return parts;
   }

@@ -3,28 +3,52 @@ const assembly = require('./joints.cjs');
 /**
  * @param {string[]} keys 角色纹理索引 @param {Function} add 登记完整透明原件
  * @param {object} sources 采样参数 @param {object} base 颈根和法术插槽
- * @returns {object} 雪樱的花衣、执扇手和软底舞鞋。插槽按从后向前的次序排列。
+ * @param {boolean} awake 是否穿觉醒花衣
+ * @returns {object} 雪樱的花衣、执扇手和草履。插槽按从后向前的次序排列。
  */
-module.exports = function sakuraCostume(keys, add, sources, base) {
+module.exports = function sakuraCostume(keys, add, sources, base, awake) {
   const { put, link, parts } = assembly(keys);
   const tile = (n) => add('1-awake', n, 'sakura' + n);
   const arm = (n) => add('1-arms', n, 'sakuraArm' + n);
-  const leg = (n) => add('1-legs', n, 'sakuraLeg' + n);
+  const silk = (n) => add('1-silk', n, 'sakuraSilk' + n);
+  const zori = (n) => add('1-zori', n, 'sakuraZori' + n);
   const joint = (n) => add('1-wrist', n, 'sakuraWrist' + n);
-  parts.blossom = base.blossom;
-  put('lock', tile(2), [-9, 19], [64, 48], [0.908, 0.333]);
-  put('sash', tile(3), [-7, 2], [62, 44], [0.895, 0.1]);
-  // 金踝带固定在小腿上。鞋在踝带下方绕圆弧形鞋跟转动，踝带不会跟脚背一起倾斜。
+  if (awake) {
+    parts.blossom = base.blossom;
+    put('lock', tile(2), [-9, 19], [64, 48], [0.908, 0.333]);
+    put('sash', tile(3), [-7, 2], [62, 44], [0.895, 0.1]);
+  } else {
+    parts.lock = base.lock;
+    put('offHand', add('sleeves', 0), [0, -13], [15, 20], [0.597, 0.145]);
+    link('offArm', zori(3), [6, 22], [6, 9], [0.504, 0.283, 0.5, 0.8, 0.462]);
+    parts.offGrip = base.offGrip;
+    parts.sash = base.sash;
+  }
+  // 两片内褶随膝盖开合，保持原腿长。脚踝花饰沿胫骨收尾，落点藏在草履圆弧形的后跟内。
   for (const rear of [false, true]) {
     const x = rear ? -6 : 6;
-    link(rear ? 'backLeg' : 'leg', leg(0), [x, -1], [x, -25], [0.54, 0.18, 0.62, 0.89, 0.46]);
-    link(rear ? 'backShin' : 'shin', joint(2), [0, -24], [0, -47], [0.54, 0.14, 0.46, 0.914, 0.352]);
-    put(rear ? 'backFoot' : 'foot', joint(3), [rear ? -36 : 28, 8], [16.4, 8.2], [0.2, 0.365]);
+    put(rear ? 'backFoot' : 'foot', zori(1), [rear ? -36 : 28, 8],
+      [15.1, 7.2], [0.26, 0.25]);
+    link(rear ? 'backShin' : 'shin', zori(0), [0, -24], [0, -47], [0.53, 0.155, 0.409, 0.906, 0.308]);
+    put(rear ? 'backLeg' : 'leg', zori(2), [x, -1], [29, 37], [0.496, 0.181], rear ? 0 : 20);
+  }
+  // 腰头藏入腰封，前裾从两腿间垂下。上衣和裙身可相对旋转。
+  put('skirt', silk(awake ? 3 : 2), [0, 4], [54, 43], [awake ? 0.555 : 0.561, 0.036]);
+  if (!awake) {
+    put('body', silk(0), [0, 0], [26, 47], [0.516, 0.62]);
+    parts.neck = base.neck;
+    parts.head = base.head;
+    // 袖峰压住前臂原件的内衬，抬扇时袖口朝向手腕。
+    put('hand', add('sleeves', 0), [0, -13], [15, 20], [0.597, 0.145]);
+    link('arm', zori(3), [-9.4, 18.5], [-9.4, 5.5], [0.504, 0.27, 0.507, 0.795, 0.515]);
+    parts.edge = base.edge;
+    parts.grip = base.grip;
+    return parts;
   }
   // 副手连到袖口，指尖跟随前臂。
   link('offArm', arm(1), [7, 15], [7, 2], [0.5, 0.215, 0.5, 0.85, 0.507]);
   link('offHand', arm(3), [0, -13], [0, -31.5], [0.123, 0.418, 0.668, 0.477, 1.916]);
-  put('body', tile(1), [0, 0], [49, 51], [0.5, 0.422]);
+  put('body', silk(1), [0, 0], [27, 39], [0.52, 0.566]);
   parts.neck = [...base.neck];
   parts.neck[2] = 17.5;
   put('head', tile(0), [1.6, 0], [41, 38], [0.535, 0.84]);

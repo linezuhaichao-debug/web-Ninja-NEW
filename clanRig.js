@@ -11,6 +11,7 @@ const clanSource =
       };
 const clanParents = {
   body: 'hip',
+  skirt: 'hip',
   neck: 'body',
   head: 'neck',
   lock: 'head',
@@ -81,8 +82,10 @@ function clanRig(id, awake) {
   for (const [name, rows] of Object.entries(actions)) {
     const running = name === 'run';
     const skill = name === 'skill';
-    const clip = bakeStance(name, rows, parts, true);
+    const poses = id === 1 && !awake ? rows.map(sandalStance) : rows;
+    const clip = bakeStance(name, poses, parts, true);
     const { bones } = clip;
+    if (id === 1) drapeSkirt(bones, parts.skirt);
     const slots = (clip.slots = {});
     const swap = (slot, key) => (slots[slot] = { attachment: [{ time: 0, name: key }] });
     // 拳心沿前臂轴延伸到握点，腕角只带动武器。双手后掠时切换为与腕口同轴的展掌。
@@ -129,6 +132,36 @@ function clanRig(id, awake) {
   }
   bindStance(rig, awake ? 'awaken' : 'idle');
   return rig;
+}
+/**
+ * @param {number[]} row 通用人形的一帧，含脚底控制点与脚尖角
+ * @returns {number[]} 雪樱的薄底草履比战靴低 2.7，按抬跟角投影修正踝高。保留步幅、时钟和重心。
+ */
+function sandalStance(row) {
+  if (row.length === 11) return [...row, 26, 5.3, 0, -29, 9.4, 27];
+  const pose = [...row];
+  for (const i of [12, 15]) {
+    pose[i] -= 2.7 * Math.max(0, 1 - Math.abs(row[i + 1]) / 54);
+  }
+  return pose;
+}
+/**
+ * @param {object} bones 同一时刻采样的髋、腰和衣带轨道
+ * @param {number[]} skirt 裙身附件，第三项为腰头相对髋部的高度
+ * @returns {void} 裙身悬在腰带下，轻随腰部转动，随延迟的衣带迎风展开。
+ * 屈膝时将下摆适当收向膝侧。只调裙身的投影，保留双足落点与起跳节拍。
+ */
+function drapeSkirt(bones, skirt) {
+  const rotate = [], scale = [];
+  for (const [i, { time, angle }] of bones.body.rotate.entries()) {
+    const wind = angle + bones.sash.rotate[i].angle;
+    const swing = 6 + 0.43 * angle + 0.22 * wind;
+    const clearance = 43 + bones.hip.translate[i].y + skirt[2];
+    const size = Math.min(1, (clearance - 1.2) / (skirt[4] * 0.98));
+    rotate.push({ time, angle: +swing.toFixed(5) });
+    scale.push({ time, x: +size.toFixed(5), y: +size.toFixed(5) });
+  }
+  bones.skirt = { rotate, scale };
 }
 /**
  * @param {object} rig 已烘焙绝对角度的骨架 @param {string} clip 绑定姿势对应的动画

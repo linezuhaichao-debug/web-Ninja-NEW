@@ -68,9 +68,9 @@
 
 分件见 [拳掌](parts/grips.png)、[胫部与靴](parts/steps.png)、[前臂与觉醒武器](parts/sleeves.png)、[表情和法器](parts/crowns.png)、[独立特效](parts/rites-fx.png)。每格为完整透明件。编辑源图后先按格导出，再用 `artwork/guards.cjs` 的转轴与尺寸装配。
 
-[雪樱实战](../../output/Moonrise-Sakura-Dance.mp4)　·　[腾空与压扇帧修复前后](../../output/Moonrise-Sakura-Joints.png)　·　[雪樱与赤影实战对比](../../output/Moonrise-Sakura-vs-Akakage.mp4)　·　[花衣与樱扇](parts/1-awake.png)　·　[上臂与副手](parts/1-arms.png)　·　[腿部原稿](parts/1-legs.png)　·　[执扇右手、袖口、绑腿与舞鞋](parts/1-wrist.png)　·　[双股花风与樱瓣](sakura-dance.png)　·　[千樱乱舞提示词](千樱乱舞提示词.txt)
+[雪樱常态与觉醒换装前后](../../output/Moonrise-Sakura-Silk.png)　·　[雪樱实战](../../output/Moonrise-Sakura-Dance.mp4)　·　[旧衣关节修复记录](../../output/Moonrise-Sakura-Joints.png)　·　[雪樱与赤影实战对比](../../output/Moonrise-Sakura-vs-Akakage.mp4)　·　[花衣与樱扇](parts/1-awake.png)　·　[上臂与副手](parts/1-arms.png)　·　[执扇手与袖口](parts/1-wrist.png)　·　[上衣与长裙](parts/1-silk.png)　·　[内褶、小腿、草履和常态肩袖](parts/1-zori.png)　·　[双股花风与樱瓣](sakura-dance.png)　·　[千樱乱舞提示词](千樱乱舞提示词.txt)
 
-雪樱的觉醒装配见 `artwork/sakura.cjs`。执扇右手以手背朝向观众，腕根在金镯下转动，扇钉跟随食指。副手和小臂连为一件。侧身时肩线收窄，后肘从背后舒展开来。金踝带跟随绑腿，舞鞋绕脚跟转动。起跳时绷脚，落地时先点足尖。独立 Spine 的扇面始终完整，游戏与动作册在同一武器骨上按扇钉展开十一片扇叶。`sakuraArt.js` 绘制扇面和花风，`sakuraImpact.js` 让两股风绕过敌阵、绽开五瓣樱花，再按队友的站位分流。对比视频前段同步起手，后段按首次扣血对齐慢放。
+雪樱的常态与觉醒装配见 `artwork/sakura.cjs`。两片内褶跟随双膝，前裾独立悬在腰封下，随转身和衣带摆动。常态穿浅翠白花，觉醒换为深青粉樱。执扇右手以手背朝向观众，腕根在金镯下转动，扇钉跟随食指。副手和小臂连为一件。侧身时肩线收窄，后肘从背后舒展开来。两套造型共用无绑带的小腿和金色草履，常态按薄底鞋修正踝高。起跳时绷脚，落地时先点足尖。独立 Spine 的扇面始终完整，游戏与动作册在同一武器骨上按扇钉展开十一片扇叶。`sakuraArt.js` 绘制扇面和花风，`sakuraImpact.js` 让两股风绕过敌阵、绽开五瓣樱花，再按队友的站位分流。对比视频前段同步起手，后段按首次扣血对齐慢放。
 
 从三连横幅结束时起算。战场在演出中暂停增援、移动与冷却，回场后由角色在敌阵前完成动作。前摇中的掠斩和收势中的回雷只承担演出，全体伤害只结算一次。
 

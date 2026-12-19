@@ -27,6 +27,7 @@ function inspectParts(images, paint) {
     head: '头部',
     neck: '颈部',
     body: '躯干',
+    skirt: '长裙',
     arm: '上臂',
     hand: '前臂',
     offArm: '副手上臂',
@@ -133,6 +134,9 @@ function inspectParts(images, paint) {
           i * width + (width - w * s) / 2, (154 - h * s) / 2, w * s, h * s);
       }
       const specific =
+        (id === 1 && {
+          leg: '前侧内褶', backLeg: '后侧内褶', foot: '前足草履', backFoot: '后足草履',
+        }[key]) ||
         (id === 8 && {
           arm: '近侧前肢', armFar: '远侧前肢', hand: '近侧前爪', handFar: '远侧前爪',
           neck: '胸毛与结绳', leg: '近侧大腿', legFar: '远侧大腿', calf: '近侧小腿', calfFar: '远侧小腿',

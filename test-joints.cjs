@@ -98,7 +98,7 @@ async function sampleJoints(data) {
           (id === 8 && /^(?:pose_)?(?:hand|heel)(?:Far)?$/.test(key)) ||
           (!beast && key === 'edge') ||
           (!beast &&
-            ['foot', 'backFoot', 'backCuff', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm']
+            ['skirt', 'foot', 'backFoot', 'backCuff', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm']
               .includes(key))
         ) {
           // 同一插槽能换不同外形，例如赤影的站姿靴和侧靴。按实际绘制的原件和尺寸复用轮廓。
@@ -196,7 +196,15 @@ async function sampleJoints(data) {
           visible = open ? (moving ? empty : palms) : moving ? side : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
-          if (id === 1 && action === 'awaken') count += checkFanDancer(world, matrices, t);
+          if (id === 1) {
+            // 除了轮廓交叠，两形态的足踝都应在草履内。腰头应始终收在同一条腰封里。
+            for (const [child, parent] of [['skirt', 'body'], ['foot', 'shin'], ['backFoot', 'backShin']]) {
+              const { x, y } = world[child];
+              if (!matrices[child](x, y) || !matrices[parent](x, y))
+                throw Error(['雪樱衣饰离开转轴', child, clip, t, blend?.clip].join(' '));
+            }
+            if (action === 'awaken') count += checkFanDancer(world, matrices, t);
+          }
           if (switching) {
             // 沿踝轴横截面取三点。绑腿、踝带和靴身要同时覆盖，不能只在鞋边擦过。
             if (!moving) {
@@ -374,7 +382,9 @@ async function main() {
     // 稻荷狐的两段动作增加肘、膝、跗各两处，以及胸颈和披帛共八个连接，技能和觉醒均含末帧。
     const inariContacts = (1 + Math.ceil(0.82 * 60) + 121) * 8;
     const sakuraWrist = 1 + 2 * 60;
-    assert.equal(count, 968121 + inariContacts + sakuraWrist);
+    // 独立前裾与腰封在常态、转场、觉醒各增加一组接缝检查。
+    const sakuraSkirt = 490 + (8 + 8 + 2 * 7) * 16 * 12 + sakuraWrist;
+    assert.equal(count, 968121 + inariContacts + sakuraWrist + sakuraSkirt);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();
