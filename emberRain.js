@@ -15,30 +15,47 @@ const emberRain = awakeningSheet('assets/ember-rain.webp', {
  */
 function emberBlade(c, i, age, reduced) {
   const t = age - (i < 0 ? 0.058 : i > 0 ? 0.103 : 0);
-  const appear = easePhase(t, -0.46, -0.31);
-  if (!appear || t >= 0.4) return;
-  const drop = clamp01((t + 0.194) / 0.194);
-  const lift = 1 - easePhase(t, -0.41, -0.185);
-  const height = reduced ? 0 : (i ? 83 : 117) * (1 - drop ** 2.6) - 13 * lift;
-  const angle = -0.25 + i * 0.115;
-  const size = (i ? 49 : 84) * (reduced ? 0.82 : 0.71 + 0.29 * appear);
-  const alpha = appear * (1 - easePhase(t, 0.17, 0.4));
+  // 显形的间隔短于落地的间隔。三刃在赤影腾空时同时停稳，直到俯冲才点燃尾焰。
+  const appear = easePhase(age - Math.abs(i) * 0.032, -0.57, -0.45);
+  const alpha = appear * (1 - easePhase(age, 0.45, 0.61));
+  if (!alpha) return;
+  const drop = clamp01((t + 0.15) / 0.15);
+  const height = reduced ? 0 : (i ? 82 : 111) * (1 - drop ** 2.35) - 12 * (1 - appear);
+  const angle = i < 0 ? -0.15 : i > 0 ? 0.138 : 0.035;
+  const size = i ? 73 : 112;
   c.save();
-  c.translate(i * 61, i ? -3 : 0);
+  c.globalAlpha *= alpha;
+  c.translate(5 + i * 60, i ? -3 : 0);
+  c.save();
+  if (t >= 0) {
+    // 刀尖没入桥面，刃根压一条暗缝。退焰后仍能读出苦无插进地面的深度。
+    const slit = i ? 8 : 12;
+    c.fillStyle = pigment.ink + 'b0';
+    c.beginPath();
+    c.ellipse(0, 1, slit, 1.8, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.rect(-size, -size * 2, size * 2, size * 2 + 1);
+    c.clip();
+  }
   c.rotate(angle);
-  c.translate(0, -height);
-  if (!reduced) {
-    // 刃尖先到、焰尾随后压缩。突降前的一瞬让三把刀的红绸和金环显出来。
-    const fire = easePhase(t, -0.225, -0.065) * (1 - easePhase(t, 0.01, 0.16));
-    const length = size * (0.79 + 1.12 * fire);
+  c.translate(0, -height + (t >= 0 && !reduced ? size * 0.075 : 0));
+  if (!reduced && t > -0.16 && t < 0.16) {
+    const fire = easePhase(t, -0.16, -0.04) * (1 - easePhase(t, 0.01, 0.16));
+    const length = size * (0.75 + 0.71 * fire);
     emberRain.draw(c, 'jet', length * 0.038, -0.46 * length, size * (0.58 + 0.25 * fire), length, 0, fire);
     emberRain.draw(c, 'jet', -0.03 * length, -0.39 * length, -size * 0.49, length * 0.86, 0, fire * 0.8);
   }
   // 原图刀尖在 (384, 610)，绕刀尖旋转才能让刀刃始终扎在同一处。
-  emberRain.draw(c, 'blade', -0.24 * size, -0.481 * size, 0.756 * size, size, 0, alpha);
+  emberRain.draw(c, 'blade', -0.24 * size, -0.481 * size, 0.756 * size, size);
   if (!reduced && t < -0.095) {
     const glow = easePhase(t, -0.39, -0.23) * (1 - easePhase(t, -0.21, -0.095));
     lotusEdge.draw(c, 'flash', 8, -1, i ? 37 : 64, i ? 11 : 21, -angle - 0.21, glow);
+  }
+  c.restore();
+  if (t >= 0) {
+    lotusEdge.draw(c, 'cut', 2, 0.7, size * 0.37, 8, -0.03);
+    lotusEdge.draw(c, 'flash', 5, 0, size * 0.34, 11, 0, 0.9);
   }
   c.restore();
 }
@@ -50,14 +67,15 @@ function emberBlade(c, i, age, reduced) {
  * @returns {void} 每次施法只有一座阵、一组落刃、一股横贯整行的火浪，与人数无关。
  */
 function emberImpact(c, area, age, reduced) {
-  if (age < -0.52 || age >= 0.58) return;
+  if (age < -0.57 || age >= 0.61) return;
   c.save();
   c.imageSmoothingQuality = 'high';
   c.translate(area.x, area.y);
   // 横向固定覆盖整行。小屏只压低纵向高度，不缩短火浪的射程。
   c.scale(area.width / 212, area.size);
-  const mark = easePhase(age, -0.52, -0.27) * (1 - easePhase(age, 0.15, 0.46));
-  const width = reduced ? 204 : 58 + 144 * mark + 12 * easePhase(age, 0, 0.082);
+  const opening = easePhase(age, -0.52, -0.27);
+  const mark = opening * (1 - easePhase(age, 0.15, 0.46));
+  const width = reduced ? 204 : 58 + 144 * opening + 12 * easePhase(age, 0, 0.082);
   c.save();
   c.scale(1, 0.18);
   emberRain.draw(c, 'ring', 0, 0, width, width, reduced ? 0 : 5.4 * age, 0.88 * mark);
@@ -70,9 +88,9 @@ function emberImpact(c, area, age, reduced) {
   if (age >= 0) {
     // 亮线瞬间贯通阵地，两翼先冲开再向上翻卷。收势时外焰化作飞散的火星。
     const wave = reduced ? 1 : 1 - (1 - clamp01(age / 0.205)) ** 3;
-    const crest = reduced ? 0.52 : easePhase(age, 0, 0.15) - easePhase(age, 0.175, 0.49);
-    const fade = 1 - easePhase(age, 0.2, 0.5);
-    const h = 33 + 64 * crest;
+    // 卷焰到达峰值后保持轮廓和触地点，只退透明度。让火浪先散，露出钉在地上的完整刀身。
+    const h = reduced ? 66 : 33 + 64 * easePhase(age, 0, 0.15);
+    const fade = 1 - easePhase(age, 0.15, 0.395);
     emberRain.draw(c, 'blast', 0, -h * 0.354, 72 + 141 * wave, h, 0, fade);
     if (!reduced) {
       const surge = 1 - easePhase(age, 0.06, 0.245);

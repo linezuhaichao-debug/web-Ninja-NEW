@@ -73,6 +73,35 @@ const { chromium } = require(
       { hits: [[38, 'ult', 1]], peakBlades: 3, peakWaves: 1, fire: true, fullRow: true },
       { hits: [[38, 'ult', 0], [38, 'ult', 1]], peakBlades: 3, peakWaves: 1, fire: true, fullRow: true },
     ]);
+    // 从实战画笔读取贴图四边形，排除震屏位移。停刀时刀尖不动，退焰时只允许透明度下降。
+    const rain = await page.evaluate(() => {
+      const ctx = document.createElement('canvas').getContext('2d');
+      const brush = inkEffects(ctx);
+      const area = { x: 290, y: 400, width: 212, size: 1 };
+      return [-0.4, -0.16, 0.21, 0.34, 0.44, 0.53, 0.61].map((t) => {
+        const blades = [];
+        let wave;
+        ctx.drawImage = (image, sx, sy, sw, sh) => {
+          if (image !== emberRain.image || sx !== 0) return;
+          const { a, b, c, d, e, f } = ctx.getTransform();
+          const size = [Math.round(sw * Math.hypot(a, b)), Math.round(sh * Math.hypot(c, d))];
+          if (sy === 0) blades.push({ size, x: e, y: f, alpha: ctx.globalAlpha });
+          if (sy === 748) wave = { size, alpha: ctx.globalAlpha };
+        };
+        brush.rainLine(area, t, false);
+        return { blades, wave };
+      });
+    });
+    const [raised, held, peak, fading, planted, leaving, gone] = rain;
+    assert.deepEqual(raised.blades.map((p) => p.size[1]), [73, 73, 112]);
+    assert.deepEqual(raised.blades, held.blades);
+    assert.deepEqual(peak.blades, planted.blades);
+    assert.ok(planted.blades.length === 3 && planted.blades.every((p) => p.alpha === 1));
+    assert.ok(leaving.blades.length === 3 && leaving.blades.every((p) => p.alpha > 0 && p.alpha < 1));
+    assert.deepEqual(gone.blades, []);
+    assert.deepEqual(peak.wave.size, fading.wave.size);
+    assert.ok(fading.wave.alpha > 0 && fading.wave.alpha < peak.wave.alpha);
+    assert.equal(planted.wave, undefined);
     // 一个敌人阵亡、一个存活。记录真实战斗画布上的数字，单次扣血和跳字必须在同一帧出现。
     const slash = await page.evaluate(async () => {
       // 单文件必须自带场景与两张透明图集。阻止丢图的离线包只靠战斗数值通过。
