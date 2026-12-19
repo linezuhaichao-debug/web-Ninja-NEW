@@ -88,7 +88,7 @@ function clanRig(id, awake) {
   for (const [name, rows] of Object.entries(actions)) {
     const running = name === 'run';
     const skill = name === 'skill';
-    const poses = id === 1 && !awake ? rows.map(sandalStance) : rows;
+    const poses = id === 2 ? rows.map(armoredStance) : id === 1 && !awake ? rows.map(sandalStance) : rows;
     const clip = bakeStance(name, poses, parts, true);
     const { bones } = clip;
     for (const key of bones.offGrip.rotate) key.angle = 0;
@@ -165,6 +165,19 @@ function clanRig(id, awake) {
   }
   bindStance(rig, awake ? 'awaken' : 'idle');
   return rig;
+}
+/**
+ * @param {number[]} row 岩藏常态或觉醒姿势，最后六列可指定两只脚的踝点和脚掌角。
+ * @returns {number[]} 低马步时前脚全掌承重，后脚以鞋尖为支点提跟。保留走跑、离地和倒地轨迹。
+ */
+function armoredStance(row) {
+  if (row.length > 11 && (row[15] !== 8 || row[16] !== 0)) return row;
+  // 低帮鞋金扣到前掌外缘的实测偏移。屈膝压锤时转动脚踝，支点仍在桥面同一处。
+  const roll = 36 + Math.min(19, Math.max(0, 39 - row[2]) * 2.5);
+  const angle = roll * Math.PI / 180;
+  const c = Math.cos(angle), s = Math.sin(angle);
+  const pose = row.length === 11 ? [...row, 26, 8, 0] : row.slice(0, 14);
+  return [...pose, -36 - 12.2 * c + 7.3 * s, 12.2 * s + 7.3 * c, roll];
 }
 /**
  * @param {number[]} row 通用人形的一帧，含脚底控制点与脚尖角

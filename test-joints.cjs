@@ -258,6 +258,24 @@ async function sampleJoints(data) {
           visible = open ? (moving ? empty : palms) : moving ? side : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
+          if (id === 2) {
+            // 旧护腕的开口和鞋尖也会产生大片重叠。要在踝轴上同时采到护胫和靴帮的实色。
+            for (const [shoe, calf] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
+              const ankle = world[shoe], shin = world[calf];
+              if (visible.indexOf(shoe) < visible.indexOf(calf)) throw Error('岩藏护胫压住鞋扣 ' + shoe);
+              for (const d of [-1.35, 0, 1.35]) {
+                const x = ankle.x + d * shin.c, y = ankle.y + d * shin.s;
+                if (!matrices[shoe](x, y) || !matrices[calf](x, y))
+                  throw Error(['岩藏踝轴脱节', shoe, clip, t, blend?.clip, d].join(' '));
+              }
+            }
+            if (!blend && ['idle', 'attack', 'skill'].includes(clip)) {
+              // 后脚抬跟时以前掌为支点。不允许随重心上下移动而滑步、浮空或钻入地板。
+              const { x, y, c, s } = world.backFoot;
+              if (Math.hypot(x + 12.2 * c - 7.3 * s + 36, y + 12.2 * s + 7.3 * c) > 0.65)
+                throw Error(['岩藏后脚支点滑动', clip, t].join(' '));
+            }
+          }
           if (id === 2 && clip === 'awaken') {
             // 两拳都要压住柄的实色中轴。按实际绘制顺序检查，防止副手隔着锤柄空握。
             const { edge, head } = world;

@@ -149,6 +149,15 @@ async function checkStances(page) {
           for (const name of ['foot', 'backFoot']) {
             const a = current[name],
               b = guard[name];
+            if (id === 2 && name === 'backFoot') {
+              // 岩藏的后脚抬跟，前掌承重。金扣会绕前掌移动，桥面上的鞋尖应留在原位。
+              const dx = a.x - b.x + 12.2 * (a.c - b.c) - 7.3 * (a.s - b.s);
+              const dy = a.y - b.y + 12.2 * (a.s - b.s) + 7.3 * (a.c - b.c);
+              const limit = clip === 'idle' ? 0.001 : 0.5;
+              if (Math.hypot(dx, dy) > limit || a.r < 0.62 || a.r > 0.97)
+                throw Error(['岩藏后脚前掌偏移', clip, i, dx, dy, a.r].join(' '));
+              continue;
+            }
             const drift = Math.hypot(a.x - b.x, a.y - b.y);
             if (drift > (clip === 'attack' ? 0.5 : 0.001) || Math.abs(a.s - b.s) > 0.001)
               throw Error([id, clip, i, name, 'drift', drift].join(' '));

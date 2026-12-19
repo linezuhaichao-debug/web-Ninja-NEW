@@ -46,6 +46,17 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       for (const key of id === 1 ? ['head'] : ['head', 'edge'])
         assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
   }
+  if (id === 2) {
+    const { offGrip, grip } = normal.skins[0].attachments;
+    assert.equal(offGrip.offGrip.path, 'clan_iwazoInward');
+    assert.equal(offGrip.offGrip.rotation, -90);
+    assert.notEqual(offGrip.offGrip.path, grip.grip.path);
+    for (const form of [normal, rig]) {
+      const skin = form.skins[0].attachments;
+      for (const key of ['foot', 'backFoot']) assert.equal(skin[key][key].path, 'clan_iwazoSandal');
+      for (const key of ['shin', 'backShin']) assert.equal(skin[key][key].path, 'clan_iwazoGreave');
+    }
+  }
   if (id === 1) {
     // 雪樱共用衣服、马尾和折扇。两张表情只换头骨附件，掌心向上的手型只用于扇舞。
     const parts = require('./poseData')[id];

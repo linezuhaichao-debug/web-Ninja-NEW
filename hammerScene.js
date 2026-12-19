@@ -11,15 +11,15 @@ const hammerBeats = [
  * @returns {number[]} 当前骨架秒、原点与缩放。按举锤总高度拉开景别，给顶部技能条留出空间。
  */
 function hammerShot({ h, floor, x, quiet, arena }, t) {
-  const land = Math.max(59, Math.min(126, x - 191));
+  const land = Math.max(75, Math.min(126, x - 191));
   const rise = easePhase(t, 0.715, 1.075);
   const drop = easePhase(t, 1.27, 1.53);
   const room = h * (arena ? 0.58 : 0.79);
-  const scale = Math.min(2.88, room / 100);
+  const scale = Math.min(2.72, room / 100);
   const peak = Math.min(2.31, room / 177);
   const zoom = quiet ? peak : scale + (peak - scale) * rise;
-  // 减少动态时不跟随起跳推镜。给后伸的靴尖留足空间，回场时再对准敌阵。
-  const px = quiet ? Math.max(land, 46 * peak + 7) : 116 + rise * 29;
+  // 低姿提跟后鞋底最左端离髋轴约 50 单位。起跳和回场都要给后跟留出画幅。
+  const px = quiet ? Math.max(land, 50 * peak + 8) : 146 + rise * 10;
   return [poseClock(t, hammerBeats), px + (land - px) * drop,
     h * 0.86 + (floor - h * 0.86) * drop, zoom + (1.36 - zoom) * drop];
 }
@@ -188,7 +188,7 @@ function hammerScene(stage) {
     const loft = q(0.52, 1.16);
     const dust = q(0.75, 0.88) * (1 - q(0.92, 1.25));
     for (const side of [-1, 1]) {
-      stamp('dust', 116 + side * (60 + 76 * loft), h * 0.86 - 30, side * 155, 74, 0, dust);
+      stamp('dust', 146 + side * (60 + 76 * loft), h * 0.86 - 30, side * 155, 74, 0, dust);
       for (let i = 0; i < 5; i++) {
         const d = [10, 21, 8, 15, 9][i];
         const rise = loft * (60 + 53 * i) - q(1.24, 1.5) * 147;

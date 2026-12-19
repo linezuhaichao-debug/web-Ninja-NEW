@@ -161,9 +161,19 @@ module.exports = function human(id, keys, sources) {
     }
     if (id !== 5 && id !== 2) mantle('lock', 3, lock);
     if (id !== 2) mantle('sash', 4, sash);
+    // 岩藏两套骨架共用封底护胫。膝甲压在裤口上，末端软靴伸入鞋帮，踝轴位于金扣内。
+    const greave = id === 2 && single('2-greave', 'iwazoGreave', 1.65);
+    const sandal = id === 2 && single('2-sandal', 'iwazoSandal', 2);
     for (const rear of [false, true]) {
       const leg = rear ? 'backLeg' : 'leg';
       const hip = [rear ? -6 : 6, -1];
+      if (greave) {
+        link(leg, 7, hip, [hip[0], -25], joints[id][1]);
+        put(rear ? 'backShin' : 'shin', greave, [0, -24], [13.4, 30.9], [0.5, 0.15]);
+        put(rear ? 'backFoot' : 'foot', sandal, rear ? [-36, 8] : [28, 8],
+          [16.4, 12.5], [0.23, 0.36]);
+        continue;
+      }
       const fw = heavy ? 17 : 14.8;
       put(
         rear ? 'backFoot' : 'foot',
@@ -198,6 +208,11 @@ module.exports = function human(id, keys, sources) {
         [sleeve === undefined ? (heavy ? 12.5 : 9.5) : 15, foreLen + 6.5],
         [0.5, 0.16],
       );
+      if (id === 2 && !near) {
+        // 远侧左拳展示内侧，指腹朝画面，袖口内的腕点跟随前臂。
+        put('offGrip', single('2-inward', 'iwazoInward', 1.9), [0, -foreLen], [15.4, 12.8], [0.12, 0.49], 90);
+        return;
+      }
       if (near) {
         const [cell, w, h, u, v] = awake ? arsenal[id] : [null, ...weapon];
         put('edge', awake ? add('sleeves', cell) : 9, [0, -grasp * 0.4], [w, h], [u, v]);

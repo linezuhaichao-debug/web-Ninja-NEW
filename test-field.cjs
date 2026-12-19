@@ -113,23 +113,23 @@ const { chromium } = require(
         }
         if (id === 2) {
           if (first.t !== sample(1.68).t || first.t >= sample(hit).t) throw Error('落锤停留或屈膝时序异常');
-          // 检查镜头实际绘制的头和锤头，防止起跳后角色飞出画面、落地前只剩特效。
-          for (let frame = 44; frame <= 92; frame++) {
+          // 动作册和手机竖屏的取景倍率不同，前端检查锤头，后端对准提起的鞋跟。
+          for (const h of [320, 576]) for (let frame = 44; frame <= 92; frame++) {
             let seen = false;
             const track = (g, ...args) => {
               const world = puppet(g, ...args);
               if (!g || g.globalAlpha < 0.9) return world;
               const m = g.getTransform();
-              const { head, edge } = world;
-              for (const [joint, offset] of [[head, 0], [edge, 34], [edge, 65]]) {
-                const point = m.transformPoint({ x: joint.x + offset * joint.c, y: joint.y + offset * joint.s });
-                if (point.x < 10 || point.x > 390 || point.y < 12 || point.y > 315)
-                  throw Error('岩藏或锤头越出镜头 ' + frame);
+              const { head, edge, backFoot } = world;
+              for (const [joint, u, v] of [[head, 0, 0], [edge, 34, 0], [edge, 65, 0], [backFoot, -3.6, 7.5]]) {
+                const point = m.transformPoint({ x: joint.x + u * joint.c - v * joint.s, y: joint.y + u * joint.s + v * joint.c });
+                if (point.x < 10 || point.x > 390 || point.y < 12 || point.y > h - 5)
+                  throw Error(['岩藏越出镜头', frame, h, point.x, point.y].join(' '));
               }
               seen = true;
               return world;
             };
-            clanScene(ctx, battleAtlas, track, id, frame / 60, 400, 320, false, null, { targets: [] });
+            clanScene(ctx, battleAtlas, track, id, frame / 60, 400, h, false, null, { targets: [] });
             if (!seen) throw Error('举锤或下砸丢帧 ' + frame);
           }
         }
