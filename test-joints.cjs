@@ -188,6 +188,29 @@ async function sampleJoints(data) {
                 throw Error(['握点偏移', blend?.clip, clip, t, d].join(' '));
             }
           }
+          if (id === 0 && clip === 'awaken') {
+            // 刀柄从腕扣斜上方穿过指根。分解到刀自身的方向，整臂劈下时也不能翻腕。
+            const { x, y, c, s } = world.edge;
+            const dx = x - world.grip.x, dy = y - world.grip.y;
+            if (dx * c + dy * s < 2 || dx * s - dy * c < 6) throw Error('举刀握向反转 ' + t);
+            // 肘、膝只沿屈曲方向转动。两只靴口在整个腾空过程中都必须和绑腿有宽度地交叠。
+            const degrees = 180 / Math.PI;
+            const elbow = (world.offArm.r - world.offHand.r) * degrees;
+            if (elbow < 0 || elbow > 100) throw Error('探掌肘关节反折 ' + t);
+            for (const [thigh, calf, boot] of [
+              ['leg', 'shin', 'foot'],
+              ['backLeg', 'backShin', 'backFoot'],
+            ]) {
+              const shin = world[calf], ankle = world[boot];
+              const bend = (shin.r - world[thigh].r) * degrees;
+              if (bend < 0 || bend > 145) throw Error(['膝盖反折或过屈', thigh, t, bend].join(' '));
+              for (const d of [-1.1, 0, 1.1]) {
+                const ax = ankle.x + d * shin.c, ay = ankle.y + d * shin.s;
+                if (!matrices[boot](ax, ay) || !matrices[calf](ax, ay))
+                  throw Error(['腾空靴口露底', boot, t, d].join(' '));
+              }
+            }
+          }
           // 允许桥面的两像素接触范围。
           if (!beast && (!Number.isFinite(bottom) || bottom > 2))
             throw Error(

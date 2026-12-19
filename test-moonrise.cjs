@@ -49,7 +49,13 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
         if (seat) assert.ok(seat.every((k) => k.x === seat[0].x && k.y === seat[0].y));
       }
     }
-    assert.equal(rig.skins[0].attachments.grip.grip.path, 'c0_thrust');
+    const raised = rig.skins[0].attachments;
+    assert.equal(raised.grip.grip.path, 'c0_wrap');
+    assert.equal(raised.grip.grip.rotation, -180);
+    assert.equal(raised.grip.grip.scaleX, -1);
+    assert.equal(raised.offHand.offHand.path, 'strike0_reach');
+    assert.equal(raised.foot.foot.path, 'strike0_tuck');
+    assert.equal(raised.backFoot.backFoot.path, 'strike0_pointe');
     assert.equal(normal.skins[0].attachments.grip.grip.path, 'c0_wrap');
     const run = normal.animations.run.slots;
     assert.deepEqual(run.edge.attachment, [{ time: 0, name: null }]);

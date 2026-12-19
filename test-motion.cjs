@@ -309,6 +309,13 @@ async function main() {
     assert.equal(await page.textContent('#time'), '1.327 秒');
     await page.click('nav [data-key="0"]');
     assert.equal(await page.textContent('#clips [data-key="walk"]'), '慢跑');
+    await page.click('#clips [data-key="compare"]');
+    assert.equal(await page.getAttribute('#flight', 'href'), 'design/moonrise/parts/0-flight.png');
+    const raised = page.locator('#pieces [data-slot="pose_grip"]');
+    assert.equal(await raised.textContent(), '觉醒举刀手');
+    await raised.click();
+    assert.equal(await raised.getAttribute('aria-pressed'), 'false');
+    assert.equal(await page.getAttribute('#pieces [data-slot="grip"]', 'aria-pressed'), 'true');
     for (const [clip, hand, offHand] of [
       ['walk', 'wrap', 'inward'],
       ['run', 'trail', 'trail'],

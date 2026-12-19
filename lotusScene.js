@@ -80,10 +80,11 @@ function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
   const pose = player(null, 'awaken', t);
   const from = reduced ? 0 : 1 - open;
   const zoom =
-    Math.min(1, h / 304) * (1.84 + 0.06 * ease(0.8, 1.2)) * (1 + from * (3.35 + 0.5 * ease(0, 0.32)));
+    Math.min(1, h / 304) * (1.84 - 0.04 * ease(0.7, 1.1)) * (1 + from * (3.35 + 0.5 * ease(0, 0.32)));
   const pinX = (1 - from) * (6 + 26 * ease(1.16, 1.46)) + from * (pose.head.x + 7.5);
   const pinY = (1 - from) * (-77 + 12 * ease(1.16, 1.4)) + from * (pose.head.y - 3.6);
-  const cx = 192 + from * (26 - 41 * ease(0.01, 0.36)) + (reduced ? 0 : 343 * exit);
+  // 刀臂伸向前上方时给刀尖和火弧留出右侧边距，开场眼部特写仍对准原位。
+  const cx = 192 - 13 * ease(0.7, 0.94) + from * (26 - 41 * ease(0.01, 0.36)) + (reduced ? 0 : 343 * exit);
   const cy = reduced ? 0 : 9 * Math.cos(5.6 * t) + 63 * exit;
   c.save();
   c.translate(cx, cy);

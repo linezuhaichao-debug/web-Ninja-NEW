@@ -81,19 +81,24 @@ function inspectParts(images, paint) {
         const region = selected && normal.skins[0].attachments[key][selected];
         const path = region ? region.path : itemData[0];
         const mirror = (region ? region.scaleX : itemData[12]) === -1;
-        const index = key + '-' + path;
-        const item = slots.get(index) || { key, path, mirror, names: [] };
+        // 举刀和常态共用正握底图，比较时要能分别查看和隐藏。
+        const raised = id === 0 && variant === 'strike' && key === 'grip' && itemData[7] === -180;
+        const index = key + '-' + path + (raised ? '-raised' : '');
+        const item = slots.get(index) || { key, path, mirror, raised, names: [] };
         item.names.push((variant === 'strike' ? 'pose_' : '') + key);
         slots.set(index, item);
       }
     }
-    for (const { key, path, mirror, names } of slots.values()) {
+    for (const { key, path, mirror, raised, names } of slots.values()) {
       const button = document.createElement('button');
       const canvas = Object.assign(document.createElement('canvas'), { width: 208, height: 154 });
       const { x, y, w, h } = boardFrames[path];
       const s = Math.min(194 / w, 140 / h);
       const c = canvas.getContext('2d');
-      if (mirror) {
+      if (raised) {
+        c.translate(0, 154);
+        c.scale(1, -1);
+      } else if (mirror) {
         c.translate(208, 0);
         c.scale(-1, 1);
       }
@@ -116,7 +121,7 @@ function inspectParts(images, paint) {
           backCuff: '后靴踝带',
           arc: '回旋火刃',
           cloud: '红莲焰',
-          grip: mode === 'run' ? '主手展掌' : '持刀手',
+          grip: raised ? '举刀手' : mode === 'run' ? '主手展掌' : '持刀手',
           palm: '前伸手掌',
           offGrip: mode === 'run' ? '副手展掌' : '副手拳',
         }[key];
@@ -174,6 +179,7 @@ function inspectParts(images, paint) {
       for (const [link, part] of [
         ['#steps', 'step'],
         ['#fire', 'fire'],
+        ['#flight', 'flight'],
         ['#faces', 'face'],
         ['#hands', 'hands'],
       ]) {

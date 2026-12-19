@@ -108,7 +108,7 @@ async function renderProof({ table, urls, layers }) {
       .map(([key]) => window.materials[key]);
   const flames = sheet('0-fire');
   canvas.width = 1440;
-  canvas.height = 1445;
+  canvas.height = 1590;
   box(0, 0, canvas.width, canvas.height, ink);
   write('赤影    ／    人形动作样板', 218, 48, paper, 30);
   write('3.4 头身     ·     常态与红莲双骨架', 1185, 47, gold, 24);
@@ -134,6 +134,7 @@ async function renderProof({ table, urls, layers }) {
     ['红莲', '0-fire'],
     ['表情', '0-face'],
     ['手型', '0-hands'],
+    ['腾空', '0-flight'],
   ].entries()) {
     const top = 718 + 145 * i;
     write(label, 96, top + 82, paper, 23);
@@ -147,7 +148,11 @@ async function renderProof({ table, urls, layers }) {
     } else if (items.length === 4) {
       const hands = key === '0-hands';
       if (hands) items.push(...sheet('0-inward.svg'));
-      const titles = hands ? ['正握', '出刀', '反握', '展掌', '空拳'] : ['凝神', '出招', '受击', '倒地'];
+      const titles = {
+        '0-hands': ['正握', '出刀', '反握', '展掌', '空拳'],
+        '0-face': ['凝神', '出招', '受击', '倒地'],
+        '0-flight': ['备用直腕拳', '前臂', '蹬腿靴', '收腿靴'],
+      }[key];
       const step = 1240 / items.length;
       items.forEach((img, j) => {
         tiles(0, 198 + j * step, top, 136, 1, [img]);
