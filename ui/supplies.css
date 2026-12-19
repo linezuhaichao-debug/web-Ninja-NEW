@@ -44,7 +44,7 @@
   position: absolute; top: calc(var(--cap) + 1324 * var(--pitch)); translate: -50% -50%; left: 51%;
   width: 31.74rem; gap: .38rem;
 }
-#app .suppliesSheet .blueKey { filter: sepia(.82) brightness(1.16); font-size: 1.85rem; height: 5rem; }
+#app .suppliesSheet .blueKey { font-size: 1.85rem; height: 5rem; }
 #app .suppliesSheet .blueKey img { width: 1.93rem; }
 #app .suppliesSheet .sunKey { --skin: url(../assets/ui/art.summoncta.webp); flex: 1.71; height: 6.04rem; font-size: 2.7rem; }
 #app .suppliesSheet .sunKey img { width: 3.37rem; height: auto; }
@@ -76,12 +76,19 @@
 
 /* 概率表与示例牌共用纸内滚动区，继续下滑可查看各个奖池的真实权重。 */
 #overlay [data-modal="pool"] { --titleSize: 3.55rem; --side: 3.66rem; --foot: calc(2.48rem + 83 * var(--pitch)); }
-#app .journalKey {
-  position: absolute; top: min(calc(var(--cap) + 1404 * var(--pitch)),calc(100% - 2.64rem)); left: 50%; translate: -50% -50%;
-  --skin: url(../assets/ui/art.summoncta.webp); width: 21.67rem; height: 6.63rem; font-size: 3.07rem; gap: .6rem;
+#app .poolKeys {
+  position: absolute; bottom: -.15rem; left: 50%; translate: -50%;
+  display: flex; align-items: center; width: 32.51rem; gap: .4rem;
 }
-#app .journalKey img { width: 2.89rem; height: auto; }
-.chances { flex: 1; }
+#app .poolKeys .blueKey { width: 13.33rem; height: 5.48rem; font-size: 2rem; }
+#app .poolKeys .blueKey img { width: 2.8rem; height: auto; }
+#app .journalKey {
+  --skin: url(../assets/ui/art.summoncta.webp); width: 18.78rem; height: 6.33rem; font-size: 2.73rem; gap: .4rem;
+}
+#app .journalKey img { width: 2.76rem; height: auto; }
+.chances { position: relative; flex: 1; scrollbar-width: none; }
+#overlay .suppliesSheet .paperTrack { right: 2.88rem; bottom: 6.44rem; }
+.chanceSummary { min-height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 1rem; }
 @container (aspect-ratio > 7/12) {
   .chances { --pitch: calc((var(--liveH) * .858 - 13.56rem) / 1412); }
   #overlay .chances .hitChances b { font-size: 2.62rem; }
@@ -93,7 +100,7 @@
 .symbolChances, .exampleLines, .hitChances, .rarityList, .itemChances {
   display: grid; grid-template-columns: repeat(4,1fr); gap: .33rem;
 }
-.chances > div > div {
+.chanceSummary > div > div, .itemChances > div {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   min-width: 0; font-size: var(--plain); line-height: 1.12;
 }
@@ -115,14 +122,42 @@
 .rarityList { grid-template-columns: repeat(5,1fr); }
 .chances .rarityList div { overflow: hidden; font-size: 2rem; height: calc(150 * var(--pitch)); justify-content: space-between; padding-bottom: .27rem; }
 .rarityList span { display: block; width: 100%; background: #dcd3c5; font: 700 1.74rem/calc(68 * var(--pitch)) var(--writing); }
-.rarityList div:nth-child(2) span { background: #b6dc72; }
-.rarityList div:nth-child(3) span { background: #8ed8ff; }
-.rarityList div:nth-child(4) span { background: #d8b4ec; }
-.rarityList div:nth-child(5) span { background: #ffbd6c; }
-.chances > strong { display: block; position: relative; color: var(--wine); margin: 0 auto; font: 700 2.81rem/calc(109 * var(--pitch)) var(--writing); }
-.chances > strong::before { content: ""; position: absolute; inset: -.3rem 0; background: url(../assets/ui/art.redpaint.webp) center/16.74rem 3.6rem no-repeat; opacity: .2; }
-#overlay .chances p { text-align: left; font-weight: 500; margin: 1.3rem .5rem .7rem; }
-.chances p ~ h3 { width: 100%; margin-block: .55rem; font-size: var(--plain); white-space: normal; }
-#app .itemChances > div { font-size: var(--caption); }
-#app .itemChances b { font-size: var(--plain); }
-.itemChances .uiGear { height: auto; aspect-ratio: 1; }
+.chances [data-tier="0"] { background: #e1d8ca; }
+.chances [data-tier="1"] { background: #b6dc72; }
+.chances [data-tier="2"] { background: #8ed8ff; }
+.chances [data-tier="3"] { background: #d8b4ec; }
+.chances [data-tier="4"] { background: #ffbd6c; }
+
+/* 图解中的星星、盘面连线和奖池图标均与抽取时共用。 */
+.drawGuide { padding: .63rem 0; }
+.drawGuide,.poolLegend,.prizePool { font-size: var(--plain); }
+.chances :is(.drawGuide,.prizePool) h3 { line-height: 3.2rem; width: 22rem; font-size: 2rem; }
+.ruleIcons, .spinExample, .poolRate { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.ruleIcons { margin: .8rem auto .37rem; }
+.ruleIcons > span {
+  display: flex; justify-content: space-evenly; align-items: center; width: 13rem; height: 4.8rem;
+  border-radius: .72rem; background: #fff4da; border: 1px solid var(--paperLine);
+  font: 700 2.28rem var(--writing);
+}
+.ruleIcons > img { width: 2.62rem; height: auto; }
+#app .ruleIcons .badge { width: 4rem; height: auto; }
+.drawGuide h3:nth-of-type(2), .prizePool { margin-top: 1.33rem; }
+.spinExample { margin: 1rem auto .57rem; gap: 1.21rem; }
+#overlay .spinExample .mini { width: 9.46rem; margin: 0; }
+.spinExample > div + div { display: grid; gap: .42rem; }
+.spinExample span { display: flex; align-items: center; justify-content: center; font-size: 1.86rem; }
+.spinExample span .uiPic { width: 3.96rem; height: auto; }
+.spinExample b { font-size: 2.11rem; }
+.spinExample small { font-size: var(--caption); }
+.poolLegend, .poolTip { color: #76442a; font-size: max(14px,1.53rem); }
+.poolLegend { padding: .73rem 0; border-block: 1px solid var(--paperLine); }
+.poolRate { margin: .56rem auto; }
+#app .poolRate .badge { width: 3rem; height: auto; }
+.poolRate b { font-size: 2.12rem; }
+#app .itemChances { grid-template-columns: repeat(3,1fr); gap: .94rem .47rem; }
+#app .itemChances > div { font-size: var(--plain); gap: .18rem; }
+#app .itemChances b { font-size: 1.94rem; }
+.itemChances span { display: grid; place-items: center; width: 7.37rem; aspect-ratio: 1; border-radius: .78rem; border: 1px solid #965e40; }
+#app .itemChances .uiFace { width: 99%; }
+.itemChances .uiGear { width: 93%; height: auto; aspect-ratio: 1; }
+.poolTip { margin: .75rem auto 1.44rem; }

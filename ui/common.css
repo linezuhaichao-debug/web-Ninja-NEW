@@ -144,3 +144,15 @@ body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag
 @media (prefers-reduced-motion: reduce) {
   #app :is(.moonUI,.sheet) button:enabled:active { scale: 1; }
 }
+
+/* 金红指示条不占列表宽度。位置由实际内容高度决定，滑动时和原生滚动同步。 */
+.paperTrack {
+  position: absolute; top: calc(var(--cap) + .44rem); bottom: calc(var(--foot) + .44rem);
+  right: 2.95rem; width: .37rem; border-radius: .2rem;
+  background: #b6783c50; box-shadow: 0 0 0 1px #9a5c2e66; pointer-events: none;
+}
+.paperTrack::before {
+  content: ""; position: absolute; left: -.15rem; top: var(--offset); height: var(--length);
+  width: .67rem; border-radius: .33rem; background: #972b21;
+  box-shadow: inset .2rem 0 #fcb24a,0 0 0 .1rem #572128;
+}

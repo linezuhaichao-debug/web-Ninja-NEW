@@ -11,12 +11,17 @@ const sprites = new Map(require(path.join(source, 'sprites.json')).sprites.map((
 
 // 同组按原始 ID 收录。角色切图只绑定同一角色，沿用存档中的图鉴编号。
 const groups = {
-  '': 'lantern cell',
+  '': 'lantern cell raiders',
   face: '00 01 02 03 04 05 08 09',
   spirit: 'power rank skillPower digit0 digit1 digit2 digit3 digit4 digit5 digit6 digit7 digit8 digit9',
   'bar.load': 'track progress',
   'bar.ally': 'track hp',
-  recap: 'divider',
+  recap: 'victoryMark defeatMark cheerPose restPose stage goldWash blueWash stat divider first reward track life floor confetti',
+  road: 'scene1 scene2 scene3 scene4 scene5 scene6 ogre frame focus paper brush seal clouds power swords clear tick next',
+  guide: 'oni',
+  skill: 'scroll',
+  finish: 'again',
+  mid: 'sky jade',
   cabinet: 'clean',
   pool: 'plate icon cord shine',
   daily: 'plate icon cord shine',
@@ -32,11 +37,10 @@ const groups = {
   'btn.switch': 'on off thumb',
   tab: 'four.active four.idle',
   mini: 'sun jade red sky',
-  mid: 'sky',
-  art: 'hero fox akafull aka snow rock card slot page stage cta moon label token rockbase sun sky profilebox walletbox ruby voucher ledger prizeframe chance pout winners welcome ledgerline stamp redpaint goldedge summoncta',
+  art: 'result tassel jade hero fox akafull aka snow rock card slot page stage cta moon label token rockbase sun sky profilebox walletbox ruby voucher ledger prizeframe chance pout winners welcome ledgerline stamp redpaint goldedge summoncta',
   mark: 'cross journal gift bar chevron',
-  v10: 'equipduo wispfox beast0 beast1 ninjaside palm equipfloor geardialog trainframe petfloor bagrack bagtitle gearburst bloomcloak fanleaf shuriken ivorykey head0 head1 head2 head3 blot',
-  trim: 'edge toolbar ticket ticketOn down tabGold tabSilver tag lock collection name levelUp heart fine alert laurel heal yellow paper gearName transfer wash rays inkName gain materialBar picked empty slate strip inset statRow inkShort choice material',
+  v10: 'partyroll partyedit petselect emaknot combatseal bridgefield nightfield equipduo wispfox beast0 beast1 ninjaside palm equipfloor geardialog trainframe petfloor bagrack bagtitle gearburst bloomcloak fanleaf shuriken ivorykey head0 head1 head2 head3 blot',
+  trim: 'chip rare check formation position edge toolbar ticket ticketOn down tabGold tabSilver tag lock collection name levelUp heart fine alert laurel heal yellow paper gearName transfer wash rays inkName gain materialBar picked empty slate strip inset statRow inkShort choice material',
   mount: 'blade back zoom arrow lens sun paper plus dot nameLong name steel',
   detail: 'back step skillBrush skillFrame identity tag level petOn petOff maple flamecut spiritfire',
   item: '13 15 16 17 19 20 21 22',
@@ -58,8 +62,11 @@ async function pack() {
     for (const [prefix, keys] of Object.entries(groups)) {
       for (const key of keys.split(' ')) {
         const id = prefix ? prefix + '.' + key : key;
-        const { pack, category, file } = sprites.get(id);
-        const src = fs.readFileSync(path.join(source, 'Unity/Assets', pack, category, file));
+        // 手册仅展示赤鬼，夜叉从项目已有的透明敌人图集取中间一格。
+        const row = sprites.get(id);
+        const src = fs.readFileSync(id === 'raiders'
+          ? path.join(__dirname, 'design/raiders.png')
+          : path.join(source, 'Unity/Assets', row.pack, row.category, row.file));
         const data = await page.evaluate(async (png) => {
           const img = new Image();
           img.src = 'data:image/png;base64,' + png;

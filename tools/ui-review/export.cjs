@@ -62,6 +62,10 @@ async function writeSet(browser, width) {
     report[id] = { archive, delta };
     if (archive > 3) throw Error(width + ' ' + id + ' 手册预览已更新，请同步归档图。差值 ' + archive);
     if (!checkOnly) fs.writeFileSync(out + '/' + id + '.webp', Buffer.from(encoded, 'base64'));
+    if (!checkOnly && !baseline && (id === '13L' || id === '13C')) {
+      const extra = '/' + id + '-extra.jpg';
+      fs.copyFileSync('.test/' + source + width + extra, out + extra);
+    }
   }
   fs.writeFileSync('.test/' + source + width + '/delta.json', JSON.stringify(report, null, 2));
   console.log(width, '手册归档最大通道差', Math.max(...Object.values(report).map(r => r.archive)),

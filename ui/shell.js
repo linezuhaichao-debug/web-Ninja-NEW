@@ -4,7 +4,7 @@ const currencyIcons = ['money.coin', 'money.ruby', 'money.ticket'];
 const currencyNames = ['铜钱', '红玉', '抽卡券'];
 
 /** 按最新余额重绘通用顶栏。读屏及资源窗显示完整数量。@returns {void} */
-function moonHeader() {
+function header() {
   const wallets = [s.gold, s.rubies, s.tickets]
     .map((value, i) => {
       const label = currencyNames[i] + ' ' + fmt(value);

@@ -3,35 +3,6 @@
 let historyOffset = 0;
 
 /**
- * 对照纸卷中可见范围绘制滚动位置，短列表自动收起指示。仅持有当前弹窗的滚动区。
- * @returns {void} 列表本身保留浏览器原生触摸、滚轮与键盘滚动。
- */
-function markScrollPosition() {
-  const list = document.querySelector('.entryList, .wonSpinSheet .settlement');
-  if (!list) return;
-  const track = document.createElement('span');
-  track.className = 'paperTrack';
-  track.setAttribute('aria-hidden', 'true');
-  list.after(track);
-  function sync() {
-    const height = list.clientHeight;
-    const max = list.scrollHeight - height;
-    track.hidden = max <= 1;
-    if (track.hidden) return;
-    const portion = Math.max(.06, height / list.scrollHeight);
-    track.style.setProperty('--length', portion * 100 + '%');
-    track.style.setProperty('--offset', Math.max(0, Math.min(1, list.scrollTop / max)) * (1 - portion) * 100 + '%');
-  }
-  list.addEventListener('scroll', sync, { passive: true });
-  const bounds = new ResizeObserver(() => {
-    if (!list.isConnected) bounds.disconnect();
-    else sync();
-  });
-  bounds.observe(list);
-  sync();
-}
-
-/**
  * 重叠的中奖线分四层一起描边，端点单独画圆标，交叉处不会盖住另一条线。
  * @param {{line:number}[]} rewards 本次命中的线。@returns {string} 与九格同宽高的矢量覆盖层。
  */
@@ -113,7 +84,7 @@ function showResult(record, review = false) {
   );
   if (hit) {
     $('.sheetHeading').innerHTML = `命中<b>${hit}</b>条线`;
-    markScrollPosition();
+    markScrollPosition($('.settlement'));
   }
 }
 
@@ -157,10 +128,57 @@ function historyList(offset = 0) {
     piece('art.pout', 'ledgerTop'),
   );
   $('.entryList').scrollTop = offset;
-  markScrollPosition();
+  markScrollPosition($('.entryList'));
 }
 
-/** 展示实际符号概率、指定线概率和每个池内的物品概率。@returns {void} */
+/**
+ * @returns {string} 使用当前倍率演示一次扣券与两线开奖，示例盘不会写入记录。
+ */
+function drawGuide() {
+  const row = (...symbols) => symbols.map(symbolArt).join('');
+  const cross = miniBoard({ board: [null, 1, null, 0, WILD, 0, null, 1, null], rewards: [{ line: 1 }, { line: 4 }] });
+  return `<section class="drawGuide">
+    <h3>同类三连中奖</h3>
+    <div class="ruleIcons" aria-label="万能星可替代任意图标">
+      <span>${row(0, WILD, 0)}</span>${piece('trim.gain')}<span>${symbolArt(0)}忍者</span>
+    </div>
+    <div>万能星可替代任意图标</div>
+    <div class="ruleIcons" aria-label="三星连线，忍者、通灵兽和忍具各占三分之一">
+      <span>${row(WILD, WILD, WILD)}</span>${piece('trim.gain')}<span>${row(0, 1, 2)}</span>
+    </div>
+    <div>三星连线，三类各占 1/3</div>
+    <h3>交叉连线分别开奖</h3>
+    <div class="spinExample">${cross}<div>
+      <span>${piece('money.ticket')} ×${multiple}　转 1 盘</span>
+      <span>2 条线 × ${multiple} 倍 = <b>${2 * multiple} 抽</b></span>
+      <small>倍率不改概率，未中也扣券</small>
+    </div></div>
+  </section>`;
+}
+
+/** @param {number[]} perLine 指定一条线命中各类的概率。@returns {string} 图标底色、概率与抽取共用同一套数据。 */
+function prizePools(perLine) {
+  return ids.map((items, i) => {
+    const cards = items.map((id, j) => `<div>
+      <span data-tier="${quality[id]}">${itemImage(id)}</span>${names[id]}<b>${itemOdds[i][j]}%</b>
+    </div>`).join('');
+    return `<section class="prizePool">
+      <h3>${groups[i]}奖池</h3>
+      <div class="poolRate">${symbolArt(i)}指定单线命中率 <b>${(perLine[i] * 100).toFixed(3)}%</b></div>
+      <div class="itemChances">${cards}</div>
+      <div class="poolTip">${i === 2 ? '忍具逐件入库' : '重复' + groups[i] + '转为专属碎片 ×1'}</div>
+    </section>`;
+  }).join('');
+}
+
+/** @returns {void} 概率总览和图解可以一键互跳，也可滑动查看后面的单项概率。 */
+function turnGuide() {
+  const list = $('.chances');
+  const guide = $('.drawGuide');
+  list.scrollTop = list.scrollTop > list.clientHeight / 2 ? 0 : guide.offsetTop;
+}
+
+/** @returns {void} 仅展示实时概率与规则图解，不触发实际抽卡。 */
 function pool() {
   const { hit, perLine } = wheelOdds();
   const samples = [1, 4, 7]
@@ -170,35 +188,36 @@ function pool() {
       return `<div>${miniBoard({ board, rewards: [{ line }] })}${['横向 3 条', '纵向 3 条', '斜向 2 条'][i]}</div>`;
     })
     .join('');
-  const tables = ids
-    .map(
-      (items, i) =>
-        `<h3>${groups[i]} · 指定一条线约 ${(perLine[i] * 100).toFixed(3)}%</h3>
-     <div class="itemChances">${items
-       .map((id, j) => `<div>${itemImage(id)}${names[id]}<b>${itemOdds[i][j]}%</b></div>`)
-       .join('')}</div>`,
-    )
-    .join('');
   openSheet(
     'pool',
     '转盘概率说明',
     `<div class="chances scrollPaper">
-      <div class="symbolChances">${groups
-        .map((label, i) => `<div>${symbolArt(i)}${label}<b>${symbolOdds[i]}%</b></div>`)
-        .join('')}</div>
-      <h3>连线示例（九宫格）</h3><div class="exampleLines">${samples}</div>
-      <div class="hitChances"><div>至少命中一线<b>${(hit * 100).toFixed(2)}%</b></div>
-        <div>未中<b>${((1 - hit) * 100).toFixed(2)}%</b></div></div>
-      <h3>图标品质概率</h3><div class="rarityList">${qualityNames
-        .map((name, i) => `<div><span>${name}</span>${qualityOdds[i]}%</div>`)
-        .join('')}</div>
-      <strong>无保底</strong>
-      <p>每格独立随机，同类三连确定奖励类别。交叉线可共用格子。万能星可代替任意类别，三颗星成线时三类各占 1/3。</p>
-      <p>每次下拉只转一盘，按倍率扣券，未连线也扣券。每条中奖线按倍率独立抽取，可重复。倍率不改变概率。</p>
-      <p>三类奖池的品质概率相同，同品质内各项平分概率。下表是命中该类后每次抽到各项的概率。</p>
-      ${tables}
-      <p>重复忍者或通灵兽转为 1 个专属碎片。每件忍具单独入库，强化消耗闲置同名忍具和铜钱。</p>
-    </div>${uiButton('history', piece('mark.journal') + '转盘记录', 'journalKey')}`,
+      <section class="chanceSummary">
+        <div class="symbolChances">${groups
+          .map((label, i) => `<div>${symbolArt(i)}${label}<b>${symbolOdds[i]}%</b></div>`)
+          .join('')}</div>
+        <h3>连线示例（九宫格）</h3><div class="exampleLines">${samples}</div>
+        <div class="hitChances"><div>至少命中一线<b>${(hit * 100).toFixed(2)}%</b></div>
+          <div>未中<b>${((1 - hit) * 100).toFixed(2)}%</b></div></div>
+        <h3>奖池品质概率</h3><div class="rarityList">${qualityNames
+          .map((name, i) => `<div><span data-tier="${i}">${name}</span>${qualityOdds[i]}%</div>`)
+          .join('')}</div>
+      </section>
+      ${drawGuide()}
+      <div class="poolLegend">每格独立随机 · 每抽可重复</div>
+      ${prizePools(perLine)}
+    </div>
+    <div class="poolKeys">
+      ${uiButton('guide', piece('skill.scroll') + '<span>玩法图解</span>', 'blueKey')}
+      ${uiButton('history', piece('mark.journal') + '转盘记录', 'journalKey')}
+    </div>`,
     'supplies',
   );
+  const list = $('.chances');
+  markScrollPosition(list);
+  const label = $('.poolKeys .blueKey span');
+  list.addEventListener('scroll', () => {
+    const next = list.scrollTop > list.clientHeight / 2 ? '概率总览' : '玩法图解';
+    if (label.textContent !== next) label.textContent = next;
+  }, { passive: true });
 }

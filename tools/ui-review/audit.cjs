@@ -4,13 +4,14 @@
  * @param {string} id 手册画面编号。@returns {void} 超出容器或热区不足时报出节点与画面号。
  */
 module.exports = function auditScene(id) {
-  const dialog = document.querySelector('.sheet,.profile:not([inert])');
+  const dialog = document.querySelector('.sheet:not([inert]),.profile:not([inert]),.recapPage');
   const root = dialog || document.getElementById(id === '14L' ? 'opening' : 'app');
   const content = [
     '.sheetInside', '.infoPaper', '.abilityInfo', '.quest', '.cardLine', '.materialCosts>div',
     '.changeRow', '.entryBody>div', '.sacrifice', '.choiceValue', '.starChange', '.shardCell',
     '.settingRow', '.playerCard', '.holding', '.trainStat', '.grantList', '.twinKeys',
-    '.rarityList', '.symbolChances', '.drawSummary', '.chances>h3',
+    '.rarityList', '.symbolChances', '.drawSummary', '.chances h3', '.spinExample', '.ruleIcons',
+    '.partyMembers', '.partyLoot', '.scoutInfo', '.pickState', '.topStats', '.moreStats', '.recapKeys',
   ].join(',');
   const errors = [];
   for (const el of root.querySelectorAll('button,.scrollPaper,' + content)) {
@@ -33,7 +34,7 @@ module.exports = function auditScene(id) {
       }
     }
   }
-  if (id === '13L' && root.querySelector('.chances>strong').getBoundingClientRect().bottom >
-    root.querySelector('.chances').getBoundingClientRect().bottom + 1) errors.push('无保底提示超出首屏');
+  if (id === '13L' && root.querySelector('.rarityList').getBoundingClientRect().bottom >
+    root.querySelector('.chances').getBoundingClientRect().bottom + 1) errors.push('品质概率超出首屏');
   if (errors.length) throw Error([innerWidth, id, ...new Set(errors)].join(' '));
 };

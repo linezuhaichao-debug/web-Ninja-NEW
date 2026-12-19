@@ -73,7 +73,9 @@ function openSheet(id, title, body, skin = id, crown = '') {
     ? ''
     : `<button class="sealClose" data-do="close" aria-label="关闭">${piece('art.token')}${piece('mark.cross')}</button>`;
   if (detail) detail.inert = true;
-  $('#overlay .backdrop')?.remove();
+  const parent = id === 'swap' && $('#overlay .partySheet');
+  if (parent) parent.inert = true;
+  else $('#overlay .backdrop')?.remove();
   $('#overlay').insertAdjacentHTML(
     'beforeend',
     `<div class="backdrop veil" data-do="close">
@@ -84,9 +86,37 @@ function openSheet(id, title, body, skin = id, crown = '') {
       </section>
     </div>`,
   );
-  const sheet = $('#overlay .sheet');
+  const sheet = $('#overlay .sheet:not([inert])');
   const focus = dismiss || document.activeElement?.matches(':focus-visible')
     ? sheet.querySelector('button[data-do="close"]')
     : sheet;
   focus.focus({ preventScroll: true });
+}
+
+/**
+ * 对照纸卷中可见范围绘制滚动位置，短列表自动收起指示。仅持有当前弹窗的滚动区。
+ * @param {HTMLElement} list 已插入页面的可滚动列表。
+ * @returns {void} 列表本身保留浏览器原生触摸、滚轮与键盘滚动。
+ */
+function markScrollPosition(list) {
+  const track = document.createElement('span');
+  track.className = 'paperTrack';
+  track.setAttribute('aria-hidden', 'true');
+  list.after(track);
+  function sync() {
+    const height = list.clientHeight;
+    const max = list.scrollHeight - height;
+    track.hidden = max <= 1;
+    if (track.hidden) return;
+    const portion = Math.max(.06, height / list.scrollHeight);
+    track.style.setProperty('--length', portion * 100 + '%');
+    track.style.setProperty('--offset', Math.max(0, Math.min(1, list.scrollTop / max)) * (1 - portion) * 100 + '%');
+  }
+  list.addEventListener('scroll', sync, { passive: true });
+  const bounds = new ResizeObserver(() => {
+    if (!list.isConnected) bounds.disconnect();
+    else sync();
+  });
+  bounds.observe(list);
+  sync();
 }

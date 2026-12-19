@@ -71,6 +71,29 @@ module.exports = function visitScene(id) {
     if (id === '16R') toggleFigure();
     return;
   }
+  if (id.startsWith('07') || id === '16L' || id.startsWith('11')) {
+    navigate(4);
+    if (id.startsWith('11')) {
+      // 仅在临时存档中调用原结算入口，不修改或加速关卡内的战斗。
+      const won = id === '11L';
+      const max = waveHealth(0, FINAL_WAVE);
+      $('#overlay').innerHTML = '<div class="raid"></div>';
+      endRaid({
+        index: 0, wave: FINAL_WAVE, over: won ? '胜利' : '败北', record: won ? 36 : 18,
+        total: won ? 12800 : 9200, spins: won ? 8 : 6, awakenings: won ? 2 : 1, scrolls: Array(4),
+        enemies: won ? [] : [{ id: stages[0].boss, boss: true, max, hp: Math.round(max * .12) }],
+      });
+      return;
+    }
+    s.cleared = 1;
+    for (const i of ids[0]) s.roster[i] = newHero();
+    for (const i of [8, 9, 10, 11]) s.pets[i] = { rank: 4, shards: 0 };
+    render();
+    if (id !== '07L') showFormation(0);
+    if (id === '07R') swap(0);
+    if (id === '16L') swap(8);
+    return;
+  }
   if (id.startsWith('12')) {
     s.history = reviewSpins.slice(id === '12C' ? 1 : 0);
     s.count = s.history[0].num;

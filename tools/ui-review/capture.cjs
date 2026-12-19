@@ -39,7 +39,8 @@ async function capture(browser, width, name) {
   await page.evaluate(() => document.fonts.ready);
   if (reference) await page.waitForFunction(() => typeof current !== 'undefined' && current?.canvas);
   else await page.touchscreen.tap(1, 1);
-  for (const id of ['14L', ...ids.filter(k => k !== '14L')]) {
+  if (!reference && !ids.includes('14L')) await page.evaluate(() => document.querySelector('#opening')?.remove());
+  for (const id of [...ids.filter(k => k === '14L'), ...ids.filter(k => k !== '14L')]) {
     // 04R 保留动态收藏。纹理由画布自行加载，不在 document.images 内，先等解码再进入首帧。
     if (!reference && id === '04R') await page.evaluate(async () => {
       const image = new Image();
@@ -55,6 +56,20 @@ async function capture(browser, width, name) {
     });
     await page.screenshot({ path: dir + '/' + id + '.png', animations: 'disabled' });
     if (!reference && name !== 'before') await page.evaluate(auditScene, id);
+    // 补拍手册没有的交互状态。与原稿一一对应的截图仍只使用上方的首屏。
+    if (!reference && name !== 'before' && (id === '13L' || id === '13C')) {
+      if (id === '13L') await page.locator('[data-do="guide"]').tap();
+      else await page.evaluate(() => {
+        s.daily = day();
+        s.count = 10;
+        daily();
+      });
+      await page.evaluate(async () => {
+        await Promise.all([...document.images].map(img => img.decode()));
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      await page.screenshot({ path: dir + '/' + id + '-extra.jpg', animations: 'disabled', quality: 96 });
+    }
     if (!reference && id === '14L') await page.evaluate(() => document.querySelector('#opening')?.remove());
     if (errors.length) throw Error(id + ' ' + errors.join(', '));
   }

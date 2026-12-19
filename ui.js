@@ -82,41 +82,13 @@ let hints;
 const growthDot = (on, label = '可培养') =>
   on ? `<span class="growthDot" role="img" aria-label="${label}"></span>` : '';
 const gearDot = (id) => growthDot(hints.gear.has(id), '可强化');
-// Leave room for both the icon and the add button even on narrow screens.
-// The wallet and the accessible name always expose the exact balance.
-function balanceText(value, digits) {
-  if (String(value).length <= digits) return String(value);
-  const [base,unit] = value >= 1e8 ? [1e8,'亿'] : value >= 1e4 ? [1e4,'万'] : [1e3,'千'];
-  const factor = value/base < 10 ? 10 : 1;
-  return Math.floor(value/base*factor)/factor + unit;
-}
-function header() {
-  if (page !== 4) return moonHeader();
-  const wallets = [['铜钱',s.gold,5],['红玉',s.rubies,4],['抽卡券',s.tickets,4]];
-  const resources = wallets.map(([name,value,digits],i) => {
-    const label = name+' '+fmt(value);
-    const compact = String(value).length > digits;
-    return `<button data-do="wallet:${i}" class="currency${compact?' compact':''}" aria-label="${label}" title="${label}">
-      <span class="walletPlate">${panels.badge(8+i,'tender')}<strong class="balance">${balanceText(value,digits)}</strong><i class="addCoin" aria-hidden="true"></i></span>
-    </button>`;
-  }).join('');
-  $('header').innerHTML =
-    `<button data-do="player" class="player" aria-label="影无月，查看等级与战力" title="影无月，查看等级与战力">
-       <span class="portraitRim">${panels.portrait(0)}</span></button>
-     <div class="resources">${resources}</div>
-     <button data-do="settings" class="settings" title="设置" aria-label="设置">
-       <span class="gearRim">${panels.badge(11,'cog')}</span></button>`;
-}
+/** 关卡外的五个入口共用钱包和底栏。@returns {void} */
 function render() {
   document.body.dataset.page = page;
-  $('#app').classList.toggle('moon', page !== 4);
+  $('#app').classList.add('moon');
   hints = growthHints(s);
   const indicators = [hints.heroes.size, hints.pets.size, false, hints.gear.size, false];
-  $('nav').innerHTML = page !== 4 ? moonNav(indicators) : tabs.map((t,i)=>
-    `<button data-do="nav:${i}" class="${i===page?'chosen':''}" aria-label="${t}">
-      ${panels.badge([0,4,5,6,7][i],'tabArt')}<span class="tabTitle">${t}</span>
-      ${growthDot(page!==2 && indicators[i], i===3?'忍具可强化':'可培养')}</button>`
-  ).join('');
+  $('nav').innerHTML = moonNav(indicators);
   $('nav .chosen').setAttribute('aria-current', 'page');
   header();
   $('main').innerHTML = page === 2 ? home() : page === 4 ? battlePage() : collection();
@@ -218,11 +190,6 @@ async function spin() {
   showResult(result);
 }
 
-function dialog(id, title, body, wide = false) {
-  modal = id;
-  $('#overlay').innerHTML =
-    `<div class="backdrop" data-do="close"><section role="dialog" aria-modal="true" aria-label="${title}" data-modal="${id}" class="panel ${wide ? 'wide' : ''}"><h2>${title}</h2><button class="close" data-do="close" aria-label="关闭">×</button><div class="content">${body}</div></section></div>`;
-}
 function closeModal() {
   if (modal === 'replay') return historyList(historyOffset);
   if (modal === 'swap') return showFormation(stage);
@@ -240,28 +207,6 @@ function closeModal() {
 }
 const owned = (id) => (id < 6 ? s.roster[id] : id < 12 ? s.pets[id] : s.equips[id]);
 const inTeam = (id) => s.team.includes(id) || s.pet === id;
-function stars(id) {
-  const obj = owned(id);
-  const value = obj?.star ?? obj?.rank ?? obj?.lv ?? 0;
-  const max = id < 6 ? 5 : id < 12 ? 8 : 12;
-  const label = id < 6 ? '星级' : id < 12 ? '阶级' : '强化等级';
-  const fill = '★'.repeat(value);
-  const unfilled = '★'.repeat(max - value);
-  return `<span class="stars stars-${max}" role="img" aria-label="${label} ${value}/${max}">${fill}<span>${unfilled}</span></span>`;
-}
-function tile(id, action = 'select', chosen = false) {
-  const obj = owned(id);
-  const label = !obj ? '未获得' : id < 6 ? heroes[id][1] + ' · Lv.' + obj.lv : obj.rank + ' 阶';
-  return btn(
-    action + ':' + id,
-    art(id) +
-      grade(id) +
-      `<strong>${names[id]}</strong>${action === 'select' ? stars(id) : ''}<small>${label}</small>` +
-      (inTeam(id) ? '<em>出战</em>' : '') +
-      growthDot(action === 'select' && (id < 6 ? hints.heroes : hints.pets).has(id)),
-    'tile q' + quality[id] + ' ' + (chosen ? 'active ' : '') + (!obj ? 'locked' : ''),
-  );
-}
 let profileTab = 0;
 
 // Each skill owns one cell on the four-column ability sheet.
@@ -308,114 +253,6 @@ function refreshDetail() {
   if (page === 3 && inspectedGear != null) revealGear(inspectedGear);
   if ($('.profile')) changeProfileTab(profileTab);
 }
-const stageNumerals = ['一', '二', '三', '四', '五', '六'];
-const stageNumber = (index) => '第' + stageNumerals[index] + '关';
-const landscape = (index) =>
-  `<span aria-hidden="true" class="landscape${index === 0 ? ' grove' : ''}" style="--scene-y:${index * 20}%"></span>`;
-function battlePage() {
-  const cards = stages
-    .map(({ name }, i) => {
-      const locked = i > s.cleared;
-      const passed = i < s.cleared;
-      const mark = locked
-        ? '<path d="M6 10V7a6 6 0 0 1 12 0v3h-2V7a4 4 0 1 0-8 0v3Z"/><path fill-rule="evenodd" d="M4 10h16v12H4ZM11 14v4h2v-4Z"/>'
-        : passed
-          ? '<path d="M2 12l7 8L23 5l-2-2L9 15l-5-5Z"/>'
-          : '<path d="M4 2l13 10L4 22l5-10Z"/>';
-      return btn(
-        'stage:' + i,
-        `${landscape(i)}
-      <span class="stageName"><small>${stageNumber(i)}</small><strong>${name}</strong></span>
-      <span class="stageState"><svg aria-hidden="true" viewBox="0 0 24 24">${mark}</svg>${locked ? '未解锁' : passed ? '已通关' : '可挑战'}</span>`,
-        'stageCard ' + (locked ? 'sealed' : passed ? 'passed' : 'nextStage'),
-        locked,
-      );
-    })
-    .join('');
-  return `<div class="book chapters"><section class="roster stages">
-    <h1>月隐之境 <small>已通关　<b>${s.cleared}</b> / ${stages.length}</small></h1>
-    <div class="stageList">${cards}</div>
-  </section></div>`;
-}
-
-function stageLoot(rewards) {
-  return [
-    [icon(10), '抽卡券', rewards.tickets],
-    [art(scrollId), '修行卷轴', rewards.scrolls],
-    [icon(8), '铜钱', rewards.gold],
-    [icon(9), '红玉', rewards.rubies],
-  ]
-    .filter(([, , amount]) => amount)
-    .map(([pic, label, amount]) => `<div>${pic}<span>${label}</span><b>×${fmt(amount)}</b></div>`)
-    .join('');
-}
-function showFormation(index) {
-  if (!stages[index] || index > s.cleared) return;
-  stage = index;
-  const enemy = stages[index];
-  const loot = stageLoot(stageRewards(s, index));
-  const team = [...s.team, s.pet]
-    .map((id, i) => `<div>${tile(id, 'swap')}<span>${['前排', '中排', '后排', '通灵兽'][i]}</span></div>`)
-    .join('');
-  dialog(
-    'formation',
-    enemy.name,
-    `<div class="briefing">
-    <div class="enemyStrip">${landscape(index)}${art(enemy.boss)}
-      <div><small>${stageNumber(index)} · 连续守关</small><h3>${names[enemy.boss]}</h3>
-      <span>生命 <b>${fmt(waveHealth(index, FINAL_WAVE))}</b>　攻击 <b>${enemy.atk}</b></span></div>
-    </div>
-    <div class="smithLine"><h3>出战小队</h3><span>战力 <b>${fmt(power(s))}</b></span></div>
-    <div class="squad">${team}</div>
-    <p>点头像调整阵容。第 5 波防范「${bossTraits[enemy.boss].move}」。${bossTraits[enemy.boss].hint}</p>
-    <div class="smithLine"><h3>${index === s.cleared ? '首通奖励' : '通关奖励'}</h3></div>
-    <div class="stageLoot">${loot}</div>
-    <footer>${btn('start', '开始战斗', 'action red')}</footer>
-  </div>`,
-  );
-}
-let replacing;
-function swap(id) {
-  replacing = id;
-  const list = Object.keys(id < 6 ? s.roster : s.pets).map(Number);
-  dialog(
-    'swap',
-    id < 6 ? '调整阵容' : '选择通灵兽',
-    `<p>当前为${names[id]}，${id < 6 ? '选择已出战的忍者可交换位置。' : '点击头像选择出战的通灵兽。'}</p><div class="grid">${list.map((x) => tile(x, 'replace', x === id)).join('')}</div>`,
-  );
-}
-function endRaid(f) {
-  raidAction = null;
-  const field = $('#overlay .raid');
-  const r = settle(s, f);
-  let result, actions;
-  if (r) {
-    save();
-    sound(1);
-    stage = Math.min(stages.length - 1, f.index + 1);
-    result = `<h3>${r.first ? '首次通关' : '通关奖励'}</h3><div class="stageLoot">${stageLoot(r)}</div>`;
-    actions = btn('nextRaid', stage === f.index ? '再战一次' : '挑战下一关', 'action red');
-  } else {
-    const foes = living(f.enemies);
-    const boss = foes.find((e) => e.boss);
-    result = boss
-      ? `<p>${names[boss.id]}剩余生命　<b>${fmt(boss.hp)} / ${fmt(boss.max)}</b></p>`
-      : `<p>场上还剩 <b>${foes.length}</b> 名敌人</p>`;
-    actions = btn('nav:0', '培养忍者', 'action') + btn('start', '再战一次', 'action red');
-  }
-  dialog(
-    'end',
-    '战斗' + f.over,
-    `<div class="battleResult ${r ? 'won' : 'lost'}">
-    <p>${stages[f.index].name}　·　第 ${f.wave} / ${FINAL_WAVE} 波</p>
-    <div class="raidStats">最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}<br>转盘 ${f.spins} 次　觉醒 ${f.awakenings} 次　秘卷 ${f.scrolls.length} 卷</div>
-    ${result}
-    <footer>${btn('close', '返回关卡', 'action')}${actions}</footer></div>`,
-  );
-  // Keep the last battlefield frame under the panel until the player leaves.
-  $('#overlay').prepend(field);
-  $('.battleResult .red').focus({ preventScroll: true });
-}
 function navigate(i) {
   closeModal();
   page = i;
@@ -450,6 +287,9 @@ document.addEventListener('click', (ev) => {
       break;
     case 'pool':
       pool();
+      break;
+    case 'guide':
+      turnGuide();
       break;
     case 'history':
       historyList();
@@ -615,24 +455,21 @@ document.addEventListener('click', (ev) => {
     case 'swap':
       swap(i);
       break;
-    case 'replace': {
-      const a = s.team.indexOf(replacing),
-        other = s.team.indexOf(i);
-      if (ids[1].includes(i)) s.pet = i;
-      else {
-        if (other >= 0) s.team[other] = replacing;
-        s.team[a] = i;
-      }
-      save();
-      header();
-      showFormation(stage);
+    case 'replace':
+      pickMember(i);
       break;
-    }
+    case 'confirmTeam':
+      confirmMember();
+      break;
+    case 'scout':
+      b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true'));
+      break;
     case 'nextRaid':
       render();
       showFormation(stage);
       break;
     case 'start':
+      $('#app').classList.remove('moon');
       modal = 'fight';
       raidAction = battleUI(startFight(s, stage), endRaid);
       break;

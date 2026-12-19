@@ -164,10 +164,25 @@ async function checkUI(browser, width, height) {
   await page.locator('.lever').press('ArrowDown');
   assert.equal(await page.locator('#toast').textContent(), '抽卡券不足');
   assert.equal((await data()).count, 60);
-  await tap('player', 'tasks', 'task:0');
+  // 领取补给后，只让已领取的按钮变灰，任务入口和红点保持原色。
+  await tap('daily');
+  assert.equal(await button('claim').isDisabled(), true);
+  assert.equal(await button('tasks').locator('.growthDot').count(), 1);
+  assert.equal(await button('tasks').evaluate(el => getComputedStyle(el).filter), 'none');
+  await tap('tasks', 'close', 'player', 'tasks', 'task:0');
   assert.equal((await data()).tickets, 5);
   assert.equal(await button('task:0').isDisabled(), true);
-  await tap('close', 'pool', 'history');
+  await tap('close', 'pool');
+  assert.equal(await page.locator('.chances p').count(), 0);
+  assert.doesNotMatch(await page.locator('.chances').innerText(), /无保底/);
+  assert.deepEqual(await page.locator('.itemChances b').allTextContents(),
+    await page.evaluate(() => itemOdds.flat().map(n => n + '%')));
+  await tap('guide');
+  assert.ok(await page.locator('.chances').evaluate(el => el.scrollTop >= el.clientHeight - 1));
+  assert.equal(await page.locator('.spinExample b').innerText(), '2 抽');
+  await tap('guide');
+  assert.equal(await page.locator('.chances').evaluate(el => el.scrollTop), 0);
+  await tap('history');
   assert.equal(await page.locator('.historyCard').count(), 60);
   await button('record:55').scrollIntoViewIfNeeded();
   const offset = await page.locator('.entryList').evaluate((el) => el.scrollTop);
