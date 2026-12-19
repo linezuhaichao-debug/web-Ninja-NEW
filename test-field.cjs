@@ -15,6 +15,12 @@ const { chromium } = require(
     await page.goto(pathToFileURL(path.join(__dirname, 'NinjaWars.html')).href);
     // 一个敌人阵亡、一个存活。记录真实战斗画布上的数字，单次扣血和跳字必须在同一帧出现。
     const slash = await page.evaluate(async () => {
+      // 单文件必须自带场景与两张透明图集。阻止丢图的离线包只靠战斗数值通过。
+      for (const img of [lotusMoon, lotusInk.image, lotusEdge.image]) {
+        await img.decode();
+        if (!img.src.startsWith('data:image/webp') || img.naturalWidth !== 1024 || img.naturalHeight !== 1536)
+          throw Error('红莲镜头图集未正确打包');
+      }
       await battleAtlas.decode();
       const f = startFight(initial(), 0, () => 0.75);
       const u = f.units.find((p) => p.id === 0);

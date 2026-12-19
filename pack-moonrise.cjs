@@ -95,6 +95,9 @@ async function pack() {
       ...scripts,
       'assets/OFL.txt',
       'assets/pass.png',
+      'assets/lotus-moon.webp',
+      'assets/lotus-edge.webp',
+      'assets/lotus-ink.webp',
       'spine',
       ...[
         'guard.png',

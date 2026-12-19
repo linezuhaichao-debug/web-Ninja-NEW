@@ -1,22 +1,21 @@
 'use strict';
-// 逻辑宽度为 400，穿阵和爆发分开计时。所有位置从当前敌阵读取，不使用写死的落点。
+// 过阵、停刀、爆发分开计时。视觉采样不会写回伤害或推进战场。
 const lotusRush = { start: 0.93, end: 1.13 };
 
 /**
- * @param {CanvasRenderingContext2D} c 战场画布
- * @param {Function} player 红莲骨架播放器 @param {number} t 觉醒秒数
- * @param {number} h 逻辑高度 @param {boolean} reduced 减少动态
- * @param {Set<string>} skip 隐藏的骨架附件
- * @param {object} field 目标胸口、绘制方法和本次命中事件。只有审片时才提供木桥底图
- * @param {Set<string>} hidden 动作册关闭的特效 @returns {void}
+ * @param {CanvasRenderingContext2D} c 战场画布，宽 400
+ * @param {Function} player 红莲骨架 @param {number} t 觉醒时间
+ * @param {number} h 画布高度 @param {boolean} reduced 减少动态
+ * @param {Set<string>} skip 骨架隐藏件 @param {object} field 敌阵和实战命中事件，动作册另带木桥底图
+ * @param {Set<string>} hidden 动作册隐藏的特效 @returns {void}
  */
 function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
-  const { ink, red, gold, paper } = pigment;
   const { background, targets } = field;
   const age = t - AWAKEN_HIT;
-  const restore = easePhase(t, 1.74, AWAKEN_DURATION);
+  const arc = !hidden?.has('pose_arc');
+  const bloom = !hidden?.has('pose_cloud');
   if (background) {
-    // 动作册使用实战第一关的木桥，取右侧画面并避开底部转盘。
+    // 预览取第一关右半边木桥，单独对齐桥沿，以适配动作册的横、竖两种取景。
     const { width, height } = background;
     const sh = Math.min(0.548, (0.34 * h) / 400);
     const lip = Math.round(h * 0.635);
@@ -26,8 +25,10 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
     c.drawImage(background, sx, height * 0.548, sw, height * 0.072, 0, lip, 400, h - lip);
   }
   c.save();
-  c.globalAlpha *= 0.77 * (1 - restore);
-  c.fillStyle = ink;
+  const restore = easePhase(t, 1.69, AWAKEN_DURATION);
+  const tension = reduced ? 0 : easePhase(t, 1.05, lotusRush.end) - easePhase(age, 0.165, 0.42);
+  c.globalAlpha *= (0.76 + 0.2 * tension) * (1 - restore);
+  c.fillStyle = pigment.ink;
   c.fillRect(0, 0, 400, h);
   c.restore();
   if (!targets.length) return;
@@ -35,218 +36,174 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   const mid = (key) => targets.reduce((sum, p) => sum + p[key], 0) / targets.length;
   const x = mid('x'),
     y = mid('y');
-  const burst = age >= 0 && age < 0.56;
+  const hit = age >= 0;
+  const print = hit && age < 0.047 && !reduced && arc;
   c.save();
-  if (burst && !reduced) {
-    const kick = 1 - easePhase(age, 0, 0.19);
-    c.translate(5 * kick * Math.cos(age * 106), -6 * kick * Math.sin(age * 152));
-    c.translate(x, y);
-    c.scale(1 + 0.105 * kick, 1 + 0.105 * kick);
+  if (hit && !reduced) {
+    // 先沿出刀方向撞入，再短促回弹。跳字不参与镜头震动。
+    const kick = Math.cos(age * 76) * (1 - easePhase(age, 0, 0.154));
+    const scale = 1 + 0.12 * (1 - easePhase(age, 0, 0.22));
+    c.translate(x + 7 * kick, y - 4 * kick);
+    c.scale(scale, scale);
     c.translate(-x, -y);
   }
-  // 敌人和远景分层，冲刺时仍能辨认每个人。命中后才出现莲焰与反冲。
-  if (burst && !hidden?.has('pose_cloud')) {
+  if (print) {
+    // 仅在刀路内露出纸色，保留暗场边缘。反白的三帧之后再出现真正的火莲。
     c.save();
-    c.translate(x, y + 42);
-    if (!reduced && age < 0.17) {
-      // 第一圈冲击波贴着桥面展开，先于火莲消散。
-      const wave = easePhase(age, 0, 0.17);
-      c.save();
-      c.globalAlpha *= 1 - wave;
-      c.rotate(-0.09);
-      for (const [i, color] of [red, gold, paper].entries()) {
-        c.lineWidth = (9 - i * 3) * (1 - wave);
-        c.strokeStyle = color;
-        c.beginPath();
-        c.ellipse(0, 0, 54 + 206 * wave, 7 + 36 * wave, 0, 0, Math.PI * 2);
-        c.stroke();
-      }
-      c.restore();
-    }
-    c.scale(1.34, 1.27);
+    c.translate(x, y);
+    c.rotate(-0.336);
+    const d = 56 + age * 520;
+    c.fillStyle = pigment.paper;
+    c.beginPath();
+    c.moveTo(-540, -24);
+    c.lineTo(-114, -d);
+    c.lineTo(-196, -d + 23);
+    c.lineTo(390, -d - 19);
+    c.lineTo(390, 46);
+    c.lineTo(-350, d + 18);
+    c.lineTo(-273, d - 3);
+    c.lineTo(-540, d);
+    c.fill();
+    lotusInk.draw(c, 'brush', -102, -d, 637, 56, -0.02);
+    lotusInk.draw(c, 'brush', -97, d, -582, -47, -0.026);
+    c.restore();
+  } else if (hit && bloom) {
+    c.save();
+    c.translate(Math.max(136, Math.min(247, x - 27)), y + 37);
+    if (!reduced) lotusScatter(c, age, false);
     lotusBloom(c, age, reduced);
     c.restore();
   }
   for (const p of targets) {
     c.save();
-    if (burst && !reduced) {
-      const force = easePhase(age, 0, 0.085) - easePhase(age, 0.1, 0.39);
-      c.translate(p.x + 12 * force, p.y - 9 * force);
-      c.rotate(0.19 * force);
+    if (print) c.filter = 'brightness(0)';
+    if (hit && !reduced) {
+      const f = easePhase(age, 0, 0.112) - easePhase(age, 0.13, 0.39);
+      c.translate(p.x + 14 * f, p.y - 12 * f);
+      c.rotate(0.24 * f);
       c.translate(-p.x, -p.y);
     }
-    p.paint(c);
+    p.paint(c, print);
     c.restore();
   }
-  if (age < 0) {
-    lotusPass(c, player, t, x, y, reduced, skip, hidden);
-  } else if (burst && !hidden?.has('pose_arc')) {
-    for (const [i, p] of targets.entries()) lotusScar(c, p, age, i, reduced);
+  if (!hit) lotusPass(c, player, t, x, y, reduced, skip, arc);
+  else {
+    c.save();
+    c.translate(x, y);
+    if (arc) lotusCut(c, targets, age, reduced, print, x, y);
+    if (!reduced) {
+      if (arc) lotusSparks(c, age);
+      if (bloom) lotusScatter(c, age, true);
+    }
+    c.restore();
   }
   c.restore();
-  if (age >= 0) lotusDamage(c, targets, age, reduced);
+  if (hit) awakeningDamage(c, targets, age, reduced);
 }
 
 /**
- * @param {CanvasRenderingContext2D} c 战场画布 @param {Function} player 专属骨架
- * @param {number} t 演出时间 @param {number} x 敌阵中心横坐标 @param {number} y 敌阵中心纵坐标
- * @param {boolean} reduced 减少动态 @param {Set<string>} skip 骨架隐藏件
- * @param {Set<string>} hidden 动作册关闭的特效 @returns {void}
- */
-function lotusPass(c, player, t, x, y, reduced, skip, hidden) {
-  const { wine, red, gold, paper } = pigment;
-  // 刀过身后一刹只留下极细的余光。定格期间不采样新的粒子，也不生成伤害。
-  const u = Math.min(1, Math.max(0, (t - lotusRush.start) / (lotusRush.end - lotusRush.start)));
-  c.save();
-  c.translate(x, y);
-  c.rotate(-0.12);
-  const head = -86 - x + 616 * u;
-  const thread = 1 - easePhase(t, lotusRush.end - 0.03, lotusRush.end);
-  if (u && !hidden?.has('pose_arc')) {
-    for (const [i, color] of [wine, red, gold, paper].entries()) {
-      const width = [24, 15, 6, 1.9][i] * thread + [1.6, 0.85, 0.47, 0.22][i];
-      const tip = reduced ? 450 : head + 54;
-      c.fillStyle = color;
-      c.beginPath();
-      c.moveTo(-520, 0);
-      c.lineTo(tip - 128, -width);
-      c.lineTo(tip, 0);
-      c.lineTo(tip - 110, width);
-      c.fill();
-    }
-  }
-  if (u > 0 && u < 1) {
-    const frame = 1.205 + 0.335 * u;
-    // 两个延迟采样使用真实肩、肘和刀轴，不拉伸整张人物图。
-    for (const lag of reduced ? [0] : [2, 1, 0]) {
-      c.save();
-      c.globalAlpha *= (lag ? 0.32 / lag : 1) * (reduced ? Math.sin(u * Math.PI) : thread);
-      const pose = player(null, 'awaken', frame - lag * 0.033);
-      c.translate(reduced ? -94 : head - lag * 65, 0);
-      c.scale(1.06, 1.06);
-      c.translate(-pose.body.x - 18, -pose.body.y + 12);
-      player(c, 'awaken', frame - lag * 0.033, undefined, skip);
-      c.restore();
-    }
-  }
-  c.restore();
-}
-
-/**
- * 从每个胸口向两侧劈开带有飞白的切口，白芯先断，红边和火星随后消失。
- * @param {CanvasRenderingContext2D} c 战场画布 @param {object} p 目标胸口和比例
- * @param {number} age 命中后秒数 @param {number} index 敌人顺序 @param {boolean} reduced 减少动态
+ * 冲刺前半段，绸带般的焰尾从人物背后卷出。人物出画后收成一线，固定到命中时刻。
+ * @param {CanvasRenderingContext2D} c 战场画布 @param {Function} player 觉醒骨架播放器
+ * @param {number} t 觉醒时间 @param {number} x 敌阵中心横坐标 @param {number} y 敌阵中心纵坐标
+ * @param {boolean} reduced 减少动态 @param {Set<string>} skip 隐藏件 @param {boolean} arc 显示刀光
  * @returns {void}
  */
-function lotusScar(c, p, age, index, reduced) {
-  const { ink, wine, red, amber, gold, paper } = pigment;
-  const force = 1 - easePhase(age, 0.035, 0.36);
-  const scatter = 1 - (1 - Math.min(1, age / 0.54)) ** 3;
+function lotusPass(c, player, t, x, y, reduced, skip, arc) {
+  if (t <= lotusRush.start) return;
+  const u = Math.min(1, (t - lotusRush.start) / (lotusRush.end - lotusRush.start));
+  const head = reduced ? -79 : -92 - x + 627 * u;
+  const retract = 1 - easePhase(u, 0.78, 1);
   c.save();
-  c.translate(p.x, p.y);
-  c.rotate(index % 2 ? 0.64 : -0.77);
-  const scale = Math.min(1.38, Math.max(0.86, p.size));
-  c.scale(scale, scale);
-  if (!reduced) {
-    c.save();
-    c.globalAlpha *= 1 - scatter;
-    for (let i = 0; i < 21; i++) {
-      c.rotate(2.4);
-      const d = 12 + (49 + i * 6) * scatter;
-      const reach = (15 + (i % 5) * 7) * (1 - scatter);
-      c.fillStyle = [red, paper, ink, gold, amber][i % 5];
-      c.beginPath();
-      c.moveTo(d, 0);
-      c.lineTo(d + reach, -3);
-      c.lineTo(d + reach * 0.8, 0);
-      c.lineTo(d + reach + 5, 1);
-      c.fill();
+  c.translate(x, y);
+  c.rotate(-0.169);
+  if (arc) {
+    if (!reduced && u < 1) {
+      lotusInk.draw(c, 'brush', head - 229, 15, -522, 84 * retract, 0.12, retract);
+      lotusInk.draw(c, 'flame', head - 220, -8, 497, 125 * retract, 0.12, retract);
+      lotusInk.draw(c, 'flame', head - 139, 4, 281, -48 * retract, -0.06, retract);
     }
-    c.restore();
-  }
-  if (force) {
-    const r = reduced ? 93 : 121 + 75 * easePhase(age, 0, 0.115);
-    // 刀口中央最亮，边缘保留笔锋和短促的反向碎线。
-    c.globalAlpha *= Math.min(1, force * 3);
-    for (const side of [-1, 1]) {
-      c.save();
-      c.scale(side, side);
-      c.globalAlpha *= force;
-      for (let i = 0; i < 3; i++) {
-        c.fillStyle = [red, gold, paper][i];
-        const offset = -17 - i * 5;
-        c.beginPath();
-        c.moveTo(-r * (1.19 - i * 0.26), offset - 10);
-        c.lineTo(-r * 0.37, offset - 4 + i);
-        c.lineTo(r * (0.37 - i * 0.24), offset + 8);
-        c.fill();
-      }
-      c.restore();
-    }
-    for (const [i, color] of [ink, wine, red, amber, gold, paper].entries()) {
-      const w = [15, 12, 9, 7, 5, 3][i] * force;
+    // 单道极细刀丝。火光沿刃滑行，到右侧时骤停，亮度在停刀期间保持不变。
+    const end = reduced ? 470 : head + 57;
+    const start = -504;
+    const glint = reduced ? 45 : Math.min(end - 14, Math.max(-215, 312 - x));
+    const { wine, red, paper } = pigment;
+    for (const [i, color] of [wine, red, paper].entries()) {
+      const width = [3.2, 1.15, 0.42][i] + (reduced ? 0 : retract * (2 - i));
       c.fillStyle = color;
       c.beginPath();
-      c.moveTo(-r * 1.16, -15);
-      c.quadraticCurveTo(-r * 0.28, 4 - w * 1.36, r * 0.18, -w);
-      c.lineTo(r * 0.08, -w * 0.7);
-      c.lineTo(r, -9);
-      c.lineTo(r * 0.26, w * 0.73);
-      c.lineTo(r * 0.58, w * 0.62);
-      c.quadraticCurveTo(-r * 0.12, w * 1.8, -r * 1.16, -15);
+      c.moveTo(start, 2);
+      c.quadraticCurveTo(-62, -width * 1.6, end, 0);
+      c.quadraticCurveTo(-62, width * 1.7, start, 2);
       c.fill();
     }
-    c.rotate(0.21);
-    for (let i = 0; i < 8; i++) {
-      c.rotate(Math.PI / 4);
-      c.fillStyle = i % 2 ? paper : gold;
+    if (u > 0.74 && !reduced) {
+      lotusEdge.draw(c, 'flash', glint + 23, 0, 111, 13, -0.03, 0.76);
+      c.save();
+      c.translate(glint, 0);
+      c.scale(0.52 + retract, 0.52 + retract);
+      c.fillStyle = paper;
       c.beginPath();
-      c.moveTo(0, -6 * force);
-      c.lineTo((i % 2 ? 48 : 30) * force, 0);
-      c.lineTo(0, 6 * force);
+      c.moveTo(-42, 0);
+      c.quadraticCurveTo(0, -0.8, 3, -14);
+      c.quadraticCurveTo(0, -0.8, 48, 0);
+      c.quadraticCurveTo(0, 0.8, -3, 14);
+      c.quadraticCurveTo(0, 0.8, -42, 0);
       c.fill();
+      c.restore();
     }
-    c.fillStyle = paper;
-    c.beginPath();
-    c.arc(0, 0, 13 * force, 0, Math.PI * 2);
-    c.fill();
+  }
+  if (u < 1) {
+    const frame = 1.195 + 0.351 * u;
+    const pose = player(null, 'awaken', frame);
+    c.globalAlpha *= reduced ? Math.sin(u * Math.PI) : retract;
+    c.translate(head, 0);
+    c.scale(1.19, 1.19);
+    c.translate(-pose.body.x - 18, -pose.body.y + 12);
+    player(c, 'awaken', frame, undefined, skip);
   }
   c.restore();
 }
 
 /**
- * 数字取自本次结算。靠近屏边时收进画面，纵向错开挤在同一位置的数字。
- * @param {CanvasRenderingContext2D} c 战场画布 @param {object[]} targets 实际被命中的敌人
- * @param {number} age 命中后秒数 @param {boolean} reduced 减少动态 @returns {void}
+ * 一道向右上方收锋的火刃先划破墨色，随后前端出画，根部断成飞白。每个落点跟随敌人胸口。
+ * @param {CanvasRenderingContext2D} c 已移至敌阵中心的画布 @param {object[]} targets 受击者
+ * @param {number} age 命中后秒数 @param {boolean} reduced 减少动态 @param {boolean} print 反白帧
+ * @param {number} x 敌阵中心横坐标 @param {number} y 敌阵中心纵坐标 @returns {void}
  */
-function lotusDamage(c, targets, age, reduced) {
-  const { ink, gold, paper, wine } = pigment;
-  const placed = [];
+function lotusCut(c, targets, age, reduced, print, x, y) {
+  if (age >= 0.308) return;
+
+  const fade = 1 - easePhase(age, 0.085, 0.29);
+  const travel = reduced ? 0 : easePhase(age, 0.017, 0.266);
   c.save();
-  c.globalAlpha *= 1 - easePhase(age, 0.46, 0.685);
-  c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  for (const p of targets) {
-    if (!p.amount) continue;
-    const size = (p.crit ? 31 : 27) * (reduced ? 1 : 1 + 0.36 * (1 - easePhase(age, 0.025, 0.15)));
-    c.font = '900 ' + size + 'px Georgia,serif';
-    const text = String(p.amount);
-    const radius = c.measureText(text).width / 2 + 6;
-    const x = Math.min(400 - radius, Math.max(radius, p.x));
-    let y = p.y - 40 * p.size - (reduced ? 12 : 44 * Math.sqrt(age));
-    for (const other of placed) {
-      if (Math.abs(x - other.x) < radius + other.radius && Math.abs(y - other.y) < 36) y = other.y + 38;
-    }
-    placed.push({ x, y, radius });
-    c.lineJoin = 'round';
-    c.lineWidth = 7;
-    c.strokeStyle = ink;
-    c.strokeText(text, x, y);
-    c.lineWidth = 3.5;
-    c.strokeStyle = wine;
-    c.strokeText(text, x, y);
-    c.fillStyle = age < 0.085 ? paper : gold;
-    c.fillText(text, x, y);
+  c.rotate(-0.37);
+  if (!reduced) {
+    lotusInk.draw(c, 'brush', -53 + 179 * travel, 6, 620, 94 * fade, -0.06, print ? 0.34 : fade);
+    lotusInk.draw(c, 'flame', -36 + 185 * travel, -6, 632, (print ? 91 : 122) * fade, 0.055, fade);
   }
   c.restore();
+  for (const [i, p] of targets.entries()) {
+    c.save();
+    c.translate(p.x - x, p.y - y);
+    c.rotate(-0.43 - 0.13 * (i % 3));
+    const size = Math.min(1.33, Math.max(0.83, p.size));
+    const sweep = reduced ? 0 : easePhase(age, 0.02, 0.28);
+    const blade = reduced ? 181 : 370;
+    lotusEdge.draw(
+      c,
+      'cut',
+      (-25 + 141 * sweep) * size,
+      0,
+      blade * size,
+      (print ? 43 : 57) * size * (0.55 + 0.45 * fade),
+      0,
+      fade,
+    );
+    if (!reduced && age < 0.168) {
+      const light = 1 - easePhase(age, 0.038, 0.168);
+      const w = (147 + 86 * (1 - light)) * size;
+      lotusEdge.draw(c, 'flash', 0.21 * w, -1, w, 96 * size, 0, light);
+    }
+    c.restore();
+  }
 }

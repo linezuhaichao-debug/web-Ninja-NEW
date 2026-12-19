@@ -351,6 +351,15 @@ async function main() {
       assert.ok(s.frames >= 110 && s.heads >= 100, '姿势停滞 ' + s.id);
       assert.ok(s.peak < 0.4, '轮廓跳变 ' + s.id + ' 帧 ' + s.at);
     }
+    // 用完整动态回拖，确保火莲燃尽的遮罩不会污染下一次起势或停刀。
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await page.click('#clips [data-key="awaken"]');
+    const flame = await seek(1550);
+    assert.ok(!flame.equals(await seek(1720)));
+    assert.ok(!flame.equals(await seek(1310)));
+    assert.ok((await seek(1150)).equals(await seek(1280)));
+    assert.ok(flame.equals(await seek(1550)));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

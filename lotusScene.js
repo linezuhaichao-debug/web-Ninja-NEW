@@ -25,17 +25,8 @@ function lotusScene(c, player, time, width, height, reduced, hidden, field) {
   if (reveal < 1) {
     if (reveal && !reduced) {
       const x = -65 + 540 * reveal;
-      // 红巾边的金线掠过切口，遮住近景切到桥面的接缝。
-      for (const [i, color] of [pigment.wine, pigment.red, pigment.gold].entries()) {
-        const w = [19, 10, 3][i];
-        c.fillStyle = color;
-        c.beginPath();
-        c.moveTo(x + 53, 0);
-        c.lineTo(x - 53, h);
-        c.lineTo(x - 53 - w, h);
-        c.lineTo(x + 53 - w * 0.1, 0);
-        c.fill();
-      }
+      lotusInk.draw(c, 'brush', x - 8, h / 2, h * 1.6, 91, 1.79);
+      lotusInk.draw(c, 'flame', x - 12, h / 2, h * 1.35, 83, -1.34);
       c.beginPath();
       c.moveTo(x + 53, 0);
       c.lineTo(400, 0);
@@ -58,7 +49,7 @@ function lotusScene(c, player, time, width, height, reduced, hidden, field) {
  * @param {Set<string>} hidden 动作册中隐藏的特效 @returns {void}
  */
 function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
-  const { ink, night, red, wine, amber, gold, paper } = pigment;
+  const { ink, red, amber, gold, paper } = pigment;
   const ease = (a, b) => easePhase(t, a, b);
   const open = ease(0.32, 0.7);
   const exit = reduced ? 0 : ease(1.085, 1.245);
@@ -73,44 +64,19 @@ function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
     for (let i = 0; i < xy.length; i += 2) c.lineTo(xy[i], xy[i + 1]);
     c.fill();
   }
-  /** @param {number} x 圆心横坐标 @param {number} y 圆心纵坐标 @param {number} r 半径 @param {string} color 填充色 */
-  function disc(x, y, r, color) {
-    c.fillStyle = color;
-    c.beginPath();
-    c.arc(x, y, r, 0, 2 * Math.PI);
-    c.fill();
+  // 远山、月轮和角色采用不同的镜头位移。先让出面部，再揭开山城屋脊。
+  const clock = reduced ? 0.86 : t;
+  const w = Math.max(410, h / 1.5 + 10) + 58 * (1 - open) + 36 * exit;
+  const top = Math.min(-center, Math.max(h - center - 1.5 * w, -w * 0.675 - 13 + 15 * (1 - open)));
+  if (lotusMoon.naturalWidth) c.drawImage(lotusMoon, (400 - w) * (0.36 + exit * 0.58), top, w, 1.5 * w);
+  if (!reduced) {
+    for (let i = 0; i < 16; i++) {
+      const v = (i * 0.687 + clock * (0.28 + (i % 3) * 0.08) + 0.35 * exit) % 1;
+      const x = 459 - v * 551;
+      const y = (((i * 0.389) % 1) - 0.54) * h + 42 * Math.sin(i + 4 * v);
+      lotusPetal(c, i, x, y, 7 + (i % 6) * 2, i + clock * 6.8, -0.42, 0.9);
+    }
   }
-  const clock = reduced ? 0.9 : t;
-  c.save();
-  c.globalAlpha *= arena ? 1 : 0.97;
-  // 远景的赤月只衬人物剪影，暗面横向断开，亮缘留给火刃。
-  const r = 105 + 24 * open;
-  const moon = 176 - clock * 22 - exit * 50;
-  disc(moon, -18, r + 4, wine);
-  disc(moon, -18, r + 2, ink);
-  disc(moon, -18, r, wine);
-  c.save();
-  c.clip();
-  shape(red, -12, -190, 365, -199, 330, -137, 25, -33, 192, -97, -42, -10);
-  for (let i = 0; i < 14; i++) {
-    const x = moon + 124 - ((i * 77.7) % 180);
-    const y = i * 18 - 147;
-    shape(i % 4 ? ink + '55' : ink, x - 280, y + 48, x, y, x - 68, y + 19, x + 10, y + 10, x - 280, y + 66);
-  }
-  c.restore();
-  c.restore();
-  // 刀光发力时，速度线从掌前向左散开，留出面部和轮廓间的空白。
-  c.save();
-  c.translate(268, -12);
-  const speed = clock * 1.12 + exit * 0.62;
-  for (let i = 0; i < 102; i++) {
-    c.rotate(2.39996);
-    const d = 106 + ((i * 0.3757 + speed) % 1) * 210;
-    const size = (i % 6 ? 0.8 : 2.9) + 2 * exit;
-    const color = i % 9 === 0 ? red : i % 5 === 0 ? wine : night;
-    shape(color, d, 0, d + 245, -size, d + 282, size * 1.3);
-  }
-  c.restore();
   const pose = player(null, 'awaken', t);
   const from = reduced ? 0 : 1 - open;
   const zoom =
@@ -133,28 +99,7 @@ function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
       const sweep = 3.9 + 5 * ease(0.07, 0.33);
       const x = cx + zoom * (pose.head.x - pinX + pose.head.size * (sweep * pose.head.c + 7.9 * pose.head.s));
       const y = cy + zoom * (pose.head.y - pinY + pose.head.size * (sweep * pose.head.s - 7.9 * pose.head.c));
-      shape(
-        gold,
-        x - 117 * glint,
-        y + 16 * glint,
-        x,
-        y - 2 * glint,
-        x + 134 * glint,
-        y - 18 * glint,
-        x,
-        y + 2 * glint,
-      );
-      shape(
-        paper,
-        x - 10 * glint,
-        y + 3 * glint,
-        x,
-        y - 6 * glint,
-        x + 10 * glint,
-        y - 2 * glint,
-        x,
-        y + 6 * glint,
-      );
+      lotusEdge.draw(c, 'flash', x + 43 * glint, y - 5, 208 * glint, 27 * glint, -0.125, glint);
     }
     // 斜切特写打开后退出边线，下一拍拉远至完整腾空姿势。
     const gap = 15 + 52 * ease(0, 0.145) + h * ease(0.31, 0.67);
@@ -164,12 +109,11 @@ function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
       c.rotate(-0.156);
       c.scale(side, side);
       shape(ink, -260, -8, 252, 4, 265, h, -260, h);
-      shape(wine, -248, -11, 164, 6, -78, 4, 58, 11, -235, 9);
-      shape(red, -218, -6, 142, 1, -41, 2, -186, 1);
-      shape(gold, -228, -8, -85, -4, -215, -5);
+      lotusInk.draw(c, 'brush', 0, 3, -570, 59, 0.027);
+      lotusInk.draw(c, 'flame', -52 - 57 * open, -2, 550, 31, -0.013, 0.83);
       c.restore();
     }
-    for (let i = 0; i < 59; i++) {
+    for (let i = 0; i < 36; i++) {
       if (hidden?.has(i % 2 ? 'pose_spark' : 'pose_sparkLow')) continue;
       const d = (i * 0.733 + clock * (0.38 + (i % 7) * 0.055) + exit * 0.37) % 1;
       const x = 466 - d * 555;
@@ -187,6 +131,12 @@ function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
         x + 3,
         y + size,
       );
+    }
+    // 近景掠过的花瓣比远景快，路径避开眼睛和掌心。
+    for (let i = 0; i < 5; i++) {
+      const u = (i * 0.748 + clock * 0.91 + exit * 0.41) % 1;
+      const y = (i % 2 ? 1 : -1) * (83 + i * 9 + 24 * Math.sin(6 * u + i));
+      lotusPetal(c, i + 1, 520 - u * 670, y, 18 + i * 7, 9 * u + i, -0.45, 0.97);
     }
   }
 }

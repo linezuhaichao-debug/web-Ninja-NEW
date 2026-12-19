@@ -43,7 +43,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       },
     ),
   );
-  await signatureSheet.decode();
+  await Promise.all([signatureSheet.decode(), lotusInk.image.decode(), lotusEdge.image.decode(), lotusMoon.decode()]);
   const example = lotusExample(images.human, images.bridge);
   const inspector = inspectParts(images, paint);
   let id = 0,

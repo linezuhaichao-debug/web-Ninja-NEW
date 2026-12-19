@@ -15,10 +15,11 @@ const dest = (name) => path.join(__dirname, 'output', 'Moonrise-' + name);
  * @param {object} input 原件与格号对应表、战斗图集
  * @returns {Promise<object>} 全员装配表、赤影原件对照图与握刀近景
  */
-async function renderProof({ table, urls }) {
+async function renderProof({ table, urls, layers }) {
   // 录制页经由 file 协议打开。后景也使用内嵌图源，保证画布允许逐帧读回。
   signatureSheet.src = urls[2];
-  await signatureSheet.decode();
+  [lotusMoon.src, lotusInk.image.src, lotusEdge.image.src] = layers;
+  await Promise.all([signatureSheet.decode(), lotusMoon.decode(), lotusInk.image.decode(), lotusEdge.image.decode()]);
   const atlas = await Promise.all(
     urls.map(async (src) => {
       const img = Object.assign(new Image(), { src });
@@ -328,7 +329,10 @@ async function main() {
       (file) =>
         'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets', file + '.png'), 'base64'),
     );
-    const proof = await page.evaluate(renderProof, { table: sources, urls });
+    const layers = ['moon', 'ink', 'edge'].map(
+      (id) => 'data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'assets', 'lotus-' + id + '.webp'), 'base64'),
+    );
+    const proof = await page.evaluate(renderProof, { table: sources, urls, layers });
     fs.writeFileSync(dest('Parts.png'), Buffer.from(proof.still, 'base64'));
     fs.writeFileSync(dest('Akakage.png'), Buffer.from(proof.red, 'base64'));
     fs.writeFileSync(dest('Akakage-Grip.png'), Buffer.from(proof.grip, 'base64'));

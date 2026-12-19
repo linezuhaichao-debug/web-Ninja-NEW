@@ -287,7 +287,8 @@ function battlePainter(canvas, f) {
     } else history.set(p.u, { x: p.x, y: p.y, t: p.t, clip: p.clip });
     return p;
   }
-  function fighter(p) {
+  /** @param {object} p 当前姿势 @param {boolean} silhouette 反白帧只保留剪影 @returns {void} */
+  function fighter(p, silhouette = false) {
     const { x, y, size, side, clip, t, u, opacity } = p;
     if (opacity <= 0) return;
     ctx.save();
@@ -295,7 +296,7 @@ function battlePainter(canvas, f) {
     const footprint = 1 - 0.38 * clamp01(p.air / 70);
     ellipse(x, y + p.air + 1, 37 * size * footprint, 7 * size * footprint, pigment.ink + 'aa');
     const a = u.action;
-    if (u.enemy && a && !a.done) {
+    if (!silhouette && u.enemy && a && !a.done) {
       const r = clamp01((f.time - a.start) / (a.hit - a.start));
       ellipse(x, y, 44 * size, 10 * size, pigment.red + '45');
       ctx.beginPath();
@@ -356,7 +357,7 @@ function battlePainter(canvas, f) {
         );
       }
     }
-    if (u.enemy && u.hp && f.phase !== 'fall') {
+    if (!silhouette && u.enemy && u.hp && f.phase !== 'fall') {
       if (f.freeze > f.time) vfx.spires(x, y, 31 * size, 1, inkPalette[7], true);
       const yy = y - 119 * size;
       if (!p.boss) {
@@ -683,16 +684,21 @@ function battlePainter(canvas, f) {
     const awake = !lotus && awakeningTime() < AWAKEN_DURATION && f.awake;
     const caster = awake && awake.cast.slot !== 3 && actors.find((p) => p.u === awake.cast.u);
     const targets = [];
+    // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。
+    // 只改当帧的绘制坐标，保留战斗距离和姿势混合用的历史坐标。
+    const boss = lotus && !reduced && actors.find((p) => p.boss && (p.u.hp || lotusHits.has(p.u)));
+    const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(f.awake.elapsed, 1.64, 1.96)) : 0;
     for (const p of actors) {
       if (p === caster) continue;
       if (lotus && f.awake.elapsed > 0.25) {
         // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。穿阵时不在原地重复绘制赤影。
+        p.x -= pan;
         if (p.u === f.awake.cast.u) p.opacity *= easePhase(f.awake.elapsed, 1.75, 1.98);
         if (p.u.enemy && (p.u.hp || lotusHits.has(p.u))) {
           const event = lotusHits.get(p.u);
           targets.push({
             x: p.x, y: p.y - 50 * p.size, size: p.size,
-            amount: event?.amount, crit: event?.crit, paint: () => fighter(p),
+            amount: event?.amount, crit: event?.crit, paint: (_, silhouette) => fighter(p, silhouette),
           });
           continue;
         }
