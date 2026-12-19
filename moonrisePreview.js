@@ -11,7 +11,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     4: '举刃落雷。觉醒时三声鼓响，抬剑接雷，沉肩俯冲。剑尖贯穿敌阵，回雷随后落下。',
     5: '金扇引镜。觉醒时三面镜子依次映出敌人，镜光折回掌心，推掌时镜面碎裂，金光横扫敌阵。',
     7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
-    8: '稻荷狐从左侧跃入，落爪后出招。狐火贴地横扫一行，九尾流火在敌方三路同时引燃焰阵。展开下方的部件检查可查看骨骼。',
+    8: '稻荷狐从左侧跃入，落爪后出招。狐火沿一行掠过，三束焰尾翻起。九尾流火在敌方三路同时引燃焰阵。展开下方的部件检查可查看骨骼。',
     9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
     10: '蛤蟆仙人合掌结印，觉醒时跃起倾倒药葫芦，水浪伤敌并治疗全队。',
     11: '屈身亮出双镰，觉醒时贴地穿行，枫叶卷成风刃。',
@@ -49,12 +49,13 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   await Promise.all([
     clanRealms.decode(),
     emberRain.image.decode(),
+    inariSweep.image.decode(),
+    inariShow.gate.decode(),
     lotusInk.image.decode(),
     lotusEdge.image.decode(),
     lotusMoon.decode(),
   ]);
   const example = lotusExample(images.human, images.bridge);
-  await inariShow.gate.decode();
   const inspector = inspectParts(images, paint);
   let id = location.hash === '#inari' ? 8 : 0,
     mode = location.hash === '#lotus' ? 'awaken' : location.hash === '#akakage' ? 'reel' : 'compare',

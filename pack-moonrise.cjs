@@ -124,6 +124,7 @@ async function pack() {
       'output/Moonrise-Inari.png',
       'output/Moonrise-Inari-Stance.png',
       'output/Moonrise-Inari-Foxfire.png',
+      'output/Moonrise-Inari-Foxfire.gif',
       'output/Moonrise-Inari-Blaze.png',
       'output/Moonrise-Inari.mp4',
       'artwork/inari.cjs',
@@ -155,6 +156,7 @@ async function pack() {
       'assets/lotus-ink.webp',
       'assets/ember-rain.webp',
       'assets/inari-gate.webp',
+      'assets/inari-foxfire.webp',
       'spine',
       ...[
         'guard.png',
@@ -181,6 +183,8 @@ async function pack() {
         '通灵兽模板.md',
         'inari.png',
         'inari-gate.png',
+        'inari-foxfire.png',
+        '狐火特效提示词.txt',
       ].map((n) => 'design/moonrise/' + n),
       ...sheets.map((s) => 'assets/' + (s === 'combat' ? 'duel' : s) + '.png'),
     ])

@@ -16,7 +16,11 @@ async function check(browser, width, height, reduced) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || 'NinjaWars.html')).href);
   await page.evaluate(async (reduced) => {
-    await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode()]);
+    const texture = inariSweep.image;
+    await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), texture.decode()]);
+    if (texture.naturalWidth !== 1254 || texture.naturalHeight !== 1254 ||
+        (location.pathname.endsWith('NinjaWars.html') && !texture.src.startsWith('data:image/webp')))
+      throw Error('狐火图集尺寸或离线引用不符');
     if (reduced) document.documentElement.style.filter = 'grayscale(1)';
     window.requestAnimationFrame = (callback) => {
       window.stepUI = callback;
@@ -25,11 +29,13 @@ async function check(browser, width, height, reduced) {
     const draw = CanvasRenderingContext2D.prototype.drawImage;
     const keys = new Set(),
       poses = new Set();
+    const regions = new Set();
     let current;
     const pieces = new Map(
       Object.entries(spiritRegions).map(([key, p]) => [[p.x, p.y, p.w, p.h].join(','), key]),
     );
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
+      if (img === texture) regions.add(args.slice(0, 2).join(','));
       if (img === spiritAtlas) {
         const [sx, sy, w, h] = args;
         const key = pieces.get([sx, sy, w, h].join(','));
@@ -58,6 +64,7 @@ async function check(browser, width, height, reduced) {
     window.testCast = (id, big) => {
       arrivals.length = impacts.length = 0;
       keys.clear();
+      regions.clear();
       poses.clear();
       current = id;
       s = initial();
@@ -122,6 +129,10 @@ async function check(browser, width, height, reduced) {
           .filter((slot) => !!slot.attachment)
           .map((slot) => rig.skins[0].attachments[slot.name][slot.name].path),
       );
+      if (id === 8 && !big) {
+        // 普通技的地印、卷焰、弧光与斜向受击四件都要出现在实战中。
+        if (regions.size !== 4) throw Error('普通狐火图集分层缺失');
+      } else if (regions.size) throw Error('普通狐火混入其他招式');
       for (const key of expected) if (!keys.has(key)) throw Error('Missing visible attachment ' + key);
       for (const key of keys) if (!expected.has(key)) throw Error('Wrong visible attachment ' + key);
       return poses.size;

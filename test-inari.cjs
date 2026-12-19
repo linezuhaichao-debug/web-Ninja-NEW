@@ -1,6 +1,7 @@
 'use strict';
 const assert = require('node:assert/strict');
 const path = require('node:path');
+const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }));
 const { spiritRig } = require('./spiritRig');
@@ -111,10 +112,15 @@ function checkSweep(reduced) {
   const frame = { big: false, hit, t: hit, age: 0, rowY: 260, h: 320, size: 1, preview: true, reduced };
   const draw = foes => {
     c.clearRect(0, 0, 400, 320);
+    inariSweep.behind(c, { ...frame, foes });
+    if (!lit(262, 200, 57, 22)) throw Error('狐火命中缺少身后卷焰');
+    const rear = c.canvas.toDataURL();
+    c.clearRect(0, 0, 400, 320);
     inariShow.row(c, { ...frame, foes });
+    if (lit(185, 0, 215, 208)) throw Error('前景火焰侵入敌人面部');
     for (const x of [194, 278, 372])
       if (!lit(x, 246, 8, 17)) throw Error('狐火未覆盖整行 ' + x);
-    return c.canvas.toDataURL();
+    return rear + c.canvas.toDataURL();
   };
   if (draw(targets) !== draw(targets.slice(1, 2))) throw Error('火浪不应随敌人数或站位改变');
   c.clearRect(0, 0, 400, 320);
@@ -126,9 +132,9 @@ function checkSweep(reduced) {
   const contact = age => inariShow.contact(c, 279, 218, .76, age, false, reduced);
   contact(-.01);
   contact(.25);
-  if (lit(0, 0, 400, 320)) throw Error('受击星提前出现或未按时消失');
+  if (lit(0, 0, 400, 320)) throw Error('受击火花提前出现或未按时消失');
   contact(0);
-  if (!lit(275, 214, 8, 8) || lit(0, 244, 400, 76)) throw Error('受击星应贴在胸口，不能重播地面火浪');
+  if (!lit(275, 214, 8, 8) || lit(0, 244, 400, 76)) throw Error('受击火花应贴在胸口，不能重播地面火浪');
 }
 
 /**
@@ -188,6 +194,13 @@ async function checkPreview(browser, width, height, reduce) {
   assert.match(await page.textContent('#info'), /0\.38.+1\.31/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.evaluate(checkTargets);
+  // file 协议下先确认动作册按原路径加载成功，再用同一文件的内嵌副本做像素级对照。
+  const texture = new URL('assets/inari-foxfire.webp', page.url());
+  assert.equal(await page.evaluate(() => inariSweep.image.currentSrc), texture.href);
+  await page.evaluate(async src => {
+    inariSweep.image.src = src;
+    await inariSweep.image.decode();
+  }, 'data:image/webp;base64,' + fs.readFileSync(texture).toString('base64'));
   await page.evaluate(checkSweep, reduce);
   await page.evaluate(checkBlaze, reduce);
   // 操作下方的部件按钮会引起页面滚动，统一回到页首，消除亚像素合成位置差异。

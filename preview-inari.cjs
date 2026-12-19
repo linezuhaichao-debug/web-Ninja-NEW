@@ -9,12 +9,12 @@ const output = (ext, suffix = '') => path.join(__dirname, 'output', 'Moonrise-In
 
 /**
  * 在离线动作册中构建双画面取样器。左边按战场分层绘制，右边使用同一秒的骨骼检查模式。
- * @param {string[]} sources 通灵兽、敌兵、木桥和鸟居的内嵌图源，允许 file 协议读回画布
+ * @param {string[]} sources 通灵兽、敌兵、木桥、鸟居和狐火的内嵌图源，允许 file 协议读回画布
  * @returns {Promise<object>} 共同入场时间和各段出招时间，单位秒
  */
 async function prepare(sources) {
   const [beast, human, bridge] = await Promise.all(sources.map(async (src, i) => {
-    const img = i === 3 ? inariShow.gate : new Image();
+    const img = i === 3 ? inariShow.gate : i === 4 ? inariSweep.image : new Image();
     img.src = src;
     await img.decode();
     return img;
@@ -110,7 +110,7 @@ async function prepare(sources) {
  * 原速连播后以半速回看两招。直接逐帧采样，录制速度和显示器刷新率均不影响实际时长。
  * @param {object} page 动作册页面
  * @param {object} timeline 入场时间和技能、觉醒各自的时长
- * @returns {Promise<void>} 写出 60 fps MP4，无声
+ * @returns {Promise<void>} 写出无声 60 fps 对照样片和仅含普通技的半速战场动图
  */
 async function film(page, { lead, durations }) {
   const encoder = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '60',
@@ -130,6 +130,15 @@ async function film(page, { lead, durations }) {
     encoder.stdin.end();
   }
   if ((await done)[0]) throw Error('稻荷狐样片编码失败');
+
+  // 只取第一段左侧战场，保留 16 帧停顿中的 12 帧，循环时不带入下一段觉醒画面。
+  const frames = Math.ceil(lead * 60) + Math.ceil(durations[0] * 60) + 12;
+  const filter = 'crop=696:440:16:132,scale=556:-2:flags=lanczos,setpts=2*PTS,fps=25,split[a][b];' +
+    '[a]palettegen=reserve_transparent=0[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle';
+  const gif = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-t', String(frames / 60), '-i', output('mp4'),
+    '-filter_complex', filter, '-loop', '0', output('gif', '-Foxfire')],
+  { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] });
+  if ((await once(gif, 'close'))[0]) throw Error('狐火动图编码失败');
 }
 
 /** @returns {Promise<void>} 输出站姿和命中对照图，附加 --video 同时输出动作样片。 */
@@ -139,7 +148,7 @@ async function main() {
     const page = await browser.newPage({ offline: true, reducedMotion: 'reduce' });
     await page.goto(pathToFileURL(path.resolve(__dirname, 'Moonrise.html')).href + '#inari');
     await page.waitForSelector('#plates canvas');
-    const urls = ['beasts.png', 'duel.png', 'pass.png', 'inari-gate.webp'].map(name =>
+    const urls = ['beasts.png', 'duel.png', 'pass.png', 'inari-gate.webp', 'inari-foxfire.webp'].map(name =>
       'data:image/' + name.split('.')[1] + ';base64,' + fs.readFileSync(path.join(__dirname, 'assets', name), 'base64'));
     const timeline = await page.evaluate(prepare, urls);
     fs.writeFileSync(output('png'), Buffer.from(await page.evaluate(() => window.inariSheet), 'base64'));

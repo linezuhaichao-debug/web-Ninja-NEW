@@ -2,7 +2,7 @@
 // 角色本体、狐灵和第一簇铃火均在 Spine 中。战场叠加召唤印、单行火浪、全场焰阵和受击。
 const inariShow = (() => {
   const gate = Object.assign(new Image(), { src: 'assets/inari-gate.webp' });
-  const { wisp, glint, seal, contact } = foxFire;
+  const { wisp, glint, seal } = foxFire;
   const { ink, paper } = pigment;
   const lead = .42;
 
@@ -45,7 +45,8 @@ const inariShow = (() => {
    * @param {object} f 本帧的召唤位置和时钟
    * @returns {void} 绘制夜景、月轮与敌方焰阵后沿，保留角色及预警层
    */
-  function back(c, { h, big, t, age, reduced, preview, x, y, size, inspect }) {
+  function back(c, frame) {
+    const { h, big, t, age, reduced, preview, x, y, size, inspect } = frame;
     const q = easePhase(t, 0, big ? .42 : .15) * (1 - easePhase(age, .08, big ? .51 : .29));
     c.save();
     // 以桥面为锚点，上路脚底在 70% 高处。独立审片时保留整段夜景，检查拆件时露出可切换的底色。
@@ -57,7 +58,7 @@ const inariShow = (() => {
       c.fillRect(-12, -12, 424, h + 24);
       c.restore();
     }
-    if (big) inariBlaze(c, { h, age, preview, reduced }, false);
+    if (big) inariBlaze(c, frame, false);
     c.globalAlpha *= q;
     if (!big && !preview && !reduced) {
       c.fillStyle = ink + '54';
@@ -68,6 +69,7 @@ const inariShow = (() => {
       seal(c, size * (reduced ? 87 : 56 + 44 * easePhase(t, .14, .85)), reduced ? 0 : t * 1.53, 9);
     }
     c.restore();
+    if (!big) inariSweep.behind(c, frame);
   }
 
   /**
@@ -89,7 +91,8 @@ const inariShow = (() => {
     c.fillStyle = ink + '8a';
     c.fill();
     c.globalAlpha *= .87 * (1 - easePhase(age, .1, .44));
-    seal(c, big ? 68 : 65, reduced ? 0 : -t * 2.2, big ? 9 : 3, false);
+    if (big) seal(c, 68, reduced ? 0 : -t * 2.2, 9, false);
+    else inariSweep.seal(c, t, reduced);
     if (!reduced && t > -.13 && t < 0) {
       // 落爪时一道亮缘从印内向外散开，到蓄力首帧前退净。
       const q = (t + .13) / .13;
@@ -130,7 +133,7 @@ const inariShow = (() => {
       glint(c, tip.x, tip.y, .52 * a, angle);
     }
     if (!big) {
-      // 普通技能只在抬爪时点火。整行的火浪在 row 层独立绘制，不从爪尖连线到目标。
+      // 普通技抬爪时只点亮掌尖，整行狐火分前后景绘制。
       if (rowY == null || hidden?.has('hand') || t <= .195 || age >= 0) return;
       const palm = pin('palm');
       const light = easePhase(t, .195, .24) * (1 - easePhase(t, .255, hit));
@@ -143,6 +146,17 @@ const inariShow = (() => {
     const fang = pin('fang');
     const light = easePhase(age, -.15, -.025) * (1 - easePhase(age, 0, .105));
     glint(c, fang.x, fang.y, light * size * 1.35, .22);
+  }
+
+  /**
+   * @param {CanvasRenderingContext2D} c 战场画布
+   * @param {number} x 胸口横坐标 @param {number} y 胸口纵坐标 @param {number} size 受击者比例
+   * @param {number} age 受击后秒数 @param {boolean} big 觉醒标记 @param {boolean} reduced 减动模式
+   * @returns {void} 普通技在胸前擦出斜向火花，觉醒保留独立的放射星芒。
+   */
+  function contact(c, x, y, size, age, big, reduced) {
+    if (big || !inariSweep.image.naturalWidth) foxFire.contact(c, x, y, size, age, big, reduced);
+    else inariSweep.hit(c, x, y, size, age, reduced);
   }
   return { gate, lead, arrive, place, back, row: inariSweep.row, under, over, contact };
 })();
