@@ -181,12 +181,17 @@ const contractMotion = (() => {
       const [cx, cy] = socket(kit.parts, 'body', body);
       return [cx + dx, cy + dy, tilt + body[1]];
     }));
-    reach(kit, 'Far', 'grip', 'flask', 1, [
+    const pour = [
       [45,25,-3,7],[46,23,-3,4],[46,22,-4,1],[47,29,-5,2],[45,49,-9,8],[44,72,-12,30],
       [46,83,-6,65],[50,80,6,116],[51,78,9,123],[50,74,6,109],[47,53,-6,42],[46,23,-5,8],[45,25,-3,7],
-    ]);
-    pins.spout = ['flask',.416,.063];
-    pins.base = ['flask',.393,.91];
+    ];
+    reach(kit, 'Far', 'grip', 'flask', 1, pour);
+    // 绳结跟壶转，红穗受重力向下。扣除壶身的世界角度，翻腕和收势时略微滞后。
+    parents.tassel = 'flask';
+    const swing = [-24,-20,-17,-26,-33,-21,-14,-6,7,9,-23,-28,-24];
+    tracks.tassel = tracks.body.map(([time], i) => [time, swing[i] - pour[i][3]]);
+    pins.spout = ['flask',.535,.063];
+    pins.base = ['flask',.5,.931];
     pins.sign = ['palm',.37,.07];
     tracks.lotus = [[0,-7,0,-6,.31,0],[.355,-7,0,-6,.31,0],[.685,0,0,6,.67,.9],
       [1.055,1,0,37],[1.24,0,0,40],[1.31,0,0,36,1.04],[1.51,-1,0,30],[1.69,0,0,9,.87,.84],

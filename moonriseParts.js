@@ -170,6 +170,7 @@ function inspectParts(images, paint) {
         (id === 7 && { hand: '近侧握槌手', handFar: '远侧握槌手', foot: '近侧后足', footFar: '远侧后足' }[key]) ||
         (id === 10 && {
           hand: '近侧结印手', handFar: '远侧结印手', palm: '胸前施印手', grip: '托壶掌',
+          flask: '玉瓢', tassel: '玉瓢红穗',
           foot: '近侧蹼足', footFar: '远侧蹼足', hat: names.includes('pose_hat') ? '莲花笠' : '荷叶笠',
         }[key]) ||
         ([8, 9, 11].includes(id) && {
@@ -267,14 +268,14 @@ function inspectParts(images, paint) {
       const sheets = {
         7: [['joints','后足与鼓身'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环'], ['arms','肩袖与护腕'],
           ['hands','双拳与鼓槌']],
-        10: [['joints','蹼足与玉瓢'], ['mantle','法衣与披帛'], ['lotus-fx','莲台'],
-          ['silk','荷叶笠与肩袖'], ['hands','结印与托壶手']],
+        10: [['joints','蹼足与莲苞'], ['mantle','法衣与披帛'], ['lotus-fx','莲台'],
+          ['silk','荷叶笠与肩袖'], ['hands','结印与托壶手'], ['flask','玉瓢与红穗']],
         8: [['joints','前肢与伸爪']],
         9: [['joints','四肢与腾空爪'], ['mantle','冰甲与巨爪'], ['avatar-fx','狛神']],
         11: [['joints','四肢与腕镰'], ['mantle','长镰与披帛'], ['avatar-fx','风鼬']],
       };
       for (const selector of ['#paws', '#plume', '#guardian']) document.querySelector(selector).hidden = role !== 8;
-      for (const [i, selector] of ['#joints', '#mantle', '#manifest', '#costume', '#mudras'].entries()) {
+      for (const [i, selector] of ['#joints', '#mantle', '#manifest', '#costume', '#mudras', '#vessel'].entries()) {
         const link = document.querySelector(selector);
         const sheet = sheets[role]?.[i];
         link.hidden = !sheet;

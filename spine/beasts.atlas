@@ -122,25 +122,25 @@ strike10_head
   orig: 230, 178
   offset: 0, 0
   index: -1
-beast10_jade
-  rotate: false
-  xy: 1247, 676
-  size: 159, 177
-  orig: 159, 177
-  offset: 0, 0
-  index: -1
 beast9_tail
   rotate: false
-  xy: 1418, 676
+  xy: 1247, 676
   size: 153, 171
   orig: 153, 171
   offset: 0, 0
   index: -1
 strike9_cuirass
   rotate: false
-  xy: 1583, 676
+  xy: 1412, 676
   size: 167, 171
   orig: 167, 171
+  offset: 0, 0
+  index: -1
+strike10_lotusFlask
+  rotate: false
+  xy: 1591, 676
+  size: 119, 171
+  orig: 119, 171
   offset: 0, 0
   index: -1
 strike10_throne
@@ -619,51 +619,58 @@ beast8_wisp
   orig: 53, 69
   offset: 0, 0
   index: -1
-beast7_sole
+strike10_silkTassel
   rotate: false
   xy: 1186, 1619
+  size: 44, 69
+  orig: 44, 69
+  offset: 0, 0
+  index: -1
+beast7_sole
+  rotate: false
+  xy: 1242, 1619
   size: 76, 68
   orig: 76, 68
   offset: 0, 0
   index: -1
 strike7_knucklesFar
   rotate: false
-  xy: 1274, 1619
+  xy: 1330, 1619
   size: 50, 67
   orig: 50, 67
   offset: 0, 0
   index: -1
 strike7_knuckles
   rotate: false
-  xy: 1336, 1619
+  xy: 1392, 1619
   size: 50, 67
   orig: 50, 67
   offset: 0, 0
   index: -1
 strike10_support
   rotate: false
-  xy: 1398, 1619
+  xy: 1454, 1619
   size: 94, 61
   orig: 94, 61
   offset: 0, 0
   index: -1
 beast8_shin
   rotate: false
-  xy: 1504, 1619
+  xy: 1560, 1619
   size: 102, 52
   orig: 102, 52
   offset: 0, 0
   index: -1
 beast9_charm
   rotate: false
-  xy: 1618, 1619
+  xy: 1674, 1619
   size: 36, 51
   orig: 36, 51
   offset: 0, 0
   index: -1
 beast8_bell
   rotate: false
-  xy: 1666, 1619
+  xy: 1722, 1619
   size: 35, 40
   orig: 35, 40
   offset: 0, 0

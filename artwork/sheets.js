@@ -1,7 +1,7 @@
 'use strict';
 /**
  * 逐个读取原本就分离的透明件，仅测量矩形留白。
- * @param {HTMLImageElement} image 单件矢量稿、四格表情、手型或九格 RGBA 原稿
+ * @param {HTMLImageElement} image 单件矢量稿、双件横排、四格表情、手型或九格 RGBA 原稿
  * @param {string} name 文件名，报错时定位到原件。法术允许不相连的火星和飞沫
  * @param {boolean} single 独立整张 PNG 使用单格，与矢量件共用边界检查
  * @returns {HTMLCanvasElement[]} 从左至右、从上至下的完整部件，保留边缘抗锯齿
@@ -15,8 +15,11 @@ function sheetPieces(image, name, single = false) {
   const effects = name.endsWith('-fx');
   const visited = new Uint8Array(w * h),
     queue = new Uint32Array(w * h);
-  const columns = single || name.endsWith('.svg') ? 1 : /-(face|hands|flight|paws|arms|legs|wrist|silk|zori|mantle|quake-fx)$/.test(name) ? 2 : 3;
-  const items = Array.from({ length: columns ** 2 }, () => []);
+  const pair = name === '10-flask';
+  const quad = /-(face|hands|flight|paws|arms|legs|wrist|silk|zori|mantle|quake-fx)$/.test(name);
+  const columns = single || name.endsWith('.svg') ? 1 : pair || quad ? 2 : 3;
+  const rows = pair ? 1 : columns;
+  const items = Array.from({ length: columns * rows }, () => []);
   // 主色块用半透明阈值识别，忽略孤立的压缩杂点。连通块只参与测量，不参与作画。
   for (let i = 0; i < w * h; i++) {
     if (visited[i] || rgba[i * 4 + 3] < 110) continue;
@@ -46,7 +49,7 @@ function sheetPieces(image, name, single = false) {
     if (end < (effects ? 27 : 320)) continue;
     const cell =
       Math.floor(((left + right) * columns) / (2 * w)) +
-      columns * Math.floor(((top + bottom) * columns) / (2 * h));
+      columns * Math.floor(((top + bottom) * rows) / (2 * h));
     items[cell].push({ left, right, top, bottom, area: end });
   }
   const bounds = items.map((parts, i) => {

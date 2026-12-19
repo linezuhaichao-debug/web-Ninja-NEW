@@ -527,7 +527,8 @@ async function main() {
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
     // 独立附件需要至少 12 个重叠实像素。雪樱的右腕独立成骨，另检查从肘到腕的连续截面。
     // 依次是太鼓狸、稻荷狐、雪狛、蛙仙和镰鼬。祭鼓、莲台和兽灵挂于根骨，与身体分离。
-    const petContacts = petFrames * (14 + 17 + 13 + 13 + 16) + awakeFrames * (15 + 23 + 15 + 14 + 16);
+    // 蛙仙觉醒时独立检查红穗和玉瓢绳结的连接，每帧共 15 处。
+    const petContacts = petFrames * (14 + 17 + 13 + 13 + 16) + awakeFrames * (15 + 23 + 15 + 15 + 16);
     const sakuraWrist = 1 + 2 * 60;
     // 独立前裾与腰封在常态、转场、觉醒各增加一组接缝检查。
     const sakuraSkirt = 490 + (8 + 8 + 2 * 7) * 16 * 12 + sakuraWrist;

@@ -71,7 +71,7 @@ function drummer(kit, big) {
 /**
  * @param {object} kit 附件装配工具
  * @param {boolean} big 回春时从背上的朱瓢切换到手中玉瓢
- * @returns {void} 荷叶笠压住额头，莲台在脚下，掌根托住壶底，拇指只叠住壶腹下沿
+ * @returns {void} 荷叶笠压住额头，莲台在脚下，托壶掌始终在玉瓢后，胸前手印朝向壶侧
  */
 function toad(kit, big) {
   const { put } = kit;
@@ -90,10 +90,15 @@ function toad(kit, big) {
     const center = sleeve(kit, far, true);
     if (!big) put(far ? 'handFar' : 'hand', 37, center, [12.2, 21.5], [.50, .844], 0, far);
     else if (far) {
-      // 玉瓢下腹的圆心位于掌心上方。翻腕绕此处滚动，只有上翘的指尖压住壶底。
-      put('flask', 24, [center[0] + 12, center[1] + 16], [47, 57], [.414, .688]);
+      // 壶骨沿掌根滚动，红穗挂在右侧绳结上。依次绘制红穗、手掌和壶身，壶底遮住指尖。
+      const pivot = [center[0] + 12, center[1] + 16.5];
+      put('tassel', 42, [pivot[0] + 9, pivot[1] + 19.5], [11, 19], [.5, .095]);
       put('grip', 39, center, [26, 16], [.103, .69]);
-    } else put('palm', 38, center, [15, 24.5], [.43, .854], 0, true);
+      put('flask', 41, pivot, [34, 55], [.59, .759]);
+    } else {
+      // 右手在胸前施印，原画的指圈朝向玉瓢。腕轴沿用袖口接点。
+      put('palm', 38, center, [15, 24.5], [.43, .854]);
+    }
   }
 }
 
@@ -122,6 +127,7 @@ module.exports = function contract(id, keys, sources) {
   } else {
     add('silk', 'leafHat lotusHat coatSleeve bracer');
     add('hands', 'mudra blessing support curl');
+    add('flask', 'lotusFlask silkTassel');
   }
   const build = big => {
     const kit = assembly(keys);

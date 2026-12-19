@@ -31,6 +31,14 @@ async function compare(source) {
   function checkPose(id, draw, rig, clip) {
     const big = clip === 'awaken', prefix = big ? 'pose_' : '';
     const duration = rig.animations[clip].bones[prefix + 'body'].rotate.at(-1).time;
+    if (id === 10 && big) {
+      const seal = rig.skins[0].attachments.pose_palm.pose_palm;
+      const order = rig.slots.map(slot => slot.name);
+      // 手印的指圈朝向玉瓢。壶腹必须盖在手指上，红穗从掌后垂下。
+      if (seal.scaleX !== 1) throw Error('胸前手印方向反了');
+      if (order.indexOf('pose_tassel') < 0 || order.indexOf('pose_tassel') >= order.indexOf('pose_grip') ||
+          order.indexOf('pose_grip') >= order.indexOf('pose_flask')) throw Error('托掌、红穗与玉瓢的遮挡顺序错误');
+    }
     if (id === 7) {
       // 以原画中穿过拳头的金杆量握点。近手在右半边握杆，远手在左半边，禁止再次镜像。
       for (const side of ['', 'Far']) {
@@ -76,6 +84,7 @@ async function compare(source) {
           if (Math.abs(seal.x - chest.x) > 10 || Math.abs(seal.y - chest.y) > 9 ||
               seal.x - at('fore').x < 10 || tip.y > chest.y - 8 || tip.y < head.y + 2)
             fail('施印手离开胸前或指尖遮脸');
+          if (at('tassel').c < .8) fail('红穗随壶翻转');
           const palm = at('grip'), flask = at('flask');
           if (palm.y - flask.y < 12 || flask.x - palm.x < 6 || flask.x - palm.x > 17)
             fail('掌根未托住玉瓢下沿');
