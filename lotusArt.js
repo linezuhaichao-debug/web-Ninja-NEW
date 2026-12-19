@@ -36,7 +36,7 @@ function lotusPetal(c, i, x, y, d, turn, angle, alpha) {
 /**
  * 以同一火心发散。外层花瓣在人物背后升起，近景大瓣越过镜头，偏航和下坠分别计算。
  * @param {CanvasRenderingContext2D} c 已移到火心的画布
- * @param {number} age 命中后秒数 @param {boolean} front 前景层
+ * @param {number} age 莲瓣运动的局部秒数 @param {boolean} front 前景层
  * @returns {void}
  */
 function lotusScatter(c, age, front) {
@@ -47,14 +47,19 @@ function lotusScatter(c, age, front) {
     const t = age - delay;
     if (t <= 0) continue;
     const a = -3.44 + ((id * 2.39996) % 4.05);
-    const speed = (front ? 335 : 211) * (0.44 + ((id * 0.763) % 0.77));
-    const reach = speed * (1 - Math.exp(-6 * t));
+    // 命中时沿刀痕飞溅，保留定格时的构图。解冻后各瓣从各自停下的位置分散。
+    const launch = Math.min(t, Math.max(0, lotusStop.peak - delay));
+    const radius = (front ? 335 : 211) * (0.44 + ((id * 0.763) % 0.77)) * (1 - Math.exp(-6 * launch));
+    // 近景和远景有各自的射程。沿半径冲出后减速，让侧风和重力接手。
+    const range = (front ? 245 : 189) * (0.63 + 0.53 * ((id * 0.75488) % 1));
+    const reach = radius + (range - radius) * (1 - Math.exp(-8 * (t - launch)));
+    const sway = easePhase(t, 0.12, 0.46) * Math.sin(id * 2.4 + 8 * t);
     const turn = id * 6.92 + t * (7 + (id % 12));
-    const x = reach * Math.cos(a) - 57 * t;
+    const x = reach * Math.cos(a) - 57 * t + (front ? 19 : 11) * sway;
     const y = reach * Math.sin(a) + 185 * t * t - 18 * t;
     const d =
       (front ? 17 + (id % 6) * 4 : 6 + (id % 9)) * easePhase(t, 0, 0.075) * (front ? 0.65 + t * 2 : 1);
-    const out = 1 - easePhase(age, 0.36 + delay, 0.685);
+    const out = 1 - easePhase(age, 0.47 + delay * 0.55, 0.685);
     lotusPetal(c, id, x, y, d, turn, a + 0.65 * t, out);
   }
 }
@@ -134,11 +139,14 @@ function lotusBurnMask() {
 }
 
 /**
- * @param {CanvasRenderingContext2D} c 已移动到莲花根部的画布 @param {number} age 命中后秒数
+ * @param {CanvasRenderingContext2D} c 已移动到莲花根部的画布
+ * @param {number} petalAge 花冠和飞瓣共用的展开时间，单位秒
+ * @param {number} age 战场特效的局部秒数，保持火莲燃尽与背景恢复同步
  * @param {boolean} reduced 减少动态时只做淡入淡出 @returns {void}
  */
-function lotusBloom(c, age, reduced) {
-  const open = easePhase(age, 0.025, 0.229);
+function lotusBloom(c, petalAge, age, reduced) {
+  // 火心先喷出飞瓣，外层大瓣稍后跟上，让从中心到瓣尖的展开过程可见。
+  const open = easePhase(age + 0.6 * (petalAge - age), 0.025, 0.229);
   const out = easePhase(age, 0.228, 0.586);
   if (!open || out >= 1) return;
   if (reduced) {

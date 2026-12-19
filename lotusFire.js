@@ -13,9 +13,9 @@ function lotusFire(c, pose, t, reduced) {
   const tx = a.x + 62 * a.c - 10 * a.s;
   const ty = a.y + 62 * a.s + 10 * a.c;
   // 亮刃跟随加速后的刀腕，余焰的扩散和粒子寿命仍按真实经过的时间计算。
-  const flare = easePhase(t, 0.55, 0.68);
-  const swing = easePhase(t, 0.59, 0.8);
-  const coast = easePhase(t, 0.85, 1.16);
+  const flare = easePhase(t, 0.55, 0.65);
+  const swing = easePhase(t, 0.58, 0.75);
+  const coast = easePhase(t, 0.79, 1.16);
   const phase = reduced ? 0 : (t - 0.56) * 19;
   c.save();
   c.globalAlpha *= flare;
@@ -23,9 +23,9 @@ function lotusFire(c, pose, t, reduced) {
   c.translate(-265, -293);
   const x = tx / 0.414 + 265, y = ty / 0.513 + 293;
   const turn = Math.atan2(y - 130, x - 305);
-  const front = turn - 1.56 * easePhase(t, 0.764, 0.87);
+  const front = turn - 1.56 * easePhase(t, 0.719, 0.81);
   c.save();
-  if (t < 0.87) {
+  if (t < 0.81) {
     // 径向外侧拖长、内侧沿刀身合拢。用弯曲的前缘逐笔揭开火舌，避免扇形裁切留下直边。
     const transform = c.getTransform();
     const r = Math.hypot(x - 305, y - 130);
@@ -57,7 +57,7 @@ function lotusFire(c, pose, t, reduced) {
   if (!reduced) lotusCurrent(c, t);
   c.restore();
   if (!reduced) {
-    const hot = 1 - easePhase(t, 0.764, 0.87);
+    const hot = 1 - easePhase(t, 0.719, 0.81);
     if (hot) {
       c.save();
       c.translate(x, y);
@@ -88,7 +88,7 @@ function lotusCinders(c, front, t) {
   for (let i = 0; i < 21; i++) {
     const u = (i * 0.618 + 0.19) % 1;
     const angle = 1.91 - 2.91 * u;
-    const life = (t - 0.554 - u * 0.24 - 0.025 * (i % 4)) / 0.34;
+    const life = (t - 0.554 - u * 0.19 - 0.025 * (i % 4)) / 0.34;
     if (life <= 0 || life >= 1 || angle < front) continue;
     const k = Math.sin(life * Math.PI);
     const side = i % 3 ? 1 : -1;
@@ -117,7 +117,7 @@ function lotusCinders(c, front, t) {
  */
 function lotusCurrent(c, t) {
   for (let i = 0; i < 2; i++) {
-    const age = (t - 0.57 - i * 0.118) / 0.32;
+    const age = (t - 0.57 - i * 0.11) / 0.26;
     if (age < 0 || age > 1) continue;
     const center = 1.95 - 2.82 * age;
     const span = 0.67 * Math.sin(Math.PI * age);

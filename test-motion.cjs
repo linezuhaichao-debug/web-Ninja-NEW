@@ -274,7 +274,7 @@ async function main() {
       const player = createPuppet(0, null, true);
       const c = Object.assign(document.createElement('canvas'), { width: 340, height: 320 }).getContext('2d');
       c.setTransform(2, 0, 0, 2, 100, 310);
-      return [0.55, 0.64, 0.68, 0.733, 0.8, 0.85, 0.94].map((t) => {
+      return [0.55, 0.62, 0.65, 0.694, 0.75, 0.79, 0.90].map((t) => {
         const pose = player(null, 'awaken', t);
         const a = pose.edge;
         c.clearRect(-50, -155, 170, 160);
@@ -301,9 +301,9 @@ async function main() {
     const whip = speed(sweep[2], sweep[3]);
     assert.ok(whip > 3 * Math.max(speed(sweep[0], sweep[1]), speed(sweep[4], sweep[5])));
     assert.ok(sweep[6].tip > sweep[5].tip + 5);
-    const rise = await seek(609);
+    const rise = await seek(542);
     await seek(815);
-    assert.ok(rise.equals(await seek(609)));
+    assert.ok(rise.equals(await seek(542)));
     const dash = await seek(1040);
     const hold = await seek(1150);
     assert.ok(!dash.equals(hold));
@@ -314,19 +314,27 @@ async function main() {
     assert.ok(peak.equals(await seek(1640)));
     assert.ok(!peak.equals(await seek(1680)));
     assert.ok(!(await seek(2050)).equals(await seek(2260)));
-    // 解冻后先慢放花瓣，收势前平滑恢复。全程不能快进补偿停顿，也不能截掉余焰。
-    const bloom = await page.evaluate(() => {
+    // 刀痕与花瓣在同一帧解冻。飞瓣先冲出再持续减速，不能牵动回场镜头或提前截掉余焰。
+    const [camera, petals] = await page.evaluate(() => {
       const release = AWAKEN_HIT + 0.105 + 14 / 60;
       const dt = (LOTUS_DURATION - release) / 60;
-      const ages = Array.from({ length: 61 }, (_, i) => lotusImpactAge(release + i * dt));
-      return {
-        rates: ages.slice(1).map((t, i) => (t - ages[i]) / dt),
-        end: AWAKEN_HIT + ages.at(-1),
-      };
+      return [false, true].map((flying) => {
+        const ages = Array.from({ length: 61 }, (_, i) => lotusImpactAge(release + i * dt, flying));
+        return {
+          rates: ages.slice(1).map((t, i) => (t - ages[i]) / dt),
+          start: ages[0],
+          end: AWAKEN_HIT + ages.at(-1),
+        };
+      });
     });
-    assert.ok(bloom.rates[0] > 0 && bloom.rates[0] < 0.65);
-    assert.ok(bloom.rates.every((v, i, rates) => v <= 1 && (!i || v >= rates[i - 1])));
-    assert.ok(Math.abs(bloom.end - 2) < 1e-8);
+    for (const track of [camera, petals]) {
+      assert.ok(Math.abs(track.start - 0.105) < 1e-8);
+      assert.ok(Math.abs(track.end - 2) < 1e-8);
+    }
+    assert.ok(camera.rates[0] > 0 && camera.rates[0] < 0.65);
+    assert.ok(camera.rates.every((v, i, rates) => v <= 1 && (!i || v >= rates[i - 1])));
+    assert.ok(petals.rates[0] > 2 && petals.rates.at(-1) < 0.5);
+    assert.ok(petals.rates.every((v, i, rates) => v > 0 && (!i || v < rates[i - 1])));
     assert.ok(!peak.equals(await seek(1350)));
     assert.ok(peak.equals(await seek(1460)));
     assert.ok(dash.equals(await seek(1040)));

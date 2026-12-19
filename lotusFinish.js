@@ -1,23 +1,29 @@
 'use strict';
 // 过阵、停刀、爆发分开计时。视觉采样不会写回伤害或推进战场。
 const lotusRush = { start: 0.93, end: 1.13 };
+// 命中后 105 毫秒时刀痕仍完整。火莲从这一帧的位置继续绽放。
+const lotusStop = { peak: 0.105, pause: 14 / 60 };
 
 /**
  * 刀路反白结束后，让斩痕、受击者、火星和伤害数字同时停在红刃最亮的一拍。
  * 按绝对秒数采样，跳帧或回拖也不会重复结算。镜头、受击与回场共同采样原两秒动画。
  * @param {number} t 从觉醒开始计的秒数
+ * @param {boolean} petals 是否采样莲瓣的爆发和飘落，镜头和敌人仍按原节奏回位
  * @returns {number} 命中特效的局部秒数，负数表示尚未命中
  */
-function lotusImpactAge(t) {
+function lotusImpactAge(t, petals = false) {
   const age = t - AWAKEN_HIT;
-  // 105 毫秒时刀痕仍完整，火莲刚从刃后绽开。停留等同于 60 Hz 下的十四帧。
-  const peak = 0.105, pause = 14 / 60;
+  const { peak, pause } = lotusStop;
   if (age <= peak) return age;
   if (age <= peak + pause) return peak;
-  // 解冻后用约 0.56 倍速展开花瓣，至余焰散尽逐渐恢复原速。
   const span = LOTUS_DURATION - AWAKEN_HIT - peak - pause;
   const u = Math.min(1, (age - peak - pause) / span);
-  return peak + (AWAKEN_DURATION - AWAKEN_HIT - peak) * u * (0.72 + 0.28 * u);
+  // 前四帧由快速衰减的冲量撑开花冠，之后二次曲线让飞瓣减速到约 0.39 倍。
+  // 斩痕、跳字和回场单独缓动，两条曲线从同一顿帧出发，在演出结束时汇合。
+  const phase = petals
+    ? 0.2 * (1 - (1 - u) ** 9) + u * (1.1 - 0.3 * u)
+    : u * (0.72 + 0.28 * u);
+  return peak + (AWAKEN_DURATION - AWAKEN_HIT - peak) * phase;
 }
 
 /**
@@ -32,6 +38,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   const age = lotusImpactAge(t);
   const arc = !hidden?.has('pose_arc');
   const bloom = !hidden?.has('pose_cloud');
+  const petalAge = bloom && !reduced ? lotusImpactAge(t, true) : age;
   if (background) {
     // 预览取第一关右半边木桥，单独对齐桥沿，以适配动作册的横、竖两种取景。
     const { width, height } = background;
@@ -88,8 +95,8 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   } else if (hit && bloom) {
     c.save();
     c.translate(Math.max(136, Math.min(247, x - 27)), y + 37);
-    if (!reduced) lotusScatter(c, age, false);
-    lotusBloom(c, age, reduced);
+    if (!reduced) lotusScatter(c, petalAge, false);
+    lotusBloom(c, petalAge, age, reduced);
     c.restore();
   }
   for (const p of targets) {
@@ -111,7 +118,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
     if (arc) lotusCut(c, targets, age, reduced, print, x, y);
     if (!reduced) {
       if (arc) lotusSparks(c, age);
-      if (bloom) lotusScatter(c, age, true);
+      if (bloom) lotusScatter(c, petalAge, true);
     }
     c.restore();
   }
