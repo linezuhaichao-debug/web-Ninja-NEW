@@ -1,22 +1,22 @@
 'use strict';
 
 /**
- * 图鉴和替换阵容共用绘马。选中、出战、锁定与品质分层，锁定只处理画面，保留框色。
+ * 图鉴和替换阵容共用头像框。选中、出战、锁定与品质分层，锁定只处理画面，保留框色。
  * @param {number} id 忍者或通灵兽编号。@param {string} [progress] 图鉴中的等级与养成星阶。
  * @returns {string} 可缩放的角色卡，选择器自行在卡外标注候选状态。
  */
 function characterPlaque(id, progress = '') {
   const tier = quality[id];
-  return `<span class="characterPlaque q${tier}" data-kind="${id}" data-tier="${tier}">
+  return `<span class="characterPlaque portraitFrame q${tier}" data-kind="${id}" data-tier="${tier}">
     <span class="cardCrop">${itemImage(id)}</span>
-    <svg viewBox="0 0 160 138" preserveAspectRatio="none" aria-hidden="true"><use href="#portraitRim"/></svg>
+    ${piece('art.slot', 'portraitBorder')}
     ${owned(id) ? '' : piece('trim.lock', 'lockSeal')}
     <span class="cardLine"><strong>${names[id]}</strong>${progress}</span>
     <span class="srOnly">${grade(id)}</span>
   </span>`;
 }
 
-/** @param {number} id 图鉴 ID。@returns {string} 从当前阵容、星阶与解锁进度组合的绘马。 */
+/** @param {number} id 图鉴 ID。@returns {string} 从当前阵容、星阶与解锁进度组合的图鉴卡。 */
 function rosterCard(id) {
   const hero = id < 6;
   const obj = owned(id);

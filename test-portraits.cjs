@@ -6,14 +6,16 @@ const { chromium } = require(require.resolve('playwright-core', { paths: [__dirn
 const file = process.argv.slice(2).find(arg => arg !== '--preview') || 'index.html';
 
 /**
- * @param {HTMLElement} frame 实机页面中的绘马、品质图标或名签上的菱形扣。
+ * @param {HTMLElement} frame 实机页面中的角色卡、品质图标或名签上的菱形扣。
  * @param {{id:number,shard:boolean}} expected 由测试路径指定的编号和材料状态。
  * @returns {void} 校验使用的头像切片、框形、颜色与碎片标志。解锁和等级不能影响品质。
  */
 function inspectPortrait(frame, { id, shard }) {
   const scroll = id === scrollId;
   const tier = scroll ? 'none' : quality[id];
-  const expected = scroll ? getComputedStyle(document.documentElement).getPropertyValue('--mist') : window.testPalette[tier];
+  const shared = getComputedStyle(document.documentElement);
+  const expected = scroll ? shared.getPropertyValue('--mist') :
+    tier === 4 && !shard ? shared.getPropertyValue('--gold') : window.testPalette[tier];
   const style = getComputedStyle(frame);
   const fail = reason => { throw Error(names[id] + ' ' + reason + ' ' + frame.getAttribute('class')); };
   if (frame.dataset.kind !== String(id) || frame.dataset.tier !== String(tier) ||
@@ -21,9 +23,19 @@ function inspectPortrait(frame, { id, shard }) {
   if (frame.getBoundingClientRect().width < 12 || style.filter.includes('grayscale')) fail('框体异常');
   const gem = frame.matches('.qualityGem');
   const card = frame.matches('.characterPlaque');
-  const shape = gem ? 'tierJewel' : card ? 'portraitRim' : scroll ? 'itemRim' : 'faceRim';
-  if (!frame.querySelector('use[href="#' + shape + '"]')) fail('框形错误');
-  if (gem) return;
+  if (frame.matches('.itemFrame') && (style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)'))
+    fail('切角外有多余底色或阴影');
+  if (gem || scroll || shard) {
+    const shape = gem ? 'tierJewel' : scroll ? 'itemRim' : 'faceRim';
+    if (!frame.querySelector('use[href="#' + shape + '"]') || frame.querySelector('.portraitBorder')) fail('框形错误');
+    if (gem) return;
+  } else {
+    const rim = frame.querySelector('.portraitBorder');
+    if (!rim || rim.getAttribute('src') !== uiSource('art.slot') || frame.querySelector('use[href="#itemRim"]'))
+      fail('角色未使用金属切角框');
+    const tone = getComputedStyle(rim).filter;
+    if (tier === 4 ? tone !== 'none' : !tone.includes(['rimSilver','rimJade','rimSky','rimViolet'][tier])) fail('金属框色错误');
+  }
   const art = frame.querySelector(scroll ? '.uiGear' : '.uiFace');
   if (art?.outerHTML !== itemImage(id)) fail('头像或图集格子错误');
   if (!!frame.querySelector('.shardSeal') !== shard) fail('碎片角标错误');

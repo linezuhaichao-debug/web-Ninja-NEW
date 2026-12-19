@@ -1,11 +1,14 @@
-/* 五档色相沿用 comic.css 的 q0…q4 和 art.js 色板。白档用冷银区分纸面与橙档。 */
+/* 角色橙档使用原金框。忍具与养成材料保留 comic.css 中的琥珀橙，卷轴无品质。 */
 :is(.itemFrame,.characterPlaque,.qualityGem).q0, .rarityList .q0 { --tier: color-mix(in srgb,white 80%,var(--mist)); }
+:is(.portraitFrame,.qualityGem).q4 { --tier: var(--gold); }
 .scrollSquare { --tier: var(--mist); }
 .itemFrame, .characterPlaque, .qualityGem {
   --glaze: color-mix(in srgb,var(--tier) 72%,var(--slate));
   --shade: color-mix(in srgb,var(--tier) 43%,var(--night));
 }
 .itemFrame {
+  /* 旧版 comic.css 的同名容器叠了圆角底板、内阴影和外阴影，切角以外必须透明。 */
+  background: none; box-shadow: none; border-radius: 0;
   position: relative; display: grid; place-items: center; isolation: isolate; width: 100%; aspect-ratio: 1;
 }
 .itemFrame > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -14,8 +17,19 @@
 #app .itemFrame > .uiGear {
   position: absolute; width: 83%; height: 83%; filter: drop-shadow(0 .16rem .09rem #10132899);
 }
-#app .itemFrame.ranked > .uiGear { width: 77%; height: 73%; top: 6.6%; }
-#app .portraitSquare > .uiFace {
+#app .itemFrame.ranked > .uiGear { width: 77%; height: 70.5%; top: 6.6%; }
+/* 同一张透明切图覆盖图鉴、队员、奖池与装备穿戴者。滤镜只施加到金属框。 */
+#app .portraitFrame > .portraitBorder {
+  position: absolute; z-index: 2; inset: -1%; width: 102%; height: 102%; object-fit: fill;
+}
+.portraitFrame.q0 > .portraitBorder { filter: url(#rimSilver); }
+.portraitFrame.q1 > .portraitBorder { filter: url(#rimJade); }
+.portraitFrame.q2 > .portraitBorder { filter: url(#rimSky); }
+.portraitFrame.q3 > .portraitBorder { filter: url(#rimViolet); }
+#app .portraitFrame > .uiFace {
+  position: absolute; inset: 4.5%; width: 91%; height: 91%; border-radius: 14%; object-fit: cover;
+}
+#app .shardSquare > .uiFace {
   position: absolute; width: 84%; height: 84%; object-fit: cover; border-radius: 0;
   clip-path: polygon(9% 0,91% 0,100% 9%,100% 89%,91% 98%,9% 98%,0 89%,0 9%);
 }
@@ -24,7 +38,7 @@
   filter: drop-shadow(.08rem .13rem .05rem var(--ink));
 }
 .itemFrame .starBar {
-  position: absolute; inset: auto 15% 8.7%; height: 12%; gap: .6%; z-index: 2;
+  position: absolute; inset: auto 15% 11.2%; height: 12%; gap: .6%; z-index: 2;
 }
 .itemFrame .starBar .unlit { opacity: .65; filter: grayscale(1) brightness(.95); }
 .itemFrame :is(.coinFace,.copies,.levelTag) { position: absolute; z-index: 2; }

@@ -16,7 +16,10 @@ function inspectFrames(selector) {
     const button = frame.closest('.checkItem,.stockTile');
     const kind = button ? s.equips[Number(button.dataset.do.split(':')[1])].kind : Number(frame.dataset.kind);
     const tier = quality[kind];
-    const ink = getComputedStyle(frame).getPropertyValue('--tier');
+    const style = getComputedStyle(frame);
+    if (style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)')
+      throw Error(selector + ' 切角外有多余底色或阴影 ' + names[kind]);
+    const ink = style.getPropertyValue('--tier');
     if (Number(frame.dataset.kind) !== kind || Number(frame.dataset.tier) !== tier || ink !== window.testPalette[tier])
       throw Error(selector + ' 品质不一致 ' + names[kind]);
     if (frame.querySelectorAll('.starBar img:not(.unlit)').length !== tier + 1)
@@ -86,6 +89,8 @@ async function check(browser, width, height) {
     return window.testPalette;
   });
   assert.equal(new Set(colors).size, 5);
+  // 忍具与道具保留琥珀橙，角色专用的金色框不应覆盖这一档。
+  assert.equal(colors[4].trim().toLowerCase(), require('./art.js').pigment.amber.toLowerCase());
   assert.deepEqual(await page.evaluate(inspectFrames, '.gearChances'), catalog);
   if (preview) shots.push(await capture(page));
   await tap('close', 'nav:0', 'select:3', 'profile:3', 'slot:0');

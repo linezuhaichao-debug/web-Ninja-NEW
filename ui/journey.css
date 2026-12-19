@@ -125,7 +125,7 @@
 .petPickSheet .paperTrack { top: 15.44rem; bottom: 9.81rem; right: 3.08rem; }
 #app .petPickSheet .memberCard:last-child:nth-child(odd) { grid-column: span 2; width: 47%; justify-self: center; }
 .petPickSheet .characterPlaque { bottom: 16%; }
-.memberCard .cardLine { inset: auto .67rem .74rem; translate: none; height: 2.78rem; }
+.memberCard .cardLine { height: 3.04rem; }
 .memberCard .cardLine strong { font-size: 1.85rem; }
 .memberCard .cardLine::before, .memberCard .cardLine::after {
   content: ""; width: .48rem; aspect-ratio: 1; background: var(--tier); rotate: 45deg;
@@ -136,7 +136,7 @@
 }
 .memberCard .pickCheck { width: 3.76rem; height: auto; z-index: 2; position: absolute; }
 .memberCard .pickCheck { right: .08rem; top: .08rem; display: none; }
-.petPickSheet .pickCheck { top: 61%; right: .4rem; }
+.petPickSheet .pickCheck { top: .2rem; right: .2rem; }
 .memberCard[aria-pressed="true"] .pickCheck { display: block; }
 .memberCard .starBar { position: absolute; inset: auto 0 .21rem; height: 2.11rem; }
 .memberCard .starBar img { max-width: 14%; }
