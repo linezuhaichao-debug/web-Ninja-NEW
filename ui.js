@@ -7,7 +7,7 @@ let s = initial(),
 try {
   const stored = JSON.parse(localStorage.getItem(key));
   if (stored) {
-    s = stored;
+    s = restoreGear(stored);
     returning = true;
   }
 } catch {
@@ -81,7 +81,7 @@ const ready = (i) => !s.tasks.includes(i) && tasks[i][2](s) >= tasks[i][3];
 let hints;
 const growthDot = (on, label = '可培养') =>
   on ? `<span class="growthDot" role="img" aria-label="${label}"></span>` : '';
-const gearDot = (id) => growthDot(hints.gear.has(id), '可强化');
+const gearDot = (id) => growthDot(hints.gear.has(id), '可强化或升星');
 /** 关卡外的五个入口共用钱包和底栏。@returns {void} */
 function render() {
   document.body.dataset.page = page;
@@ -234,8 +234,8 @@ function skillIcon(skill) {
 function gearStacks(keys) {
   const stacks = new Map();
   for (const id of keys) {
-    const { kind, lv, owner } = s.equips[id];
-    const group = owner == null ? kind + '-' + lv : 'worn-' + id;
+    const { kind, lv, star, owner } = s.equips[id];
+    const group = owner == null ? kind + '-' + star + '-' + lv : 'worn-' + id;
     if (!stacks.has(group)) stacks.set(group, { id, count: 0 });
     const stack = stacks.get(group);
     stack.count++;
@@ -337,7 +337,7 @@ document.addEventListener('click', (ev) => {
       wallet(i);
       break;
     case 'buy':
-      if (s.rubies < 100) return toast('红玉不足，可通过战斗获取抽卡券');
+      if (s.rubies < 100) return toast('红玉不足，首通或每日补给可得');
       s.rubies -= 100;
       s.tickets++;
       save();
@@ -385,7 +385,7 @@ document.addEventListener('click', (ev) => {
       turnShelf(b, i);
       break;
     case 'upgrade': {
-      if (modal === 'gear') return chooseMaterial();
+      if (modal === 'gear') return i === 1 ? chooseMaterial() : trainGear();
       const target = selected;
       const u = improvement(s, target, i === 1);
       if (!u.apply())
@@ -427,17 +427,9 @@ document.addEventListener('click', (ev) => {
       pickerScroll = $('.candidates').scrollTop;
       confirmTransfer(i);
       break;
-    case 'consume': {
-      if (modal !== 'consume') return;
-      const u = gearUpgrade(s, inspectedGear);
-      if (!u.apply(i)) return toast(u.missing || '无法消耗这件忍具');
-      save();
-      refreshDetail();
-      showGear(inspectedGear);
-      sound(1);
-      toast('强化成功 +' + s.equips[inspectedGear].lv);
+    case 'consume':
+      if (modal === 'consume') trainGear(i);
       break;
-    }
     case 'wear': {
       if (page !== 0 || !['transfer', 'candidates'].includes(modal) || !s.equips[i]) return;
       const remove = s.equips[i].owner === selected;

@@ -40,7 +40,7 @@ function collection() {
     .map(
       (label, i) =>
         `<button data-do="bag:${i}" aria-pressed="${i === bag}">${piece(i ? 'nav.bag' : 'symbol.blade')}${label}
-      ${growthDot(!i && hints.gear.size, '忍具可强化')}</button>`,
+      ${growthDot(!i && hints.gear.size, '忍具可强化或升星')}</button>`,
     )
     .join('');
   return `<div class="moonUI catalog ${isBag ? 'stock' : 'rosterCatalog'} ${isBag && bag ? 'materialPage' : ''}">

@@ -30,6 +30,7 @@ const gear = [
 const petInfo = (id) => pets[id - 7];
 const scrollId = 12 + gear.length;
 const nightBoss = scrollId + 1;
+const stoneId = nightBoss + 1;
 const ids = [
   [0, 1, 2, 3, 4, 5],
   [8, 9, 10, 11, 7],
@@ -42,6 +43,7 @@ const names = [
   ...gear.map((g) => g[0]),
   '修行卷轴',
   '夜叉',
+  '强化石',
 ];
 const chapter = ['月下山道', '枫林古寺', '迷雾渡口', '赤焰山门', '幽影回廊', '天守之巅'];
 const stages = chapter.map((name, i) => ({
@@ -54,10 +56,26 @@ const stages = chapter.map((name, i) => ({
 const maxCharacterStars = 8;
 const newHero = () => ({ lv: 1, star: 1, shards: 0 });
 const newPet = () => ({ rank: 1, shards: 0 });
-// Catalog IDs select artwork and stats. Each physical copy has its own inventory key.
+const maxGearStars = 5;
+const maxGearLevel = 12;
+
+/** @param {number} kind 忍具图鉴编号。@param {number|null} owner 穿戴者。@returns {object} 独立养成的一件忍具。 */
+const newGear = (kind, owner = null) => ({ kind, lv: 1, star: 1, owner });
+
+/**
+ * 旧版星星仅标识品质，没有养成记录。以一星起步保留原强化等级、实际属性及穿戴关系。
+ * @param {object} stored 本地 v2 存档。@returns {object} 补齐缺失字段后的原存档。
+ */
+function restoreGear(stored) {
+  stored.stones ??= 0;
+  for (const item of Object.values(stored.equips)) item.star ??= 1;
+  return stored;
+}
+
+/** @param {object} s 存档。@param {number} kind 忍具图鉴编号。@returns {number} 新入库的实例键。 */
 function addGear(s, kind) {
   const key = s.nextGear++;
-  s.equips[key] = { kind, lv: 1, owner: null };
+  s.equips[key] = newGear(kind);
   return key;
 }
 function initial() {
@@ -66,6 +84,7 @@ function initial() {
     rubies: 680,
     tickets: 30,
     scrolls: 12,
+    stones: 0,
     count: 0,
     history: [],
     wins: 0,
@@ -76,10 +95,10 @@ function initial() {
     pets: { 8: newPet() },
     nextGear: 16,
     equips: {
-      12: { kind: 12, lv: 1, owner: 0 },
-      13: { kind: 13, lv: 1, owner: 2 },
-      14: { kind: 14, lv: 1, owner: null },
-      15: { kind: 18, lv: 1, owner: null },
+      12: newGear(12, 0),
+      13: newGear(13, 2),
+      14: newGear(14),
+      15: newGear(18),
     },
     team: [2, 0, 1],
     pet: 8,
@@ -202,7 +221,7 @@ function wheelOdds() {
 }
 
 function improvement(s, id, star = false) {
-  if (id >= 12) return gearUpgrade(s, id);
+  if (id >= 12) return star ? gearStarUp(s, id) : gearUpgrade(s, id);
   let obj, key, cost, stock, material, gold, max, title, source;
   if (id < 6) {
     obj = s.roster[id];
@@ -249,51 +268,59 @@ function improvement(s, id, star = false) {
     },
   };
 }
-const gearValue = (s, id) => gear[s.equips[id].kind - 12][2] * s.equips[id].lv;
+/**
+ * 每次强化、升星都增加一份基础属性。初始一星 +1 只计一份。
+ * @param {object} s 存档。@param {number} id 实例键。@param {number} [steps] 预览再提升几次。
+ * @returns {number} 武器攻击或护具生命加成。
+ */
+function gearValue(s, id, steps = 0) {
+  const { kind, lv, star } = s.equips[id];
+  return gear[kind - 12][2] * (lv + star - 1 + steps);
+}
+
+/**
+ * @param {object} s 存档。@param {number} id 强化目标实例键。
+ * @returns {object} 强化报价，apply 在扣费前复核目标、等级和两种库存，旧报价不可重复提交。
+ */
 function gearUpgrade(s, id) {
   const target = s.equips[id];
-  const full = target.lv >= 12;
-  const gold = 200 * target.lv;
-  const candidates = Object.keys(s.equips)
-    .map(Number)
-    .filter((key) => {
-      const copy = s.equips[key];
-      return key !== id && copy.owner === null && copy.kind === target.kind;
-    })
-    .sort((a, b) => s.equips[a].lv - s.equips[b].lv);
-  const missing = full
-    ? '已满级'
-    : !candidates.length
-      ? '没有闲置的同名忍具'
-      : s.gold < gold
-        ? '铜钱不足'
-        : '';
+  const cost = target.lv;
+  const gold = 200 * cost;
+  const full = cost >= maxGearLevel;
+  const missing = full ? '已满级' : s.stones < cost ? '强化石不足' : s.gold < gold ? '铜钱不足' : '';
   return {
-    title: '强化',
-    full,
-    gold,
-    missing,
-    candidates,
-    material: '闲置同名忍具',
-    have: candidates.length,
-    cost: 1,
-    apply(key) {
-      const copy = s.equips[key];
-      if (
-        missing ||
-        !candidates.includes(key) ||
-        !copy ||
-        copy.owner !== null ||
-        copy.kind !== target.kind ||
-        target === copy ||
-        s.equips[id] !== target ||
-        s.gold < gold ||
-        target.lv * 200 !== gold
-      )
-        return false;
-      delete s.equips[key];
+    title: '强化', full, gold, missing, material: names[stoneId], have: s.stones, cost,
+    apply() {
+      if (missing || s.equips[id] !== target || target.lv !== cost || s.stones < cost || s.gold < gold) return false;
+      s.stones -= cost;
       s.gold -= gold;
       target.lv++;
+      return true;
+    },
+  };
+}
+
+/**
+ * @param {object} s 存档。@param {number} id 升星目标实例键。
+ * @returns {object} 只列闲置同名副本，低星低强化优先。apply(key) 仅销毁确认选中的一件。
+ */
+function gearStarUp(s, id) {
+  const target = s.equips[id];
+  const { star, kind } = target;
+  const full = star >= maxGearStars;
+  const eligible = (copy) => copy && copy !== target && copy.owner === null && copy.kind === kind;
+  const candidates = full ? [] : Object.keys(s.equips)
+    .map(Number)
+    .filter((key) => eligible(s.equips[key]))
+    .sort((a, b) => s.equips[a].star - s.equips[b].star || s.equips[a].lv - s.equips[b].lv);
+  const missing = full ? '已满星' : !candidates.length ? '没有闲置的同名忍具' : '';
+  return {
+    title: '升星', full, missing, candidates, material: '闲置同名忍具', have: candidates.length, cost: 1,
+    apply(key) {
+      if (missing || s.equips[id] !== target || target.star !== star ||
+          !candidates.includes(key) || !eligible(s.equips[key])) return false;
+      delete s.equips[key];
+      target.star++;
       return true;
     },
   };
@@ -320,7 +347,7 @@ function growthHints(s) {
     if (s.pets[id] && !improvement(s, id).missing) pets.add(id);
   }
   for (const [key, item] of Object.entries(s.equips)) {
-    if (item.owner == null || gearUpgrade(s, Number(key)).missing) continue;
+    if (item.owner == null || (gearUpgrade(s, Number(key)).missing && gearStarUp(s, Number(key)).missing)) continue;
     gear.add(Number(key));
     owners.add(item.owner);
   }
@@ -360,7 +387,7 @@ function gearGroups(s, keys = Object.keys(s.equips).map(Number), hero = null) {
   const byTier = (a, b) => {
     const left = s.equips[a],
       right = s.equips[b];
-    return quality[right.kind] - quality[left.kind] || right.lv - left.lv || a - b;
+    return quality[right.kind] - quality[left.kind] || right.star - left.star || right.lv - left.lv || a - b;
   };
   equipped.sort(byTier);
   idle.sort(byTier);
@@ -403,10 +430,12 @@ const tasks = [
   ['夜行百里', '累计获胜 10 次', (s) => s.wins, 10, 10],
   ['决战天守', '通关全部关卡', (s) => s.cleared, 6, 20],
 ];
+/** @param {object} s 存档。@param {number} index 从零开始的关卡序号。@returns {object} 每胜发放三种养成资源，首通另加券和红玉。 */
 function stageRewards(s, index) {
   const first = s.cleared === index;
   return {
-    tickets: first ? 6 : 1,
+    tickets: first ? 6 : 0,
+    stones: 3 + index,
     scrolls: 3 + index,
     gold: 600 + 200 * index,
     rubies: first ? 100 : 0,

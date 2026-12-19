@@ -99,19 +99,16 @@
 .materialsBook h3::after {
   content: ""; position: absolute; top: 50%; left: 98%; width: 17.4rem; border-top: .1rem solid #ab7c4e99;
 }
-#app .scrollStock {
-  display: grid; grid-template-columns: 42.1% 57.9%; flex: 1; width: 100%; color: var(--textInk);
-  font-size: var(--plain); text-align: center; line-height: 1.5;
+.supplies { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+#app .supplyCell {
+  display: flex; align-items: center; justify-content: center; gap: .38rem; width: 100%;
+  color: var(--textInk); font-size: var(--caption); text-align: center;
 }
-.scrollStock > span:first-child { position: relative; height: 100%; }
-.scrollStock .scrollSquare {
-  position: absolute; left: 50%; top: calc(var(--band) * .52 - 1.5rem); translate: -50% -50%;
-  width: min(9.7rem,calc(var(--band) * .69));
-}
-.scrollStock > span:last-child { translate: -1rem -.67rem; font-size: max(14px,1.55rem); }
-.scrollStock strong { display: block; font: 700 2.22rem/1.5 var(--writing); }
-.scrollStock b {
-  position: absolute; top: calc(var(--band) * .74 - 2.36rem); left: 5.12rem; width: 8.15rem; color: white;
+.supplyCell .itemFrame { width: min(7.4rem,calc(var(--band) * .59)); }
+.supplyCell > span:last-child { display: grid; justify-items: center; }
+.supplyCell strong { font: 700 max(14px,1.74rem)/1.2 var(--writing); white-space: nowrap; }
+.supplyCell b {
+  width: 7.6rem; color: white; margin: .17rem 0;
   font: 700 1.78rem/2.62rem var(--numbers); background: url(../assets/ui/v10.blot.webp) center/contain no-repeat;
 }
 .shardList {
@@ -131,7 +128,3 @@
 .petShards .shardCell { grid-template-columns: 7.48rem 1fr; font-size: var(--plain); }
 .petShards .itemFrame { grid-row: span 2; }
 .petShards .shardCell strong { font-size: max(14px,1.59rem); }
-@container (aspect-ratio > 18/35) {
-  .scrollStock strong { line-height: 1.12; }
-  .scrollStock > span:last-child { font-size: max(14px,1.56rem); line-height: 1.32; }
-}

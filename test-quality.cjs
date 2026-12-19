@@ -14,7 +14,8 @@ function inspectFrames(selector) {
   const frames = [...document.querySelectorAll(selector + ' .gearSquare')];
   return frames.map(frame => {
     const button = frame.closest('.checkItem,.stockTile');
-    const kind = button ? s.equips[Number(button.dataset.do.split(':')[1])].kind : Number(frame.dataset.kind);
+    const item = button && s.equips[Number(button.dataset.do.split(':')[1])];
+    const kind = item ? item.kind : Number(frame.dataset.kind);
     const tier = quality[kind];
     const style = getComputedStyle(frame);
     if (style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)')
@@ -22,7 +23,8 @@ function inspectFrames(selector) {
     const ink = style.getPropertyValue('--tier');
     if (Number(frame.dataset.kind) !== kind || Number(frame.dataset.tier) !== tier || ink !== window.testPalette[tier])
       throw Error(selector + ' 品质不一致 ' + names[kind]);
-    if (frame.querySelectorAll('.starBar img:not(.unlit)').length !== tier + 1)
+    if (frame.querySelectorAll('.starBar img').length !== 5 ||
+        frame.querySelectorAll('.starBar img:not(.unlit)').length !== (item?.star ?? 1))
       throw Error(selector + ' 星数不一致 ' + names[kind]);
     const rect = el => el.getBoundingClientRect();
     const stars = rect(frame.querySelector('.starBar'));
@@ -72,8 +74,8 @@ async function check(browser, width, height) {
   await page.goto(pathToFileURL(path.resolve(file)).href);
   const catalog = await page.evaluate(() => {
     s.roster[3] = newHero();
-    Object.assign(s.equips[12], { lv: 2, owner: 2 });
-    s.equips[13].lv = 3;
+    Object.assign(s.equips[12], { lv: 2, star: 4, owner: 2 });
+    Object.assign(s.equips[13], { lv: 3, star: 5 });
     s.equips[15].owner = 0;
     for (const kind of [20, 15, 15, 12, 13]) addGear(s, kind);
     render();

@@ -32,7 +32,8 @@ function endRaid(f) {
   if (reward) {
     save();
     sound(1);
-    stage = Math.min(stages.length - 1, f.index + 1);
+    // 首通推荐下一关，复刷后留在原关，便于连续收集养成材料。
+    stage = reward.first ? Math.min(stages.length - 1, f.index + 1) : f.index;
   }
   const report = reward
     ? `<div class="stageLoot">${stageLoot(reward)}<strong>${reward.first ? '首次通关' : '通关奖励'}</strong></div>`

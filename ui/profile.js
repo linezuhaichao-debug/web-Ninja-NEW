@@ -116,9 +116,9 @@ function loadout(hero) {
     .map(({ type, stat }, slot) => {
       const key = equippedItem(s, hero, slot);
       const item = s.equips[key];
-      const label = item ? names[item.kind] + ' +' + item.lv : type;
+      const label = item ? names[item.kind] + ' ' + item.star + '星 +' + item.lv : type;
       const tip = type + '，' + (item ? label + '，' + stat + ' +' + gearValue(s, key) : '点击装配');
-      const image = item ? qualityIcon(item.kind, { stars: true }) : piece('mount.plus');
+      const image = item ? qualityIcon(item.kind, { stars: item.star }) : piece('mount.plus');
       return `<button data-do="slot:${slot}" class="mountSlot ${item ? 'filled' : ''}" aria-label="${tip}" title="${tip}">
       ${image}<strong>${item ? names[item.kind] + ' <b>+' + item.lv + '</b>' : label}</strong>
       ${item ? gearDot(key) : growthDot(hints.fillable[slot].has(hero), '可装配' + type)}</button>`;
@@ -151,7 +151,7 @@ function profilePanel(id) {
     .map(
       (key) =>
         `<button data-do="profile:${key}" aria-pressed="${key === profileTab}" ${!owned(id) && key ? 'disabled' : ''}>${titles[key]}
-      ${growthDot(dot[key], key === 3 && !canEquip ? '忍具可强化' : '可' + titles[key])}</button>`,
+      ${growthDot(dot[key], key === 3 && !canEquip ? '忍具可强化或升星' : '可' + titles[key])}</button>`,
     )
     .join('');
   const locked = `<strong class="lockedSeal">${piece('trim.lock')}未获得</strong>`;

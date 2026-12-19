@@ -2,12 +2,12 @@
 
 /**
  * @param {{id:number,count:number}} stack 已穿戴的单件或同级闲置堆。
- * @returns {string} 五颗星表示五档品质。强化值单独显示，详情页保留完整的十二级进度。
+ * @returns {string} 框色表示品质，星托显示实例星级，右上角显示独立的强化等级。
  */
 function bagTile({ id, count }) {
-  const { kind, lv, owner } = s.equips[id];
+  const { kind, lv, star, owner } = s.equips[id];
   const title = owner == null ? '闲置 ×' + count : names[owner] + '穿戴';
-  const label = `${names[kind]}，${qualityNames[quality[kind]]}色，强化 +${lv}，${title}`;
+  const label = `${names[kind]}，${qualityNames[quality[kind]]}色，${star}星，强化 +${lv}，${title}`;
   const extra =
     owner != null
       ? wearerFace(owner)
@@ -16,12 +16,12 @@ function bagTile({ id, count }) {
         : '';
   const marks = `${extra}<b class="levelTag">+${lv}</b>`;
   return `<button data-do="select:${id}" class="stockTile" aria-label="${label}" title="${label}">
-    ${qualityIcon(kind, { stars: true, badges: marks })}<strong>${names[kind]}</strong>${gearDot(id)}
+    ${qualityIcon(kind, { stars: star, badges: marks })}<strong>${names[kind]}</strong>${gearDot(id)}
   </button>`;
 }
 
 /**
- * 同级闲置副本先合并，每三格为一个可横滑的整页，两个分组独立翻页。
+ * 同名、同星、同强化等级的闲置副本先合并，每三格为一个可横滑的整页，两个分组独立翻页。
  * @param {number[]} keys 排序后的忍具实例键。@param {number} index 0 装备中，1 闲置。
  * @returns {string} 保留组名、总件数和空状态的整层货架。
  */
@@ -54,7 +54,7 @@ function gearRack(keys, index) {
   </section>`;
 }
 
-/** @returns {string} 已穿戴按忍者图鉴顺序集中展示，闲置继续按品质及强化等级排序。 */
+/** @returns {string} 已穿戴按忍者图鉴顺序集中展示，闲置继续按品质、星级及强化等级排序。 */
 function inventory() {
   const { equipped, idle } = gearGroups(s);
   equipped.sort((a, b) => s.equips[a].owner - s.equips[b].owner || s.equips[a].kind - s.equips[b].kind);
@@ -81,7 +81,7 @@ function revealGear(id) {
   const item = s.equips[id];
   const key =
     item.owner == null
-      ? gearGroups(s).idle.find((k) => s.equips[k].kind === item.kind && s.equips[k].lv === item.lv)
+      ? gearGroups(s).idle.find((k) => s.equips[k].kind === item.kind && s.equips[k].star === item.star && s.equips[k].lv === item.lv)
       : id;
   const row = $('.stockTile[data-do="select:' + key + '"]')?.closest('.stockGrid');
   if (row) row.parentElement.scrollLeft = row.offsetLeft;
@@ -95,15 +95,25 @@ function shardCell(id) {
   </div>`;
 }
 
-/** @returns {string} 06L 卷轴、四列忍者碎片及两列通灵兽碎片，超出纸面的内容可纵向滚动。 */
+/**
+ * @param {number} id 材料编号。@param {number} count 实际持有量。
+ * @param {number} page 入口页签。@param {string} action 跳转说明。@returns {string} 材料格和快捷入口。
+ */
+function supplyCell(id, count, page, action) {
+  return `<button class="supplyCell" data-do="nav:${page}" aria-label="${names[id]} ${fmt(count)}，${action}">
+    ${qualityIcon(id)}<span><strong>${names[id]}</strong><b>×${resourceAmount(count)}</b>${action}</span>
+  </button>`;
+}
+
+/** @returns {string} 06L 养成材料、四列忍者碎片及两列通灵兽碎片，超出纸面的内容可纵向滚动。 */
 function materials() {
   const shards = (group) => ids[group].filter(owned).map(shardCell).join('');
   return `<div class="materialsBook">
-    <section><h3>修行卷轴</h3>
-      <button class="scrollStock" data-do="nav:0" aria-label="修行卷轴 ${fmt(s.scrolls)}，前往忍者升级">
-        <span>${qualityIcon(scrollId)}<b>×${resourceAmount(s.scrolls)}</b></span>
-        <span><strong>修行卷轴</strong>忍者升级所需的修行道具。<br>点击前往忍者图鉴</span>
-      </button>
+    <section><h3>养成材料</h3>
+      <div class="supplies">
+        ${supplyCell(scrollId, s.scrolls, 0, '忍者升级')}
+        ${supplyCell(stoneId, s.stones, 4, '通关获取')}
+      </div>
     </section>
     <section><h3>忍者碎片</h3><div class="shardList">${shards(0)}</div></section>
     <section><h3>通灵兽碎片</h3><div class="shardList petShards">${shards(1)}</div></section>

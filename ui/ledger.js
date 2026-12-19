@@ -160,13 +160,13 @@ function drawGuide() {
 function prizePools(perLine) {
   return ids.map((items, i) => {
     const cards = items.map((id, j) => `<div>
-      ${qualityIcon(id, { stars: true })}<span>${names[id]}</span><b>${itemOdds[i][j]}%</b>
+      ${qualityIcon(id, { stars: 1 })}<span>${names[id]}</span><b>${itemOdds[i][j]}%</b>
     </div>`).join('');
     return `<section class="prizePool">
       <h3>${groups[i]}奖池</h3>
       <div class="poolRate">${symbolArt(i)}指定单线命中率 <b>${(perLine[i] * 100).toFixed(3)}%</b></div>
       <div class="itemChances${i === 2 ? ' gearChances' : ''}">${cards}</div>
-      <div class="poolTip">${i === 2 ? '忍具逐件入库' : '重复' + groups[i] + '转为专属碎片 ×1'}</div>
+      <div class="poolTip">${i === 2 ? '忍具初始 1 星 · 强化 +1' : '重复' + groups[i] + '转为专属碎片 ×1'}</div>
     </section>`;
   }).join('');
 }

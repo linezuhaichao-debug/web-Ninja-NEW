@@ -1,7 +1,8 @@
-/* 角色橙档使用原金框。忍具与养成材料保留 comic.css 中的琥珀橙，卷轴无品质。 */
+/* 角色橙档使用原金框。忍具与养成材料保留 comic.css 中的琥珀橙，卷轴和强化石无品质。 */
 :is(.itemFrame,.characterPlaque,.qualityGem).q0, .rarityList .q0 { --tier: color-mix(in srgb,white 80%,var(--mist)); }
 :is(.portraitFrame,.qualityGem).q4 { --tier: var(--gold); }
-.scrollSquare { --tier: var(--mist); }
+.stoneArt svg { display: block; width: 100%; height: 100%; }
+.scrollSquare, .stoneSquare { --tier: var(--mist); }
 .itemFrame, .characterPlaque, .qualityGem {
   --glaze: color-mix(in srgb,var(--tier) 72%,var(--slate));
   --shade: color-mix(in srgb,var(--tier) 43%,var(--night));

@@ -40,7 +40,7 @@
 .choiceValue .coinFace { width: 4.74rem; }
 .choiceValue .statPic { width: 2.37rem; }
 .choiceValue b { font-size: max(12px,1.61rem); }
-.better, .trainStat strong, .payment b { color: var(--enough); }
+.better, .trainStat strong { color: var(--enough); }
 .worse, .lossWarning { color: var(--lack); }
 #app .slotChoice .uiButton {
   background-size: contain; width: 100%; height: 100%; font-size: 2rem; padding: 0 0 .28rem;
@@ -60,7 +60,7 @@
 #overlay [data-modal="transfer"] p {
   font-size: max(14px,1.81rem); padding: .72rem .15rem; background: url(../assets/ui/trim.wash.webp) center/100% 100% no-repeat;
 }
-.ownerSwap, .trainStat, .payment {
+.ownerSwap, .trainStat {
   display: flex; align-items: center; justify-content: center; gap: 2rem;
 }
 .ownerSwap .coinFace { width: 9.15rem; }
@@ -86,11 +86,6 @@
 #overlay [data-modal="gear"] .trainArt { flex: 0 1 14.11rem; min-height: 8rem; }
 #overlay [data-modal="gear"] .sheetInside { justify-content: space-between; gap: .18rem; }
 #overlay [data-modal="gear"] .trainStat { min-height: 3.19rem; }
-#overlay [data-modal="gear"] .primary:not(:disabled) { font-size: 4.1rem; }
-#app .trainSheet .primary:disabled { filter: none; background: none; }
-#app .trainSheet .primary:disabled::before { content: ""; position: absolute; inset: 0; background: var(--skin) center/100% 100%; filter: grayscale(1) brightness(.84); }
-.laurels { display: flex; width: 20rem; align-items: center; justify-content: space-between; position: relative; font-size: 3rem; }
-#app .trainSheet .laurels img { width: 3.04rem; height: auto; }
 .trainArt > span { position: absolute; top: .3rem; right: .6rem; font-size: var(--caption); }
 .trainName {
   background-image: url(../assets/ui/trim.inkName.webp); font-size: 2.6rem; line-height: 3.85rem;
@@ -104,25 +99,24 @@
 .trainStat:has(b:last-child) b { margin: 0; color: var(--enough); font-size: 2.97rem; }
 .trainStat b, .trainStat strong { font-size: 2.56rem; }
 .trainStat .uiPic { width: 2.5rem; height: 2.5rem; }
-.trainProgress, .forgeCosts {
-  padding: .28rem 1.1rem; border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
+/* 强化与升星同时可见。底部独立按钮保留各自的可用状态和点击区。 */
+.trainSheet .sheetInside > .starBar { height: 3.05rem; gap: .23rem; }
+.forgeRow {
+  display: grid; grid-template-columns: minmax(0,1fr) 9.2rem; align-items: center; gap: .3rem;
+  padding: .33rem .62rem; border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
 }
-.trainProgress { text-align: left; }
-#overlay [data-modal="gear"] .trainProgress:not(:has(.starBar + .starBar)) { margin-bottom: -.15rem; }
-.trainProgress .starBar { height: 2.08rem; margin-top: .25rem; gap: .19rem; }
-.trainProgress:has(.starBar + .starBar) { border: none; text-align: center; font-size: 1.96rem; }
-.trainProgress:has(.starBar + .starBar) .starBar { height: 3.86rem; margin-top: .15rem; gap: 0; }
-.trainSheet .primary img:last-child { transform: scaleX(-1); }
-.forgeCosts { margin-inline: .96rem; }
-.forgeCosts > div { display: flex; gap: 1rem; align-items: center; height: 3.36rem; }
+#app .forgeRow .uiButton { width: 100%; height: 5.21rem; font-size: 2.25rem; }
+.forgeCosts { font-size: max(12px,1.57rem); white-space: nowrap; }
+.forgeCosts > strong { font-size: 2rem; color: var(--enough); }
+.forgeCosts > div { display: flex; gap: .32rem; align-items: center; height: 3.45rem; }
 .forgeCosts > div + div { border-top: 1px solid #ab7c4e88; }
-.forgeCosts img, .payment img { width: 2.98rem; height: 2.98rem; }
-.forgeCosts .quantity { margin-left: auto; }
+.forgeCosts > div > img, .forgeCosts .itemFrame { flex: none; width: 3.12rem; height: 3.12rem; }
+.forgeCosts .quantity { margin-left: auto; padding-right: .37rem; }
 .chooseOne {
-  background: url(../assets/ui/trim.materialBar.webp) center/contain no-repeat;
+  background: url(../assets/ui/trim.materialBar.webp) center/85% 100% no-repeat;
   font: 700 2rem/2.9rem var(--writing); color: white;
 }
-/* 06R 确认页把两级数值分开绘制，已强化的材料还需显示损失提示。 */
+/* 06R 确认页把星级变化分开绘制，已培养的材料还需显示损失提示。 */
 .trainCompare { display: grid; grid-template-columns: 1fr 1fr; gap: .16rem; }
 .trainCompare > * {
   display: flex; align-items: center; justify-content: center; gap: .76rem;
@@ -143,22 +137,10 @@
 .sacrifice + .sacrifice { margin-top: .39rem; }
 .sacrifice strong { font-size: var(--plain); white-space: nowrap; }
 .sacrifice .itemFrame { width: 4.9rem; }
-.forgeCosts .itemFrame { width: 3.05rem; }
+.sacrifice .starBar { height: 1.88rem; margin-top: .1rem; }
 
 .sacrifice .checkMark { height: 3.53rem; background: url(../assets/ui/trim.empty.webp) center/contain no-repeat; }
 .sacrifice[aria-pressed="true"] .checkMark { background-image: url(../assets/ui/trim.picked.webp); }
-.payment { gap: .6rem; font-size: 1.77rem; }
-.payment b { font-size: 2.22rem; }
+.lossWarning { font-size: var(--plain); }
 #app .ivoryKey { --skin: url(../assets/ui/v10.ivorykey.webp); }
 #app .pickerSheet .sunKey, #app .trainSheet .sunKey { flex: 1.32; }
-#overlay .trainSheet:has(.primary:disabled) { height: 53.33rem; top: min(4.18rem, calc((var(--liveH) - 53.33rem) / 2)); --foot: 2.13rem; }
-#overlay .trainSheet:has(.primary:disabled) .trainArt { background: none; }
-#overlay .trainSheet:has(.primary:disabled) .trainArt > .uiGear { width: 29.67rem; }
-#app.moon:has(.trainSheet .primary:disabled) #toast {
-  top: max(var(--upper),calc(var(--upper) + var(--liveH) * .5 - 34.56rem)); font-size: 3.11rem;
-  width: 31.33rem; padding: .58rem 1.2rem;
-}
-#app.moon:has(.trainSheet .primary:disabled) #toast::before {
-  content: ""; display: inline-block; width: 3.4rem; height: 3.4rem; vertical-align: middle;
-  margin-right: 1rem; background: url(../assets/ui/status.check.webp) center/contain no-repeat;
-}

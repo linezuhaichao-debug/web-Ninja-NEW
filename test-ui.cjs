@@ -112,6 +112,7 @@ async function checkUI(browser, width, height) {
     addGear(s, 12);
     s.equips[addGear(s, 12)].lv = 3;
     s.equips[12].lv = 11;
+    s.stones = 11;
     save();
     render();
   });
@@ -121,16 +122,25 @@ async function checkUI(browser, width, height) {
   assert.equal(await button('upgrade:1').count(), 0);
   await tap('backProfile', 'select:7', 'backProfile', 'nav:0', 'select:0', 'profile:2', 'upgrade:1');
   assert.equal((await data()).roster[0].star, 2);
-  await tap('profile:3', 'slot:1', 'wear:15', 'slot:0', 'copy:12', 'upgrade:0');
+  await tap('profile:3', 'slot:1', 'wear:15', 'slot:0', 'copy:12', 'upgrade:1');
   assert.equal(await button('material:16').getAttribute('aria-pressed'), 'true');
   await tap('material:17');
   assert.equal(await page.locator('.lossWarning').isVisible(), true);
   const before = await data();
   await tap('close');
   assert.deepEqual(await data(), before);
-  await tap('upgrade:0', 'material:17', 'consume:17');
+  await tap('upgrade:1', 'material:17', 'consume:17');
+  const ranked = await data();
+  assert.equal(ranked.equips[12].star, 2);
+  assert.equal(ranked.equips[12].lv, 11);
+  assert.equal(ranked.gold, before.gold);
+  assert.equal(ranked.stones, before.stones);
+  await tap('upgrade:0');
   const after = await data();
   assert.equal(before.gold - after.gold, 2200);
+  assert.equal(after.stones, 0);
+  assert.equal(after.equips[12].star, 2);
+  assert.equal(await button('upgrade:1').isDisabled(), false);
   assert.equal(after.equips[15].owner, 0);
   assert.equal(after.equips[12].lv, 12);
   assert.ok(!after.equips[17] && after.equips[16]);
@@ -151,7 +161,7 @@ async function checkUI(browser, width, height) {
   assert.equal((await data()).equips[12].owner, null);
   await page.reload();
   assert.equal(await page.evaluate(() => s.pets[9].rank), 8);
-  assert.equal(await page.evaluate(() => s.equips[12].lv), 12);
+  assert.deepEqual(await page.evaluate(() => [s.equips[12].lv, s.equips[12].star, s.stones]), [12, 2, 0]);
 
   // 用实际 draw 构造八线、空盘与满 60 条历史。不能在回看时再次发奖或扣券。
   await page.evaluate(() => {

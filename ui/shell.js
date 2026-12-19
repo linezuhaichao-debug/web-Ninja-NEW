@@ -29,7 +29,7 @@ function moonNav(indicators) {
       (title, i) =>
         `<button data-do="nav:${i}" class="${i === page ? 'chosen' : ''}" aria-label="${title}">
       <span class="tabArt">${piece(icons[i])}</span><span class="tabTitle">${title}</span>
-      ${growthDot(indicators[i], i === 3 ? '忍具可强化' : '可培养')}</button>`,
+      ${growthDot(indicators[i], i === 3 ? '忍具可强化或升星' : '可培养')}</button>`,
     )
     .join('');
 }
@@ -40,7 +40,7 @@ function wallet(i) {
   const desc = [
     '用于升级、进阶和强化。<br>通关可获得铜钱。',
     '首次通关和每日补给可获得红玉。',
-    '每转消耗与倍率相同的抽卡券。',
+    '首通、每日补给和任务可得抽卡券。',
   ][i];
   const controls =
     i === 0

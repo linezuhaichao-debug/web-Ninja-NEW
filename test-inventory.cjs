@@ -124,6 +124,11 @@ async function exerciseBag(browser, width, height) {
     assert.equal(await page.locator('.rack:first-child .coinFace').count(), 3);
     assert.equal(await page.locator('.rack:last-child .stockTile').count(), 5);
     assert.equal(await page.locator('.copies').textContent(), '×2');
+    // 两把鸣雷刀同名同级，只有星级不同时也必须拆开。恢复后继续验证翻页和选材。
+    await page.evaluate(() => { s.equips[18].star = 2; render(); });
+    assert.equal(await page.locator('.rack:last-child .stockTile').count(), 6);
+    assert.equal(await page.locator('.copies').count(), 0);
+    await page.evaluate(() => { s.equips[18].star = 1; render(); });
     await checkShelves(page);
     await swipeIdle(page);
     await checkShelves(page);
@@ -140,14 +145,18 @@ async function exerciseBag(browser, width, height) {
     await page.evaluate(() => {
       addGear(s, 12);
       s.equips[12].lv = 12;
+      s.stones = 1;
       render();
     });
     await tap('shelf:1');
     await tap('select:19');
     await tap('upgrade:0');
+    assert.equal(await page.evaluate(() => s.equips[21].lv), 1);
+    await tap('upgrade:1');
     await tap('consume:21');
     await tap('close');
-    assert.equal(await page.evaluate(() => s.equips[19].lv), 2);
+    assert.deepEqual(await page.evaluate(() => [s.equips[19].lv, s.equips[19].star, s.stones]), [2, 2, 0]);
+    assert.equal(await page.locator('[data-do="select:19"] .starBar img:not(.unlit)').count(), 2);
     assert.equal(await onSecond(), 1);
     await checkShelves(page);
     await page.evaluate(() => {
@@ -172,6 +181,11 @@ async function exerciseBag(browser, width, height) {
     );
     await tap('bag:1');
     assert.equal(await page.locator('.shardCell').count(), 11);
+    assert.equal(await page.locator('.supplyCell .stoneSquare').count(), 1);
+    await page.locator('.supplyCell[data-do="nav:4"]').tap();
+    assert.equal(await page.locator('.roadCard').count(), 6);
+    await tap('nav:3');
+    await tap('bag:1');
     await page.locator('.shardCell').last().scrollIntoViewIfNeeded();
     assert.ok(
       await page.evaluate(() => {

@@ -11,10 +11,10 @@ const file = process.argv.slice(2).find(arg => arg !== '--preview') || 'index.ht
  * @returns {void} 校验使用的头像切片、框形、颜色与碎片标志。解锁和等级不能影响品质。
  */
 function inspectPortrait(frame, { id, shard }) {
-  const scroll = id === scrollId;
-  const tier = scroll ? 'none' : quality[id];
+  const supply = id === scrollId || id === stoneId;
+  const tier = supply ? 'none' : quality[id];
   const shared = getComputedStyle(document.documentElement);
-  const expected = scroll ? shared.getPropertyValue('--mist') :
+  const expected = supply ? shared.getPropertyValue('--mist') :
     tier === 4 && !shard ? shared.getPropertyValue('--gold') : window.testPalette[tier];
   const style = getComputedStyle(frame);
   const fail = reason => { throw Error(names[id] + ' ' + reason + ' ' + frame.getAttribute('class')); };
@@ -25,8 +25,8 @@ function inspectPortrait(frame, { id, shard }) {
   const card = frame.matches('.characterPlaque');
   if (frame.matches('.itemFrame') && (style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)'))
     fail('切角外有多余底色或阴影');
-  if (gem || scroll || shard) {
-    const shape = gem ? 'tierJewel' : scroll ? 'itemRim' : 'faceRim';
+  if (gem || supply || shard) {
+    const shape = gem ? 'tierJewel' : supply ? 'itemRim' : 'faceRim';
     if (!frame.querySelector('use[href="#' + shape + '"]') || frame.querySelector('.portraitBorder')) fail('框形错误');
     if (gem) return;
   } else {
@@ -36,8 +36,8 @@ function inspectPortrait(frame, { id, shard }) {
     const tone = getComputedStyle(rim).filter;
     if (tier === 4 ? tone !== 'none' : !tone.includes(['rimSilver','rimJade','rimSky','rimViolet'][tier])) fail('金属框色错误');
   }
-  const art = frame.querySelector(scroll ? '.uiGear' : '.uiFace');
-  if (art?.outerHTML !== itemImage(id)) fail('头像或图集格子错误');
+  const art = frame.querySelector(supply ? '.uiGear' : '.uiFace');
+  if (id === stoneId ? !art?.querySelector('use[href="#forgeStone"]') : art?.outerHTML !== itemImage(id)) fail('头像或图集格子错误');
   if (!!frame.querySelector('.shardSeal') !== shard) fail('碎片角标错误');
   if (card && frame.closest('.memberCard') && frame.querySelector('.cardLine strong')?.textContent !== names[id])
     fail('换阵缺少角色名');
@@ -83,10 +83,10 @@ async function check(browser, width, height) {
     }
   };
   await page.goto(pathToFileURL(file).href);
-  const { heroes, pets, scroll, labels } = await page.evaluate(() => {
+  const { heroes, pets, scroll, stone, labels } = await page.evaluate(() => {
     pool();
     window.testPalette = [...document.querySelectorAll('.rarityList span')].map(el => getComputedStyle(el).getPropertyValue('--tier'));
-    return { heroes: ids[0], pets: ids[1], scroll: scrollId, labels: names.map((name,id) => [name,qualityNames[quality[id]]]) };
+    return { heroes: ids[0], pets: ids[1], scroll: scrollId, stone: stoneId, labels: names.map((name,id) => [name,qualityNames[quality[id]]]) };
   });
   const roster = [...heroes, ...pets];
   for (const id of roster) await inspect(id, '.itemChances [data-kind="' + id + '"]', 'pool');
@@ -102,7 +102,8 @@ async function check(browser, width, height) {
     bag = 1;
     render();
   });
-  await inspect(scroll, '.scrollStock .scrollSquare', 'bag');
+  await inspect(scroll, '.supplies .scrollSquare', 'bag');
+  await inspect(stone, '.supplies .stoneSquare');
   for (const id of roster) await inspect(id, '.shardCell [data-kind="' + id + '"]', 'bag', true);
   for (const group of [heroes, pets]) {
     await page.evaluate(i => navigate(i), group === heroes ? 0 : 1);
@@ -120,6 +121,7 @@ async function check(browser, width, height) {
   }
   await page.evaluate(() => { navigate(4); showFormation(0); });
   await inspect(scroll, '.partyLoot .scrollSquare', 'preview');
+  await inspect(stone, '.partyLoot .stoneSquare');
   for (const group of [heroes, pets]) {
     await page.evaluate(pet => swap(pet ? s.pet : s.team[0]), group === pets);
     for (const id of group) await inspect(id, '[data-do="replace:' + id + '"] .characterPlaque', 'pick');
@@ -138,6 +140,7 @@ async function check(browser, width, height) {
     endRaid(Object.assign(fight, { over: '胜利', wave: 5 }));
   });
   await inspect(scroll, '.stageLoot .scrollSquare', 'recap');
+  await inspect(stone, '.stageLoot .stoneSquare');
   await page.evaluate(() => {
     navigate(2);
     s.history = [...ids[0], ...ids[1]].map((id, i) => {
@@ -155,7 +158,7 @@ async function check(browser, width, height) {
   assert.deepEqual(errors, []);
   if (preview) await require('./tools/ui-review/portraits.cjs')(browser, shots, roster, scroll, labels);
   await page.close();
-  console.log(width, height, '六名忍者、五只通灵兽、十一种碎片与修行卷轴核对通过');
+  console.log(width, height, '六名忍者、五只通灵兽、十一种碎片、修行卷轴与强化石核对通过');
 }
 
 (async () => {

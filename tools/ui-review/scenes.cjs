@@ -27,6 +27,9 @@ module.exports = function visitScene(id) {
   }
   if (inventory) {
     s.scrolls = 18;
+    s.stones = 12;
+    s.equips[12].star = 3;
+    s.equips[14].star = 2;
     s.roster[0].shards = 32;
     s.pets[8].shards = 28;
     s.equips[13].lv = 2;
@@ -35,7 +38,10 @@ module.exports = function visitScene(id) {
       addGear(s, 12);
       s.equips[addGear(s, 12)].lv = 2;
     }
-    if (id === '17R') s.equips[15].lv = 12;
+    if (id === '17R') {
+      s.equips[15].lv = 12;
+      addGear(s, s.equips[15].kind);
+    }
     navigate(3);
     if (id === '06L') { bag = 1; render(); }
     if (id === '06C' || id === '06R') showGear(12);

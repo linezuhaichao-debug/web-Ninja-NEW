@@ -89,15 +89,20 @@
 .partyMembers button { flex-direction: column; font: 700 2.04rem var(--writing); gap: .12rem; }
 .partyMembers button::after { content: ""; width: 4.67rem; height: 1px; background: #963223b3; }
 .partyMembers .itemFrame { width: 7.12rem; }
-.partyLoot { margin: 0; font-size: max(12px,1.67rem); }
-.partyLoot > div { display: grid; position: relative; justify-items: center; gap: .2rem; }
+.partyLoot { margin: 0; font-size: max(12px,1.58rem); }
+.partyLoot > div { width: 20%; display: grid; position: relative; justify-items: center; gap: .2rem; }
 .partyLoot > div > .uiPic {
-  box-sizing: border-box; width: 7.45rem; height: 7.27rem; padding: .39rem .64rem 1.38rem;
+  box-sizing: border-box; width: 5.18rem; height: 5.83rem; margin-bottom: .82rem; padding: .58rem .28rem .92rem;
   border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
 }
-.partyLoot .scrollSquare { width: 6.24rem; margin-bottom: 1.03rem; }
+.partyLoot .itemFrame { width: 5rem; margin-bottom: 1.65rem; }
+.firstDrop {
+  position: absolute; top: -.16rem; left: .14rem; color: var(--paper); background: var(--wine);
+  font: 700 max(12px,1.28rem)/1.16 var(--writing); padding: .08rem .52rem .15rem .26rem;
+  clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
+}
 .partyLoot b {
-  position: absolute; bottom: 2.7rem; right: .43rem; color: var(--ink); font-size: 1.88rem;
+  position: absolute; bottom: 2.28rem; right: .34rem; color: var(--ink); font-size: 1.75rem;
   paint-order: stroke fill; -webkit-text-stroke: .41rem var(--paper);
 }
 #app .partySheet .primary { justify-self: center; width: 27.24rem; height: 6.55rem; font-size: 4.3rem; }
@@ -157,7 +162,7 @@
 @container (aspect-ratio > 7 / 12) {
   #overlay .partySheet .sheetInside { grid-template-rows: minmax(0,1fr) 3.24rem 3.13rem 9.98rem 3.12rem 9.33rem 6.61rem; }
   .partyMembers .itemFrame { width: 6.85rem; }
-  .partyLoot > div > .uiPic { height: 6.49rem; }
-  .partyLoot .scrollSquare { width: 5.46rem; }
+  .partyLoot > div > .uiPic { margin-bottom: .66rem; }
+  .partyLoot .itemFrame { margin-bottom: 1.49rem; }
   .scout .nightRaider { top: -24%; width: 78%; }
 }

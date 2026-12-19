@@ -4,6 +4,8 @@ const fs = require('node:fs');
 const {
   growthHints,
   gearUpgrade,
+  gearStarUp,
+  restoreGear,
   addGear,
   slotCandidates,
   gearGroups,
@@ -41,7 +43,7 @@ const {
   fs.readFileSync(__dirname + '/game.js', 'utf8') +
     '\n' +
     fs.readFileSync(__dirname + '/battle.js', 'utf8') +
-    '\n({growthHints,gearUpgrade,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,AWAKEN_DURATION,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
+    '\n({growthHints,gearUpgrade,gearStarUp,restoreGear,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,AWAKEN_DURATION,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
 );
 // Reminders depend on what the player can afford right now.
 {
@@ -114,9 +116,7 @@ const {
   addGear(data, 14);
   assert.equal(growthHints(data).gear.size, 0);
   const second = addGear(data, 12);
-  data.gold = 199;
-  assert.equal(growthHints(data).gear.size, 0);
-  data.gold = 200;
+  data.gold = 0;
   assert.deepEqual([...growthHints(data).gear], [12]);
   assert.deepEqual([...growthHints(data).owners], [0]);
   setEquipment(data, 1, 0, 12);
@@ -126,15 +126,15 @@ const {
   const spare = addGear(data, 12);
   data.gold = 10000;
   assert.deepEqual([...growthHints(data).gear], [12, second]);
-  data.equips[second].lv = 12;
+  data.equips[second].star = 5;
   assert.deepEqual([...growthHints(data).gear], [12]);
-  data.equips[second].lv = 1;
-  assert.ok(gearUpgrade(data, 12).apply(spare));
+  data.equips[second].star = 1;
+  assert.ok(gearStarUp(data, 12).apply(spare));
   assert.equal(growthHints(data).gear.size, 0);
   assert.equal(growthHints(data).owners.size, 0);
   assert.ok(growthHints(data).fillable[0].has(0));
 }
-// The last spare can be used either to equip another ninja or to enhance a worn copy.
+// The last spare can be used either to equip another ninja or to raise a worn copy by one star.
 {
   const data = initial();
   data.scrolls = 0;
@@ -142,8 +142,56 @@ const {
   setEquipment(data, 1, 1, 15);
   const spare = addGear(data, 12);
   assert.deepEqual([...growthHints(data).heroes], [0, 2]);
-  assert.ok(gearUpgrade(data, 12).apply(spare));
+  assert.ok(gearStarUp(data, 12).apply(spare));
   assert.equal(growthHints(data).heroes.size, 0);
+}
+// v2 没有星级字段。迁移不改变旧装备战力，反复读取不重置新存档。
+{
+  const data = initial();
+  data.equips[12].lv = 7;
+  delete data.stones;
+  for (const item of Object.values(data.equips)) delete item.star;
+  restoreGear(data);
+  assert.equal(stats(data, 0).atk, 43 + 9 * 7);
+  assert.equal(gearUpgrade(data, 12).missing, '强化石不足');
+  data.stones = 7;
+  data.gold = 1399;
+  assert.equal(gearUpgrade(data, 12).missing, '铜钱不足');
+  assert.equal(growthHints(data).gear.has(12), false);
+  data.gold++;
+  assert.ok(growthHints(data).gear.has(12));
+  const quoted = gearUpgrade(data, 12);
+  data.stones--;
+  assert.ok(!quoted.apply());
+  assert.equal(data.gold, 1400);
+  data.stones++;
+  data.gold--;
+  assert.ok(!quoted.apply());
+  assert.equal(data.stones, 7);
+  data.gold++;
+  assert.ok(quoted.apply());
+  assert.deepEqual([data.gold, data.stones, data.equips[12].lv, data.equips[12].star], [0, 0, 8, 1]);
+  for (let star = 2; star <= 5; star++) {
+    const copy = addGear(data, 12);
+    assert.ok(gearStarUp(data, 12).apply(copy));
+    assert.equal(data.equips[12].star, star);
+  }
+  const spare = addGear(data, 12);
+  assert.ok(!gearStarUp(data, 12).apply(spare));
+  assert.ok(data.equips[spare]);
+  data.stones = 80;
+  data.gold = 16000;
+  assert.ok(!quoted.apply());
+  for (let level = 8; level < 12; level++) {
+    const u = gearUpgrade(data, 12);
+    assert.deepEqual([u.cost, u.gold], [level, 200 * level]);
+    assert.ok(u.apply());
+  }
+  assert.ok(!gearUpgrade(data, 12).apply());
+  const saved = restoreGear(JSON.parse(JSON.stringify(data)));
+  assert.deepEqual([saved.stones, saved.gold, saved.equips[12].lv, saved.equips[12].star], [42, 8400, 12, 5]);
+  assert.equal(stats(saved, 0).atk, 43 + 9 * 16);
+  assert.ok(saved.equips[spare]);
 }
 // The bag mixes both slot types and has no selected hero to pin.
 {
@@ -239,7 +287,7 @@ assert.deepEqual(
 );
 assert.equal(s.roster[0].shards, 1);
 assert.equal(s.pets[8].shards, 1);
-assert.equal(improvement(s, 12).have, 1);
+assert.equal(improvement(s, 12, true).have, 1);
 assert.ok(improvement(s, 0, true).apply());
 assert.equal(s.roster[0].star, 2);
 assert.equal(s.roster[0].shards, 0);
@@ -250,11 +298,12 @@ assert.ok(stats(s, 0).atk > atk);
 assert.ok(improvement(s, 8).apply());
 assert.equal(s.pets[8].shards, 0);
 assert.ok(petValue(s, 8) > petValue(initial(), 8));
-assert.ok(improvement(s, 12).apply(cross[0].picks[0].copy));
-assert.equal(improvement(s, 12).have, 0);
-assert.equal(s.equips[12].lv, 2);
+assert.ok(improvement(s, 12, true).apply(cross[0].picks[0].copy));
+assert.equal(improvement(s, 12, true).have, 0);
+assert.equal(s.equips[12].star, 2);
+assert.equal(s.equips[12].lv, 1);
 assert.equal(s.equips[12].owner, 0);
-assert.equal(s.gold, 11700);
+assert.equal(s.gold, 11900);
 const wild = spin(Array(9).fill(3), [0.1, 0.99, 0.5, 0.99, 0.9, 0.99]);
 assert.equal(wild.length, 8);
 assert.deepEqual(
@@ -335,11 +384,12 @@ assert.equal(first.over, '胜利');
 assert.ok(settle(base, first).first);
 assert.equal(settle(base, first), undefined);
 assert.equal(base.tickets, 36);
-assert.equal(settle(base, fight(base, 0)).tickets, 1);
+assert.equal(settle(base, fight(base, 0)).tickets, 0);
 assert.equal(base.cleared, 1);
 const lost = fight(base, 5);
 assert.equal(lost.over, '败北');
 assert.equal(settle(base, lost), undefined);
+assert.deepEqual([base.gold, base.rubies, base.stones, base.scrolls, base.tickets], [14000, 780, 6, 18, 36]);
 assert.equal(base.cleared, 1);
 const all = initial();
 for (const hero of Object.values(all.roster)) hero.lv = 12;
@@ -350,11 +400,14 @@ for (const i of stages.keys()) {
   assert.deepEqual({ ...settle(all, f) }, { first: true, ...preview });
   const replay = stageRewards(all, i);
   assert.equal(replay.rubies, 0);
-  assert.equal(replay.tickets, 1);
+  assert.equal(replay.tickets, 0);
+  assert.deepEqual({ ...preview }, { gold: 600 + i * 200, scrolls: 3 + i, stones: 3 + i, tickets: 6, rubies: 100 });
+  assert.deepEqual({ ...replay }, { ...preview, tickets: 0, rubies: 0 });
   assert.deepEqual({ ...settle(all, fight(all, i)) }, { first: false, ...replay });
   console.log('Stage ' + (i + 1) + ' cleared in ' + Math.round(f.time) + ' seconds with level 12 starters');
 }
 assert.equal(all.cleared, 6);
+assert.deepEqual([all.tickets, all.rubies, all.gold, all.scrolls, all.stones], [66, 1280, 26000, 78, 66]);
 
 // One board, one winning ninja line, five independent choices.
 const many = initial();
@@ -416,30 +469,30 @@ for (const slot of [0, 1]) {
   assert.equal(new Set(copies).size, 6);
   assert.ok(copies.every((key) => army.equips[key].kind === 12 + slot));
 }
-assert.equal(improvement(army, 12).have, 0);
+assert.equal(improvement(army, 12, true).have, 0);
 const spare = addGear(army, 12);
 const armor = addGear(army, 13);
 const item = equippedItem(army, 1, 0);
-const upgrade = improvement(army, item);
+const upgrade = improvement(army, item, true);
 const snap = JSON.stringify(army);
 for (const invalid of [undefined, item, armor, 12]) assert.equal(upgrade.apply(invalid), false);
 assert.equal(JSON.stringify(army), snap);
 assert.ok(upgrade.apply(spare));
 assert.equal(army.equips[spare], undefined);
 assert.equal(army.equips[12].lv, 1);
-assert.equal(army.equips[item].lv, 2);
+assert.equal(army.equips[item].star, 2);
 assert.equal(stats(army, 1).atk, 47);
 assert.equal(stats(army, 0).atk, 52);
-assert.equal(army.gold, 12600);
-assert.equal(improvement(army, armor).have, 0);
+assert.equal(army.gold, 12800);
+assert.equal(improvement(army, armor, true).have, 0);
 assert.ok(setEquipment(army, 1, 1, armor));
-assert.equal(improvement(army, armor).have, 1);
+assert.equal(improvement(army, armor, true).have, 1);
 const other = addGear(army, 12);
-const stale = improvement(army, item);
+const stale = improvement(army, item, true);
 setEquipment(army, 0, 0, other);
 assert.ok(!stale.apply(other));
 assert.equal(army.equips[other].owner, 0);
-assert.ok(improvement(army, item).apply(12));
+assert.ok(improvement(army, item, true).apply(12));
 assert.equal(stats(army, 1).atk, 56);
 assert.equal(army.equips[other].lv, 1);
 const saved = JSON.parse(JSON.stringify(army));
@@ -447,7 +500,7 @@ assert.equal(stats(saved, 1).atk, 56);
 assert.equal(equippedItem(saved, 1, 1), armor);
 assert.ok(addGear(saved, 12) > other);
 saved.gold = 0;
-assert.ok(!improvement(saved, item).apply(saved.nextGear - 1));
+assert.ok(improvement(saved, item, true).apply(saved.nextGear - 1));
 console.log('Six independent loadouts, matching spare consumption and persistence passed');
 
 const loadout = initial();
@@ -472,9 +525,9 @@ assert.equal(stats(loadout, 1).atk, 38);
 assert.equal(stats(loadout, 1).hp, 211);
 
 const weaponCopy = addGear(loadout, 12);
-assert.ok(improvement(loadout, 12).apply(weaponCopy));
+assert.ok(improvement(loadout, 12, true).apply(weaponCopy));
 const armorCopy = addGear(loadout, 13);
-assert.ok(improvement(loadout, 13).apply(armorCopy));
+assert.ok(improvement(loadout, 13, true).apply(armorCopy));
 const fighter = startFight(loadout, 0).units.find((unit) => unit.id === 1);
 assert.equal(fighter.atk, 47);
 assert.equal(fighter.hp, 256);
@@ -482,7 +535,7 @@ assert.equal(fighter.max, 256);
 assert.ok(setEquipment(loadout, 1, 0, null));
 assert.equal(stats(loadout, 1).atk, 29);
 assert.equal(stats(loadout, 1).hp, 256);
-assert.equal(loadout.equips[12].lv, 2);
+assert.equal(loadout.equips[12].star, 2);
 assert.equal(loadout.equips[12].owner, null);
 assert.equal(loadout.equips[13].owner, 1);
 console.log('Slot type, transfer, independent removal and battle bonuses passed');
@@ -495,9 +548,9 @@ for (const [index, kind] of ids[2].entries()) {
   assert.ok(setEquipment(full, 0, slot, copy));
   if (prev != null) assert.equal(full.equips[prev].owner, null);
   assert.equal(equippedItem(full, 0, slot), copy);
-  assert.ok(!improvement(full, copy).apply(addGear(full, kind === 12 ? 14 : 12)));
+  assert.ok(!improvement(full, copy, true).apply(addGear(full, kind === 12 ? 14 : 12)));
   const spare = addGear(full, kind);
-  assert.ok(improvement(full, copy).apply(spare));
+  assert.ok(improvement(full, copy, true).apply(spare));
 }
 assert.equal(stats(full, 0).atk, 43 + 2 * 28);
 assert.equal(stats(full, 0).hp, 168 + 2 * 140);

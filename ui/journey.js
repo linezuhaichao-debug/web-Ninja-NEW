@@ -23,17 +23,21 @@ function battlePage() {
 
 /**
  * @param {object} rewards 开战前的预览或已结算的实发奖励。
- * @returns {string} 共享四种资源的顺序，复刷时自动省略红玉。
+ * @returns {string} 常规材料靠前，仅给首次通关发放的抽卡券、红玉加角标。
  */
 function stageLoot(rewards) {
   const rows = [
-    ['money.ticket', '抽卡券', rewards.tickets],
-    [scrollId, '卷轴', rewards.scrolls],
     ['money.coin', '铜钱', rewards.gold],
-    ['money.ruby', '红玉', rewards.rubies],
+    [scrollId, '卷轴', rewards.scrolls],
+    [stoneId, '强化石', rewards.stones],
+    ['money.ticket', '抽卡券', rewards.tickets, true],
+    ['money.ruby', '红玉', rewards.rubies, true],
   ];
   return rows.filter(([, , amount]) => amount > 0)
-    .map(([image, label, amount]) => `<div>${image === scrollId ? qualityIcon(scrollId) : piece(image)}<span>${label}</span><b>×${amount}</b></div>`)
+    .map(([image, label, amount, first]) => `<div>
+      ${typeof image === 'number' ? qualityIcon(image) : piece(image)}
+      ${first ? '<em class="firstDrop">首通</em>' : ''}<span>${label}</span><b>×${amount}</b>
+    </div>`)
     .join('');
 }
 
@@ -79,7 +83,7 @@ function showFormation(index) {
      <h3>出战小队</h3>
      <div class="partyPower">${piece('road.swords')}战力 <b>${power(s)}</b></div>
      <div class="partyMembers">${members.join('')}</div>
-     <h3>${index === s.cleared ? '首通' : '通关'}奖励</h3>
+     <h3>通关奖励</h3>
      <div class="partyLoot">${stageLoot(stageRewards(s, index))}</div>
      ${uiButton('start', '开始战斗')}`, 'party');
 }

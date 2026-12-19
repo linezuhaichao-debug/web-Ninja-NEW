@@ -59,6 +59,22 @@ document.body.insertAdjacentHTML('afterbegin', `
       <filter id="rimViolet" color-interpolation-filters="sRGB">
         <feColorMatrix values=".49 .46 .05 0 0   0 .67 .33 0 0   1 0 0 0 0   0 0 0 1 0"/>
       </filter>
+      <!-- 强化石。用深蓝晶簇和金色月箍区分红玉，缩小后仍能看到轮廓。 -->
+      <g id="forgeStone" stroke-linejoin="round">
+        <path fill="var(--slate)" stroke="var(--ink)" stroke-width="5" d="M20 83L6 47L10 26L30 33L44 61L74 41L95 38L90 59L58 90L37 95Z"/>
+        <path fill="var(--sky)" d="M11 29L21 45L27 68L9 46ZM72 47L92 41L82 53L62 67Z"/>
+        <path fill="white" d="M11 29L28 35L20 41ZM78 46L92 41L83 49Z"/>
+        <path fill="var(--sky)" stroke="var(--ink)" stroke-width="5" d="M23 62L41 20L74 5L80 40L58 82L37 92Z"/>
+        <path fill="var(--slate)" d="M74 8L78 39L57 80L42 83L60 36Z"/>
+        <path fill="var(--night)" d="M60 36L78 39L67 44L47 80L42 81Z"/>
+        <path fill="white" d="M26 61L43 22L72 8L55 27L44 29ZM40 62L61 31L51 55L44 58Z"/>
+        <path fill="var(--jade)" d="M45 29L70 12L59 34Z"/>
+        <path fill="var(--amber)" stroke="var(--ink)" stroke-width="4" d="M15 65L29 53L63 67L73 83L55 92L24 81Z"/>
+        <path fill="var(--gold)" d="M18 65L30 56L61 69L68 79L53 84Z"/>
+        <path fill="var(--paper)" d="M19 65L29 56L52 66L33 62L26 68Z"/>
+        <path fill="var(--night)" d="M38 61A12 12 0 1 0 54 73A10 10 0 0 1 38 61Z"/>
+        <path fill="white" d="M24 10L27 20L37 23L27 26L24 36L21 26L11 23L21 20Z"/>
+      </g>
       <g id="itemStars" stroke-linejoin="round">
         <path fill="var(--night)" stroke="var(--ink)" stroke-width="2"
           d="M11 93L23 89H97L109 93V100L100 109H20L11 100Z"/>
@@ -70,20 +86,20 @@ document.body.insertAdjacentHTML('afterbegin', `
 
 /**
  * @param {number} id 图鉴编号。忍具实例必须先取 kind，不用实例键、强化等级或奖池次序推断品质。
- * @param {object} [options] 大图标可显示品质星级，小图标可附加数量或首获标记。
- * @param {boolean} [options.stars] 是否在下沿显示五档品质。
+ * @param {object} [options] 大图标可显示实例星级，小图标可附加数量或首获标记。
+ * @param {number} [options.stars] 实例星级。未指定时不画星托。
  * @param {boolean} [options.shard] 碎片沿用头像和图鉴品质，但使用带拼图片的道具框。
  * @param {string} [options.badges] 业务层提供的角标。@returns {string} 方形品质图标。
  */
-function qualityIcon(id, { stars = false, shard = false, badges = '' } = {}) {
+function qualityIcon(id, { stars = 0, shard = false, badges = '' } = {}) {
   const tier = quality[id];
   const equipment = id >= 12 && id < scrollId;
   const rank = equipment && stars;
-  // 卷轴是无品质的通用消耗品，使用雾蓝底座，不虚构品质或星级。
-  const scroll = id === scrollId;
+  // 卷轴和强化石是无品质的通用消耗品，使用雾蓝底座，不虚构品质或星级。
+  const resource = id === stoneId ? 'stoneSquare' : id === scrollId ? 'scrollSquare' : '';
   const portrait = !shard && id < 12;
-  const classes = scroll ? 'scrollSquare' : 'q' + tier + (equipment ? ' gearSquare' : portrait ? ' portraitFrame' : ' shardSquare');
-  const label = names[id] + (shard ? '碎片' : '') + (scroll ? '' : ' · ' + qualityNames[tier] + '色品质');
+  const classes = resource || 'q' + tier + (equipment ? ' gearSquare' : portrait ? ' portraitFrame' : ' shardSquare');
+  const label = names[id] + (shard ? '碎片' : '') + (resource ? '' : ' · ' + qualityNames[tier] + '色品质') + (rank ? ' · ' + stars + '星' : '');
   const attrs = `data-kind="${id}" data-tier="${tier ?? 'none'}" title="${label}" role="img" aria-label="${label}"`;
   if (portrait) return `<span class="itemFrame ${classes}" ${attrs}>
     ${itemImage(id)}${piece('art.slot', 'portraitBorder')}${badges}
@@ -92,7 +108,7 @@ function qualityIcon(id, { stars = false, shard = false, badges = '' } = {}) {
     <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#itemField"/></svg>
     ${itemImage(id)}
     <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#${shard ? 'faceRim' : 'itemRim'}"/>${rank ? '<use href="#itemStars"/>' : ''}</svg>
-    ${rank ? starBar(tier + 1, qualityNames.length) : ''}${shard ? piece('art.stamp', 'shardSeal') : ''}${badges}
+    ${rank ? starBar(stars, maxGearStars) : ''}${shard ? piece('art.stamp', 'shardSeal') : ''}${badges}
   </span>`;
 }
 

@@ -424,7 +424,7 @@ async function check(browser, width, height, reducedMotion) {
       await tap('start');
       assert.equal(await page.evaluate(() => window.testFight.wave), 1);
     } else {
-      assert.equal(await panel.locator('.stageLoot > div').count(), 4);
+      assert.equal(await panel.locator('.stageLoot > div').count(), 5);
       await tap('nextRaid');
       assert.equal(await page.evaluate(() => stage), 1);
     }

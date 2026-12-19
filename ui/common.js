@@ -27,6 +27,7 @@ function resourceAmount(value) {
 
 /** @param {number} id 图鉴编号。@returns {string} 动态头像与忍具图，编号不受背包实例键影响。 */
 function itemImage(id) {
+  if (id === stoneId) return '<span class="uiGear stoneArt"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#forgeStone"/></svg></span>';
   if (id < 12) {
     // 图鉴大卡与碎片小图同源。没有单独切图的通灵兽按图鉴编号取图集格子。
     const head = id < 4 ? 'v10.head' + id : {
