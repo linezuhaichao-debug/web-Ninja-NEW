@@ -18,10 +18,55 @@ async function compare(source) {
   const data = [];
   const items = [
     [7, ['stick','stickFar'], ['stick','stickFar','echo']],
-    [10, ['hand','handFar'], ['flask','grip','lotus']],
+    [10, ['hand','handFar'], ['flask','grip','palm','lotus']],
     [9, [], ['avatar', 'claw', 'clawFar', 'crystal']],
     [11, ['blade', 'bladeFar'], ['avatar', 'blade', 'bladeFar']],
   ];
+  /**
+   * 逐帧检查蓄势与回弹。画布的 y 轴向下，袖口的转点在肘，握持点在掌根。
+   * @param {number} id 契约兽编号 @param {Function} draw 实战骨架采样器
+   * @param {object} rig 当前招式的骨架 @param {string} clip 技能或觉醒
+   * @returns {void} 手臂反折、槌头挡眼、帽沿偏离或托壶掌穿进壶腹时指出具体时间
+   */
+  function checkPose(id, draw, rig, clip) {
+    const big = clip === 'awaken', prefix = big ? 'pose_' : '';
+    const duration = rig.animations[clip].bones[prefix + 'body'].rotate.at(-1).time;
+    for (let frame = 0; frame <= Math.ceil(duration * 60); frame++) {
+      const t = Math.min(duration, frame / 60), world = draw(null, clip, t);
+      const at = key => world[prefix + key];
+      const fail = msg => { throw Error([id, clip, t.toFixed(3), msg].join(' ')); };
+      const head = at('head');
+      if (id === 7) {
+        // 眼心在头部轴的右上方，按两张脸各自的局部高度取点。
+        const height = big ? 15 : 13;
+        const x = head.x + 15 * head.c + height * head.s;
+        const y = head.y + 15 * head.s - height * head.c;
+        for (const side of ['', 'Far']) {
+          const ball = at(side ? 'other' : 'mallet');
+          if (Math.hypot(ball.x - x, ball.y - y) < (big ? 12 : 8)) fail('槌头遮眼' + side);
+          if (big ? t < .89 || t > 1.045 : t < .40 || t > .49) continue;
+          const shoulder = at('arm' + side), elbow = at('fore' + side), hand = at('hand' + side);
+          if ((elbow.x - shoulder.x) * (side ? 1 : -1) < 6 || elbow.y - hand.y < 10)
+            fail('抬槌时肘部方向错误' + side);
+        }
+      } else {
+        const hat = at('hat'), height = big ? 33 : 31;
+        if (Math.abs(hat.r) > Math.PI / 18 ||
+            Math.hypot(hat.x - head.x + head.c - height * head.s, hat.y - head.y + head.s + height * head.c) > 1)
+          fail('笠沿偏离额头');
+        for (const side of ['', 'Far']) {
+          const hand = at(big ? (side ? 'grip' : 'palm') : 'hand' + side);
+          if (at('foot' + side).y - Math.max(at('fore' + side).y, hand.y) < 6)
+            fail('手臂与蹼足重叠' + side);
+        }
+        if (big) {
+          const palm = at('grip'), flask = at('flask');
+          if (palm.y - flask.y < 12 || flask.x - palm.x < 6 || flask.x - palm.x > 17)
+            fail('掌根未托住玉瓢下沿');
+        }
+      }
+    }
+  }
   for (const [id, normal, awake] of items) {
     const draw = createPuppet(id, atlas, true);
     const sizes = [], visible = {};
@@ -53,6 +98,7 @@ async function compare(source) {
         if (first[j] >= 128 && 122 + entry.dx + (((j >> 2) % canvas.width) - 279) / 2 >= 0)
           throw Error(id + ' ' + clip + ' 入场首帧露出附件');
       }
+      if (id === 7 || id === 10) checkPose(id, draw, rig, clip);
       const world = draw(null, clip, hit);
       const at = key => world[i ? 'pose_' + key : key];
       if (id === 7) {

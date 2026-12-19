@@ -164,7 +164,10 @@ function inspectParts(images, paint) {
           leg: '近侧大腿', legFar: '远侧大腿', ribbon: id === 7 ? '祭头带' : '流云披帛',
         }[key]) ||
         (id === 7 && { hand: '近侧握槌手', handFar: '远侧握槌手', foot: '近侧后足', footFar: '远侧后足' }[key]) ||
-        (id === 10 && { hand: '结印左手', handFar: '结印右手', foot: '左蹼足', footFar: '右蹼足' }[key]) ||
+        (id === 10 && {
+          hand: '近侧结印手', handFar: '远侧结印手', palm: '施印手', grip: '托壶掌',
+          foot: '近侧蹼足', footFar: '远侧蹼足', hat: names.includes('pose_hat') ? '莲花笠' : '荷叶笠',
+        }[key]) ||
         ([8, 9, 11].includes(id) && {
           avatar: id === 9 ? '狛神' : '风鼬', claw: '狛神近掌', clawFar: '狛神远掌',
           crystal: '霜甲', crystalFar: '背部冰冠',
@@ -258,14 +261,15 @@ function inspectParts(images, paint) {
       for (const link of details.querySelectorAll('.sakura')) link.hidden = role !== 1;
       // 每次切换都重新指定地址，避免从稻荷狐跳到其他兽后仍打开狐灵原稿。
       const sheets = {
-        7: [['joints','双臂与鼓槌'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环']],
-        10: [['joints','手印与玉瓢'], ['mantle','法衣与莲笠'], ['lotus-fx','莲台']],
+        7: [['joints','后足与鼓槌'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环'], ['arms','肩袖与握槌手']],
+        10: [['joints','蹼足与玉瓢'], ['mantle','法衣与披帛'], ['lotus-fx','莲台'],
+          ['silk','荷叶笠与肩袖'], ['hands','结印与托壶手']],
         8: [['joints','前肢与伸爪']],
         9: [['joints','四肢与腾空爪'], ['mantle','冰甲与巨爪'], ['avatar-fx','狛神']],
         11: [['joints','四肢与腕镰'], ['mantle','长镰与披帛'], ['avatar-fx','风鼬']],
       };
       for (const selector of ['#paws', '#plume', '#guardian']) document.querySelector(selector).hidden = role !== 8;
-      for (const [i, selector] of ['#joints', '#mantle', '#manifest'].entries()) {
+      for (const [i, selector] of ['#joints', '#mantle', '#manifest', '#costume', '#mudras'].entries()) {
         const link = document.querySelector(selector);
         const sheet = sheets[role]?.[i];
         link.hidden = !sheet;

@@ -10,9 +10,9 @@ const assembly = require('./joints.cjs');
 function feet({ put, link }, frog) {
   for (const far of [true, false]) {
     const side = far ? 'Far' : '';
-    const hip = frog ? [far ? 17 : -17, 25] : [far ? 7 : -22, 27];
-    const ankle = frog ? [far ? 26 : -26, 13.5] : [far ? 10 : -27, 13.5];
-    link('leg' + side, 25, hip, ankle, frog ? [.5,.24,.54,.74,1.07] : [.52,.23,.30,.84,.79]);
+    const hip = frog ? [far ? 21 : -21, 25] : [far ? 7 : -22, 27];
+    const ankle = frog ? [far ? 34 : -34, 13.7] : [far ? 10 : -27, 13.5];
+    link('leg' + side, 25, hip, ankle, frog ? [.49,.23,.53,.76,1.10] : [.52,.23,.30,.84,.79]);
     put('foot' + side, 26, ankle, frog ? [24, 18] : [21, 18], [.26, .25], 0, frog && !far);
   }
 }
@@ -25,10 +25,16 @@ function feet({ put, link }, frog) {
  */
 function sleeve({ link }, far, frog) {
   const side = far ? 'Far' : '';
-  const [x, y] = frog ? [far ? 22 : -22, 40] : [far ? 13 : -25, 52];
-  const mid = [x + 18, y], end = [x + 36, y];
-  link('arm' + side, 19, [x, y], mid, [.295, .26, .684, .728, .94]);
-  link('fore' + side, 20, mid, end, [.24, .26, .809, .80, 1.02]);
+  const [x, y] = frog ? [far ? 25 : -22, 43] : [far ? 14 : -25, 49];
+  const mid = [x + (frog ? 14 : 17), y], end = [x + (frog ? 30 : 36), y];
+  // 两张原稿都沿肩到腕由上往下画。袖边落在肘轴前一点，护腕朝掌根，避免袖口反扣。
+  if (frog) {
+    link('arm' + side, 35, [x, y], mid, [.47, .214, .50, .86, .753]);
+    link('fore' + side, 36, mid, end, [.50, .115, .50, .888, .522]);
+  } else {
+    link('arm' + side, 33, [x, y], mid, [.50, .20, .50, .83, .66]);
+    link('fore' + side, 34, mid, end, [.50, .19, .50, .872, .504]);
+  }
   return end;
 }
 
@@ -57,14 +63,14 @@ function drummer(kit, big) {
     const side = far ? 'Far' : '';
     const center = sleeve(kit, far, false);
     put('stick' + side, big ? 23 : 22, center, big ? [22, 53] : [13, 48], [.5, .605]);
-    put('hand' + side, 21, center, [14, 16], [.5, .56], 0, far);
+    put('hand' + side, far ? 36 : 35, center, [16, 13.7], far ? [.41, .49] : [.59, .49], 0, far);
   }
 }
 
 /**
  * @param {object} kit 附件装配工具
  * @param {boolean} big 回春时从背上的朱瓢切换到手中玉瓢
- * @returns {void} 荷叶笠压住额头，莲台在脚下，握壶手压在壶腹的后侧
+ * @returns {void} 荷叶笠压住额头，莲台在脚下，掌根托住壶底，拇指只叠住壶腹下沿
  */
 function toad(kit, big) {
   const { put } = kit;
@@ -77,14 +83,16 @@ function toad(kit, big) {
   feet(kit, true);
   put('body', big ? 30 : 2, [0, 34], big ? [68, 54] : [63, 50]);
   put('head', big ? 28 : 1, [4, 53], big ? [74, 56] : [66, 53], [.49, .76]);
-  put('hat', big ? 29 : 4, [2, 92], big ? [92, 55] : [82, 46], [.5, .69], -5);
+  // 以额头上缘为笠沿的接触面，头顶藏在冠内。莲花与叶柄是同一件，倾身时不会漂起。
+  put('hat', big ? 34 : 33, [3, big ? 86 : 84], big ? [88, 31] : [78, 29], [.5, .951], -2);
   for (const far of [true, false]) {
     const center = sleeve(kit, far, true);
-    if (!big) put(far ? 'handFar' : 'hand', 21, center, [14, 24], [.5, .80], 0, far);
+    if (!big) put(far ? 'handFar' : 'hand', 37, center, [12.2, 21.5], [.50, .844], 0, far);
     else if (far) {
-      put('flask', 24, center, [54, 66], [.226, .65]);
-      put('grip', 23, center, [18, 19], [.47, .52]);
-    } else put('palm', 22, center, [31, 29], [.61, .832], 0, true);
+      // 玉瓢下腹的圆心位于掌心上方。翻腕绕此处滚动，只有上翘的指尖压住壶底。
+      put('flask', 24, [center[0] + 12, center[1] + 16], [47, 57], [.414, .688]);
+      put('grip', 39, center, [26, 16], [.103, .69]);
+    } else put('palm', 38, center, [16.5, 27], [.43, .854], 0, true);
   }
 }
 
@@ -107,6 +115,11 @@ module.exports = function contract(id, keys, sources) {
   add('mantle', drum ? 'head flame festival ribbon' : 'head cap coat ribbon');
   add(drum ? 'halo-fx' : 'lotus-fx', drum ? 'halo' : 'throne');
   Object.assign(sources[keys[32]], { single: true, closeUpScale: drum ? .58 : .65 });
+  if (drum) add('arms', 'coatSleeve bracer hold holdFar');
+  else {
+    add('silk', 'leafHat lotusHat coatSleeve bracer');
+    add('hands', 'mudra blessing support curl');
+  }
   const build = big => {
     const kit = assembly(keys);
     (drum ? drummer : toad)(kit, big);
