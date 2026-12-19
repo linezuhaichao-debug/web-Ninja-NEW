@@ -37,8 +37,10 @@ const SLOT_STAR = 4,
   BANNER_DURATION = 1,
   SKILL_REVEAL = 0.68,
   AWAKEN_DURATION = 2,
-  LOTUS_DURATION = 2.4,
   AWAKEN_HIT = 1.31,
+  // 赤影的战场演出独立计时，延长停刀时同步顺延命中与收势。
+  LOTUS_HIT = 1.41,
+  LOTUS_DURATION = 2.5,
   SKILL_HIT = 0.38,
   SKILL_DURATION = 0.82,
   CHAKRA_MAX = 100,
@@ -523,16 +525,17 @@ function advanceAwakening(f, elapsed) {
   }
   const a = f.awake;
   if (!a) return;
+  const lotus = lotusPlaying(f);
   a.elapsed += elapsed;
   if (!a.landed) {
     if (!a.cast.target?.hp) a.cast.target = living(f.enemies)[0];
-    if (a.elapsed >= AWAKEN_HIT) {
+    if (a.elapsed >= (lotus ? LOTUS_HIT : AWAKEN_HIT)) {
       a.landed = true;
       castImpact(f, a.cast);
     }
   }
   // 红莲一闪的停刀与火莲占用独立演出时间。容忍逐帧累加的浮点误差，避免多暂停一帧。
-  const duration = lotusPlaying(f) ? LOTUS_DURATION : AWAKEN_DURATION;
+  const duration = lotus ? LOTUS_DURATION : AWAKEN_DURATION;
   if (a.elapsed >= duration - 1e-9) {
     f.awake = null;
     f.spin = null;

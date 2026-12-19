@@ -76,7 +76,7 @@ function swordsmanReel(canvas, atlas, reduced, example) {
   const from = { x: 0, y: 0, size: 1, u: { id: 0 } };
   return {
     duration,
-    hit: clocks[5] + AWAKEN_HIT,
+    hit: clocks[5] + LOTUS_HIT,
     draw(time) {
       const i = actions.findIndex((_, j) => time < clocks[j + 1]);
       const index = i < 0 ? actions.length - 1 : i;

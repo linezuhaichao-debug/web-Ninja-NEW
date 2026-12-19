@@ -103,7 +103,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const duration = lotus ? LOTUS_DURATION : Math.max(
       ...Object.values(anim.bones).flatMap((b) => Object.values(b).map((k) => k.at(-1).time)),
     );
-    const hit = anim.events?.[0].time;
+    const hit = lotus ? LOTUS_HIT : anim.events?.[0].time;
     canvas.width = 780;
     canvas.height = 624;
     const c = canvas.getContext('2d');
@@ -200,7 +200,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       mode === 'reel'
         ? '赤影连播　／　命中帧定位红莲一闪'
         : mode === 'compare'
-          ? '命中对齐　0.38 秒 ／ 1.31 秒'
+          ? '命中对齐　' + frames[0].hit + ' 秒 ／ ' + hit + ' 秒'
           : duration.toFixed(2) + ' 秒' + (hit ? '　命中 ' + hit + ' 秒' : '');
     get('#hit').disabled = !hit;
     progress = playing ? 0 : mode === 'reel' ? 1 / duration : hit ? hit / duration : 0.5;

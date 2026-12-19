@@ -307,16 +307,16 @@ async function main() {
     const dash = await seek(1040);
     const hold = await seek(1080);
     assert.ok(!dash.equals(hold));
-    assert.ok(hold.equals(await seek(1280)));
-    assert.ok(!hold.equals(await seek(1310)));
+    assert.ok(hold.equals(await seek(1405)));
+    assert.ok(!hold.equals(await seek(1410)));
     // 红刃扫过后直接接火莲。倒拖时仍应还原同一帧。
-    const peak = await seek(1420);
-    assert.ok(!peak.equals(await seek(1460)));
-    assert.ok(!peak.equals(await seek(1640)));
-    assert.ok(!(await seek(2050)).equals(await seek(2260)));
+    const peak = await seek(1520);
+    assert.ok(!peak.equals(await seek(1560)));
+    assert.ok(!peak.equals(await seek(1740)));
+    assert.ok(!(await seek(2150)).equals(await seek(2360)));
     // 火莲展开后飞瓣逐渐减速，斩痕和镜头连续运动，两个时钟同时收尾。
     const [camera, petals] = await page.evaluate(() => {
-      const release = AWAKEN_HIT + lotusBloomStart;
+      const release = LOTUS_HIT + lotusBloomStart;
       const dt = (LOTUS_DURATION - release) / 60;
       return [false, true].map((flying) => {
         const ages = Array.from({ length: 61 }, (_, i) => lotusImpactAge(release + i * dt, flying));
@@ -335,12 +335,34 @@ async function main() {
     assert.ok(camera.rates.every((v) => v > 0.4 && v <= 1));
     assert.ok(petals.rates[0] > 2 && petals.rates.at(-1) < 0.5);
     assert.ok(petals.rates.every((v, i, rates) => v > 0 && (!i || v < rates[i - 1])));
-    assert.ok(!peak.equals(await seek(1350)));
-    assert.ok(peak.equals(await seek(1420)));
+    // 采样单个目标中心的实际画布变换，确认命中撞向右上，反白结束时回弹，随后稳定。
+    const [strike, recoil, rest, reduced] = await page.evaluate(() => {
+      const c = Object.assign(document.createElement('canvas'), { width: 400, height: 500 }).getContext('2d');
+      const samples = [];
+      const target = {
+        x: 200, y: 300, size: 1,
+        paint(ctx) {
+          const p = ctx.getTransform().transformPoint(this);
+          samples.push([p.x - this.x, p.y - this.y]);
+        },
+      };
+      for (const [dt, quiet] of [[0, false], [0.05, false], [0.55, false], [0, true]]) {
+        lotusFinish(c, null, LOTUS_HIT + dt, 500, quiet, null, { targets: [target] }, new Set(['pose_cloud']));
+      }
+      return samples;
+    });
+    assert.ok(strike[0] >= 15 && strike[1] <= -9);
+    assert.ok(recoil[0] < 0 && recoil[1] > 0);
+    assert.deepEqual(rest, [0, 0]);
+    assert.deepEqual(reduced, [0, 0]);
+    assert.ok(!peak.equals(await seek(1450)));
+    assert.ok(peak.equals(await seek(1520)));
+    await page.click('#hit');
+    assert.equal(await page.textContent('#time'), '1.410 秒');
     assert.ok(dash.equals(await seek(1040)));
     await page.click('#clips [data-key="reel"]');
     await page.click('#hit');
-    assert.equal(await page.textContent('#time'), '8.190 秒');
+    assert.equal(await page.textContent('#time'), '8.290 秒');
     for (const key of ['nav [data-key="10"]', '#clips [data-key="awaken"]', '#hit', '#back'])
       await page.locator(key).click();
     assert.equal(await page.textContent('#time'), '1.293 秒');
@@ -425,11 +447,11 @@ async function main() {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.reload();
     await page.click('#clips [data-key="awaken"]');
-    const flame = await seek(1550);
-    assert.ok(!flame.equals(await seek(1720)));
-    assert.ok(!flame.equals(await seek(1310)));
-    assert.ok((await seek(1080)).equals(await seek(1305)));
-    assert.ok(flame.equals(await seek(1550)));
+    const flame = await seek(1650);
+    assert.ok(!flame.equals(await seek(1820)));
+    assert.ok(!flame.equals(await seek(1410)));
+    assert.ok((await seek(1080)).equals(await seek(1405)));
+    assert.ok(flame.equals(await seek(1650)));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

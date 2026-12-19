@@ -687,6 +687,7 @@ function battlePainter(canvas, f) {
     // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。
     // 只改当帧的绘制坐标，保留战斗距离和姿势混合用的历史坐标。
     const boss = lotus && !reduced && actors.find((p) => p.boss && (p.u.hp || lotusHits.has(p.u)));
+    // 回场用原两秒轨道的局部时间，停刀延长后仍与火莲消散同步。
     const lotusTime = lotus ? AWAKEN_HIT + lotusImpactAge(f.awake.elapsed) : 0;
     const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(lotusTime, 1.64, 1.96)) : 0;
     for (const p of actors) {

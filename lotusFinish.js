@@ -1,6 +1,6 @@
 'use strict';
-// 穿阵结束到实际扣血之间只留细刀光，停留时间等同于 60 Hz 下的 14 帧。
-const lotusRush = { start: 0.93, end: AWAKEN_HIT - 14 / 60 };
+// 穿阵结束到扣血只留细刀光，停留时间等同于 60 Hz 下的 20 帧。
+const lotusRush = { start: 0.93, end: LOTUS_HIT - 20 / 60 };
 // 斩痕先以原速扫过目标，105 毫秒后火莲从刃后绽放。
 const lotusBloomStart = 0.105;
 
@@ -12,17 +12,21 @@ const lotusBloomStart = 0.105;
  * @returns {number} 命中特效的局部秒数，负数表示尚未命中
  */
 function lotusImpactAge(t, petals = false) {
-  const age = t - AWAKEN_HIT;
+  const age = t - LOTUS_HIT;
+  // 连播按总时长定位再减去片段起点，浮点误差不能让命中键落回停刀帧。
+  if (Math.abs(age) < 1e-9) return 0;
   if (age <= lotusBloomStart) return age;
-  const span = LOTUS_DURATION - AWAKEN_HIT - lotusBloomStart;
+  // 停刀只占用命中前的时间，后半段仍映射到原骨架的收势区间。
+  const span = LOTUS_DURATION - LOTUS_HIT - lotusBloomStart;
+  const sourceSpan = AWAKEN_DURATION - AWAKEN_HIT - lotusBloomStart;
   const u = Math.min(1, (age - lotusBloomStart) / span);
   if (petals) {
     // 爆开时飞瓣快速冲出，随后逐渐减速飘落。
     const phase = 0.2 * (1 - (1 - u) ** 14) + u * (1.1 - 0.3 * u);
-    return lotusBloomStart + (AWAKEN_DURATION - AWAKEN_HIT - lotusBloomStart) * phase;
+    return lotusBloomStart + sourceSpan * phase;
   }
   // 将延长的演出时间分给整个收势。曲线从原速平滑过渡，红刃和跳字不会在峰值停住。
-  const extra = LOTUS_DURATION - AWAKEN_DURATION;
+  const extra = span - sourceSpan;
   return lotusBloomStart + span * u - extra * u * u * (2 - u);
 }
 
@@ -65,10 +69,10 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   const print = hit && age < 0.047 && !reduced && arc;
   c.save();
   if (hit && !reduced) {
-    // 先沿出刀方向撞入，再短促回弹。跳字不参与镜头震动。
-    const kick = Math.cos(age * 76) * (1 - easePhase(age, 0, 0.154));
-    const scale = 1 + 0.12 * (1 - easePhase(age, 0, 0.22));
-    c.translate(x + 7 * kick, y - 4 * kick);
+    // 命中沿刀路撞入，反白结束时反向回弹。两次衰减后回稳，伤害数字留在镜头外层。
+    const kick = Math.cos(age * 20 * Math.PI) * (1 - easePhase(age, 0, 0.2));
+    const scale = 1 + 0.16 * (1 - easePhase(age, 0, 0.22));
+    c.translate(x + 16 * kick, y - 10 * kick);
     c.scale(scale, scale);
     c.translate(-x, -y);
   }

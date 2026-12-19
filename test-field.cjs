@@ -45,13 +45,13 @@ const { chromium } = require(
         painter.draw(dt);
         return { numbers: numbers.sort(), lost: f.enemies.map((p, i) => initialHP[i] - p.hp).sort() };
       }
-      // 从穿阵开始绘制，让角色姿势有上一帧的采样记录。细刀光停留 14 帧，期间不扣血、不跳字。
+      // 从穿阵开始绘制，让角色姿势有上一帧的采样记录。细刀光停留 20 帧，期间不扣血、不跳字。
       frame(1.02);
       const dash = canvas.toDataURL();
-      const hold = frame(AWAKEN_HIT - 14 / 60 + 0.001 - f.awake.elapsed);
+      const hold = frame(LOTUS_HIT - 20 / 60 + 0.001 - f.awake.elapsed);
       const blade = canvas.toDataURL();
       let frozen = dash !== blade;
-      for (let i = 1; i < 14; i++) {
+      for (let i = 1; i < 20; i++) {
         const before = frame(1 / 60);
         frozen &&= blade === canvas.toDataURL() && !before.numbers.length && before.lost.every((n) => !n);
       }

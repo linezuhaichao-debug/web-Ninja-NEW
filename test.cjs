@@ -23,6 +23,7 @@ const {
   gainChakra,
   AWAKEN_DURATION,
   LOTUS_DURATION,
+  LOTUS_HIT,
   scrollBook,
   waveHealth,
   waveStatus,
@@ -44,7 +45,7 @@ const {
   fs.readFileSync(__dirname + '/game.js', 'utf8') +
     '\n' +
     fs.readFileSync(__dirname + '/battle.js', 'utf8') +
-    '\n({growthHints,gearUpgrade,gearStarUp,restoreGear,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,AWAKEN_DURATION,LOTUS_DURATION,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
+    '\n({growthHints,gearUpgrade,gearStarUp,restoreGear,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,AWAKEN_DURATION,LOTUS_DURATION,LOTUS_HIT,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
 );
 // Reminders depend on what the player can afford right now.
 {
@@ -824,6 +825,10 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   if (winningCast.id === 0) assert.equal(f.time, inScene);
   assert.equal(f.awakenings, 0);
   assert.ok(f.awake.elapsed < 1.31);
+  if (winningCast.id === 0) {
+    runFor(f, 0.1);
+    assert.equal(f.awakenings, 0);
+  }
   runFor(f, 0.1);
   assert.ok(f.awake.landed);
   assert.equal(f.awakenings, 1);
@@ -831,7 +836,7 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   if (winningCast.id === 0) {
     assert.ok(f.awake.landed);
     assert.equal(f.time, inScene);
-    runFor(f, LOTUS_DURATION - AWAKEN_DURATION);
+    runFor(f, LOTUS_DURATION - f.awake.elapsed);
   }
   assert.equal(f.awake, null);
   assert.equal(f.casts, 1);
@@ -1114,7 +1119,7 @@ for (const speed of [1, 2]) {
   }
 }
 console.log('Wave fade, final slow motion and one-time settlement passed at 1x and 2x');
-// 红莲一闪在现实时间 1.31 秒命中。受击后仍等演出结束再补位或结算，冻结期间不能偷跑冷却。
+// 红莲一闪在现实时间 1.41 秒命中。受击后仍等演出结束再补位或结算，冻结期间不能偷跑冷却。
 for (const speed of [1, 2]) {
   const state = initial();
   const f = reelTest(state, Array(3).fill(state.team.indexOf(0)));
@@ -1127,7 +1132,8 @@ for (const speed of [1, 2]) {
   const stateOfArena = () => [f.time, f.sceneTime, f.activeTime, f.chakra, f.units[0].x, f.units[0].cd];
   const held = stateOfArena();
   const first = f.awake.elapsed;
-  assert.equal(LOTUS_DURATION, 2.4);
+  assert.equal(LOTUS_HIT, 1.41);
+  assert.equal(LOTUS_DURATION, 2.5);
   for (let i = 1; i <= LOTUS_DURATION * speed * 60 && f.awake; i++) {
     tick();
     assert.equal(!!f.awake, first + i / (speed * 60) < LOTUS_DURATION - 1e-9);
@@ -1135,7 +1141,7 @@ for (const speed of [1, 2]) {
     if (f.awake) {
       assert.equal(f.phase, 'battle');
       assert.ok(Math.abs(f.awake.elapsed - first - i / (60 * speed)) < 1e-8);
-      assert.equal(f.awakenings, Number(f.awake.elapsed >= 1.31));
+      assert.equal(f.awakenings, Number(f.awake.elapsed >= LOTUS_HIT));
     }
   }
   assert.equal(f.awake, null);

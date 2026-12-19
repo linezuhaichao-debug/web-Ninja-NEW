@@ -84,7 +84,7 @@ async function renderProof({ table, urls, layers }) {
   box(0, 0, canvas.width, canvas.height, ink);
   write('晴岚月轮    ／    透明原件', 221, 41, paper, 28);
   write('起势', 1060, 41, gold, 24);
-  write('觉醒    ·    1.31 秒', 1304, 41, gold, 24);
+  write('觉醒    ·    命中帧', 1304, 41, gold, 24);
   for (const [i, id] of ids.entries()) {
     const y = 62 + i * 150;
     box(0, y, 88, 146, night);
@@ -94,7 +94,8 @@ async function renderProof({ table, urls, layers }) {
     box(957, y, 205, 146, slate);
     box(1165, y, 285, 146, night);
     draw(id, 957, y, 205, 146, id >= 7 && id <= 11 ? 'skill' : 'idle', 0, 0.99, 101, 133);
-    draw(id, 1165, y, 285, 146, 'awaken', 1.31, id === 0 ? 0.8 : 0.91, id === 12 ? 92 : 126, 131);
+    const hit = id === 0 ? LOTUS_HIT : AWAKEN_HIT;
+    draw(id, 1165, y, 285, 146, 'awaken', hit, id === 0 ? 0.8 : 0.91, id === 12 ? 92 : 126, 131);
   }
   const still = canvas.toDataURL().split(',')[1];
   const sample = document.createElement('canvas');
@@ -251,7 +252,8 @@ async function renderProof({ table, urls, layers }) {
         tiles(id, 31, y + 2, 81, 3, i ? pieces[id] : flames);
         box(306, y, 436, 247, slate);
         write(name(id), 353, y + 32, paper, 20);
-        const time = i ? Math.min(f / 50, AWAKEN_DURATION) : f / 50;
+        // 通灵兽稍晚起手，两段演出都以半速播放，在同一刻度命中。
+        const time = i ? Math.min(Math.max(0, f / 50 - (LOTUS_HIT - AWAKEN_HIT)), AWAKEN_DURATION) : f / 50;
         draw(id, 306, y, 436, 247, 'awaken', time, i ? 1.26 : 1.08, i ? 189 : 184, 209);
       }
     } else {
@@ -263,8 +265,9 @@ async function renderProof({ table, urls, layers }) {
       }
     }
     const duration = compare ? LOTUS_DURATION : AWAKEN_DURATION;
+    const hit = compare ? LOTUS_HIT : AWAKEN_HIT;
     box(0, canvas.height - 4, (canvas.width * f) / (50 * duration), 4, gold);
-    box(Math.round(canvas.width * AWAKEN_HIT / duration), canvas.height - 9, 3, 9, paper);
+    box(Math.round(canvas.width * hit / duration), canvas.height - 9, 3, 9, paper);
     return canvas.toDataURL().split(',')[1];
   };
   return { still, red, grip };
