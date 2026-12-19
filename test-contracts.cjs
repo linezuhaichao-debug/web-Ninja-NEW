@@ -17,13 +17,14 @@ async function compare(source) {
   const c = canvas.getContext('2d', { willReadFrequently: true });
   const data = [];
   const items = [
-    [7, ['hand','handFar','stick','stickFar'], ['hand','handFar','stick','stickFar','echo']],
+    [7, ['arm','fore','foreFar','hand','handFar','stick','stickFar'],
+      ['arm','fore','foreFar','hand','handFar','stick','stickFar','echo']],
     [10, ['hand','handFar'], ['flask','grip','palm','lotus']],
     [9, [], ['avatar', 'claw', 'clawFar', 'crystal']],
     [11, ['blade', 'bladeFar'], ['avatar', 'blade', 'bladeFar']],
   ];
   /**
-   * 逐帧检查蓄势与回弹。画布的 y 轴向下，袖口的转点在肘，握持点在掌根。
+   * 逐帧检查蓄势与回弹。画布的 y 轴向下，上臂绕肩旋转，手骨从腕部延伸到握柄点。
    * @param {number} id 契约兽编号 @param {Function} draw 实战骨架采样器
    * @param {object} rig 当前招式的骨架 @param {string} clip 技能或觉醒
    * @returns {void} 手臂反折、槌头挡眼、帽沿偏离或托壶掌穿进壶腹时指出具体时间
@@ -40,11 +41,17 @@ async function compare(source) {
           order.indexOf('pose_grip') >= order.indexOf('pose_flask')) throw Error('托掌、红穗与玉瓢的遮挡顺序错误');
     }
     if (id === 7) {
-      // 以原画中穿过拳头的金杆量握点。近手在右半边握杆，远手在左半边，禁止再次镜像。
+      // 在侧握原画上分别取掌中金杆的中心，换算到手骨坐标。握柄点应在腕轴前方。
       for (const side of ['', 'Far']) {
         const key = prefix + 'hand' + side, region = rig.skins[0].attachments[key][key];
-        const axis = region.x + (side ? -.12 : .12) * region.width;
-        if (region.path !== 'strike7_knuckles' + side || region.scaleX !== 1 || Math.abs(axis) > .25)
+        const stick = rig.bones.find(b => b.name === prefix + 'stick' + side);
+        const [path, u, v] = side ? ['thumbGrip', .595, .515] : ['backGrip', .632, .503];
+        const angle = region.rotation * Math.PI / 180;
+        const dx = (u - .5) * region.width, dy = (.5 - v) * region.height;
+        const x = region.x + dx * Math.cos(angle) - dy * Math.sin(angle);
+        const y = region.y + dx * Math.sin(angle) + dy * Math.cos(angle);
+        if (region.path !== 'strike7_' + path || region.scaleX !== 1 || stick.parent !== key ||
+            stick.x < 8 || Math.hypot(stick.x - x, stick.y - y) > .25)
           throw Error(clip + ' 握拳方向或握柄位置错误 ' + key);
       }
     }
@@ -60,13 +67,22 @@ async function compare(source) {
         const y = head.y + 15 * head.s - height * head.c;
         for (const side of ['', 'Far']) {
           const ball = at(side ? 'other' : 'mallet'), hand = at('hand' + side), stick = at('stick' + side);
-          if (Math.hypot(stick.x - hand.x, stick.y - hand.y) > .25 || hand.c * stick.c + hand.s * stick.s < .999)
+          const shoulder = at('arm' + side), elbow = at('fore' + side);
+          const grip = (side ? 60 : 58) * Math.PI / 180;
+          const reach = Math.hypot(hand.x - shoulder.x, hand.y - shoulder.y);
+          // 骨长保持不变时，肘反折也会使腕点缩回肩头。另查腕与前臂夹角，避免拳头绕掌心翻转。
+          if (reach < 11 || (!side && Math.sin(elbow.r - shoulder.r) >= 0)) fail('肘部反折' + side);
+          if (Math.cos(hand.r - elbow.r) < Math.cos(35 * Math.PI / 180)) fail('手腕过度弯折' + side);
+          if (Math.cos(stick.r - hand.r - grip) < .999 ||
+              (stick.x - hand.x) * hand.c + (stick.y - hand.y) * hand.s < 8)
             fail('槌柄脱离拳心或在手里反转' + side);
           if (Math.hypot(ball.x - x, ball.y - y) < (big ? 12 : 8)) fail('槌头遮眼' + side);
+          const skin = at('skin');
+          if (Math.abs(ball.x - skin.x) < (big ? 27 : 23) && skin.y - ball.y < (big ? 7 : 4))
+            fail('槌头穿过鼓皮' + side);
           if (big ? t < .89 || t > 1.045 : t < .40 || t > .49) continue;
-          const shoulder = at('arm' + side), elbow = at('fore' + side);
-          if ((elbow.x - shoulder.x) * (side ? 1 : -1) < 6 || elbow.y - hand.y < 10)
-            fail('抬槌时肘部方向错误' + side);
+          if ((stick.x - head.x) * (side ? 1 : -1) < 18 || elbow.y - hand.y < 10)
+            fail('扬槌时双手没有分开举起' + side);
         }
       } else {
         const hat = at('hat'), height = big ? 33 : 31;

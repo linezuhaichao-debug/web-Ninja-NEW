@@ -61,10 +61,11 @@ function assembleSpirit(id, clip, rig) {
     const { bones, color } = spiritArt.jointTracks(tracks[name]);
     // Spine 旋转轨道相对绑定角。让静态骨架沿用起手角度，避免未播放时四腿垂直挤在一起。
     const setup = { name: bone, parent: key(parent), x: +(x - px).toFixed(5), y: +(y - py).toFixed(5) };
-    const rest = bones.rotate?.[0].angle;
+    // 固定握角不会生成旋转轨道，也要把它写进绑定姿势。原始节拍顺时针为正。
+    const rest = bones.rotate?.[0].angle ?? -tracks[name][0][1];
     if (rest) {
       setup.rotation = rest;
-      for (const frame of bones.rotate) frame.angle = +(frame.angle - rest).toFixed(5);
+      for (const frame of bones.rotate || []) frame.angle = +(frame.angle - rest).toFixed(5);
     }
     rig.bones.push(setup);
     anim.bones[bone] = bones;
