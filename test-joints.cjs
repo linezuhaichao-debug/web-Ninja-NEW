@@ -13,6 +13,52 @@ const { chromium } = require(
  * @returns {Promise<object>} 采样帧数，连接数和覆盖不足的关节
  */
 async function sampleJoints(data) {
+  /**
+   * @param {object} world 当帧各骨的世界变换 @param {object} pixels 各插槽独立的实色测试
+   * @param {number} t 骨架时间（秒） @returns {number} 两条手臂的连续性检查次数
+   */
+  function checkFanDancer(world, pixels, t) {
+    const { hand, grip, edge, arm, offArm, offHand } = world;
+    // 执扇手的手背朝外，扇钉在食指侧。手腕处向两侧抽样，袖口需要完整盖住腕根。
+    const dx = edge.x - grip.x, dy = edge.y - grip.y;
+    const deg = 180 / Math.PI;
+    const wrist = (grip.r - hand.r) * deg - 103;
+    const fan = (edge.r - grip.r) * deg;
+    if (dx * grip.c + dy * grip.s < 7 || dx * grip.s - dy * grip.c < 4 ||
+        Math.abs(wrist) > 32 || Math.abs(fan) > 40)
+      throw Error(['雪樱扇柄偏离食指', t, wrist, fan].join(' '));
+    for (const d of [-1, 0, 1]) {
+      const x = grip.x + d * hand.c, y = grip.y + d * hand.s;
+      if (!pixels.hand(x, y) || !pixels.grip(x, y)) throw Error('雪樱右腕离开金镯 ' + t);
+    }
+    for (const [upper, lower, name, end] of [[arm, hand, 'hand', 13], [offArm, offHand, 'offHand', 18]]) {
+      const bend = (upper.r - lower.r) * deg;
+      if (bend < 0 || bend > 95) throw Error(['雪樱手肘反折', name, t, bend].join(' '));
+      for (let along = 3; along <= end; along++) {
+        for (const across of [-1, 0, 1]) {
+          const x = lower.x + across * lower.c - along * lower.s;
+          const y = lower.y + across * lower.s + along * lower.c;
+          if (!pixels[name](x, y)) throw Error(['雪樱前臂缺失', name, t, along, across].join(' '));
+        }
+      }
+    }
+    // 腾空时远肘要从躯干后探出，后脚尖随小腿往后绷。只验角度绝对值会把反折也判成通过。
+    const airborne = t >= 0.88 && t <= 1.28;
+    if (airborne && (offHand.x > arm.x - 7 || edge.x < world.head.x + 18))
+      throw Error('雪樱腾空时手臂与脸或躯干重叠 ' + t);
+    for (const [shoe, calf] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
+      const boot = world[shoe], shin = world[calf];
+      const arch = (boot.r - shin.r) * deg;
+      if (arch < (airborne ? 16 : -26) || arch > 45)
+        throw Error(['雪樱足背折角异常', shoe, t, arch].join(' '));
+      for (const d of [-1, 0, 1]) {
+        const x = boot.x + d * shin.c, y = boot.y + d * shin.s;
+        if (!pixels[shoe](x, y) || !pixels[calf](x, y))
+          throw Error(['雪樱鞋跟与踝带接缝', shoe, t, d].join(' '));
+      }
+    }
+    return 2;
+  }
   const pages = await Promise.all(
     data.map(async (src) => {
       const image = Object.assign(new Image(), { src });
@@ -133,7 +179,6 @@ async function sampleJoints(data) {
           const name = b.name.replace(/^pose_/, '');
           if (['arc', 'sprig', 'spark', 'sparkLow', 'spray', 'flare', 'wing', 'orb', 'drum'].includes(name)) continue;
           const joins = beast ? {} : id !== 0 ? {foot:'shin',backFoot:'backShin'} : { foot: 'shin', backFoot: 'backShin', leg: 'belt', backLeg: 'belt' };
-          if (id === 1 && action === 'awaken') joins.edge = 'hand';
           const parent = joins?.[b.name] || (b.parent === 'hip' ? 'body' : b.parent);
           if (!armed.includes(parent) || b.name === parent) continue;
           joints.push([b.name, parent]);
@@ -151,31 +196,7 @@ async function sampleJoints(data) {
           visible = open ? (moving ? empty : palms) : moving ? side : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
-          if (id === 1 && action === 'awaken') {
-            // 握拳、展掌与小臂分别画为一体。沿前臂检查腕口两侧均有实色，避免只验相邻轮廓重叠。
-            for (const key of ['hand','offHand']) {
-              const arm = world[key];
-              for (const along of [10, 12, 14, 16, 18]) {
-                for (const across of [-1, 0, 1]) {
-                  const x = arm.x + across * arm.c - along * arm.s;
-                  const y = arm.y + across * arm.s + along * arm.c;
-                  if (!matrices[key](x, y)) throw Error(['雪樱腕口缺失', key, t, along, across].join(' '));
-                }
-              }
-              count++;
-            }
-            // 鞋口覆盖绑腿末端，关节中心和两侧都要相交，脚底不能反向折向小腿。
-            for (const [shoe, calf] of [['foot','shin'],['backFoot','backShin']]) {
-              const boot = world[shoe], shin = world[calf];
-              if (Math.cos(boot.r - shin.r) < Math.cos(45 * Math.PI / 180))
-                throw Error(['雪樱脚踝折角过大', shoe, t, (boot.r - shin.r)*180/Math.PI].join(' '));
-              for (const d of [-1,0,1]) {
-                const x = boot.x + d * shin.c, y = boot.y + d * shin.s;
-                if (!matrices[shoe](x, y) || !matrices[calf](x, y))
-                  throw Error(['雪樱靴筒接缝', shoe, t, d].join(' '));
-              }
-            }
-          }
+          if (id === 1 && action === 'awaken') count += checkFanDancer(world, matrices, t);
           if (switching) {
             // 沿踝轴横截面取三点。绑腿、踝带和靴身要同时覆盖，不能只在鞋边擦过。
             if (!moving) {
@@ -349,10 +370,11 @@ async function main() {
     assert.equal(transitions, (8 * (8 + 8 + 2 * 7) + (7 + 7 + 2 * 6)) * 16 * 12);
     // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
-    // 独立附件需要至少 12 个重叠实像素。雪樱的两只一体手另外检查从肘到掌的连续截面。
+    // 独立附件需要至少 12 个重叠实像素。雪樱的右腕独立成骨，另检查从肘到腕的连续截面。
     // 稻荷狐的两段动作增加肘、膝、跗各两处，以及胸颈和披帛共八个连接，技能和觉醒均含末帧。
     const inariContacts = (1 + Math.ceil(0.82 * 60) + 121) * 8;
-    assert.equal(count, 968121 + inariContacts);
+    const sakuraWrist = 1 + 2 * 60;
+    assert.equal(count, 968121 + inariContacts + sakuraWrist);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

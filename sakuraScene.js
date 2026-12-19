@@ -127,8 +127,8 @@ function sakuraLift(stage, frame, tip, front) {
     const [px, py] = tip;
     const curve = [
       [px, py],
-      [px + 0.73 * r, v + 0.83 * r],
-      [u - 0.88 * r, v + 0.88 * r],
+      [px + 0.73 * r, v + 0.98 * r],
+      [u - 0.88 * r, v + 1.06 * r],
     ];
     const turn = q(0.77, 1.16);
     const leave = q(1.4, 1.81);
@@ -141,7 +141,7 @@ function sakuraLift(stage, frame, tip, front) {
       pigment.gold,
       show * 0.88,
     );
-    sakuraInk(c, 'silk', u + r * 0.34, v + r * 0.27, 1.48 * r, 1.69 - spin * 0.95, show * 0.88);
+    sakuraInk(c, 'silk', u + r * 0.34, v + r * 0.414, 1.48 * r, 1.69 - spin * 0.95, show * 0.88);
     sakuraGleam(stage, px, py, 28, -0.36 + t, show * (1 - q(1.26, 1.58)));
   }
   const count = quiet ? 9 : 32;
@@ -151,7 +151,7 @@ function sakuraLift(stage, frame, tip, front) {
     if (front !== depth > 0) continue;
     const spread = 0.94 + Math.sin(13 * i) * 0.16;
     const x0 = u + Math.cos(a) * r * spread;
-    const y0 = v + depth * r * 0.74 + Math.cos(17 * i) * r * 0.28;
+    const y0 = v + depth * r * (front ? 0.94 : 0.74) + Math.cos(17 * i) * r * 0.28;
     const size = (0.74 + depth * 0.19) * z;
     if (i % 7 === 0) sakuraInk(c, 'flower', x0, y0, 10 * size, a, show);
     else sakuraPetal(c, x0, y0, (2 + (i % 3)) * size, a + 0.94, i + 3 * a, show);

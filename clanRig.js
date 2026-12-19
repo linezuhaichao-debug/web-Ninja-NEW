@@ -2,7 +2,7 @@
 // 赤影和其他人形共用姿势插值、落脚及两节腿反解。战场和 JSON 导出只维护一套关节数据。
 const clanSource =
   typeof module === 'undefined'
-    ? { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics }
+    ? { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics, sakuraReach }
     : {
         ...require('./boardRig'),
         ...require('./swordsmanRig'),
@@ -32,7 +32,7 @@ const clanParents = {
  * @returns {object} Spine 3.8 数据。按原画定义插槽顺序，递归创建父骨，单独计算武器与手型。
  */
 function clanRig(id, awake) {
-  const { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics } = clanSource;
+  const { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics, sakuraReach } = clanSource;
   const { base, strike, hands } = boards[id];
   const parts = awake ? strike : base;
   const attachments = {};
@@ -56,8 +56,7 @@ function clanRig(id, awake) {
     if (bound.has(name)) return;
     const parent = parents[name] || 'root';
     bind(parent);
-    // 雪樱的小臂和手掌为一整件，拳心仍是驱动扇轴的独立骨骼。
-    const [, x, y] = name === 'grip' && !parts.grip ? [null, 0, -18.5] : parts[name];
+    const [, x, y] = parts[name];
     rig.bones.push({ name, parent, x, y });
     bound.add(name);
   }
@@ -69,7 +68,7 @@ function clanRig(id, awake) {
     attachments[name] = { [name]: region };
   }
   const rest = combatMoves(id);
-  const home = awake && id === 1 ? [...rest.idle[0], 24,8.7,0,-36,12.8,43] : rest.idle[0];
+  const home = awake && id === 1 ? [...rest.idle[0], 24, 5.3, 0, -36, 12.6, 49] : rest.idle[0];
   const actions = awake ? { awaken: [home, ...clanFlight[id], [2, ...home.slice(1)]] } : rest;
   const effects = awake || id === 6 || id === 23 ? clanRelics(id) : {};
   // 编辑器载入绑定姿势时先隐藏法术，避免未播放时的碎岩和雷鼓堆在脚下。
@@ -92,8 +91,9 @@ function clanRig(id, awake) {
     for (const key of bones.offGrip.rotate) key.angle = 0;
     if (id === 1 && awake) {
       delete bones.offGrip;
-      // 俯身时折扇侧向水面，投影缩短。扇钉仍锁在拳心，展扇后恢复整张原画的尺寸。
-      const fan = [[0, 1], [0.16, 0.98], [0.32, 0.84], [0.42, 0.8], [0.51, 0.8],
+      sakuraReach(bones);
+      // 俯身时折扇侧向水面，投影缩短。扇钉仍跟随食指，展扇后恢复整张原画的尺寸。
+      const fan = [[0, 1], [0.16, 0.98], [0.32, 0.84], [0.42, 0.77], [0.51, 0.77],
         [0.62, 0.9], [0.71, 1], [1.43, 1], [1.63, 0.74], [1.81, 0.93], [2, 1]];
       bones.edge.scale = fan.map(([time, x]) => ({ time, x, y: x }));
     }
