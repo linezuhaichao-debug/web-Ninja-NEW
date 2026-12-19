@@ -159,7 +159,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.deepEqual(Object.keys(clips).sort(), expected.sort());
     for (const key of expected) {
       const clip = clips[key];
-      const end = { attack: 0.66, skill: id === 0 ? 1.24 : 0.82, awaken: 2, down: 0.75 }[key];
+      const end = { attack: 0.66, skill: id === 0 ? 1.67 : 0.82, awaken: 2, down: 0.75 }[key];
       for (const [name, tracks] of Object.entries(clip.bones)) {
         assert.ok(seen.has(name));
         for (const keys of Object.values(tracks)) {

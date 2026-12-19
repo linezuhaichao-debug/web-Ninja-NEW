@@ -45,8 +45,8 @@ const SLOT_STAR = 4,
   SKILL_DURATION = 0.82,
   CHAKRA_MAX = 100,
   BASIC_GAIN = 12.5;
-// 普通技能按出招者排队。赤影在空中聚火，落掌后给整行火浪留足展开和熄灭的时间。
-const emberTiming = { hit: 0.62, duration: 1.24 };
+// 焰雨阵落掌后，火浪展开并退净用 0.40 秒，留刃 0.45 秒，淡出 0.20 秒，下一格再接招。
+const emberTiming = { hit: 0.62, duration: 1.67 };
 const defaultTiming = { hit: SKILL_HIT, duration: SKILL_DURATION };
 /**
  * @param {number} id 出招的忍者或通灵兽编号
@@ -794,5 +794,7 @@ function updateFront(f) {
     healParty(f, u.max * (u.hp ? 0.18 : 0.28), [u]);
   }
   f.phase = 'fall';
-  f.fadeUntil = f.extraTime + DOWN_DURATION;
+  // 已命中的演出会随倒地时钟继续播放。等留刃淡出再选秘卷，未命中的招式仍留给下一波。
+  const remaining = f.spin?.index && !f.spin.triple && !f.pending ? f.spin.next - f.activeTime : 0;
+  f.fadeUntil = f.extraTime + Math.max(DOWN_DURATION, remaining);
 }

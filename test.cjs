@@ -597,13 +597,13 @@ for (const luck of [false, true]) {
   f.scrolls.push('trio', 'finale', 'fortune', 'starlight', 'rebound');
   runFor(f, 1.8);
   assert.equal(f.pending.power, 1.5);
-  runFor(f, 2.08); // 岩藏和赤影依次收招，最后一格获得压轴。
+  runFor(f, 2.51); // 岩藏和赤影依次收招，最后一格获得压轴。
   assert.equal(f.pending.power, 2.7);
   runFor(f, 0.9);
   for (let i = 0; i < 2; i++) {
     gainChakra(f, 100);
     roll(f, [4, 1, 2]);
-    runFor(f, 5.1);
+    runFor(f, 6); // 星牌补成两次焰雨阵，等第三格收招后再转。
     assert.equal(f.result.trio, false);
   }
   assert.equal(f.chakra, 50);
@@ -784,7 +784,7 @@ for (let a = 0; a < 5; a++)
   assert.equal(f.spin.index, 0);
   assert.equal(f.banner, null);
   assert.equal(f.pending, undefined);
-  runFor(f, 3.12); // 两次焰雨阵先后完整施放，最后一格通灵兽随后命中。
+  runFor(f, 3.98); // 两次焰雨阵先后完整施放，最后一格通灵兽随后命中。
   assert.equal(f.casts, 3);
   assert.equal(f.awakenings, 0);
   assert.deepEqual(
@@ -971,6 +971,23 @@ console.log('26 raiders, staggered reinforcements after losses, four scroll choi
   assert.notEqual(next.lane, following.lane);
 }
 
+// 焰雨阵清场时，选卷要等留刃和淡出播完。倒地时钟不能带动下一格提前出手。
+{
+  const f = reelTest(initial(), [1, 2, 3]);
+  f.incoming.length = 0;
+  f.enemies = [f.enemies[0]];
+  f.enemies[0].hp = 1;
+  runFor(f, 2.3);
+  assert.equal(f.phase, 'fall');
+  const hit = f.time;
+  runFor(f, 0.97);
+  assert.equal(f.phase, 'fall');
+  runFor(f, 0.1);
+  assert.equal(f.phase, 'draft');
+  assert.equal(f.time, hit);
+  assert.equal(f.casts, 1);
+}
+
 // A reel survives the last fall, the paused choice and the wave announcement.
 {
   const f = startFight(initial(), 0, () => 0.7);
@@ -1034,7 +1051,7 @@ console.log('26 raiders, staggered reinforcements after losses, four scroll choi
   assert.equal(f.wave, 2);
   assert.equal(f.time, still);
   assert.equal(f.spin, spin);
-  runFor(f, 4.1);
+  runFor(f, 4.53);
   assert.equal(f.casts, 3);
   assert.equal(f.phase, 'battle');
 }

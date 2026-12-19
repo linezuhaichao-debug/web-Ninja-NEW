@@ -282,7 +282,7 @@ async function main() {
     console.log(frames + ' frames, ' + transitions + ' blended frames, ' + count + ' joint contacts');
     if (Object.keys(issues).length) console.table(issues);
     // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
-    const rainFrames = 1 + Math.ceil(1.24 * 60);
+    const rainFrames = 1 + Math.ceil(1.67 * 60);
     assert.equal(frames, 6308 + rainFrames);
     // 八组进待机，八组从待机出发，另外两种跑姿各自转向其余七种动作。
     assert.equal(transitions, (8 + 8 + 2 * 7) * 16 * 12);

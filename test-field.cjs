@@ -50,7 +50,8 @@ const { chromium } = require(
           }
           draw(img, ...args);
         };
-        for (let n = 1; n <= (count ? 74 : 46); n++) {
+        const lastFrame = count ? Math.ceil(emberTiming.duration * 60) - 1 : 46;
+        for (let n = 1; n <= lastFrame; n++) {
           blades = waves = 0;
           stepFight(f, 1 / 60);
           for (const e of f.events) if (e.type === 'hit') hits.push([n, e.kind, f.enemies.indexOf(e.target)]);
@@ -58,6 +59,7 @@ const { chromium } = require(
           peakBlades = Math.max(peakBlades, blades);
           peakWaves = Math.max(peakWaves, waves);
           if (count && f.spin.index !== 1) throw Error('火阵收势前抢放下一招');
+          if (count && n >= 62 && n <= 88 && (blades !== 3 || waves)) throw Error('退焰后未完整留刃');
         }
         if (count) {
           stepFight(f, 1 / 60);
@@ -78,24 +80,34 @@ const { chromium } = require(
       const ctx = document.createElement('canvas').getContext('2d');
       const brush = inkEffects(ctx);
       const area = { x: 290, y: 400, width: 212, size: 1 };
-      return [-0.4, -0.16, 0.21, 0.34, 0.44, 0.53, 0.61].map((t) => {
+      return [-0.58, -0.5, -0.35, -0.16, 0.21, 0.34, 0.4, 0.85, 0.95, 1.05].map((t) => {
         const blades = [];
-        let wave;
+        let wave, seals = 0;
         ctx.drawImage = (image, sx, sy, sw, sh) => {
-          if (image !== emberRain.image || sx !== 0) return;
+          if (image !== emberRain.image) return;
           const { a, b, c, d, e, f } = ctx.getTransform();
+          // 召唤印和地面火阵共用贴图，只统计悬在空中的火印。
+          if (sx === 688 && f < area.y - 60) seals++;
+          if (sx !== 0) return;
           const size = [Math.round(sw * Math.hypot(a, b)), Math.round(sh * Math.hypot(c, d))];
           if (sy === 0) blades.push({ size, x: e, y: f, alpha: ctx.globalAlpha });
           if (sy === 748) wave = { size, alpha: ctx.globalAlpha };
         };
         brush.rainLine(area, t, false);
-        return { blades, wave };
+        return { blades, wave, seals };
       });
     });
-    const [raised, held, peak, fading, planted, leaving, gone] = rain;
+    const [summon, forming, raised, held, peak, fading, planted, still, leaving, gone] = rain;
+    assert.equal(summon.blades.length, 0);
+    assert.equal(summon.seals, 3);
+    assert.equal(forming.seals, 3);
+    assert.equal(forming.blades.length, 3);
+    assert.ok(forming.blades.every((p) => p.alpha > 0 && p.alpha < 1));
+    assert.equal(raised.seals, 0);
     assert.deepEqual(raised.blades.map((p) => p.size[1]), [73, 73, 112]);
     assert.deepEqual(raised.blades, held.blades);
     assert.deepEqual(peak.blades, planted.blades);
+    assert.deepEqual(still, planted);
     assert.ok(planted.blades.length === 3 && planted.blades.every((p) => p.alpha === 1));
     assert.ok(leaving.blades.length === 3 && leaving.blades.every((p) => p.alpha > 0 && p.alpha < 1));
     assert.deepEqual(gone.blades, []);
