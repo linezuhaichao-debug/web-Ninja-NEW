@@ -1,7 +1,7 @@
 /** 弹层都是可重复打开的视图。打开时冻结演练时钟，关闭后沿用原有速度。 */
 const Panels=(()=>{
   const A=Atlas,B=Battle;
-  const {btn,img,bar,faces,badge,seats,hero,available,forceInfo,clock,coaching,num}=Screen;
+  const {btn,img,bar,badge,seats,hero,available,forceInfo,clock,coaching,num}=Screen;
   const row=(a,b)=>`<div class="row"><span>${a}</span><b>${b}</b></div>`;
   const note=t=>`<p class="muted">${t}</p>`;
   const section=t=>`<h3>${t}</h3>`;
@@ -38,16 +38,16 @@ const Panels=(()=>{
 
   /** 招募储备和调入部队是两次不同的操作。 */
   function supply(s){
-    const u=hero(s),away=s.phase==='fight'&&(u.at>=0||u.to>=0);
+    const u=hero(s),outside=!!s.squads[s.slot].job,away=outside||s.phase==='fight'&&(u.at>=0||u.to>=0);
     const n=Math.min(s.reserve,2000-s.force);
-    return ['忍众招募所',faces()+row('在役忍众',num(s.force)+' / 2,000')+bar(s.force,2000,s.force<1600?'red':'')+
-      note(forceInfo(s.force)+'。交战一次消耗 200，行军无消耗。')+
+    return ['忍众招募所',FieldPanels.picker(s,'chooseSupply')+row((s.slot+1)+'队在役忍众',num(s.force)+' / 2,000')+bar(s.force,2000,s.force<1600?'red':'')+
+      note(forceInfo(s.force)+'。清剿扣 100，对玩家交战扣 200。三队共用储备。')+
       row('个人储备',num(s.reserve)+' 人')+row('军粮',num(s.food))+
       section('一　招募到储备')+note('只有招募所能获取忍众。1 军粮招募 10 人。')+
       pair(btn('hire:1000','招募 1,000','jade',s.food<100),btn('hire:2000','招募 2,000','jade',s.food<200))+
-      (s.food<100?note('本夜军粮不足。下一夜演练补发 900 军粮。'):'')+
+      (s.food<100?note('本夜军粮不足。可以清剿、护送补充，次日演练补发 3,000 军粮。'):'')+
       section('二　行营补员')+ok('supplyNow',away?'回营后可补员':s.force===2000?'队伍已满编':n?'补入 '+n+' 忍众':'请先招募忍众',away||!n)+
-      (away&&!u.duel?btn('recall','撤回行营','link fill'):'')];
+      (outside?btn('locate:'+s.slot,'查看外勤','link fill'):away&&!u.duel?btn('recall','撤回行营','link fill'):'')];
   }
   /** 选镇详情，预览和出征使用相同的地形计时函数。 */
   function town(s,dispatch){
@@ -55,25 +55,29 @@ const Panels=(()=>{
     const side=s.side,eta=A.eta(c,k,side,sec),enemy=A.eta(c,k,1-side,sec);
     const owner=t?.flag>=0?A.factions[t.flag]:'中立';
     const next=sec%120;
+    const here=b?.units.filter(v=>v.self&&(v.at===k||v.to===k))||[];
     return [dispatch?'派遣部队':c.towns[k]+' · 镇情',
       row('目的地',c.name+' · '+c.towns[k])+row('旗帜归属',owner)+
-      (t?row('镇上人数','甲 '+t.count[0]+'　伊 '+t.count[1])+row('夺旗进度',t.progress===0?'中立':A.factions[t.progress>0?0:1]+' '+Math.abs(t.progress)+' / 30'):'')+
+      (t?row('镇上编队','甲 '+t.count[0]+'　伊 '+t.count[1])+row('夺旗进度',t.progress===0?'中立':A.factions[t.progress>0?0:1]+' '+Math.abs(t.progress)+' / 30'):'')+
+      (dispatch?'':here.map(v=>row(v.name+' · '+s.squads[v.slot].heroes.map(h=>Formation.heroes[h]).join('、'),v.to===k?'行军中':v.duel?'交战中':'驻守中')).join(''))+
       row('行营出发','我方 '+eta+' 秒 · 敌方 '+enemy+' 秒')+
       note(c.feature+' · '+c.effect+'。'+(next<30?'本轮还剩 '+(30-next)+' 秒。':(120-next)+' 秒后再次开启。'))+
-      (dispatch?faces()+row('出征兵力',num(s.force)+' / 2,000')+note(forceInfo(s.force)+'。开战后才会损耗忍众。')+
-        pair(btn('supply','招募补员','jade'),btn('send','出征 · '+eta+'秒','gold',s.force<1000)):
-        note('人数优势最多每秒推进 3 格。旗帜拆除前继续给原方计分。')+
-        (s.phase==='fight'&&hero(s).to<0&&hero(s).at<0?ok('dispatch','派遣部队'):ok('close','返回地图')))];
+      (dispatch?Formation.summary(s,s.slot)+row('出征兵力',num(s.force)+' / 2,000')+note(forceInfo(s.force)+'。各队分别交战、扣兵。')+
+        pair(btn('lineup','调整阵容','jade'),btn('send','本队 · '+eta+'秒','gold',s.force<1000))+
+        (B.free(b).length>1?btn('sendAll',B.free(b).length+' 支空队齐赴'+c.towns[k],'jade fill'):''):
+        note('按到场队数计算优势，最多每秒推进 3 格。同一个人可派三队到同一镇。')+
+        (s.phase==='fight'&&!hero(s).away&&hero(s).to<0&&hero(s).at<0?ok('dispatch','派遣部队'):ok('close','返回地图')))];
   }
 
   /** 个人里程碑与胜负分离，收益显示实际可领数量。 */
   function merit(s){
-    const u=hero(s),points=u?.points||0;
+    const u=s.battle&&B.profile(s.battle),points=u?.points||0;
     const ready=available(s).reduce((n,r)=>n+r[1],0);
     return ['个人战功',`<div class="focus">${img('star')}<h2>${points} 贡献</h2><b>${s.medals} 战勋</b></div>`+
       row('击败 '+(u?.kills||0)+'　战败 '+(u?.deaths||0),'胜方另奖 100 战勋')+bar(points,500)+
       A.rewards.map(([goal,n])=>`<div class="row milestone"><span>${img('coin')}<b>${goal} 贡献</b></span><span>${n} 战勋</span><b class="${points>=goal?'mine':''}">${s.claimed.includes(goal)?'已领取':points>=goal?'可领取':'差 '+(goal-points)}</b></div>`).join('')+
       ok('claim',ready?'领取 '+ready+' 战勋':points>=500?'本夜已全部领取':'暂无可领奖励',!ready)+
+      (s.battle?section('三队战绩')+s.battle.units.filter(v=>v.self).map(v=>row(v.name+' · 击败 '+v.kills+'　战败 '+v.deaths,v.points+' 贡献')).join(''):'')+
       section('贡献明细')+note(Object.entries(u?.stats||{}).map(([k,v])=>k+' +'+v).join('　')||'交战胜负均可得分。攻占、守住受袭镇和支援都有加分。')+
       (s.battle?btn('scoreboard','查看组织排名 ›','link fill'):'')];
   }
@@ -89,7 +93,7 @@ const Panels=(()=>{
   }
   /** 单城和六城共用的结算账本，查看战报或继续下一晚都不重复入账。 */
   function results(s){
-    const b=s.battle,r=s.outcome.own,u=hero(s),mine=r.holder===s.key;
+    const b=s.battle,r=s.outcome.own,u=B.profile(b),mine=r.holder===s.key;
     const name=r.holder===null?'暂无':A.guild(r.holder);
     return ['夜战结算',
       `<div class="finish f${r.winner}"><h2>${A.factions[r.winner]}胜 · ${b.city.name}</h2><strong>${r.score[0]} ∶ ${r.score[1]}</strong><span>甲贺　阵营积分　伊贺</span></div>`+
@@ -114,7 +118,7 @@ const Panels=(()=>{
       case 'merit':return merit(s);
       case 'scoreboard':return scoreboard(s);
       case 'results':return results(s);
-      case 'lock':return ['锁定报名',section(A.guild(s.key)+' · '+A.names[s.signed])+note('快进至 19:55，模拟组织会报满双方剩余名额。全员直接抵达行营，本晚不能再换城。')+pair(btn('cancel','撤销报名','jade'),btn('confirmLock','锁定入营','gold'))];
+      case 'lock':return ['锁定报名',section(A.guild(s.key)+' · '+A.names[s.signed])+note('锁定至 19:55，演练补齐双方名额。空队即刻入营，在外的队伍完成任务后入营。今晚不能再换城。')+pair(btn('cancel','撤销报名','jade'),btn('confirmLock','锁定入营','gold'))];
       case 'rally':return ['集结军令',row('目标',b.city.towns[s.chosen])+note('在线成员自己决定是否响应。本次模拟有两位队友响应，回营后按最新军令出发。你的队伍仍需手动派遣。')+ok('order',s.chosen===b.order?'撤销当前军令':'发布集结军令')];
       case 'log':return ['战报',b?.log.length?`<ul class="logs">${b.log.map(e=>`<li><time>${clock(e.sec)}</time>${e.text}</li>`).join('')}</ul>`:note('暂无交战记录。进入备战后，军令和战况会记在这里。')+ok('list','查看今晚战线')];
       case 'time':return ['战场时间',row('剩余时间',clock(B.END-b.sec))+note('查看弹窗时战场自动暂停。倍速只改变演练时间。')+
@@ -125,7 +129,7 @@ const Panels=(()=>{
       case 'duel':{
         if(!u.duel)return scoreboard(s);
         const d=u.duel,foe=b.units[d.team[1-u.side]];
-        return ['交战详情',section(b.towns[u.at].name+' · '+(15-b.sec+d.start)+' 秒后结算')+faces()+
+        return ['交战详情',section(b.towns[u.at].name+' · '+(15-b.sec+d.start)+' 秒后结算')+Formation.summary(s,s.slot)+
           row('对手',A.guild(foe.key)+' · '+foe.name)+row('兵力',u.force+' 对 '+foe.force)+note('交手期间不可撤回。每战消耗 200 忍众，战败或三连胜回营。')+pair(btn('close','回到战场','jade'),btn('step','快进一战','gold'))];
       }
       case 'settings':return ['演练设置',row('当前身份',A.factions[s.side]+' · '+A.guild(s.key)+'首领')+

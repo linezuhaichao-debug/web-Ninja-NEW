@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>月轮川 · 双影合战｜城战试玩</title>
+<title>月轮川 · 三编队沙盘与城战试玩</title>
 <style>/*ATLAS_CSS*/</style>
 </head>
 <body>
@@ -12,9 +12,12 @@
   <header id="bar" class="waves"></header>
   <div id="score"></div>
   <section id="field" aria-label="地图">
-   <svg id="paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
-   <div id="towns"></div><div id="march"></div><div id="tools"></div>
+   <div id="mapWindow"><div id="terrain">
+    <svg id="paths" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div id="towns"></div><div id="march"></div>
+   </div></div><div id="tools"></div>
   </section>
+  <div id="squads" aria-label="切换编队"></div>
   <section id="orders"></section>
   <nav id="nav" aria-label="城战功能"></nav>
   <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -27,6 +30,6 @@
   <div class="links"><button data-a="guide">玩法规则</button><button data-a="settings">演练设置</button></div>
  </aside>
 </main>
-<dialog id="guide" aria-label="完整玩法规则"><header class="waves"><h2>城战手册</h2><button data-a="hideGuide" aria-label="关闭手册">×</button></header><div class="document"><!--DOC--></div></dialog>
+<dialog id="guide" aria-label="完整玩法规则"><header class="waves"><h2>沙盘与城战手册</h2><button data-a="hideGuide" aria-label="关闭手册">×</button></header><div class="document"><!--DOC--></div></dialog>
 <script>/*ATLAS_JS*/</script>
 </body></html>

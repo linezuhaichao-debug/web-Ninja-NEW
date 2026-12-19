@@ -4,7 +4,8 @@ const Campaign=(()=>{
   function create(side=0,scenario='start'){
     const owners=Atlas.city.map(c=>c.base||scenario==='start'?Number(c.id>=6):1-side);
     const s={side,key:side*100,scenario,owners,age:Array(12).fill(0),holders:Array(12).fill(null),
-      day:1,force:2000,reserve:0,food:900,medals:0,stock:0,inventory:{}};
+      day:1,slot:0,squads:Array.from({length:3},(_,i)=>({force:2000,job:null,heroes:[i*3,i*3+1,i*3+2],pet:i})),
+      get force(){return this.squads[this.slot].force},reserve:0,food:3000,medals:0,stock:0,inventory:{},materials:0};
     openDay(s);
     return s;
   }
@@ -15,8 +16,16 @@ const Campaign=(()=>{
     s.lists=Atlas.roster(s.plan.active,s.day);
     const central=s.plan.pairs[1].filter(i=>s.lists[i][s.side].length<Atlas.city[i].limit);
     s.phase='signup';s.city=central.find(i=>s.owners[i]===s.side)??central[0];
-    s.signed=-1;s.battle=null;s.claimed=[];s.outcome=null;s.chosen=-1;s.location='world';s.selectedSide=s.side;
+    s.signed=-1;s.battle=null;s.claimed=[];s.outcome=null;s.chosen=-1;s.location='field';s.slot=0;
+    Expedition.open(s);
     s.speed=3;s.pause=false;s.gain=0;s.bonus=0;
+  }
+
+  /** 只切换当前操作对象，不能借切换中断任何行军或交战。 */
+  function choose(s,i){
+    if(!s.squads[i])return false;
+    s.slot=i;if(s.battle)s.battle.focus=i;
+    return true;
   }
 
   /** 提交报名或改报。失败返回原因并保持原报名记录，成功返回空字符串。 */
@@ -42,6 +51,8 @@ const Campaign=(()=>{
     Atlas.fillRosters(s.lists);
     s.phase='ready';s.city=s.signed;s.location='town';
     s.battle=Battle.create(s.city,s.lists[s.city],s.day,s);
+    const free=s.squads.findIndex(q=>!q.job&&q.force>=1000);
+    if(free>=0)choose(s,free);
     s.chosen=Math.floor(s.battle.towns.length/2);
     Battle.record(s.battle,'组织已集结，等待开战');
     return true;
@@ -59,14 +70,14 @@ const Campaign=(()=>{
   /** 只在行营调兵，返回实际补入人数。 */
   function supply(s){
     const u=s.battle&&Battle.me(s.battle);
-    if(u&&(u.at>=0||u.to>=0)&&s.phase!=='end')return 0;
+    if(s.squads[s.slot].job||(u&&(u.at>=0||u.to>=0)&&s.phase!=='end'))return 0;
     const n=Math.min(2000-s.force,s.reserve);
-    s.force+=n;s.reserve-=n;if(u)u.force=s.force;
+    s.squads[s.slot].force+=n;s.reserve-=n;
     return n;
   }
   /** 领取所有已解锁的里程碑，按阈值幂等，返回本次新增战勋。 */
   function claim(s){
-    const points=s.battle?Battle.me(s.battle).points:0;
+    const points=s.battle?Battle.profile(s.battle).points:0;
     let n=0;
     for(const [goal,award] of Atlas.rewards){
       if(points>=goal&&!s.claimed.includes(goal)){n+=award;s.claimed.push(goal)}
@@ -89,7 +100,7 @@ const Campaign=(()=>{
       r.holder=s.holders[id];settled.push(r);
     }
     const own=settled.find(r=>r.id===s.signed);
-    s.bonus=own.winner===s.side&&Battle.me(s.battle).points>0?100:0;s.medals+=s.bonus;
+    s.bonus=own.winner===s.side&&Battle.profile(s.battle).points>0?100:0;s.medals+=s.bonus;
     s.holders.forEach((key,i)=>{
       if(key===null)return;
       const n=Atlas.city[i].yield;s.inventory[key]=(s.inventory[key]||0)+n;if(key===s.key)s.gain+=n;
@@ -98,15 +109,14 @@ const Campaign=(()=>{
     s.age=s.age.map((a,i)=>s.plan.active.includes(i)?0:a+1);
     s.outcome={own,settled};s.phase='end';s.pause=true;
     // 结算分数取自封盘瞬间，随后双方同时离场，地图只保留最终旗帜和城池归属。
-    for(const u of s.battle.units){u.duel=null;Battle.home(s.battle,u,'战斗结束')}
+    for(const u of s.battle.units){if(!u.away){u.duel=null;Battle.home(s.battle,u,'战斗结束')}}
     s.battle.duels=[];Battle.record(s.battle,Atlas.factions[own.winner]+'赢得本城，战场已关闭');
   }
   /** 推进不超过剩余整秒，暂停由控制层管理。 */
   function advance(s,n){
     if(s.phase!=='fight')return;
     const end=Math.min(Battle.END,s.battle.sec+Math.floor(n));
-    while(s.battle.sec<end)Battle.tick(s.battle);
-    s.force=Battle.me(s.battle).force;
+    while(s.battle.sec<end){Expedition.tick(s);Battle.tick(s.battle)}
     if(end===Battle.END)settle(s);
   }
   /** 快进到个人下一场交战结束。若长时间没有敌人，在第 60 秒交还操作权。 */
@@ -119,7 +129,7 @@ const Campaign=(()=>{
   /** 翻到下一晚，补领未领战勋。演练发放当日军粮，忍众仍需主动招募。 */
   function next(s){
     if(s.phase!=='end')return;
-    claim(s);s.day++;s.food+=900;openDay(s);
+    Expedition.complete(s);claim(s);s.day++;s.food+=3000;openDay(s);
   }
-  return {create,register,cancel,lock,start,recruit,supply,claim,advance,step,next};
+  return {create,choose,register,cancel,lock,start,recruit,supply,claim,advance,step,next};
 })();

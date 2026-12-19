@@ -2,7 +2,18 @@
 const Battle=(()=>{
   const END=1800;
   const titles=['流萤','朔夜','苍狼','墨雨','飞燕','飞白','夏风','岚刀','星痕','琥珀','秋月','影丸'];
-  const me=b=>b.units.find(u=>u.self);
+  const me=(b,slot=b.focus)=>b.units.find(u=>u.self&&u.slot===slot);
+  /** 每一编队独立占一个交战位，不按玩家合并。同一镇也能派出其余两队。 */
+  const free=b=>b.units.filter(u=>u.self&&!u.away&&u.at<0&&u.to<0&&!u.duel&&u.force>=1000);
+  /** 同一账号的贡献和战绩相加。奖励、榜单、胜方奖励均从同一本账读取。 */
+  function profile(b){
+    const sum={kills:0,deaths:0,points:0,stats:{}};
+    for(const u of b.units)if(u.self){
+      for(const key of ['kills','deaths','points'])sum[key]+=u[key];
+      for(const [key,n] of Object.entries(u.stats))sum.stats[key]=(sum.stats[key]||0)+n;
+    }
+    return sum;
+  }
   const at=(b,k)=>b.units.filter(u=>u.at===k);
   const rate=b=>[0,1].map(side=>b.towns.filter(t=>t.flag===side).length);
   const group=(b,side)=>b.guilds.filter(g=>g.side===side).sort((a,z)=>z.points-a.points||z.capture-a.capture||z.kills-a.kills||a.key-z.key);
@@ -11,15 +22,18 @@ const Battle=(()=>{
   /** 创建单城的独立状态。名单为两方组织编号数组，hero 为空时模拟其他战场。 */
   function create(id,lists,day,hero){
     const city=Atlas.city[id];
-    const b={id,city,sec:0,score:[0,0],seed:924818+id*217+day*127,log:[],units:[],duels:[],guilds:[],wins:0,
+    const personalCool={};
+    const b={id,city,sec:0,focus:hero?.slot??0,score:[0,0],seed:924818+id*217+day*127,log:[],units:[],duels:[],guilds:[],
       order:-1,ordersFrom:hero?.key,own:hero?.side,meet:{},towns:city.towns.map((name,k)=>({name,k,progress:0,flag:-1,
       last:-1,count:[0,0],push:new Set()}))};
     lists.forEach((list,side)=>list.forEach((key,gid)=>{
       b.guilds.push({key,side,points:0,capture:0,kills:0});
-      for(let n=0;n<3;n++){
-        const self=key===hero?.key&&n===0;
-        b.units.push({id:b.units.length,side,key,self,name:self?'你':titles[gid*3+n],portrait:self?0:(gid+n+side)%4,
-          force:self?hero.force:2000,points:0,kills:0,deaths:0,streak:0,stats:{},cool:{},at:-1,to:-1,duel:null,
+      // 五支演练代表队中的前三支由本人指挥。城战与野外共享兵力记录，切图不复制部队。
+      for(let n=0;n<5;n++){
+        const self=key===hero?.key&&n<3,pack=self?hero.squads[n]:{force:2000};
+        b.units.push({id:b.units.length,side,key,self,slot:n,name:self?(n+1)+'队':titles[(gid*5+n)%titles.length],portrait:self?n:(gid+n+side)%4,
+          get force(){return pack.force},set force(v){pack.force=v},get away(){return !!pack.job},
+          points:0,kills:0,deaths:0,streak:0,stats:{},cool:self?personalCool:{},at:-1,to:-1,duel:null,
           ready:(gid+n)%4,arrive:0,start:0,wait:0,support:false});
       }
     }));
@@ -32,9 +46,9 @@ const Battle=(()=>{
 
   /** 发兵需要空闲行营队伍。参数 k 是目标镇，成功时返回 true。 */
   function send(b,u,k){
-    if(!b.towns[k]||u.at>=0||u.to>=0||u.duel||u.force<1000||b.sec>=END)return false;
+    if(!b.towns[k]||u.away||u.at>=0||u.to>=0||u.duel||u.force<1000||b.sec>=END)return false;
     u.to=k;u.start=b.sec;u.arrive=b.sec+Atlas.eta(b.city,k,u.side,b.sec);u.streak=0;
-    if(u.self)record(b,'从行营出发，前往'+b.towns[k].name+'，行军 '+(u.arrive-u.start)+' 秒');
+    if(u.self)record(b,u.name+'从行营前往'+b.towns[k].name+'，行军 '+(u.arrive-u.start)+' 秒');
     return true;
   }
 
@@ -42,9 +56,10 @@ const Battle=(()=>{
   function home(b,u,why){
     if(u.duel)return false;
     const t=b.towns[u.at];
-    u.at=-1;u.to=-1;u.ready=b.sec+4+Math.floor(random(b)*13);u.support=false;
+    // 模拟成员回营后的选队、补员和重新下令时间。玩家始终自己决定下一次出发。
+    u.at=-1;u.to=-1;u.ready=b.sec+8+Math.floor(random(b)*29);u.support=false;
     if(t){t.push.delete(u.id);recount(b,t)}
-    if(u.self)record(b,why+'，携 '+u.force+' 忍众回到行营');
+    if(u.self)record(b,u.name+why+'，携 '+u.force+' 忍众回到行营');
     return true;
   }
 
@@ -108,7 +123,7 @@ const Battle=(()=>{
   function finishDuel(b,d){
     const [a,z]=d.team.map(i=>b.units[i]),t=b.towns[d.k];
     const win=random(b)*(power(a)+power(z))<power(a)?a:z,lose=win===a?z:a;
-    const key=a.id+'-'+z.id,valid=(b.meet[key]??-60)<=b.sec-60;
+    const key=(a.self?'me':a.id)+'-'+(z.self?'me':z.id),valid=(b.meet[key]??-60)<=b.sec-60;
     if(valid)b.meet[key]=b.sec;
     const self=[a,z].find(u=>u.self),before=self?.points;
     for(const u of [a,z]){
@@ -124,7 +139,7 @@ const Battle=(()=>{
       }
     }
     win.kills++;win.streak++;lose.deaths++;
-    if(self)record(b,t.name+(win.self?'击败 '+lose.name:'败给 '+win.name)+' · 忍众 −200 · 贡献 +'+(self.points-before));
+    if(self)record(b,self.name+'在'+t.name+(win.self?'击败 '+lose.name:'败给 '+win.name)+' · 忍众 −200 · 贡献 +'+(self.points-before));
     home(b,lose,'战败');
     if(win.force<1000||win.streak>=3)home(b,win,win.force<1000?'兵力不足':'三连胜');
   }
@@ -166,7 +181,7 @@ const Battle=(()=>{
       u.at=u.to;u.to=-1;u.wait=b.sec;
       // 以本秒抵达前的敌军为准，同时到达空镇不因遍历顺序产生支援奖励。
       u.support=b.towns[u.at].count[1-u.side]>0;
-      if(u.self)record(b,'已抵达'+b.towns[u.at].name);
+      if(u.self)record(b,u.name+'已抵达'+b.towns[u.at].name);
     }
     b.duels=b.duels.filter(d=>{if(b.sec-d.start<15)return true;finishDuel(b,d);return false});
     for(const t of b.towns){recount(b,t);capture(b,t);if(b.sec<END)pair(b,t)}
@@ -181,5 +196,5 @@ const Battle=(()=>{
     const top=group(b,winner)[0];
     return {id:b.id,winner,score:b.score.slice(),counts,scored,top:scored&&top?.points?top.key:null};
   }
-  return {END,create,send,home,tick,me,rate,group,result,record,at};
+  return {END,create,send,home,tick,me,free,profile,rate,group,result,record,at};
 })();
