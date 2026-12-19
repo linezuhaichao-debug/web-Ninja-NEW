@@ -148,6 +148,9 @@ function fitSakuraCoat(bones, clip, parts) {
   const belt = [], fringe = [];
   const ties = bones.sash.translate = [];
   const [, sx, sy] = parts.sash;
+  // 后仰时交领仍贴住下颌。颈根和常态同样收进交领内，避免低眉时下巴从前面探出去。
+  bones.neck = { translate: [0, lean.at(-1).time].map(time => ({ time, x: -2.45, y: -1.4 })) };
+  for (const head of bones.head.translate) head.y = +(head.y + 1.1).toFixed(5);
   bones.obi = { rotate: belt };
   bones.fringe = { rotate: fringe };
   for (const [i, { time, angle }] of lean.entries()) {
@@ -161,11 +164,11 @@ function fitSakuraCoat(bones, clip, parts) {
     const turn = waist - chest;
     ties.push({ time, x: n(sx * (Math.cos(turn) - 1) + (sy - 10) * Math.sin(turn)),
       y: n((sy - 10) * (Math.cos(turn) - 1) - sx * Math.sin(turn)) });
-    // 发束继续上扬，飘带留在后腰，反向打开的左掌从两者中间经过。
+    // 背扇时发束沿后脑上扬，双飘带避开勾起的足尖，扇缘下行后再落回腰后。
     const lift = Math.max(0, Math.min(1, (time - 0.7) / 0.28, (1.32 - time) / 0.2));
     const back = lift * lift * (3 - 2 * lift);
-    bones.sash.rotate[i].angle = n(bones.sash.rotate[i].angle + 22 * back);
-    bones.lock.rotate[i].angle = n(bones.lock.rotate[i].angle - 12 * back);
+    bones.sash.rotate[i].angle = n(bones.sash.rotate[i].angle + 9 * back);
+    bones.lock.rotate[i].angle = n(bones.lock.rotate[i].angle - 22 * back);
     // 肩轴随上臂预转少许，让背向伸展时袖山仍压住袖窿。
     const reach = Math.min(1, Math.max(0, (bones.arm.rotate[i].angle - 46) / 50));
     bones.arm.translate[i].x = n(-0.45 * reach);

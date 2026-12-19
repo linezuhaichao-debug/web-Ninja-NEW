@@ -47,8 +47,13 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
         assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
   }
   if (id === 1) {
-    // 雪樱只换发力表情。常态和觉醒须共用衣服、马尾、手型和折扇，连轴心也要一致。
+    // 雪樱共用衣服、马尾和折扇。两张表情只换头骨附件，掌心向上的手型只用于扇舞。
     const parts = require('./poseData')[id];
+    assert.deepEqual(parts.faces.gaze.slice(1, 8), parts.base.head.slice(1, 8));
+    const { head, offGrip } = rig.skins[0].attachments;
+    assert.equal(head.head.path, 'clan_sakuraGrace');
+    assert.equal(head.gaze.path, 'clan_sakuraGaze');
+    assert.equal(offGrip[rig.animations.awaken.slots.offGrip.attachment[0].name].path, 'clan_sakuraPalm');
     for (const [key, piece] of Object.entries(parts.base)) {
       if (key === 'head') assert.deepEqual(parts.strike.head.slice(1, 8), piece.slice(1, 8));
       else assert.deepEqual(parts.strike[key], piece, '雪樱觉醒更换了 ' + key);
@@ -210,14 +215,17 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
     }
   }
-  // 只允许零秒时设置形态。后续帧必须沿用相同部位并真正驱动关节。
+  // 仅雪樱合眼行礼、睁眼送花时切换同轴表情，肢体和服饰从首帧开始一直由骨骼驱动。
   if (rig) {
     const awake = rig.animations.awaken;
     const live = [];
     for (const slot of rig.slots) {
       const keys = awake.slots[slot.name]?.attachment;
       if (keys) {
-        assert.equal(keys.length, 1, 'mid-clip switch ' + id + ' ' + slot.name);
+        if (id === 1 && slot.name === 'head') {
+          assert.deepEqual(keys.map(k => k.name), ['gaze', 'head', 'gaze']);
+          assert.ok(keys[1].time > 0 && keys[1].time < 0.16 && keys[2].time > 1.075 && keys[2].time < 1.31);
+        } else assert.equal(keys.length, 1, 'mid-clip switch ' + id + ' ' + slot.name);
         assert.equal(keys[0].time, 0);
       }
       if (keys ? keys[0].name : slot.attachment) live.push(slot.bone);

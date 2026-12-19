@@ -39,18 +39,25 @@ async function sampleJoints(data) {
         }
       }
     }
-    // 远腕改为独立掌骨，沿前臂继续检查五个单位，确保从袖衬到掌心全程有实色。
-    for (let d = 14; d <= 18; d++) {
+    // 左掌在扬袖时向上托花。由腕点沿掌骨检查到掌心，直线延长前臂会穿出弯起的手掌。
+    const { offGrip, head, body, blossom } = world;
+    if (Math.abs(offGrip.r - offHand.r) * deg > 32) throw Error('雪樱托花时折腕过度 ' + t);
+    for (let d = 0; d <= 5; d++) {
       for (const width of [-1, 0, 1]) {
-        const x = offHand.x + width * offHand.c - d * offHand.s;
-        const y = offHand.y + width * offHand.s + d * offHand.c;
+        const x = offGrip.x + width * offGrip.c - d * offGrip.s;
+        const y = offGrip.y + width * offGrip.s + d * offGrip.c;
         if (!pixels.offHand(x, y) && !pixels.offGrip(x, y)) throw Error('雪樱副手掌心断开 ' + t);
       }
     }
-    // 腾空时远肘要从躯干后探出，后脚尖随小腿往后绷。只验角度绝对值会把反折也判成通过。
+    // 腾空时左手向前托花，右手的扇钉要在发髻之后。再从裙前兜回，送出樱花。
     const airborne = t >= 0.88 && t <= 1.28;
-    if (airborne && (offHand.x > arm.x - 7 || edge.x < world.head.x + 18))
-      throw Error('雪樱腾空时手臂与脸或躯干重叠 ' + t);
+    if (t >= 0.88 && t <= 1.16) {
+      if (offHand.x < body.x + 8 || offGrip.x < head.x + 28 || edge.x > head.x - 30)
+        throw Error('雪樱扇舞展臂不足 ' + t);
+      const dx = blossom.x - offGrip.x, dy = offGrip.y - blossom.y;
+      if (dx < 5 || dx > 13 || dy < 9 || dy > 21) throw Error('雪樱花心偏离左掌 ' + t);
+    }
+    if (t >= 1.31 && t <= 1.48 && edge.x < head.x + 18) throw Error('雪樱送扇挡脸 ' + t);
     for (const [shoe, calf] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
       const boot = world[shoe], shin = world[calf];
       const arch = (boot.r - shin.r) * deg;

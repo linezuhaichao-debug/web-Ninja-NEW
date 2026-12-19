@@ -114,6 +114,13 @@ function clanRig(id, awake) {
     }
     if (id === 1 && awake) {
       sakuraReach(bones);
+      // 近景微笑，行礼时合眼。扬扇到顶后先睁眼，视线领着花风回到战场。
+      attachments.head.gaze = boardPiece(boards[id].faces.gaze);
+      slots.head = { attachment: [
+        { time: 0, name: 'gaze' }, { time: 0.102, name: 'head' }, { time: 1.165, name: 'gaze' },
+      ] };
+      attachments.offGrip.cup = { ...boardPiece(hands.cup), color: attachments.offGrip.offGrip.color };
+      swap('offGrip', 'cup');
       // 俯身时折扇侧向水面，投影缩短。扇钉仍跟随食指，展扇后恢复整张原画的尺寸。
       const fan = [[0, 1], [0.16, 1.08], [0.32, 1], [0.42, 0.9], [0.51, 0.9],
         [0.62, 1.16], [0.84, 1.48], [1.31, 1.48], [1.43, 1.25], [1.63, 0.84], [1.81, 0.95], [2, 1]];

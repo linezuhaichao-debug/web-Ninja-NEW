@@ -108,11 +108,15 @@ function inspectParts(images, paint) {
         : ['base'];
     for (const variant of variants) {
       const spirit = beast && spiritTemplates[id] ? spiritRig(id, variant === 'strike' ? 'awaken' : 'skill') : null;
+      const human = !beast && variant === 'strike' ? combatRig(id, 'awaken') : normal;
+      const track = human?.animations[variant === 'strike' ? 'awaken' : clip].slots;
       for (const [key, itemData] of Object.entries(boards[id][variant])) {
-        // 表情、握法、后靴随动作变换，预览取当前轨道实际指定的附件。
-        const selected = variant === 'base' && normal?.animations[clip].slots?.[key]?.attachment?.[0].name;
-        if (selected === null) continue;
-        const region = selected && normal.skins[0].attachments[key][selected];
+        // 同轴切换的表情并排展示，由同一个按钮控制。手型只展示此动作实际用到的附件。
+        const swaps = track?.[key]?.attachment;
+        const active = swaps && [...new Set(swaps.map(frame => frame.name).filter(Boolean))];
+        if (active && !active.length) continue;
+        const regions = active?.map(name => human.skins[0].attachments[key][name]);
+        const region = regions?.[0];
         const path = region ? region.path : itemData[0];
         const mirror = (region ? region.scaleX : itemData[12]) === -1;
         // 举刀和常态共用正握底图，比较时要能分别查看和隐藏。
@@ -121,7 +125,8 @@ function inspectParts(images, paint) {
         const name = (variant === 'strike' ? 'pose_' : '') + key;
         // 一个开关对应一根肢体，同时看踏地和腾空两张原件。隐藏时也同步隐藏两种爪形。
         const layers = spirit?.slots.filter(slot => slot.bone === name);
-        const paths = layers ? layers.map(s => spirit.skins[0].attachments[s.name][s.attachment].path) : [path];
+        const paths = layers ? layers.map(s => spirit.skins[0].attachments[s.name][s.attachment].path)
+          : regions ? regions.map(item => item.path) : [path];
         const index = key + '-' + paths.join('/') + (flipped ? '-vertical' : '');
         const item = slots.get(index) || { key, paths, mirror, flipped, names: [] };
         if (layers) item.names.push(...layers.map(s => s.name));
@@ -149,7 +154,9 @@ function inspectParts(images, paint) {
       }
       const specific =
         (id === 1 && {
-          grip: mode === 'run' ? '主手展掌' : '执扇手', offGrip: mode === 'walk' ? '副手收拳' : '副手展掌', edge: '折扇',
+          head: paths.length > 1 ? '睁眼与合眼' : '头部',
+          grip: mode === 'run' ? '主手展掌' : '执扇手', edge: '折扇',
+          offGrip: names.includes('pose_offGrip') ? '托花掌' : mode === 'walk' ? '副手收拳' : '副手展掌',
           leg: '前侧内褶', backLeg: '后侧内褶', foot: '前足草履', backFoot: '后足草履',
         }[key]) ||
         ([7,10].includes(id) && {

@@ -120,15 +120,48 @@ function sakuraGleam({ c, stroke }, x, y, size, theta, opacity) {
 }
 
 /**
+ * @param {object} stage 画笔与实秒 @param {Function} joint 含缩放的骨骼取点函数
+ * @returns {void} 逐瓣打开掌心的樱花。用花骨的中心和边缘恢复画面大小，回拖时也跟手。
+ */
+function sakuraOffering(stage, joint) {
+  const { c, elapsed: t, quiet } = stage;
+  const [x, y] = joint('blossom');
+  const [u, v] = joint('blossom', boards[1].strike.blossom[3] / 2, 0);
+  const r = Math.hypot(u - x, v - y);
+  const spin = quiet ? 0 : Math.atan2(v - y, u - x);
+  const open = easePhase(t, 0.71, 1.25);
+  const leave = easePhase(t, 1.8, 1.93);
+  const alpha = easePhase(t, 0.7, 0.87) * (1 - leave);
+  for (let i = 0; i < 5; i++) {
+    const a = spin + i * Math.PI * 0.4;
+    const size = quiet ? r : r * (0.47 + 0.53 * easePhase(open, i * 0.08, 0.68 + i * 0.08));
+    const drift = quiet ? 0 : leave * r;
+    sakuraInk(c, 'petal', x + drift * Math.sin(a), y - drift * Math.cos(a), size, a, alpha);
+  }
+  sakuraInk(c, 'flower', x, y, r * 0.93, spin, alpha);
+  if (quiet) return;
+  sakuraGleam(stage, x, y, r * (0.55 + leave), spin, alpha);
+  // 花粉顺着升起的花冠散开，留出掌指下方的空隙。
+  for (let i = 0; i < 9; i++) {
+    const p = (t * 1.65 + i / 9) % 1;
+    const a = i * 2.7 + p * 0.8;
+    const d = r * (0.78 + p * 0.9);
+    sakuraGleam(stage, x + d * Math.cos(a), y + d * Math.sin(a) - p * 13,
+      2 + (i % 3) * 1.6, a, alpha * Math.sin(Math.PI * p));
+  }
+}
+
+/**
  * @param {object} stage 场景画笔与实秒 @param {Function} tipAt 以实秒取扇面外沿位置
- * @returns {void} 取扬扇与前送的弧线，在扇后留两道水色余风。回场时花瓣按原方向飞出。
+ * @returns {void} 从背后绕过足尖再扬起，取中间时刻的扇尖反求控制点，避免弦线横切腰身。
  */
 function sakuraSweep({ c, stroke, elapsed: t }, tipAt) {
   const start = tipAt(1.54), end = tipAt(Math.min(t, 1.81));
   const strength = easePhase(t, 1.54, 1.77);
   const tail = easePhase(t, 1.78, 1.98);
   const alpha = strength * (1 - tail);
-  const bend = [end[0] + 24 * strength, start[1] + 4];
+  const mid = tipAt((1.54 + Math.min(t, 1.81)) / 2);
+  const bend = mid.map((v, i) => 2 * v - 0.5 * (start[i] + end[i]));
   const path = [start, bend, end];
   stroke(path, tail, 1, 18, pigment.jade, alpha);
   stroke([[start[0] + 12, start[1] - 7], [bend[0] + 16, bend[1] - 7], end], tail, 1, 4, pigment.gold, alpha);

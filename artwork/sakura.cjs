@@ -3,7 +3,7 @@ const assembly = require('./joints.cjs');
 /**
  * @param {string[]} keys 角色纹理索引 @param {Function} add 登记完整透明原件
  * @param {object} sources 采样参数 @param {object} base 基础九格、颈根和法术插槽
- * @param {boolean} awake 是否使用发力表情和觉醒法术
+ * @param {boolean} awake 是否使用祈舞表情和觉醒法术
  * @returns {object} 雪樱两套动作共用的服饰、身形与武器。插槽按从后向前的次序排列。
  */
 module.exports = function sakuraCostume(keys, add, sources, base, awake) {
@@ -40,7 +40,7 @@ module.exports = function sakuraCostume(keys, add, sources, base, awake) {
   put('skirt', silk(2), [0, 4], [54, 43], [0.561, 0.036]);
   put('body', silk(0), [0, 0], [26, 47], [0.516, 0.62]);
   parts.neck = base.neck;
-  put('head', awake ? single('1-cry', 'sakuraCry') : 1, [1.6, 0], [36, 31], [0.56, 0.8]);
+  put('head', awake ? single('1-grace', 'sakuraGrace') : 1, [1.6, 0], [36, 31], [0.56, 0.8]);
   link('arm', shoulder, [-9.8, 16.9], [-9.8, 3.9], [0.5, 0.206, 0.5, 0.825, 0.466]);
   // 腕骨与前臂同轴，便于疾跑换掌。扇骨在手背后绕食指转动，发力时仅改变开度与透视。
   put('edge', add('1-awake', 8, 'sakura8'), [2.39, -7.66], [39, 27.5], [0.497, 0.834]);

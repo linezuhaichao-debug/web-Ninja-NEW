@@ -26,6 +26,10 @@ async function inspect(sources) {
   // 捕获纹理采样区域。即使两个姿势轮廓相近，中途改换附件也会被检出。
   const paint = ctx.drawImage.bind(ctx);
   const parts = [];
+  const eyes = ['clan_sakuraGaze', 'clan_sakuraGrace'].map(key => {
+    const { x, y, w, h } = boardFrames[key];
+    return [x, y, w, h].join(',');
+  });
   ctx.drawImage = (...args) => {
     parts.push(args.slice(1, 5).join(','));
     paint(...args);
@@ -47,6 +51,13 @@ async function inspect(sources) {
       const joints = render(ctx,role,f/120*({attack:.66,skill:1.55,awaken:2}[role]));
       const { x, y, r } = joints[beast ? 'pose_head' : 'head'];
       heads.add([x, y, r].map((v) => v.toFixed(3)).join(','));
+      if (id === 1) {
+        // 只在两次眼神变化时允许替换同一张脸。验证实际绘制次数、时间和插槽顺序。
+        const expected = eyes[Number(f >= 7 && f < 70)];
+        const used = parts.filter(part => eyes.includes(part));
+        if (used.length !== 1 || used[0] !== expected) throw Error('雪樱扇舞表情错误 ' + f);
+        parts[parts.indexOf(expected)] = 'sakuraHead';
+      }
       textures ??= parts.join('|');
       if (!textures || textures !== parts.join('|')) throw Error('附件跳变 ' + id + ' 帧 ' + f);
       const pixels = new Uint32Array(ctx.getImageData(0, 0, 360, 260).data.buffer);
@@ -442,6 +453,12 @@ async function main() {
       await page.click('nav [data-key="'+id+'"]');
       if(id!==12) await page.click('#clips [data-key="compare"]');
       await page.click('#hit');
+      if (id === 1) {
+        const source = key => page.getAttribute('#pieces [data-slot="' + key + '"]', 'title');
+        assert.equal(await source('pose_head'), 'clan_sakuraGaze.png / clan_sakuraGrace.png');
+        assert.equal(await source('pose_offGrip'), 'clan_sakuraPalm.png');
+        assert.equal(await source('offGrip'), 'clan_grips1.png');
+      }
       const clips = await page.locator('#clips button:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
       assert.equal(clips.includes('awaken'),id<6);
       assert.equal(clips.includes('skill'),id!==12);

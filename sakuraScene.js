@@ -33,16 +33,16 @@ function sakuraPose({ h, floor, quiet, allies, arena }, time) {
   // 动作册没有顶部技能条。矮屏实战要为腾空最高点的发髻和扇沿多留一行。
   const near = Math.min(2.79, h / (arena ? 206 : 174));
   const pool = Math.min(h * 0.892, h * 0.61 + 143);
-  const foot = pool + rise * 9;
+  const foot = pool + rise * (arena ? 18 : 9);
   const home = allies.find((p) => p.caster);
   const pose = poseClock(time, sakuraKeys);
   if (quiet) {
     // 减动模式下保留完整动作，两个固定景别在暗处交接，消除回场时的大幅推拉。
     const landed = bridge > 0.5;
     return {
-      x: landed ? (home?.x ?? 88) : 181,
+      x: landed ? (home?.x ?? 88) : 213,
       y: landed ? (home?.floor ?? floor) : pool,
-      scale: landed ? (home?.size ?? 1.18) : near - (arena ? 0.18 : 0.07),
+      scale: landed ? (home?.size ?? 1.18) : Math.min(2.28, near - (arena ? 0.18 : 0.07)),
       bridge,
       pool,
       pose,
@@ -51,7 +51,9 @@ function sakuraPose({ h, floor, quiet, allies, arena }, time) {
   const arc = easePhase(time, 0.94, 1.26) - easePhase(time, 1.57, 1.9);
   const scale = near + 0.25 * (1 - rise) - (arena ? 0.23 : 0.1) * arc;
   const z = scale + (1.19 - scale) * bridge;
-  const x = 174 - 4 * rise + 21 * arc - 95 * bridge;
+  // 背扇比原地持扇宽约一臂。展扇前先给左侧留位，送花前回到正中。
+  const spread = easePhase(time, 0.86, 1.18) - easePhase(time, 1.53, 1.825);
+  const x = 174 - 4 * rise + 71 * spread - 95 * bridge;
   const y = foot + 8 * arc + (floor - 34 * (1 - land) - foot) * bridge;
   const settle = home ? easePhase(time, 2.31, 2.815) : 0;
   return {
@@ -115,7 +117,7 @@ function sakuraLift(stage, frame, tip, front) {
   if (show <= 0) return;
   const rise = quiet ? 1 : q(0.79, 1.25);
   const spin = quiet ? 0 : q(0.86, 1.76);
-  const u = x - 6 * z,
+  const u = x - (6 + 9 * rise) * z,
     v = y - (27 + rise * 46) * z;
   const r = (27 + rise * 34) * z;
   const sweep = quiet ? 0 : 1.5 * (1 - rise) - 0.67 * spin;
@@ -127,8 +129,8 @@ function sakuraLift(stage, frame, tip, front) {
     const [px, py] = tip;
     const curve = [
       [px, py],
-      [px + 0.73 * r, v + 0.98 * r],
-      [u - 0.88 * r, v + 1.06 * r],
+      [px - 0.3 * r, v + 1.1 * r],
+      [u + 0.73 * r, v + 1.04 * r],
     ];
     const turn = q(0.77, 1.16);
     const leave = q(1.4, 1.81);
@@ -198,6 +200,7 @@ function sakuraScene(stage) {
   });
   if (!effect) return;
   const tip = rim(joint);
+  if (!hidden('blossom') && t > 0.68 && t < 1.94) sakuraOffering(stage, joint);
   if (fanFx && t > 0.67 && t < 0.94)
     sakuraGleam(stage, ...tip, 25, 0.14, easePhase(t, 0.67, 0.73) - easePhase(t, 0.76, 0.94));
   if (t < 1.88 && !hidden('edge')) sakuraLift(stage, frame, tip, true);
