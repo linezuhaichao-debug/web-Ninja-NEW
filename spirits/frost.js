@@ -115,6 +115,6 @@ const frost = (() => {
     }
     glint(c, 0, 0, 14 * v, paper, -.46);
   }
-  return { tint: sky, impact, marks: 6, particle: 'ice', size: 1.01, floor: 198, clear: 201, low: 135, spirit: .797, line: .567, origin: 106,
+  return { tint: sky, impact, marks: 6, particle: 'ice', size: 1.01, floor: 198, clear: 201, low: 135, spirit: .797, line: .567, origin: 106, inspectX: 133,
     props: ['avatar', 'claw', 'clawFar', 'crystalFar'], entry: [[.51, .94], [1.18, 1.665]], arc: 36, ease: 1.64, area, cast };
 })();

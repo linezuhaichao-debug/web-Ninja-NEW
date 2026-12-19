@@ -56,6 +56,11 @@ function inspectParts(images, paint) {
     orb: '冰珠',
     charm: '金穗',
     echo: '中祭鼓',
+    halo: '祭鼓绳环',
+    echoLeft: '左上祭鼓',
+    echoRight: '右上祭鼓',
+    bud: '左莲苞',
+    budFar: '右莲苞',
     echoL: '左祭鼓',
     echoR: '右祭鼓',
     crystal: '冰冠',
@@ -147,8 +152,12 @@ function inspectParts(images, paint) {
           grip: mode === 'run' ? '主手展掌' : '执扇手', offGrip: mode === 'walk' ? '副手收拳' : '副手展掌', edge: '折扇',
           leg: '前侧内褶', backLeg: '后侧内褶', foot: '前足草履', backFoot: '后足草履',
         }[key]) ||
-        (id === 7 && { hand: '近侧握槌手', handFar: '远侧握槌手', leg: '近侧后足', legFar: '远侧后足' }[key]) ||
-        (id === 10 && { hand: '结印左手', handFar: '结印右手', leg: '左蹼足', legFar: '右蹼足' }[key]) ||
+        ([7,10].includes(id) && {
+          arm: '近侧肩袖', armFar: '远侧肩袖', fore: '近侧前臂', foreFar: '远侧前臂',
+          leg: '近侧大腿', legFar: '远侧大腿', ribbon: id === 7 ? '祭头带' : '流云披帛',
+        }[key]) ||
+        (id === 7 && { hand: '近侧握槌手', handFar: '远侧握槌手', foot: '近侧后足', footFar: '远侧后足' }[key]) ||
+        (id === 10 && { hand: '结印左手', handFar: '结印右手', foot: '左蹼足', footFar: '右蹼足' }[key]) ||
         ([8, 9, 11].includes(id) && {
           avatar: id === 9 ? '狛神' : '风鼬', claw: '狛神近掌', clawFar: '狛神远掌',
           crystal: '霜甲', crystalFar: '背部冰冠',
@@ -242,14 +251,18 @@ function inspectParts(images, paint) {
       for (const link of details.querySelectorAll('.sakura')) link.hidden = role !== 1;
       // 每次切换都重新指定地址，避免从稻荷狐跳到其他兽后仍打开狐灵原稿。
       const sheets = {
-        8: [['joints','前肢与伸爪'], ['paws','后腿承重'], ['plume','长尾'], ['guardian','狐灵']],
+        7: [['joints','双臂与鼓槌'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环']],
+        10: [['joints','手印与玉瓢'], ['mantle','法衣与莲笠'], ['lotus-fx','莲台']],
+        8: [['joints','前肢与伸爪']],
         9: [['joints','四肢与腾空爪'], ['mantle','冰甲与巨爪'], ['avatar-fx','狛神']],
         11: [['joints','四肢与腕镰'], ['mantle','长镰与披帛'], ['avatar-fx','风鼬']],
       };
-      for (const [i, selector] of ['#joints', '#paws', '#plume', '#guardian'].entries()) {
+      for (const selector of ['#paws', '#plume', '#guardian']) document.querySelector(selector).hidden = role !== 8;
+      for (const [i, selector] of ['#joints', '#mantle', '#manifest'].entries()) {
         const link = document.querySelector(selector);
         const sheet = sheets[role]?.[i];
         link.hidden = !sheet;
+        if (!sheet) link.removeAttribute('href');
         if (sheet) {
           link.href = 'design/moonrise/parts/' + role + '-' + sheet[0] + '.png';
           link.textContent = sheet[1] + ' ↗';

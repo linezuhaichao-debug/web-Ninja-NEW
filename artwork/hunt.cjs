@@ -6,15 +6,11 @@ const assembly = require('./joints.cjs');
  * @param {number} id 雪狛 9 或镰鼬 11
  * @param {string[]} keys 基础件和特效件后的索引从 19 开始
  * @param {object} sources 图集与散件共用的原画登记
+ * @param {Function} add 在同一索引表中顺序登记新稿
  * @returns {object} 按遮挡顺序分别组装起手、显形和空中附件
  */
-module.exports = function hunt(id, keys, sources) {
+module.exports = function hunt(id, keys, sources, add) {
   const snow = id === 9;
-  const add = (sheet, names) => names.split(' ').forEach((name, cell) => {
-    const key = (sheet === 'joints' ? 'beast' : 'strike') + id + '_' + name;
-    keys.push(key);
-    sources[key] = { sheet: id + '-' + sheet, cell, group: 'beasts' };
-  });
   add('joints', 'thigh upper shin sole kick brace stride reach ' + (snow ? 'ice' : 'hook'));
   add('mantle', snow ? 'head plume pawGuard cuirass' : 'head plume stole moon');
   add('avatar-fx', 'avatar');

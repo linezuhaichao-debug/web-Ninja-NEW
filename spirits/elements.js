@@ -4,7 +4,7 @@ const contractArt = (() => {
   const names = ['flame', 'sun', 'leaf', 'peak', 'ice', 'snow', 'wave', 'lotus', 'gust'];
   const cells = Object.fromEntries(names.map((key, i) => [key, [i % 3 * 384, Math.floor(i / 3) * 384, 384, 384]]));
   const { image, draw } = awakeningSheet('assets/contract-elements.webp', cells);
-  const { paper, ink, gold } = pigment;
+  const { paper, ink } = pigment;
 
   /**
    * @param {CanvasRenderingContext2D} c 画布 @param {number} x,y 中心 @param {number} r 半径
@@ -80,11 +80,7 @@ const contractArt = (() => {
         draw(c, style.particle, r * Math.cos(a), r * Math.sin(a), d, d, a + q * 2);
       }
     }
-    if (style.impact) style.impact(c, v, reduced ? .25 : q);
-    else {
-      glint(c, 0, 0, 32 * v, style.tint, -.57);
-      glint(c, 0, 0, 14 * v, gold, .28);
-    }
+    style.impact(c, v, reduced ? .25 : q);
     c.restore();
   }
 
@@ -121,7 +117,7 @@ const contractArt = (() => {
     c.arc(0, 0, r + 2, 0, fullTurn);
     c.fillStyle = ink + 'b2';
     c.fill();
-    const marks = style.marks ?? 3;
+    const marks = style.marks;
     ring(c, r, turn, style.tint, 7, marks);
     ring(c, r - 5, -turn, paper, 2.6, 2);
     for (let i = 0; i < marks; i++) {

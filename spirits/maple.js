@@ -100,6 +100,6 @@ const maple = (() => {
     }
     glint(c, 0, 0, 14 * v, paper);
   }
-  return { tint: gold, impact, marks: 2, trails: ['point', 'other'], particle: 'leaf', size: 1.07, floor: 191, clear: 191, low: 122, spirit: .819, line: .555, origin: 107,
+  return { tint: gold, impact, marks: 2, trails: ['point', 'other'], particle: 'leaf', size: 1.07, floor: 191, clear: 191, low: 122, spirit: .819, line: .555, origin: 107, inspectX: 136,
     props: ['avatar'], entry: [[.603, .953], [1.308, 1.7]], arc: 16, ease: 1.23, area, cast };
 })();

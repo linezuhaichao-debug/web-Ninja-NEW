@@ -5,14 +5,14 @@ const percussion = (() => {
   const { amber, gold, red, paper } = pigment;
   /**
    * @param {CanvasRenderingContext2D} c 战场 @param {object} f 觉醒蓄势帧
-   * @returns {void} 绕三面祭鼓转动的日轮。留空的中心让位给神态与鼓槌
+   * @returns {void} 绕五面祭鼓转动的日轮。留空的中心让位给神态与鼓槌
    */
   function charge(c, { x, y, t, age, size, big, reduced }) {
     if (!big || t < .24 || age >= .4) return;
     const q = easePhase(t, .24, .98);
     const v = 1 - easePhase(age, .08, .4);
     const d = size * (reduced ? 168 : 104 + q * 66 + 34 * (1 - v));
-    draw(c, 'sun', x - 5, y - 64 * size, d, d, reduced ? 0 : t * 1.9, q * v * .93);
+    draw(c, 'sun', x, y - 84 * size, d, d, reduced ? 0 : t * 1.9, q * v * .47);
   }
 
   /**
@@ -74,13 +74,35 @@ const percussion = (() => {
    * @param {CanvasRenderingContext2D} c 画布 @param {object} f 落槌时刻 @param {Function} pin 槌头、鼓心挂点
    * @returns {void} 槌头先亮，落鼓后在鼓皮高度推出两圈短促回声
    */
-  function cast(c, { age, big, size, reduced, hidden }, pin) {
+  function cast(c, { age, big, size, reduced, hidden, trails }, pin) {
     if (age < -.41 || age > .32) return;
     const glow = easePhase(age, -.4, -.08) * (1 - easePhase(age, 0, .10));
     for (const key of big ? ['mallet', 'other'] : ['mallet']) {
       if (hidden?.has((big ? 'pose_' : '') + (key === 'mallet' ? 'stick' : 'stickFar'))) continue;
       const tip = pin(key);
-      glint(c, tip.x, tip.y, (9 + 4 * glow) * size, gold, -.36, glow);
+      // 只有外侧槌走过脸外的弧线。内槌贴近口鼻，保留槌头高光，避免长拖影扫过表情。
+      if (key === 'other' && trails && age < .046) {
+        const [tail, mid] = trails.map(frame => frame[key]);
+        const control = [mid[0]*2 - (tail[0]+tip.x)*.5, mid[1]*2 - (tail[1]+tip.y)*.5];
+        const span = Math.min(6 * size, Math.hypot(tip.x - tail[0], tip.y - tail[1]) * .23);
+        clanStroke(c, [tail, control, [tip.x,tip.y]], 0, 1, span, amber, .74 * glow);
+      }
+      glint(c, tip.x, tip.y, (6 + 3 * glow) * size, gold, -.36, glow);
+    }
+    // 五面背鼓从中间向两侧错拍回应，震纹从各自的鼓心发出。
+    if (big && !reduced) {
+      for (const [i,key] of ['echoL','echoLeft','echo','echoRight','echoR'].entries()) {
+        const u = (age + .015 - Math.abs(i - 2) * .032) / .224;
+        if (u <= 0 || u >= 1 || hidden?.has('pose_' + key)) continue;
+        const beat = pin(key + 'Center');
+        c.save();
+        c.translate(beat.x, beat.y);
+        c.scale(size, size);
+        c.globalAlpha *= (1 - u) * .88;
+        ring(c, 13 + 23 * u, u + i, gold, 7 * (1 - u), 3);
+        glint(c, 0, 0, 11 * (1 - u), paper, -.42);
+        c.restore();
+      }
     }
     if (age < -.02 || hidden?.has(big ? 'pose_drum' : 'drum')) return;
     const p = pin('skin');
@@ -95,6 +117,11 @@ const percussion = (() => {
     }
     c.restore();
   }
-  return { tint: amber, particle: 'flame', size: 1.03, floor: 212, clear: 150,
-    props: ['echoL', 'echoR', 'echo'], arc: 26, ease: 1.52, area, cast, charge };
+  /** @param {CanvasRenderingContext2D} c 受击中心 @param {number} v,q 强度与进度 @returns {void} 小鼓震圈与冲击点 */
+  function impact(c, v, q) {
+    ring(c, 7 + 18 * q, q * 2, amber, 7 * (1 - q), 4);
+    glint(c, 0, 0, 20 * v, gold, -.4);
+  }
+  return { tint: amber, marks: 5, impact, trails: ['other'], particle: 'flame', size: 1.08, floor: 205, clear: 187, low: 132, spirit: .865, line: .56, origin: 113,
+    props: ['halo','echoL','echoLeft','echo','echoRight','echoR'], entry: [[.755, .952],[1.399, 1.548]], arc: 28, ease: 1.54, area, cast, charge };
 })();

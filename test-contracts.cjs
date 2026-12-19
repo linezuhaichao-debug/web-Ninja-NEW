@@ -17,6 +17,8 @@ async function compare(source) {
   const c = canvas.getContext('2d', { willReadFrequently: true });
   const data = [];
   const items = [
+    [7, ['stick','stickFar'], ['stick','stickFar','echo']],
+    [10, ['hand','handFar'], ['flask','grip','lotus']],
     [9, [], ['avatar', 'claw', 'clawFar', 'crystal']],
     [11, ['blade', 'bladeFar'], ['avatar', 'blade', 'bladeFar']],
   ];
@@ -42,6 +44,30 @@ async function compare(source) {
         let count = 0;
         for (let j = 3; j < pixels.length; j += 4) if (pixels[j] >= 128 && (!front || front[j] < 128)) count++;
         return count;
+      }
+      // 首帧必须整只在画外，不能让刀尖或瓶口先闪出来。巨爪和祭鼓由显形段再展开。
+      const show = spiritShows[id];
+      const entry = show.arrive({ t: -show.lead, x: 122, size: 1, big: !!i, hidden: new Set() });
+      const first = raster(entry.sample, entry.hidden);
+      for (let j = 3; j < first.length; j += 4) {
+        if (first[j] >= 128 && 122 + entry.dx + (((j >> 2) % canvas.width) - 279) / 2 >= 0)
+          throw Error(id + ' ' + clip + ' 入场首帧露出附件');
+      }
+      const world = draw(null, clip, hit);
+      const at = key => world[i ? 'pose_' + key : key];
+      if (id === 7) {
+        const skin = at('skin');
+        for (const name of i ? ['mallet','other'] : ['mallet']) {
+          const dx = at(name).x - skin.x, dy = skin.y - at(name).y;
+          const target = (i ? 12 : 9) * (name === 'mallet' ? -1 : 1);
+          if (Math.abs(dx - target) > 1 || Math.abs(dy - (i ? 8 : 5)) > 1)
+            throw Error(clip + ' 槌头未接触鼓面 ' + name);
+        }
+      }
+      if (id === 10) {
+        const a = at(i ? 'spout' : 'sign'), b = at(i ? 'base' : 'signFar');
+        if (i ? a.x - b.x < 34 || a.y - b.y < 15 : Math.hypot(a.x - b.x, a.y - b.y) > 3)
+          throw Error(clip + ' 瓶口未倾下或双指未合印');
       }
       sizes.push(area(raster(hit, [])));
       for (const part of (i ? awake : normal)) {
@@ -70,7 +96,7 @@ async function main() {
     const page = await browser.newPage({ offline: true, reducedMotion: 'reduce' });
     await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || 'Moonrise.html')).href);
     const sheet = fs.readFileSync(path.join(__dirname, 'assets/beasts.png'), 'base64');
-    console.table(await page.evaluate(compare, 'data:image/png;base64,' + sheet));
+    for (const row of await page.evaluate(compare, 'data:image/png;base64,' + sheet)) console.log(JSON.stringify(row));
   } finally {
     await browser.close();
   }

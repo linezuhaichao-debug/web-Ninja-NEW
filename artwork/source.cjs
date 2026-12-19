@@ -35,6 +35,13 @@ for (const id of roles) {
   }
   if (animal) {
     actors[id] = spirit(id, keys, sources);
+    // 四只的宽袍、头冠和长尾保留约 3.1 倍战场像素，给细小手指和武器保留 3.6 倍采样。
+    // 特大兽灵沿用各自的特写倍率。完整散件从原稿另存，不受战斗图集的容量限制。
+    for (const pose of Object.values(actors[id])) {
+      for (const [key, , , w, h] of Object.values(pose)) {
+        if (Math.max(w, h) >= 46) sources[key].closeUpScale ??= .86;
+      }
+    }
     continue;
   }
   const pose = human(id, keys, sources);

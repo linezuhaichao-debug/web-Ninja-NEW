@@ -46,14 +46,37 @@ const lotusRain = (() => {
     if (power > 0 && !hidden?.has(big ? 'pose_flask' : 'hand')) {
       const p = pin(big ? 'spout' : 'sign');
       if (big) {
-        const end = easePhase(age, -.32, -.04);
-        const start = easePhase(age, .035, .20);
+        // 瓶底和瓶口同时随腕转动。瓶口低过瓶底才出水，回正时先断流，最后几滴继续下落。
+        const base = pin('base');
+        const tilt = clamp01((p.y - base.y) / (14 * size));
+        const end = reduced ? 1 : easePhase(age, -.084, .018);
+        const start = reduced ? 0 : easePhase(age, .155, .225);
         const from = [p.x, p.y];
-        const to = [p.x + size * 24, p.y + size * 56];
-        clanStroke(c, [from, [p.x + 53 * size, p.y + size * 3], to], start, end, 13 * size, jade, power);
-        clanStroke(c, [from, [p.x + 32 * size, p.y + size * 17], to], start, end, 6 * size, sky, power);
+        const to = [p.x + 29 * size, p.y + 55 * size];
+        const flow = [from, [p.x + (p.x-base.x) * .61, p.y + (p.y-base.y) * .61], to];
+        clanStroke(c, flow, start, end, 13 * size, jade, power * tilt);
+        clanStroke(c, flow, start, end, 6 * size, sky, power * tilt);
+        if (!reduced && age > 0) {
+          for (let i = 0; i < 7; i++) {
+            const u = (age - .014 * i) / .19;
+            if (u < 0 || u >= 1) continue;
+            const dx = (i - 3) * 8 * u, dy = 23 * u * u - 17 * Math.sin(u * Math.PI);
+            glint(c, to[0] + size * dx, to[1] + size * dy, (5 + i % 3) * (1 - u) * size, sky, .24 + i);
+          }
+        }
+      } else {
+        const other = pin('signFar');
+        p.x = .5 * (p.x + other.x);
+        p.y = .5 * (p.y + other.y);
+        const gather = reduced ? .68 : easePhase(age, -.17, .024);
+        c.save();
+        c.translate(p.x, p.y);
+        c.scale(size, size * .57);
+        c.globalAlpha *= power;
+        ring(c, 23 - gather * 14, gather * 2, jade, 3, 4);
+        c.restore();
       }
-      glint(c, p.x, p.y, 19 * size, gold, -.56, power);
+      glint(c, p.x, p.y, 11 * size, gold, -.56, power);
     }
     if (age < -.16 || age >= .49) return;
     const open = easePhase(age, -.16, .04);
@@ -118,6 +141,13 @@ const lotusRain = (() => {
       c.restore();
     }
     if (front) {
+      // 潮头贴近前排，次浪沿远近排之间错开，退潮只留下两道收窄的浪白。
+      const roll = easePhase(a, -.136, .19);
+      for (let i = 0; i < 2; i++) {
+        const y = z * (.52 + .35 * roll) - i * 12;
+        const foam = [[-103, y - 31 + 13*i], [-37 + roll * 80, y + 13], [114, y - 36]];
+        clanStroke(c, foam, back, up, i ? 4 : 9, i ? paper : sky, .79 * (1 - back));
+      }
       for (let i = 0; i < 3; i++) {
         const y = z - i * 5;
         clanStroke(c, [[-116, y - 27], [21, y + 32], [120, y - 37]], back, up, i ? 4 : 13,
@@ -133,6 +163,12 @@ const lotusRain = (() => {
       }
     }
   }
-  return { tint: jade, particle: 'wave', size: .99, floor: 193, clear: 158,
-    props: ['lotus'], arc: 46, ease: 1.26, charge, area, cast };
+  /** @param {CanvasRenderingContext2D} c 受击中心 @param {number} v,q 强度与进度 @returns {void} 上涌的药浪与溅水 */
+  function impact(c, v, q) {
+    const d = v * (20 + 13 * q);
+    draw(c, 'wave', 0, 6 - q * 7, d * 1.25, d, -.34);
+    glint(c, 0, -2, 13 * v, sky, -.41);
+  }
+  return { tint: jade, marks: 4, impact, particle: 'wave', size: 1.04, floor: 190, clear: 177, low: 141, spirit: .9, line: .538, origin: 109,
+    props: ['lotus','bud','budFar'], entry: [[.50,.95],[1.48,1.835]], arc: 44, ease: 1.32, charge, area, cast };
 })();
