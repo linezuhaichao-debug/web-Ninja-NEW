@@ -17,22 +17,20 @@ function checkRig(big) {
   assert.deepEqual(JSON.parse(JSON.stringify(rig)), exported);
   const name = key => big ? 'pose_' + key : key;
   const parents = new Map(rig.bones.map(b => [b.name, b.parent]));
-  assert.equal(parents.size, big ? 38 : 23);
-  assert.equal(rig.slots.length, big ? 28 : 21);
+  assert.equal(parents.size, big ? 40 : 25);
+  assert.equal(rig.slots.length, big ? 30 : 23);
   assert.deepEqual(Object.keys(rig.animations), [clip]);
   const anim = rig.animations[clip];
   const pieces = key => rig.skins[0].attachments[name(key)];
   assert.equal(pieces('head')[name('head')].path, big ? 'strike8_head' : 'beast8_head');
-  // 每条腿在同一根骨上叠放两张固定原件，只改变透明度。远侧只能加阴影，不能改尺寸或转轴。
-  for (const [part, flat, air] of [['hand', 'beast8_paw', 'beast8_pad'], ['heel', 'beast8_ankle', 'strike8_kick']]) {
+  // 探出的近侧爪和承重的远侧爪使用各自的落地原画，离地后再沿同一关节展开。
+  for (const [part, near, far, air] of [
+    ['hand', 'beast8_reach', 'beast8_paw', 'beast8_pad'],
+    ['heel', 'beast8_ankle', 'beast8_brace', 'strike8_kick'],
+  ]) {
     for (const side of ['', 'Far']) {
-      const key = name(part + side);
-      // 播放前也应保持站姿。上段错开，下段抵消上段的倾角，让掌底平放。
-      const lower = rig.bones.find(b => b.name === key);
-      const upper = rig.bones.find(b => b.name === lower.parent);
-      assert.notEqual(upper.rotation, 0);
-      assert.equal(upper.rotation + lower.rotation, 0);
-      for (const b of [upper, lower]) assert.equal(anim.bones[b.name].rotate[0].angle, 0);
+      const key = name(part + side), flat = side ? far : near;
+      for (const piece of Object.values(pieces(part + side))) assert.equal(piece.color, side ? 'ccccccff' : undefined);
       const layers = rig.slots.filter(slot => slot.bone === key);
       assert.deepEqual(layers.map(s => s.attachment), [key, key + 'Air']);
       assert.deepEqual(layers.map(s => rig.skins[0].attachments[s.name][s.attachment].path), [flat, air]);
@@ -43,10 +41,20 @@ function checkRig(big) {
       assert.ok(jump.every((k, i) => k.color !== ground[i].color));
       assert.ok(jump[2].time < anim.events[0].time && jump[3].time > anim.events[0].time);
     }
-    for (const suffix of ['', 'Air']) {
-      const near = name(part + suffix), far = name(part + 'Far' + suffix);
-      const skin = rig.skins[0].attachments;
-      assert.deepEqual(skin[far][far], { ...skin[near][near], color: 'ccccccff' });
+    // 两侧腾空时复用同宽的伸爪，避免转入侧面后小腿突然变细。
+    assert.ok(Math.abs(pieces(part + 'Air')[name(part + 'Air')].width -
+      pieces(part + 'FarAir')[name(part + 'FarAir')].width) <= 1);
+  }
+  // 检查导入时的支撑方向。前腿一前一后，后膝位于跗关节前方，四足之间留出腹线。
+  const bone = part => rig.bones.find(b => b.name === name(part));
+  assert.ok(bone('hand').x > 0 && bone('handFar').x < 0);
+  assert.ok(bone('leg').x < 0 && bone('arm').x > 0);
+  for (const side of ['', 'Far']) {
+    assert.ok(bone('heel' + side).x < 0 && bone('calf' + side).y < 0);
+    for (const key of ['leg', 'calf', 'heel', 'arm', 'hand']) {
+      const angles = anim.bones[name(key + side)].rotate;
+      assert.ok(angles[0].angle === 0 && angles.at(-1).angle === 0);
+      assert.ok(Math.max(...angles.map(k => Math.abs(k.angle))) > 5);
     }
   }
   if (big) {
@@ -61,7 +69,7 @@ function checkRig(big) {
   }
   assert.deepEqual(anim.events, [{ time: big ? 1.31 : .38, name: 'hit' }]);
   assert.equal(Math.max(...Object.values(anim.bones).flatMap(b => Object.values(b).map(k => k.at(-1).time))), big ? 2 : .82);
-  const chains = { hand: 'arm', handFar: 'armFar', heel: 'leg', heelFar: 'legFar',
+  const chains = { hand: 'arm', handFar: 'armFar', calf: 'leg', calfFar: 'legFar', heel: 'calf', heelFar: 'calfFar',
     head: 'neck', bell: 'neck', palm: 'hand', chime: 'bell' };
   if (big) Object.assign(chains, { eye: 'guardian', fang: 'guardian' });
   for (let i = 0; i < (big ? 9 : 3); i++) chains['tip' + i] = 'tail' + (i || '');
@@ -125,12 +133,14 @@ async function checkPreview(browser, width, height, reduce) {
   await page.click('#parts summary');
   assert.ok(await page.isVisible('#paws'));
   // 对照模式中同一条腿只占一个开关，同时列出踏地和腾空两种爪形。
-  for (const [part, paths] of [['hand', 'beast8_paw.png / beast8_pad.png'], ['heel', 'beast8_ankle.png / strike8_kick.png']]) {
-    for (const side of ['', 'Far']) {
-      const button = page.locator('[data-slot="' + part + side + '"]');
-      assert.equal(await button.count(), 1);
-      assert.equal(await button.getAttribute('title'), paths);
-    }
+  for (const [part, paths] of [
+    ['hand', 'beast8_reach.png / beast8_pad.png'], ['handFar', 'beast8_paw.png / beast8_pad.png'],
+    ['heel', 'beast8_ankle.png / strike8_kick.png'], ['heelFar', 'beast8_brace.png / strike8_kick.png'],
+    ['calf', 'beast8_shin.png'], ['calfFar', 'beast8_shin.png'],
+  ]) {
+    const button = page.locator('[data-slot="' + part + '"]');
+    assert.equal(await button.count(), 1);
+    assert.equal(await button.getAttribute('title'), paths);
   }
   await page.click('#skeleton');
   assert.equal(await page.getAttribute('#skeleton', 'aria-pressed'), 'true');

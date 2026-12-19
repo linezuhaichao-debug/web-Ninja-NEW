@@ -38,6 +38,7 @@ async function sampleJoints(data) {
       const matrices = {};
       const contours = {};
       const feet = new Map();
+      const footing = new Map();
       let visible, index, bottom, lowest;
       // 只记录变换和纹理，避免把已合成画面中其他部件的颜色误算为两件接合。
       ctx.drawImage = (_, sx, sy, w, h, x, y, dw, dh) => {
@@ -238,7 +239,7 @@ async function sampleJoints(data) {
           }
           // 单看最低点会漏掉一条腿悬空。静止时四爪各自接地，并按后、前肢的落点顺序分开。
           if (id === 8) {
-            const planted = t === 0 || t === duration;
+            const planted = t <= (action === 'awaken' ? .395 : .125) || t === duration;
             let previous = -Infinity;
             for (const part of ['heel', 'heelFar', 'handFar', 'hand']) {
               const key = action === 'awaken' ? 'pose_' + part : part;
@@ -246,6 +247,11 @@ async function sampleJoints(data) {
               if (!Number.isFinite(point?.foot) || point.foot > 1 || (planted && point.foot < -1))
                 throw Error('稻荷狐脚底离位 ' + key + ' ' + clip + ' ' + t.toFixed(3) + ' ' + point?.foot);
               if (planted && point.left <= previous) throw Error('稻荷狐站姿腿爪重叠 ' + clip + ' ' + key);
+              // 低伏时重心前后移，支撑爪必须留在入场的落点。取轮廓中点，避免只测脚尖。
+              const center = (point.left + point.right) / 2;
+              if (t === 0) footing.set(key, center);
+              if (planted && Math.abs(center - footing.get(key)) > .75)
+                throw Error('稻荷狐支撑爪滑动 ' + key + ' ' + clip + ' ' + t.toFixed(3));
               previous = point.right;
             }
           }
@@ -318,8 +324,8 @@ async function main() {
     // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
     // 每个实测接触都需要至少 12 个重叠实像素，含各人形的膝踝、领口和双腕。
-    // 稻荷狐的两段动作增加四处肘膝、胸颈和披帛六个连接，技能和觉醒均含末帧。
-    const inariContacts = (1 + Math.ceil(0.82 * 60) + 121) * 6;
+    // 稻荷狐的两段动作增加肘、膝、跗各两处，以及胸颈和披帛共八个连接，技能和觉醒均含末帧。
+    const inariContacts = (1 + Math.ceil(0.82 * 60) + 121) * 8;
     assert.equal(count, 968121 + inariContacts);
     assert.deepEqual(issues, {});
   } finally {

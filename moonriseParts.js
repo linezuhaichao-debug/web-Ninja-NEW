@@ -135,7 +135,8 @@ function inspectParts(images, paint) {
       const specific =
         (id === 8 && {
           arm: '近侧前肢', armFar: '远侧前肢', hand: '近侧前爪', handFar: '远侧前爪',
-          neck: '胸毛与结绳', leg: '近侧后腿', heel: '近侧后爪',
+          neck: '胸毛与结绳', leg: '近侧大腿', legFar: '远侧大腿', calf: '近侧小腿', calfFar: '远侧小腿',
+          heel: '近侧后爪', heelFar: '远侧后爪',
         }[key]) ||
         id === 0 &&
         {

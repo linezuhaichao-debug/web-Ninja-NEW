@@ -1,26 +1,28 @@
 'use strict';
 /**
  * 稻荷狐的局部姿势。每行从秒数开始，依次为顺时针角、右移、上移、等比缩放、不透明度。
- * @param {boolean} big 觉醒伸爪展开九尾，普通技能提腕摇铃
+ * @param {boolean} big 觉醒伸爪展开九尾，普通技能向前探爪送火
+ * @param {object} parts 按骨骼名排列的原画关节表
  * @returns {object} 分件父骨、离地换爪时段、局部轨道、原件上的特效挂点、包围盒及命中秒数
  */
-function inariMotion(big) {
+function inariMotion(big, parts) {
   const hit = big ? 1.31 : 0.38;
   const end = big ? 2 : 0.82;
   const parents = {
     body: 'root', head: 'neck', bell: 'neck', spark: 'bell', guardian: 'root',
-    hand: 'arm', handFar: 'armFar', heel: 'leg', heelFar: 'legFar',
+    hand: 'arm', handFar: 'armFar', calf: 'leg', calfFar: 'legFar', heel: 'calf', heelFar: 'calfFar',
   };
-  const pins = { chime: ['bell', 0.5, 0.69], palm: ['hand', .32, .89] };
+  const pins = { chime: ['bell', 0.5, 0.69], palm: ['hand', .944, .861] };
   // [附件组，原件，离地秒数，落地前恢复踏爪的秒数]。前爪先后伸出，后爪在蹬离地面后再伸直。
   const swaps = big ? {
-    hand: ['air', 'hand', .162, 1.544], handFar: ['air', 'hand', .435, 1.52],
-    heel: ['air', 'heel', .6, 1.598], heelFar: ['air', 'heel', .578, 1.545],
+    hand: ['air', 'hand', .441, 1.525], handFar: ['air', 'handFar', .512, 1.507],
+    heel: ['air', 'heel', .584, 1.561], heelFar: ['air', 'heelFar', .595, 1.519],
   } : {
-    hand: ['air', 'hand', .108, .545], handFar: ['air', 'hand', .172, .487],
-    heel: ['air', 'heel', .254, .503], heelFar: ['air', 'heel', .262, .465],
+    hand: ['air', 'hand', .143, .533], handFar: ['air', 'handFar', .213, .464],
+    heel: ['air', 'heel', .255, .493], heelFar: ['air', 'heelFar', .267, .468],
   };
   const tracks = big ? inariPounce() : inariBow();
+  inariStride(tracks, parts, big);
   if (big) {
     pins.eye = ['guardian', .835, .485];
     pins.fang = ['guardian', .9, .685];
@@ -28,12 +30,12 @@ function inariMotion(big) {
   // 每根尾巴均有独立时差，展开时从上至下点火，收尾时最下方先回拢。
   for (let i = 0; i < (big ? 9 : 3); i++) {
     const tail = i ? 'tail' + i : 'tail';
-    const [u, v] = big ? [0.015, 0.37] : [[.027, .31], [.039, .217], [.033, .184]][i % 3];
+    const [u, v] = big ? [0.015, 0.37] : [[.038, .15], [.047, .783], [.127, .975]][i % 3];
     pins['tip' + i] = [tail, u, v];
     const d = 0.019 * i;
     // 收势时让三束主尾留在轮廓上，其余六条随起跳显形，避免九条细线在背后叠成一排。
     const closed = i % 3 === 1 ? 1 : 0;
-    const rest = big ? -25 + 11 * i : -9 + 10 * i;
+    const rest = big ? -32 + 12 * i : 0;
     tracks[tail] = big
       ? [
           [0, rest, 0, 0, 0.68, closed], [0.3 + d, rest - 11, 0, 0, 0.59, closed],
@@ -43,69 +45,115 @@ function inariMotion(big) {
           [1.79 - d * 0.45, rest + 12, 0, 0, .69, closed], [end, rest, 0, 0, .68, closed],
         ]
       : [
-          [0, rest], [0.114 + d, rest - 18, 0, 0, 0.84], [0.254 + d, 13 - 3 * i],
-          [hit, -3 + 4 * i], [0.49 + d, -12 + i * 8], [0.69 + d, rest + 5], [end, rest],
+          [0, rest], [0.114 + d, -8, 0, 0, 0.94], [0.254 + d, 11 - 3 * i],
+          [hit, -4 + 4 * i], [0.49 + d, -10 + i * 5], [0.69 + d, rest + 5], [end, rest],
         ];
   }
   return { parents, tracks, pins, swaps, hit, bounds: { x: -135, y: -12, width: big ? 415 : 228, height: 232 } };
 }
 
 /**
- * 两段肢体分别由肩、肘与髋、膝控制。下段输入相对躯干的角度，烘焙时换为相对上段。
- * @param {object} tracks 待写入的骨骼轨道
- * @param {string} upper 上段部件名
- * @param {string} lower 下段部件名
- * @param {number[][]} rows 秒数、近侧上段与下段角、远侧上段与下段角
- * @returns {void} 两侧独立出力，不做镜像翻转
+ * 每行给出 [时间, 躯干顺时针角, 前移, 抬高]，后接近前、远前、近后、远后的离地姿势。
+ * 前腿填上臂方向和腕部转角，后腿填大腿、小腿方向和跗部转角。方向从竖直向下顺时针量起。
+ * 空项为支撑期，锁定脚掌。近前爪先伸，远后爪先离地，落地时前后爪分担冲力。
+ * @param {object} tracks 待生成局部轨道的动作
+ * @param {object} parts 原件装配位置
+ * @param {boolean} big 觉醒时压低胸口再腾跃
+ * @returns {void} 写入躯干及四肢的父子旋转和平移，游戏与 Spine 共用
  */
-function inariLimbs(tracks, upper, lower, rows) {
-  for (const [side, j] of [['', 1], ['Far', 3]]) {
-    tracks[upper + side] = rows.map((r) => [r[0], r[j]]);
-    tracks[lower + side] = rows.map((r) => [r[0], r[j + 1] - r[j]]);
+function inariStride(tracks, parts, big) {
+  const poses = big ? [
+    [[0, 0, 0, 0]], [[.18, -3, -1, 1]], [[.31, 2, -4, -2]], [[.395, 4, -6, -3]],
+    [[.46, -2, -5, 0], [-24, -11]],
+    [[.534, -14, -3, 6], [-21, -25], [22, -30]],
+    [[.607, -18, 1, 16.6], [-24, -30], [24, -36], [36, 66, 11], [-24, 59, 39]],
+    [[.82, -18, 2, 36], [-29, -36], [12, -42], [34, 57, 6], [-19, 57, 46]],
+    [[1.034, -9, 0, 49], [-47, -38], [21, -45], [19, 56, -1], [-32, 59, 36]],
+    [[1.158, -6, 3, 48], [-26, -22], [24, -41], [12, 48, -6], [-31, 52, 31]],
+    [[1.31, -3, 17, 34], [-64, -38], [-9, -58], [49, 68, 14], [14, 63, 55]],
+    [[1.39, 3, 20, 29], [-68, -43], [-25, -61], [57, 72, 20], [25, 66, 63]],
+    [[1.49, 9, 17, 14], [-42, -20], [16, -31], [53, 74, 21], [8, 62, 54]],
+    [[1.548, 7, 9, 6], [-33, -3], [34, -12], [36, 71, 6], [-23, 61, 16]],
+    [[1.6, 2, 3, 0], null, null, [35, 81, 1]],
+    [[1.663, 1, 0, -2.1]], [[1.81, -2, -1, .7]], [[1.94, 0, 0, 0]], [[2, 0, 0, 0]],
+  ] : [
+    [[0, 0, 0, 0]], [[.06, 1, -1.2, -.7]], [[.125, 2, -3, -1.7]],
+    [[.185, -5, -3, 2.65], [-23, -19]],
+    [[.226, -10, -1, 5.75], [-34, -30], [30, -24]],
+    [[.292, -9, 3, 11], [-59, -40], [19, -34], [38, 63, 10], [-23, 66, 49]],
+    [[.38, -3, 9, 10.6], [-52, -29], [16, -41], [43, 65, 13], [-22, 65, 55]],
+    [[.411, -3, 9, 10], [-52, -29], [16, -41], [43, 65, 13], [-22, 65, 55]],
+    [[.495, 4, 6, 5], [-43, -12], [30, -17], [32, 74, 6], [-32, 66, 12]],
+    [[.551, 2, 2, 1], [-33, -2], [40, -3]],
+    [[.596, 1, 1, -.85]], [[.686, -1, -.6, .4]], [[.77, 0, 0, 0]], [[.82, 0, 0, 0]],
+  ];
+  tracks.body = poses.map(row => row[0]);
+  const rad = Math.PI / 180;
+  const turn = ([x, y], angle) => {
+    const a = angle * rad;
+    return [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)];
+  };
+  const diff = (a, b) => [a[0] - b[0], a[1] - b[1]];
+  const direction = ([x, y]) => Math.atan2(-x, -y) / rad;
+  const at = key => parts[key].slice(1, 3);
+  const origin = at('body');
+  for (const [i, side] of ['', 'Far'].entries()) {
+    const [arm, hand, leg, calf, heel] = ['arm', 'hand', 'leg', 'calf', 'heel'].map(n => n + side);
+    const chain = [arm, hand, leg, calf, heel];
+    for (const name of chain) tracks[name] = [];
+    const humerus = diff(at(hand), at(arm));
+    const thigh = diff(at(calf), at(leg)), shin = diff(at(heel), at(calf));
+    const a = Math.hypot(...thigh), b = Math.hypot(...shin);
+    for (const pose of poses) {
+      const [time, pitch, dx, dy] = pose[0], front = pose[1 + i], rear = pose[3 + i];
+      // 静止时直接使用绑定姿势，避免反三角函数的浮点误差写入循环首尾。
+      if (!front && !rear && !pitch && !dx && !dy) {
+        for (const name of chain) tracks[name].push([time, 0]);
+        continue;
+      }
+      // 把刚性躯干上的关节换到世界坐标，脚掌接地期间固定肘端和跗关节。
+      const world = key => {
+        const [x, y] = turn(diff(at(key), origin), pitch);
+        return [x + origin[0] + dx, y + origin[1] + dy];
+      };
+      // 肩胛随胸廓滑动。肘点由支撑爪决定，离地后由肩发力带动前臂。
+      const toElbow = diff(at(hand), world(arm));
+      const upper = (front ? front[0] : direction(toElbow)) - direction(humerus);
+      const slide = front ? [0, 0] : turn(diff(toElbow, turn(humerus, upper)), -pitch);
+      tracks[arm].push([time, upper - pitch, ...slide]);
+      tracks[hand].push([time, (front?.[1] || 0) - upper]);
+
+      // 髋、膝、跗用余弦定理反解膝角，始终选膝在前、跗在后的那一支。
+      const toHock = diff(at(heel), world(leg));
+      const span = Math.max(.001, Math.hypot(...toHock));
+      const bend = (x, y) => Math.acos(Math.max(-1, Math.min(1, (span * span + x * x - y * y) / (2 * span * x)))) / rad;
+      const thighTurn = (rear ? rear[0] : direction(toHock) - bend(a, b)) - direction(thigh);
+      const calfTurn = (rear ? rear[1] : direction(toHock) + bend(b, a)) - direction(shin);
+      tracks[leg].push([time, thighTurn - pitch]);
+      tracks[calf].push([time, calfTurn - thighTurn]);
+      tracks[heel].push([time, (rear?.[2] || 0) - calfTurn]);
+    }
   }
 }
-
-// 静止时上下肢自然错开。远腿承托在腹下，近腿稍向外踏，四只脚掌保持水平。
-const inariFront = [-15, 0, 15, 0];
-const inariRear = [27, 0, 5, 0];
 
 /** @returns {object} 狐火，低伏、摇铃、扬爪送火、压爪收势。铃与披帛在躯干制动后继续摆动。 */
 function inariBow() {
   const tracks = {
-    body: [[0, 0, 0, 0], [.058, .5, -1, -.1], [.125, 2, -4, -1.5], [.218, -10, -4, 5.8],
-      [.32, -5, 5, 12], [.38, 1, 13, 8], [.415, 1, 13, 8], [.525, 4, 10, 1],
-      [.595, .65, 5, .08], [.66, -1, 2, .58], [.76, 0, 0, 0], [.82, 0, 0, 0]],
-    neck: [[0, 0], [.125, 6, -3, -2], [.232, -9, 2, 3], [.38, 3, 1, 1], [.515, 8, 1, -3], [.82, 0]],
+    neck: [[0, 0], [.125, 4, -1, -1], [.232, -5, 1, 2], [.38, 3, 1, 1], [.515, 4, 0, -2], [.82, 0]],
     head: [[0, -1], [.14, 4], [.254, -7], [.345, 7], [.38, -8], [.47, -10], [.56, 2], [.71, -9], [.82, -1]],
     bell: [[0, 0], [.11, -33], [.218, 39], [.37, -36], [.48, 28], [.615, -17], [.73, 7], [.82, 0]],
-    ribbon: [[0, -6], [.16, -17], [.33, 12], [.43, 16], [.56, -14], [.7, 5], [.82, -6]],
+    ribbon: [[0, 0], [.16, -17], [.33, 12], [.43, 16], [.56, -14], [.7, 5], [.82, 0]],
     spark: [[0, -40, 0, 0, .18, 0], [.102, -40, 3, -2, .46, 0], [.177, 0, 14, -5, 1],
       [.25, 34, 25, 0, 1.25], [.314, 56, 32, 6, .55, 0], [.82, -40, 0, 0, .18, 0]],
   };
-  inariLimbs(tracks, 'arm', 'hand', [
-    [0, ...inariFront], [.058, -16, -4, 18, -5], [.125, -4, -41, 24, -19],
-    [.218, -39, -66, 24, -25], [.31, -55, -90, 5, -39], [.38, -61, -81, 13, -49],
-    [.415, -61, -81, 13, -49], [.525, -24, -33, 18, -11], [.595, -12, -13, 20, -6],
-    [.66, -10, -4, 17, 0], [.76, ...inariFront], [.82, ...inariFront],
-  ]);
-  inariLimbs(tracks, 'leg', 'heel', [
-    [0, ...inariRear], [.058, 28, -4, 10, -5], [.125, 32, -15, 20, -19],
-    [.22, 32, -5, 12, 4], [.325, 42, 23, 4, -5], [.38, 46, 38, 6, 17],
-    [.415, 46, 38, 6, 17], [.525, 32, 4, 13, -8], [.595, 31, -6, 15, -8],
-    [.66, 27, 3, 6, 1], [.76, ...inariRear], [.82, ...inariRear],
-  ]);
   return tracks;
 }
 
 /** @returns {object} 九尾流火，先屈身压低重心，九尾随蹬伸展开，悬停唤灵，扑出后前后足错拍落地。 */
 function inariPounce() {
   const tracks = {
-    body: [[0, 0, 0, 0], [.185, -6, -3, 2.7], [.395, 4, -8, -2.2], [.548, -17, -11, 8],
-      [.8, -21, -8, 35], [1.034, -10, 0, 50], [1.158, -8, 3, 49],
-      [1.31, -5, 23, 33], [1.35, -5, 23, 33], [1.49, 10, 36, 10], [1.6, 2, 27, -.7],
-      [1.77, -4, 10, 1.9], [1.94, 0, 0, 0], [2, 0, 0, 0]],
-    neck: [[0, -4], [.22, -8, 0, 3], [.41, 11, -3, -3], [.78, -10, 0, 4],
-      [1.09, 2, 1, 2], [1.31, 13, 3, 0], [1.59, 8, 0, -2], [1.81, -10], [2, -4]],
+    neck: [[0, -4], [.22, -8, 0, 3], [.41, 8, -2, -2], [.78, -10, 0, 4],
+      [1.09, 2, 1, 2], [1.31, 7, 1, 0], [1.59, 8, 0, -2], [1.81, -10], [2, -4]],
     head: [[0, 0], [.21, -6], [.417, 6], [.605, -2], [.8, 12], [1.05, -5], [1.173, 5],
       [1.31, -6], [1.4, -9], [1.625, 2], [1.838, 6], [2, 0]],
     ribbon: [[0, -2], [.28, -17], [.48, 18], [.738, -14], [1.04, 16], [1.18, 8],
@@ -116,23 +164,10 @@ function inariPounce() {
       [.69, 26, 34, 4, 1.35], [.78, 48, 48, 8, .34, 0], [2, 0, 0, 0, .2, 0]],
     // 狐灵单独挂在场地根骨，头部离开召唤者后不受转身和落地影响。
     guardian: [[0, -12, -42, -23, .4, 0], [.732, -12, -42, -23, .4, 0],
-      [.943, -4, 61, -4, .87, .96], [1.087, 1, 67, -5, 1.02], [1.176, 1, 67, -5, 1.02],
-      [1.31, 16, 91, -22, 1.06], [1.41, 17, 127, -42, .9, .57],
-      [1.55, 18, 152, -53, .59, 0], [2, -12, -42, -23, .4, 0]],
+      [.943, -4, 80, -2, .87, .96], [1.087, 1, 92, -3, 1.02], [1.176, 1, 92, -3, 1.02],
+      [1.31, 16, 130, -21, 1.02], [1.41, 17, 151, -35, .9, .57],
+      [1.55, 18, 167, -53, .59, 0], [2, -12, -42, -23, .4, 0]],
   };
-  inariLimbs(tracks, 'arm', 'hand', [
-    [0, ...inariFront], [.1, -13, -5, 12, -3], [.225, -21, -33, 15, -8],
-    [.398, 12, -53, 25, -26], [.56, 14, -60, 24, -33], [.89, -32, -79, 12, -54],
-    [1.09, -50, -95, 8, -48], [1.19, -37, -68, 11, -42], [1.31, -72, -90, -7, -36],
-    [1.38, -81, -92, -25, -51], [1.51, -30, -47, 5, -25], [1.6, 2, -34, 26, -14],
-    [1.77, -11, -12, 14, 3], [1.94, ...inariFront], [2, ...inariFront],
-  ]);
-  inariLimbs(tracks, 'leg', 'heel', [
-    [0, ...inariRear], [.185, 26, 0, 1, 3], [.395, 35, -19, 22, -28],
-    [.555, 27, 11, 15, -4], [.77, 58, 54, 16, 31], [1.02, 45, 34, 2, 7],
-    [1.17, 36, 16, -6, -8], [1.31, 48, 44, 8, 22], [1.47, 62, 49, 25, 32],
-    [1.614, 42, 17, 21, -11], [1.79, 24, 8, -3, 5], [1.94, ...inariRear], [2, ...inariRear],
-  ]);
   return tracks;
 }
 if (typeof module !== 'undefined') module.exports = inariMotion;

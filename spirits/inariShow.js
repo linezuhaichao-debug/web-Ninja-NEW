@@ -11,7 +11,8 @@ const inariShow = (() => {
     const lunge = !big || reduced ? 0 : easePhase(t, 1.16, 1.42) - easePhase(t, 1.59, 1.92);
     const floor = preview ? (big ? 206 : 216) : Math.max(h * (big ? .61 : .548), 120 + size * (big ? 177 : 110));
     // 拆解时隐藏敌阵，将三尾的身形摆到画面中央，缩放和采样时刻保持不变。
-    const x = big ? 145 : preview && bones ? 219 : 138;
+    // 低伏站姿的四足跨度更大，向左让出伸爪和第一名敌人之间的轮廓。
+    const x = big ? 124 : preview && bones ? 202 : 128;
     return { x, y: floor + lunge * (preview ? 8 : h * .076), size };
   }
 
@@ -86,11 +87,11 @@ const inariShow = (() => {
     const lift = big && !reduced ? easePhase(t, .38, .85) - easePhase(t, 1.36, 1.6) : 0;
     c.scale(1, .19);
     c.beginPath();
-    c.arc(0, 0, 37 - lift * 14, 0, fullTurn);
+    c.arc(0, 0, 62 - lift * 33, 0, fullTurn);
     c.fillStyle = ink + '8a';
     c.fill();
     c.globalAlpha *= .87 * (1 - easePhase(age, .1, .44));
-    seal(c, big ? 52 : 43, reduced ? 0 : -t * 2.2, big ? 9 : 3, false);
+    seal(c, big ? 68 : 65, reduced ? 0 : -t * 2.2, big ? 9 : 3, false);
     c.restore();
   }
 

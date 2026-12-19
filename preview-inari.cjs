@@ -87,7 +87,7 @@ async function prepare(sources) {
   clips.forEach(({ views }, i) => {
     const x = i * 440;
     views[0].draw(0);
-    pair.drawImage(views[0].layer, i ? 57 : 19, i ? 119 : 138, 432, 320, x, 52, 432, 320);
+    pair.drawImage(views[0].layer, i ? 7 : 12, i ? 142 : 161, 432, 320, x, 52, 432, 320);
     pair.fillStyle = gold;
     pair.fillText(i ? '觉醒' : '技能', x + 18, 34);
     pair.fillStyle = paper;

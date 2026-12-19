@@ -7,7 +7,7 @@ const swordsman = require('./swordsman.cjs');
 const roles = [0, 1, 2, 3, 4, 5, 6, 12, 23, 7, 8, 9, 10, 11];
 const cells = {
   7: 'head body shout tail leg hand drum stick reverse',
-  8: 'head body shout tail tail1 tail2 hand leg bell',
+  8: 'head shout body ruff ribbon bell tail tail1 tail2',
   9: 'head body shout tail hand leg orb charm paw',
   10: 'head body shout hat leg hand gourd palm grip',
   11: 'head body shout tail hand leg scarf blade scroll',
