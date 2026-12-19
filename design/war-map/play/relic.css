@@ -1,0 +1,57 @@
+/* 同一份三格原画供实体、活动、详情和前往列表使用。留白以实际图集边缘为准。 */
+.treasure{display:block;aspect-ratio:1;width:65px;flex:none;background:var(--seals) no-repeat;background-size:300% 100%;filter:drop-shadow(0 2px 1px #10132855)}
+.art-cache{background-position:left center;background-size:330% 100%}
+.art-vault{background-position:46.5% center}
+.art-shrine{background-position:right center;background-size:280% 100%}
+.huntBanner,.targetHero{display:flex;position:relative;isolation:isolate;align-items:center;gap:12px;background:linear-gradient(90deg,#152043ce,#15204350),var(--land) center/cover;border-radius:7px;overflow:hidden;color:var(--paper);padding:7px 13px;border:1px solid var(--ink)}
+.huntBanner{display:grid;gap:2px;background-position:bottom;min-height:78px}
+.huntBanner b,.targetHero b{font:400 25px/1.2 var(--kai);color:var(--gold);text-shadow:0 2px 2px var(--ink)}
+.huntBanner button{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:1px solid var(--gold);border-radius:5px;background:#101328bb;padding-inline:12px}
+.targetHero{background:linear-gradient(90deg,#15204338,#152043cb 35%),var(--land) center/cover}
+.targetHero span{display:grid;gap:2px}
+.targetHero b{font-size:21px}
+.targetHero small{font-size:14px}
+.targetHero .sprite{--icon-size:60px}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:11px 0}
+.tier{display:flex;gap:5px;min-height:99px;padding:5px 8px;border:1px solid var(--ink);border-radius:8px;background:linear-gradient(120deg,#12294799,#101328ea),var(--land) center/cover;box-shadow:0 2px #10132866;overflow:hidden}
+.tier.shrine{grid-column:1/-1;background:linear-gradient(115deg,#ac5d1838,#65210ce8),var(--land) center/cover;gap:16px}
+.tier.vault{background:linear-gradient(120deg,#66247977,#271a60ef),var(--land) center/cover}
+.tier span{display:grid;text-align:left;color:var(--paper);gap:3px}
+.tier b{font:400 18px/1.3 var(--kai);text-shadow:0 2px var(--ink)}
+.tier.shrine b{color:#ffdf65;font-size:27px}
+.tier.vault b{color:#f4cbff}
+.tier.cache b{color:#b8eeff}
+.tier small{font-size:13px}
+.tier.shrine .treasure{width:93px}
+.tier:not(.shrine) .treasure{width:54px}
+.prizes{text-align:center;display:grid;gap:3px;border:1px solid #c89b54;border-radius:7px;background:#ffdf9d66;padding:7px;margin:9px 0;color:#683d12}
+.prizes .pic{width:27px;margin-right:4px}
+.leaders{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;margin:11px 0}
+.leader{display:grid;gap:3px;justify-items:center;text-align:center;white-space:nowrap;font-size:12px;color:#423527}
+.leader small{font-size:12px;line-height:1.2}
+.leader .pic,.leader>b:first-child{width:43px;height:43px;border-radius:6px;background-color:#28385b;border:2px solid #162344}
+.leader>b:first-child{display:grid;place-items:center;font-size:21px;color:#bdc8cb}
+.leader.self{color:var(--wine);font-weight:bold}
+.leader.self .pic{border-color:var(--gold);outline:1px solid var(--ink)}
+.leader:first-child .pic{box-shadow:0 0 0 2px #ffbf27}
+.relicActs{display:grid;grid-template-columns:1fr 1fr 1.38fr;gap:6px;margin:9px 0 1px}
+.relicActs button{font-size:20px}
+.huntRow{display:grid;grid-template-columns:58px minmax(0,1fr) 53px;align-items:center;gap:9px;padding:9px 0;border-top:1px solid #be9861}
+.huntRow>div:first-child{font-size:12px;text-align:center}
+.huntRow .treasure{width:55px}
+.huntRow .meter{height:6px;margin:4px 1px 0}
+.huntRow small{font-size:13px;display:block;margin-top:4px}
+.huntRow .pic{width:19px;vertical-align:middle}
+.huntRow.shrine>div:nth-child(2)>b{color:#8d3205}
+.huntRow.vault>div:nth-child(2)>b{color:#5b2a8a}
+.huntRow.cache>div:nth-child(2)>b{color:#154882}
+.goTo{background:var(--night);color:var(--gold);border-radius:6px}
+@media(max-width:370px),(max-height:700px){
+ .tier{min-height:74px;padding:5px}.tier.shrine .treasure{width:77px}
+ .prizes{padding:5px;margin:6px 0}.leaders{margin:7px 0}
+ .tier:not(.shrine) .treasure{width:47px}
+ .targetHero{padding:5px 9px}
+ .targetHero b{font-size:19px}
+ .targetHero small{font-size:13px}
+ .leader .pic,.leader>b:first-child{width:37px;height:37px}
+}

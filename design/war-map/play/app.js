@@ -12,14 +12,26 @@
   /** 以新弹层替换当前内容，弹窗开启时由帧循环自动停表。 */
   function show(key){
     const panel=FieldPanels.get(s,key)||Panels.get(key,s);if(!panel)return;
+    popup.dataset.panel=key;
     $('toast').hidden=true;
     $('popup-title').textContent=panel[0];$('paper').innerHTML=panel[1];
     if(!popup.open)popup.showModal();
     $('paper').scrollTop=0;
   }
   function close(){if(popup.open)popup.close();last=performance.now()}
-  /** 选择与当前报名互相独立，查看新城不释放旧名额。 */
-  function select(id){s.city=id;s.location='world';s.chosen=-1}
+  /** 主页面切换不变更相机、野外作业或报名。活动详情始终在地图上弹出。 */
+  function page(key){
+    if(s.phase==='end'){show('results');return}
+    close();s.location='field';s.section=key;s.pick=-1;V.render(s);
+    $('sectionPage').scrollTop=0;
+  }
+  /** 从清单前往地图或直接点城市。查看他城不会释放已报名名额。 */
+  function inspectCity(id){
+    const locate=s.location!=='field'||s.section!=='field'||popup.open;
+    s.city=id;s.field.focus=null;
+    if(locate)s.field.view=Camera.district(id);
+    page('field');show('intel');
+  }
   /** 统一处理实时播放与快进后的个人提示。统计当前操作内的实得贡献。 */
   function progress(step){
     const u=V.hero(s),before=u&&{force:u.force,kills:u.kills,points:u.points,away:u.away};
@@ -36,11 +48,11 @@
     }else if(step===0)toast('已推进 60 秒 · 暂未交手');
   }
   /** 定位任务时，优先回到已派出的编队，否则选择一支兵力足够的空队。 */
-  function focus(id){
-    s.location='field';s.field.focus=id;
+  function focus(id,locate=true){
+    s.location='field';s.section='field';s.field.focus=id;
     const site=Districts.sites[id];
     if(s.field.filter!=='all'&&Panorama.group(site.kind)!==s.field.filter)s.field.filter='all';
-    Camera.look(s,site.point);
+    if(locate)Camera.look(s,site.point);
     const assigned=E.assigned(s,id);
     const free=i=>!s.squads[i].job&&!E.busy(s,i)&&s.squads[i].force>=1000;
     const i=assigned>=0?assigned:free(s.slot)?s.slot:s.squads.findIndex((q,n)=>free(n));
@@ -51,21 +63,22 @@
     const [cmd,arg]=action.split(':'),n=Number(arg);
     const b=s.battle,u=V.hero(s);
     switch(cmd){
+      case 'section':page(arg);return;
       case 'lineup':s.pick=-1;show('lineup');return;
-      case 'swap':Formation.swap(s,n);show('lineup');V.render(s);return;
-      case 'field':
-        if(s.phase==='end'){show('results');return}
-        s.location='field';if(s.squads[s.slot].job)focus(s.squads[s.slot].job.id);break;
-      case 'locateSite':case 'target':focus(arg);break;
-      case 'region':{
-        const [x,y]=A.coords[n],bank=n<6?1:-1;
-        // 入城时把河港留在缩略图上方，南岸城镇则给顶部的返回按钮留白。
-        const offset=A.city[n].base?2.25:n<6?1.6:.8;
-        s.field.catalog='near';s.field.focus=null;Camera.look(s,[x,y+bank*offset],Camera.close);break;
-      }
+      case 'fronts':page('field');show('list');return;
+      case 'relicList':s.field.grade=arg||'all';show('relicList');return;
+      case 'relics':show('relics');return;
+      case 'relicRules':case 'standing':case 'guard':show(cmd);return;
+      case 'inspect':focus(arg,false);V.render(s);show('launch');return;
+      case 'swap':Formation.swap(s,n);if(popup.open)show('lineup');V.render(s);return;
+      case 'world':case 'field':page('field');return;
+      case 'locateSite':focus(arg);break;
+      case 'target':focus(arg,false);V.render(s);show('detail');return;
+      case 'region':
+        s.field.catalog='near';s.field.focus=null;s.field.view=Camera.district(n);break;
       case 'zoom':{
         const f=s.field,{x,y,z}=f.view;
-        const levels=[1,1.9,3.25,4.8,Camera.close,8,Camera.max];
+        const levels=[1,1.9,3.25,5,7,Camera.close,12,Camera.max];
         const scale=n===1?levels.find(v=>v>z+.001)||Camera.max:n===-1?levels.findLast(v=>v<z-.001)||1:1;
         Camera.look(s,[x,y],scale);
         if(scale<Camera.detail)f.focus=null;
@@ -84,7 +97,7 @@
           if(selected.to>=0||selected.at>=0)s.chosen=Math.max(selected.to,selected.at);
         }
         break;
-      case 'chooseSupply':case 'chooseOrder':C.choose(s,n);V.render(s);show(cmd==='chooseOrder'?'detail':'supply');return;
+      case 'chooseSupply':case 'chooseOrder':C.choose(s,n);V.render(s);if(popup.open)show(cmd==='chooseOrder'?'launch':'supply');return;
       case 'road':s.field.risk=!!n;V.render(s);show('detail');return;
       case 'execute':{
         const error=E.send(s,s.field.focus);
@@ -99,21 +112,17 @@
       case 'hideGuide':guide.close();return;
       case 'close':close();return;
       case 'reset':case 'siege':s=C.create(cmd==='siege'?s.side:n,cmd==='siege'?'siege':'start');carry=0;break;
-      case 'world':s.location='world';if(!b)s.chosen=-1;break;
-      case 'city':
-        if(s.location==='world'&&s.city===n&&!popup.open){show('intel');return}
-        if(b){s.city=n;s.location='world'}else select(n);
-        break;
-      case 'signed':select(s.signed);break;
+      case 'city':inspectCity(n);return;
+      case 'signed':inspectCity(s.signed);return;
       case 'confirm':{
         const err=C.register(s,s.city);
         if(err){toast(err);return}
-        s.location='world';toast('报名成功 · 19:55 前可改报');break;
+        page('field');show('intel');toast('报名成功 · 19:55 前可改报',true);return;
       }
-      case 'cancel':C.cancel(s);toast('已撤销本次报名');break;
+      case 'cancel':C.cancel(s);V.render(s);show('intel');toast('已撤销本次报名',true);return;
       case 'preview':s.location='town';s.chosen=Math.floor(A.city[s.city].towns.length/2);break;
       case 'confirmLock':if(C.lock(s))toast('报名已锁定 · '+B.free(s.battle).length+' 队可用');break;
-      case 'return':s.city=s.signed;s.location='town';if(s.chosen<0)s.chosen=Math.floor(b.towns.length/2);break;
+      case 'return':s.section='field';s.city=s.signed;s.location='town';if(s.chosen<0)s.chosen=Math.floor(b.towns.length/2);break;
       case 'town':if(n===s.chosen){show('townInfo');return}s.chosen=n;break;
       case 'start':C.start(s);carry=0;toast('开战 · 选择目标后派遣部队');break;
       case 'order':
@@ -132,9 +141,9 @@
       case 'recall':
         if(!B.home(b,u,'主动撤回')){toast('交战中无法撤回');return}
         toast('已回到行营');break;
-      case 'hire':if(C.recruit(s,n)){show('supply');toast('招募成功 · 储备 +'+n,true)}return;
+      case 'hire':if(C.recruit(s,n)){V.render(s);if(popup.open)show('supply');toast('招募成功 · 储备 +'+n,popup.open)}return;
       case 'supplyNow':{
-        const gain=C.supply(s);show('supply');toast('已调入 '+gain+' 忍众',true);V.render(s);return;
+        const gain=C.supply(s);V.render(s);if(popup.open)show('supply');toast('已调入 '+gain+' 忍众',popup.open);return;
       }
       case 'claim':{
         const gain=C.claim(s);show('merit');toast('战勋 +'+gain,true);V.render(s);return;

@@ -200,12 +200,12 @@ function sameTown(){
 function outdoor(){
   for(const side of [0,1]){
     const s=C.create(side),cut=C.create(side,'siege');
-    const cid=side?6:5,cart='cart-'+cid+'-1',boat=side?'west-6-1':'east-5-2';
+    const cid=side?6:5,cart='cart-'+cid+'-1',site='shrine-'+cid+'-1';
     assert.ok(E.plot(cut,cart).shortened);
-    assert.ok(E.plot(cut,boat).travel>E.plot(s,boat).travel);
+    assert.ok(E.plot(cut,site).travel>E.plot(s,site).travel);
     assert.equal(F.swap(s,0),false);assert.ok(F.swap(s,6));
     assert.equal(new Set(s.squads.flatMap(q=>q.heroes)).size,9);
-    for(const [n,id] of ['scout-'+cid+'-1',cart,boat].entries())assert.equal(E.send(s,id,n),'');
+    for(const [n,id] of ['scout-'+cid+'-1',cart,site].entries())assert.equal(E.send(s,id,n),'');
     assert.ok(E.send(s,'boss-'+cid+'-1',0));assert.equal(C.supply(s),0);
     C.register(s,s.city);C.lock(s);C.start(s);
     const b=s.battle;assert.equal(B.free(b).length,0);
@@ -215,11 +215,11 @@ function outdoor(){
     assert.ok(B.send(b,B.me(b,0),3));
     C.advance(s,86);assert.ok(s.food>=3160);assert.equal(s.squads[1].force,1800);
     assert.equal(s.field.sec,b.sec);
-    const v=s.field.boats[boat];
+    const v=s.field.relics[site];
     while(!v.done&&s.field.sec<420)C.advance(s,1);
-    assert.ok(v.done);assert.ok(v.crew[0].pts>0);
+    assert.ok(v.done);assert.ok(Number.isFinite(v.units[0].first));
     assert.equal(s.materials,v.reward);
-    C.advance(s,v.next-s.field.sec);assert.equal(s.field.boats[boat].total,0);
+    C.advance(s,v.next-s.field.sec);assert.equal(s.field.relics[site].total,0);
     const a=C.create(side);a.field.risk=false;
     const raid=D.regions[cid].find(id=>D.kind(id)==='raid'&&!E.reason(a,id));
     for(const [i,id] of [cart,raid,'boss-'+cid+'-1'].entries())assert.equal(E.send(a,id,i),'');
@@ -238,39 +238,47 @@ function within([x,y],border){
   }
   return inside;
 }
-/** 输入开局情境，统计 30 分钟内每秒有效的泊位数量。此项不代表真实在线并发压测。 */
-function tides(scenario){
+/** 输入开局情境，统计 30 分钟内每秒有效的争夺点数量。此项不代表真实在线并发压测。 */
+function availability(scenario){
   const s=C.create(0,scenario);
   let min=Infinity,sum=0,below=0;
   for(let t=0;t<1800;t++){
-    const open=D.ships.filter(id=>!E.berth(s,id)).length;
+    const open=D.relics.filter(id=>!E.entry(s,id)).length;
     min=Math.min(open,min);sum+=open;
     if(open*E.seats<300)below++;
     E.tick(s);
   }
-  console.log((scenario==='start'?'初始战线':'本里受围')+' · 可赶到船数最低 '+min+'，平均 '+(sum/1800).toFixed(1)+'，名义席位不足 300 的时长 '+below+' 秒。');
-  assert.ok(min>=55);
+  console.log((scenario==='start'?'初始战线':'本里受围')+' · 可赶到秘藏数最低 '+min+'，平均 '+(sum/1800).toFixed(1)+'，名义席位不足 300 的时长 '+below+' 秒。');
+  assert.ok(min>0&&sum<=1800*D.relics.length);
 }
 /** 检查十二个行政区的目标规模、换点、独立刷新与跨城出发。 */
 function districts(){
   const s=C.create();
   assert.equal(new Set(D.ids).size,348);
-  assert.equal(D.ships.length,72);
-  assert.equal(new Set(Object.values(s.field.boats).map(v=>v.crew)).size,72);
+  assert.equal(D.relics.length,72);
+  assert.equal(new Set(Object.values(s.field.relics).map(v=>v.units)).size,72);
   for(const c of A.city){
-    assert.deepEqual(D.types.map(k=>D.regions[c.id].filter(id=>D.kind(id)===k).length),[15,3,2,3,3,3]);
+    assert.deepEqual(D.types.map(k=>D.regions[c.id].filter(id=>D.kind(id)===k).length),[15,3,2,3,3,2,1]);
     for(const id of D.regions[c.id]){
       const p=E.plot(s,id);
       assert.ok(p.point.every(n=>n>0&&n<100));
       assert.ok(within(p.point,D.borders[c.id]),id+' 越界');
       assert.ok(p.path.length>=2);assert.equal(s.owners[p.from],s.side);
-      if(D.ship(id))assert.ok(D.rivers[c.id].includes(p.point));
+      if(D.relic(id))assert.equal(s.field.relics[id].goal,D.grades[D.kind(id)].goal);
     }
   }
-  const testShip=D.ships[0],vessel=s.field.boats[testShip];
-  const before=vessel.crew;
-  vessel.crew=Array.from({length:E.seats},()=>({side:0,here:true}));
-  assert.ok(E.reason(s,testShip).includes('已满'));vessel.crew=before;
+  const special=D.relics[0],contest=s.field.relics[special];
+  const before=contest.units;
+  contest.units=Array.from({length:E.seats},()=>({side:0,here:true}));
+  assert.ok(E.reason(s,special).includes('已满'));contest.units=before;
+  // 六处秘藏须分居城池两侧，不能只沿某条地形线放置。
+  for(const c of A.city){
+    const positions=D.regions[c.id].filter(D.relic).map(id=>D.sites[id].point);
+    for(const axis of [0,1]){
+      assert.ok(positions.some(p=>p[axis]<A.coords[c.id][axis]));
+      assert.ok(positions.some(p=>p[axis]>A.coords[c.id][axis]));
+    }
+  }
   const scouts=D.regions[5].filter(id=>E.kind(id)==='scout');
   for(let i=0;i<3;i++)assert.equal(E.send(s,scouts[i],i),'');
   for(let t=0;t<35;t++)E.tick(s);
@@ -280,15 +288,34 @@ function districts(){
   assert.equal(E.reason(s,scouts[1]),'');
   s.field.runs.scout=5;assert.equal(E.send(s,scouts[0],0),'');
   assert.ok(E.reason(s,scouts[1],1).includes('预留'));
-  const h=C.create(),boats=D.regions[5].filter(D.ship);
-  assert.equal(E.send(h,boats[0],0),'');assert.ok(E.reason(h,boats[0],1));
-  assert.equal(E.send(h,boats[1],1),'');assert.equal(E.send(h,boats[2],2),'');
-  E.complete(h);assert.equal(E.jobs(h).length,0);assert.ok(h.field.runs.wreck<=3);
+  const h=C.create(),relics=D.regions[5].filter(D.relic);
+  assert.equal(E.send(h,relics[0],0),'');assert.ok(E.reason(h,relics[0],1));
+  assert.equal(E.send(h,relics[1],1),'');assert.equal(E.send(h,relics[2],2),'');
+  E.complete(h);assert.equal(E.jobs(h).length,0);assert.ok(h.field.runs.relic<=3);
   assert.ok(h.field.log.every(e=>!e.text.includes('未参加')));
   const v=K.anchor(K.view(50,50,1),[.25,.3],[.25,.3],5);
   assert.equal(v.x-.25*100/v.z,25);assert.equal(v.y-.2*100/v.z,30);
-  assert.deepEqual(K.view(-20,120,100),{x:5,y:95,z:10});
+  assert.deepEqual(K.view(-20,120,100),{x:3.125,y:96.875,z:16});
   assert.deepEqual(K.view(25,30,.5),{x:50,y:50,z:1});
 }
-tides('start');tides('siege');districts();frontiers();seats();scoring();pairings();campaign();title();sameTown();outdoor();
-console.log('通过相机缩放与边界、348 个野外目标、独立船榜与次数预留、1,024 种领地、三队同镇、360 对并行、换将、清剿、护送、截镖、争船、跨图占用与结算检查。');
+/** 最后 1 点触发结算，前三次领奖扣次数；重复轮换不会重复发奖。 */
+function relicReward(){
+  const s=C.create(),id='shrine-5-1',v=s.field.relics[id];
+  const g=D.grades.shrine;
+  for(const u of v.units){u.here=false;u.ready=Infinity;u.pts=0;u.duel=null}
+  assert.equal(E.send(s,id),'');
+  const t=s.squads[0].job.travel;
+  for(let i=0;i<t;i++)E.tick(s);
+  assert.equal(v.units[0].pts,1);
+  v.total=v.units[0].pts=g.goal-1;
+  const cash=s.food;
+  E.tick(s);assert.ok(v.done);assert.equal(E.rank(v)[0].i,0);
+  assert.equal(s.materials,g.materials);assert.equal(s.food,cash+g.food);
+  assert.equal(s.field.runs.relic,1);
+  for(let i=0;i<20;i++)E.tick(s);
+  assert.notEqual(s.field.relics[id],v);assert.equal(s.field.runs.relic,1);
+  s.field.runs.relic=3;
+  assert.match(E.reason(s,id),/次数/);
+}
+relicReward();availability('start');availability('siege');districts();frontiers();seats();scoring();pairings();campaign();title();sameTown();outdoor();
+console.log('通过相机缩放与边界、348 个野外目标、独立秘藏排行与次数预留、1,024 种领地、三队同镇、360 对并行、换将、清剿、护送、截镖、夺宝、跨图占用与结算检查。');

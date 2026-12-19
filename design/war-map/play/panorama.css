@@ -8,51 +8,40 @@
 .outside .mapTool.left{left:6px}
 .outside .place.home{--size:clamp(27px,9.5cqh,58px)}
 .outside .place.keep{--size:clamp(27px,9.3cqh,57px)}
-.zoomer,.miniMap,.layers{position:absolute;z-index:5;bottom:7px;color:var(--paper)}
-.zoomer,.miniMap,.layers button{border:1px solid var(--gold);border-radius:7px;background:#101328e8;box-shadow:0 2px 0 #10132870}
-.zoomer{right:7px;display:flex;flex-direction:column;overflow:hidden}
-.zoomer button{color:var(--paper);font:700 22px/1 var(--base);padding:0}
-.zoomer button+button{border-top:1px solid #ffca4770}
-.zoomer button:disabled{opacity:.5}
-.layers{left:50%;transform:translateX(-50%)}
-.layers button{font-size:13px;padding:0 12px}
-.miniMap{left:7px;width:72px;height:88px;padding:0;background-color:var(--night);background-image:var(--world);background-size:100% 100%;overflow:hidden}
-.miniMap span,.miniMap i{position:absolute;transform:translate(-50%,-50%)}
-.miniMap i{width:6px;height:6px;background:var(--tile);border:1px solid var(--camp);border-radius:2px}
-.miniMap span{border:2px solid white;box-shadow:0 0 0 1px var(--ink),0 0 0 96px #10132866;pointer-events:none}
+
+/* 军略舆图向下展开为陆地，阵营地界和城际道路与全图严格对齐。 */
+.magnify #terrain{background-image:var(--land);background-size:20% 16.6666667%}
+.magnify #paths polygon{fill-opacity:.30;stroke-width:3px;stroke-opacity:.75}
+.closeup #paths polygon{fill-opacity:.15;stroke-width:4px;stroke-dasharray:12 3}
+.magnify .road{stroke-width:9px;stroke:#a17c3e}.magnify .pave{stroke-width:7px;stroke:#edd18b}
+.closeup .road{stroke-width:13px;stroke:#b99557}.closeup .pave{stroke-width:11px;stroke:#ffe2a0}
 .outpost,.site,.wagon,.column,.grove{position:absolute;transform:translate(-50%,-50%);padding:0;gap:0}
 .outpost,.site,.wagon{flex-direction:column;z-index:2}
-.outpost{z-index:3}
-.outpost .badge{width:31px;height:32px;color:var(--paper);background:var(--tile);font:400 22px/1 var(--kai)}
-.outpost:before{content:'';width:37px;height:4px;background:var(--gold);border:1.4px solid var(--ink);border-radius:4px;box-shadow:0 1px 0 var(--ink)}
-.outpost span:nth-child(2){padding:3px 6px;background:var(--camp);color:var(--paper);font:400 18px/1 var(--kai);border:1px solid var(--gold);border-radius:3px;box-shadow:0 2px 0 var(--ink)}
-.outpost small{font:700 12px/1.4 var(--base);background:var(--paper);border:1px solid var(--camp);border-radius:3px;padding:1px 3px;color:var(--ink)}
-.closeup .outpost{filter:drop-shadow(0 1px 1px var(--ink))}
-.closeup .outpost .badge{height:39px;width:37px;font-size:27px}
-.closeup .road{stroke-width:7px;stroke:#664929}
-.closeup .pave{stroke-width:4px}
-.bank{stroke:#174063;stroke-width:9px}
-.water{stroke:var(--sky);stroke-width:6px}
-.foam{stroke:#fff2cfaa;stroke-width:1.4px;stroke-dasharray:20 5 3 6}
-.closeup .bank{stroke-width:24px}
-.closeup .water{stroke-width:20px}
-.closeup .foam{stroke-width:2px}
-.closeup.large .water{stroke-width:26px}.closeup.large .bank{stroke-width:31px}
-.magnify #terrain{background-image:linear-gradient(#fff2cfc4,#fff2cfc4),var(--world)}
-.closeup #terrain{background-image:linear-gradient(#fff2cfdb,#fff2cfdb),var(--world)}
-.magnify #paths polygon{fill-opacity:.46}
-.track{fill:none;stroke:#a8773a;stroke-opacity:.45;stroke-width:2.5px;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
-.magnify .bank{stroke:#184564}
-.magnify .water{stroke:#70c7ee}
+.outpost{z-index:3;filter:drop-shadow(0 2px 1px #10132865)}
+.outpost>.badge{width:31px;height:32px;color:var(--paper);background:var(--tile);font:400 22px/1 var(--kai)}
+.outpost .keepName{display:flex;gap:4px;align-items:center;padding:4px 8px;background:var(--camp);color:var(--paper);font:400 17px/1 var(--kai);border:1px solid var(--gold);border-radius:4px;box-shadow:0 1px 0 var(--ink)}
+.keepName b{background:var(--gold);font:700 12px/1.4 var(--base);padding:1px 3px;color:var(--ink);border-radius:3px}
+.outpost small{font-size:12px;background:var(--paper);border:1px solid var(--camp);border-radius:3px;padding:2px 3px;color:var(--ink)}
+.keepArt{display:block;background:var(--keeps) no-repeat;aspect-ratio:1.25;width:84px}
+.keepArt.major{background-size:313% 200%;background-position:57% 0}
+.keepArt.capital{background-size:260% 200%;background-position:0 0}
+.keepArt.minor{background-size:344% 200%;background-position:100% 0}
+.f1 .keepArt{background-position-y:100%}
+.large .keepArt{width:119px}
+.large .keepArt.minor{width:92px}
+.large .keepArt.capital{width:131px}
+.closeup .outpost .keepName{padding:2px 6px;margin-top:-4px}
+.large .keepName{font-size:20px}
+.keepName .badge{font-size:13px;width:18px;height:20px}
 .sprite{display:block;background-image:var(--wild);background-size:300% 300%;background-repeat:no-repeat;width:var(--icon-size,42px);aspect-ratio:1}
 .tile0{background-position:0 0}.tile1{background-position:50% 0}.tile2{background-position:100% 0}
-.tile3{background-position:0 50%}.tile4{background-position:50% 50%}.tile5{background-position:100% 50%}
+.tile5{background-position:100% 50%}
 .tile6{background-position:0 100%}.tile7{background-position:50% 100%}.tile8{background-position:100% 100%}
 .grove{--icon-size:40px;opacity:.83;filter:saturate(.9)}
 .grove.tile8{--icon-size:62px}
 .site,.wagon{isolation:isolate;--icon-size:47px}
 .site.task-scout{--icon-size:39px}
-.site.task-west,.site.task-east{--icon-size:57px}
+
 .site .sprite,.wagon .sprite{filter:drop-shadow(0 2px 0 #10132844)}
 .site small,.wagon small,.site em,.myCart b{display:grid;place-items:center;min-width:30px;padding:1px 4px;background:#101328ed;color:var(--paper);font:700 12px/1.2 var(--base);border-radius:4px;margin-top:-5px;z-index:1}
 .site em{position:absolute;top:-3px;right:-12px;background:var(--gold);color:var(--ink);border:1px solid var(--ink)}
@@ -62,8 +51,8 @@
 .site.task-raid b{display:grid;place-items:center;width:27px;height:27px;font:400 19px/1 var(--kai);background:var(--wine);color:var(--paper);border-radius:50%;border:1px solid var(--paper)}
 .site.task-raid small{margin-top:0}
 .spent{filter:grayscale(1);opacity:.78}
-.trail.platoon{stroke:var(--camp);stroke-width:2.5px;stroke-dasharray:6 6;animation:travel 1.4s linear infinite;filter:drop-shadow(0 1px 0 var(--paper))}
-.trail.cartPath{stroke:#733019;stroke-width:2px;stroke-dasharray:2 4}
+.trail.platoon{stroke:var(--camp);stroke-width:2px;stroke-dasharray:6 6;animation:travel 1.4s linear infinite;filter:drop-shadow(0 1px 0 var(--paper))}
+.trail.cartPath{stroke:#734720;stroke-width:2px;stroke-dasharray:2 5;opacity:.7}
 .trail.personal{stroke:#075a50;stroke-width:5px;animation:travel 1.4s linear infinite}
 .direction{position:absolute;translate:-50% -50%;width:13px;height:12px;background:var(--camp);clip-path:polygon(0 0,100% 50%,0 100%,24% 50%)}
 .column{z-index:1;touch-action:none;align-items:center;justify-content:center;flex-direction:column}
@@ -72,27 +61,25 @@
 .wagon{--icon-size:44px}
 .wagon small{background:var(--wine);border:1px solid var(--paper)}
 .myCart{width:44px;height:44px;gap:0;background:none;border:0;box-shadow:none}
-.large .site{--icon-size:59px}.large .site.task-scout{--icon-size:49px}
-.large .site.task-east,.large .site.task-west{--icon-size:70px}
-.tabs{display:flex;gap:3px;margin:6px 0 12px}
-.tabs button{flex:1;border:1px solid #815b39;border-radius:5px;background:#f6dfa9;font-size:14px}
-.tabs .on{background:var(--night);color:var(--gold)}
-@container field (max-height:410px){
- .outside .place .standard{font-size:16px}
- .outpost .badge,.closeup .outpost .badge{width:27px;height:26px;font-size:19px}
- .outpost span:nth-child(2){font-size:16px;padding:2px 4px}
- .site,.wagon{--icon-size:39px}
- .site.task-scout{--icon-size:33px}
- .site.task-east,.site.task-west{--icon-size:45px}
- .miniMap{width:61px;height:70px}
- .layers{bottom:1px}
- .layers button{background:transparent;border:0;box-shadow:none;isolation:isolate;align-items:end;padding-bottom:7px}
- .layers button:before{position:absolute;z-index:-1;content:'';inset:15px 0 2px;border-radius:6px;background:#101328ed;border:1px solid var(--gold)}
- .closeup .zoomer{bottom:3px}
- .closeup .zoomer button{isolation:isolate}
- .closeup .zoomer{background:none;border:0;box-shadow:none}
- .closeup .zoomer button:before{position:absolute;content:'';z-index:-1;inset:7px 4px 0;border:1px solid var(--gold);background:#101328ed;border-radius:5px}
- .closeup .zoomer button+button{border-top:0}
- .closeup .zoomer button{padding-top:7px}
- .grove{--icon-size:31px}.grove.tile8{--icon-size:47px}
+.large .site{--icon-size:58px}.large .site.task-scout{--icon-size:44px}
+.site .treasure{width:54px}.large .site .treasure{width:70px}
+.site .meter{margin:0;width:74%;border:1px solid var(--ink);border-radius:0 0 3px 3px;height:6px}
+.site .meter i{background:var(--gold)}
+.site small{font-weight:700;padding:2px 5px;margin-top:-2px}
+.task-shrine small{background:#733209;color:#ffdf68}
+.task-vault small{background:#462569;color:#ffe9ff}
+.task-cache small{background:#173769;color:#e1f4ff}
+.task-scout small{color:white;background:#302340dc}
+.task-boss small{background:var(--wine)}
+.task-cart small{background:#14513e}
+.site.pinned:before,.wagon.pinned:before{inset:-6px;border-color:var(--gold);box-shadow:0 0 0 5px #ffca4759}
+@container field (max-height:555px){
+ .large .site{--icon-size:49px}.large .site.task-scout{--icon-size:40px}
+ .large .site .treasure{width:56px}
+ .large .keepArt{width:102px}
+ .large .keepName{font-size:18px}
+ .grove{--icon-size:28px}.grove.tile8{--icon-size:38px}
 }
+
+.ownMarch{position:absolute;transform:translate(-50%,-50%);padding:0;z-index:4;touch-action:none}
+.ownMarch .runner{top:50%;left:50%;pointer-events:none}

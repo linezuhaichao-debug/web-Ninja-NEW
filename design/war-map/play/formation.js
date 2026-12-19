@@ -30,7 +30,7 @@ const Formation=(()=>{
   function panel(s){
     return ['三队阵容','<p class="muted">'+(s.pick>=0?'再点一名待命的同类成员交换位置。':'点两张头像换位。在外队伍锁定。三队可齐赴同一镇，逐队交战。')+'</p>'+
       s.squads.map((q,i)=>summary(s,i,true)).join('')+
-      '<p class="muted">标「试」的三名忍者仅用于本次九人演练。每名忍者和每只通灵兽只占一个位置。</p>'+Screen.btn('close','完成','gold fill')];
+      '<p class="muted">标「试」的三名忍者仅用于本次九人演练。每名忍者和每只通灵兽只占一个位置。</p>'+Screen.btn(s.location==='field'&&s.section==='lineup'?'section:field':'close','完成','gold fill')];
   }
   return {swap,summary,panel,heroes,pets};
 })();

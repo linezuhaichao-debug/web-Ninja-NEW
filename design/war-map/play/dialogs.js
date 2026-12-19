@@ -24,7 +24,8 @@ const Panels=(()=>{
       row('驻城收益',c.yield+' 军需 / 夜')+row('驻城组织',infoKey(s,id))+
       (result?row('本城胜方',A.factions[result.winner]+'　'+result.score.join(' ∶ ')):s.outcome?note('本城今晚休战。'):enemy?note('相邻敌城　'+enemy):note('后方城，暂无相邻敌城。'))+
       (open?`<div class="columns">${[0,1].map(side=>`<div><b>${badge(side)}${A.factions[side]}　${seats(s,id,side)}/${c.limit}</b>${s.lists[id][side].map(k=>`<p class="${k===s.key?'mine':''}">${A.guild(k)}${k===s.key?' · 我':''}</p>`).join('')}</div>`).join('')}</div>`:'')+
-      (s.phase==='signup'&&signed?pair(btn('cancel','撤销报名','jade'),btn('lock','进入备战','gold')):can?ok(confirm?'confirm':'register',confirm?action:'报名此城'):ok('close',open&&s.phase==='signup'?'本方名额已满':'知道了'))];
+      (!confirm&&!s.battle?btn('preview','查看城内 · '+c.towns.length+' 镇','link fill'):'')+
+      (s.battle?ok('return','返回'+A.names[s.signed]+'战场'):s.phase==='signup'&&signed?pair(btn('cancel','撤销报名','jade'),btn('lock','进入备战','gold')):can?ok(confirm?'confirm':'register',confirm?action:'报名此城'):ok('close',open&&s.phase==='signup'?'本方名额已满':'知道了'))];
   }
   /** 战线清单以双方共用的名单为准。 */
   function list(s){
@@ -86,10 +87,10 @@ const Panels=(()=>{
     const b=s.battle;
     if(!b)return list(s);
     return ['阵营与组织',row(b.city.name,'甲贺 '+b.score[0]+'　伊贺 '+b.score[1])+
+      pair(btn('merit','个人战功','gold'),btn('log','城战战报','jade'))+
       note('每控制一座镇每秒得 1 分。只有胜方贡献第一的组织获得驻城权。')+
       [s.side,1-s.side].map(side=>section(A.factions[side]+' · 组织总贡献')+
-        B.group(b,side).map((g,i)=>`<div class="row rank ${g.key===s.key?'mine':''}"><b>${i+1}　${A.guild(g.key)}${g.key===s.key?' · 我':''}</b><span>${g.points}</span></div>`).join('')).join('')+
-      btn('merit','个人战功 ›','link fill')];
+        B.group(b,side).map((g,i)=>`<div class="row rank ${g.key===s.key?'mine':''}"><b>${i+1}　${A.guild(g.key)}${g.key===s.key?' · 我':''}</b><span>${g.points}</span></div>`).join('')).join('')];
   }
   /** 单城和六城共用的结算账本，查看战报或继续下一晚都不重复入账。 */
   function results(s){

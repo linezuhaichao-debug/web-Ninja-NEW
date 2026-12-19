@@ -2,7 +2,7 @@
 #mapWindow,#terrain{position:absolute;inset:0;overflow:hidden}
 #terrain{width:100%;height:100%;background-size:100% 100%;isolation:isolate}
 #field.outside{background-image:none}
-#nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+#nav{grid-template-columns:repeat(5,minmax(0,1fr))}
 #nav button{padding-inline:0}
 #nav .i-face0{border-radius:50%}
 #squads{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--ink);padding:3px}

@@ -13,7 +13,7 @@ const March=(()=>{
     const start=i===2||i===5?D.sites[ids[i===2?2:18]].point:from;
     const mid=[(start[0]+end[0])/2+(i%2?-.68:.72),(start[1]+end[1])/2];
     const path=[start,mid,end];
-    return {path,target,side,name:names[(index*7)%names.length],eta:duration-age,point:E.along(path,age/duration)};
+    return {path,target,side,duration,name:names[(index*7)%names.length],eta:duration-age,point:E.along(path,age/duration)};
   }
   /** 名牌与目标过近时只画方向箭头，避免盖住点击区域。以屏幕像素判断，缩放后重新计算。 */
   function spaceForName(s){
@@ -35,14 +35,14 @@ const March=(()=>{
   function render(s){
     const f=s.field,v=f.view,paths=[],marks=[],detailed=v.z>=Camera.detail;
     const visible=p=>Camera.visible(v,p);
-    const dot=(p,content,cl)=>`<i class="runner ${cl}" style="${pos(p)}">${content}</i>`;
     if(detailed){
-      const allows=spaceForName(s);
+      const allows=spaceForName(s),clear=Camera.clearArea(v,Screen.$('mapWindow'));
       for(let i=0;i<A.city.length*6;i++){
         const m=party(s,i);
         if(!showSide(s,m.side)||!m.path.some(visible))continue;
-        paths.push(poly(m.path,'platoon f'+m.side));
-        if(!visible(m.point))continue;
+        const remaining=m.eta*2>m.duration?m.path.slice(1):m.path.slice(2);
+        paths.push(poly([m.point,...remaining],'platoon f'+m.side));
+        if(!visible(m.point)||!clear(m.point))continue;
         const text=A.factions[m.side][0]+'·'+m.name;
         if(!allows(m.point)){
           const [x,y]=m.path.at(-1),angle=Math.atan2(y-m.point[1],x-m.point[0]);
@@ -51,12 +51,13 @@ const March=(()=>{
         marks.push(`<button class="column f${m.side}" data-a="march:${i}" style="${pos(m.point)}" aria-label="${text}行军，${m.eta}秒后抵达"><span>${text}</span></button>`);
       }
     }
+    const open=Camera.clearArea(v,Screen.$('mapWindow'));
     if(detailed)for(const id of D.lanes){
       const {route}=D.sites[id],a=E.carriage(s,id);
       if(f.filter!=='all'&&f.filter!=='cart'&&f.focus!==id||!route.some(visible))continue;
       const xy=E.along(route,a.ratio);
       paths.push(poly(route,'cartPath'));
-      if(a.age>=105||!visible(xy))continue;
+      if(a.age>=105||!visible(xy)||!open(xy))continue;
       marks.push(`<button class="wagon ${f.focus===id?'pinned':''}" data-a="target:${id}" style="${pos(xy)}" aria-label="${D.code(id)}，${a.age<90?'还剩 '+(90-a.age)+' 秒':'已到截击点'}"><i class="sprite tile2"></i><small>敌车</small></button>`);
     }
     if(f.focus&&E.assigned(s,f.focus)<0)paths.push(poly(E.plot(s,f.focus).path,'previewLine'));
@@ -66,7 +67,9 @@ const March=(()=>{
       const xy=E.along(j.path,back?(1-ratio)*j.ratio:j.stage==='out'?ratio:1);
       if(!visible(xy)||detailed&&!back&&j.stage!=='out')continue;
       const cart=E.kind(j.id)==='cart'&&detailed;
-      marks.push(dot(xy,cart?'<i class="sprite tile2"></i><b>'+(j.slot+1)+'队</b>':j.slot+1,cart?'myCart':'team'+j.slot));
+      const caption=cart?'<i class="sprite tile2"></i><b>'+(j.slot+1)+'队</b>':j.slot+1;
+      const unit=`<i class="runner ${cart?'myCart':'team'+j.slot}">${caption}</i>`;
+      marks.push(`<button class="ownMarch" data-a="inspect:${j.id}" style="${pos(xy)}" aria-label="${j.slot+1}队 · ${D.code(j.id)}">${unit}</button>`);
     }
     return {paths:paths.join(''),marks:marks.join('')};
   }

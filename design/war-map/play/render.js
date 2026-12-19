@@ -24,22 +24,16 @@ const Screen=(()=>{
   const bar=(now,max,cl='')=>`<span class="meter ${cl}"><i style="width:${Math.min(now/max*100,100)}%"></i></span>`;
   const back=()=>btn('world','‹ 沙盘','back');
 
-  /** 顶栏时间与双方领土或积分。世界图显示实际领土，城内只显示当场战果。 */
+  /** 顶栏时间与双方领土或积分。城内只显示当场战果。 */
   function top(s){
-    const b=s.battle,field=s.location==='field',world=s.location!=='town',c=A.city[s.city];
-    const time=field&&s.phase!=='fight'?clock(s.field.sec):({signup:'19:30',ready:'19:55',fight:b?clock(B.END-b.sec):'',end:'20:30'})[s.phase];
-    const tip=field?(s.pause?'暂停':s.phase==='fight'?'城战中':'野外')+' · '+s.speed+'×':phaseName(s)+(s.phase==='fight'?' · '+s.speed+'×':'');
-    const left=world?btn('settings',img('face0')+badge(s.side),'avatar','', '切换阵营或重新演练'):back();
-    put('bar',left+`<div class="title"><small>${world?'沙盘':'城战'}</small><h1>${world?'月轮川':c.name}</h1></div>`+
-      btn(field?'fieldTime':s.phase==='fight'?'time':'help',`<b>${time}</b><small>${tip}</small>`,'clock')+btn('guide','?','help',false,'查看玩法手册'));
+    const b=s.battle,c=A.city[s.city];
+    const time=({signup:'19:30',ready:'19:55',fight:b?clock(B.END-b.sec):'',end:'20:30'})[s.phase];
+    const tip=phaseName(s)+(s.phase==='fight'?' · '+s.speed+'×':'');
+    put('bar',back()+'<div class="title"><small>城战</small><h1>'+c.name+'</h1></div>'+
+      btn(s.phase==='fight'?'time':'help','<b>'+time+'</b><small>'+tip+'</small>','clock')+btn('guide','?','help',false,'查看玩法手册'));
     const rates=b?B.rate(b):[0,0];
-    const panel=[0,1].map(side=>{
-      const count=s.owners.filter(f=>f===side).length;
-      const value=world?count+'城':(b?.score[side]||0);
-      const detail=world?s.owners.reduce((n,f,i)=>n+(f===side?A.city[i].towns.length:0),0)+'镇':'+'+rates[side]+'/秒';
-      return `<div class="army f${side}">${badge(side)}<b>${value}</b><span>${detail}</span></div>`;
-    });
-    put('score',panel[0]+(field?btn('directory','野外情报','scoreMid'):btn(world?'list':b?'scoreboard':'intel',world?'今夜六城':b?rates.join(' ∶ ')+' 镇':'城池情报','scoreMid'))+panel[1]);
+    const panel=[0,1].map(side=>'<div class="army f'+side+'">'+badge(side)+'<b>'+(b?.score[side]||0)+'</b><span>+'+rates[side]+'/秒</span></div>');
+    put('score',panel[0]+btn(b?'scoreboard':'intel',b?rates.join(' ∶ ')+' 镇 ›'+(available(s).length?'<i class="dot"></i>':''):'城池情报','scoreMid')+panel[1]);
   }
 
   /** 根据十二城归属 f 生成军略舆图的阵营色块和边界，和城旗一起随战果刷新。 */
@@ -81,30 +75,6 @@ const Screen=(()=>{
         <span class="placeName">${c.name}${tag?'<b>'+tag+'</b>':''}</span></button>`;
     }).join('');
   }
-  /** 报名模式使用全图，保留高亮、军令及名额提示。 */
-  function world(s){
-    $('field').className='parchment';
-    put('paths',roads(s));put('march','');
-    put('towns',flags(s));
-    put('tools',btn('list','战线','mapTool right')+
-      (s.phase==='end'?'':s.plan.secrets.map(([a,b])=>`<span class="secret" style="left:${b===4?4:96}%;top:${a===0?23:77}%">忍道</span>`).join('')));
-    const c=A.city[s.city],id=c.id,open=s.plan.active.includes(id),mine=id===s.signed,full=seats(s,id,s.side)>=c.limit;
-    const action=mine?'lock':full?'intel':'register';
-    const title=btn('intel',`<strong>${c.name}</strong><small>${c.towns.length}镇 · ${c.feature} ›</small>`,'label');
-    const counts=open?`<div class="counts">${[0,1].map(i=>`<span class="f${i}">${badge(i)}${seats(s,id,i)}/${c.limit}</span>`).join('')}</div>`:'<b>休战</b>';
-    let info,actions;
-    if(s.phase==='signup'){
-      info=mine?'已报 '+c.name+' · 19:55 前可改报':s.signed>=0?'已报 '+A.names[s.signed]+' · 点城可改报':open?A.guild(s.key)+' · 首领 · 今晚可报一城':s.plan.enemy[id].length?'已有邻敌，本线今日另选两城':'后方城池，与敌方未接壤';
-      const caption=mine?'进入备战':!open?'未开放':full?'名额已满':s.signed>=0?'改报此城':'组织报名';
-      actions=btn('preview','查看城内','jade')+btn(action,caption,'gold',!open);
-      if(!mine&&s.signed>=0)info=btn('signed',info+' ›','textLink');
-    }else{
-      info=s.phase==='end'?'战果已揭晓 · 点击查看六城归属':'已锁定 '+A.names[s.signed]+' · '+A.guild(s.key);
-      actions=btn('intel','城池情报','jade')+(s.phase==='end'?btn('results','查看结算','gold'):btn('return','返回战场','gold'));
-    }
-    put('orders',`<div class="row cityLine">${title}${counts}</div><div class="note">${info}</div><div class="actions">${actions}</div>`);
-  }
-
   /** 计算单条弧线上时刻 t 的行军坐标。出发点与终点使用画布百分比。 */
   function arc(side,to,c,t=0){
     const [x,y]=A.camps[side],[u,v]=c.points[to],mx=(x+u)/2+(side?-6:6),my=(y+v)/2;
@@ -184,7 +154,7 @@ const Screen=(()=>{
   /** 根据赛程给出下一步操作。桌面提示和手机帮助共用。 */
   function coaching(s){
     const u=hero(s),b=s.battle,c=b?.city??A.city[s.city];
-    if(s.phase==='signup')return s.signed<0?['选一城，代表组织报名','蓝地归甲贺，红地归伊贺。点城旗看名额。标有「攻」「守」的城都能报，标「满」的城已无空位。']:['已报'+A.names[s.signed],'报名期可换城。进入备战后，组织名单锁定。'];
+    if(s.phase==='signup')return s.signed<0?['选一城，代表组织报名','蓝地归甲贺，红地归伊贺。点城楼看名额。标有「攻」「守」的城都能报，标「满」的城已无空位。']:['已报'+A.names[s.signed],'报名期可换城。进入备战后，组织名单锁定。'];
     if(s.phase==='ready')return ['在行营决定第一步','点镇看行军时间。发军令可让队友向目标集结，自己的队伍由你派遣。'];
     if(s.phase==='end')return [A.factions[s.outcome.own.winner]+'赢得'+c.name,'查看个人战功和城主归属，再进入下一晚。'];
     if(u.away)return ['本队外勤中','切换空闲编队即可出兵，外勤结束后本队自动回营。'];
@@ -195,15 +165,11 @@ const Screen=(()=>{
     return ['点镇，派遣你的队伍','每占一镇每秒加 1 分。点右上方倒计时可暂停、加速或跳至结算。'];
   }
   function render(s){
-    const b=s.battle,u=b&&B.profile(b),worldView=s.location==='world';
-    top(s);FieldView.squads(s);
+    const b=s.battle,u=b&&B.profile(b);
+    if(Sections.render(s))return;
+    FieldView.squads(s);
     if(s.location==='field'){FieldView.render(s);return}
-    if(worldView)world(s);else town(s);
-    const alerts=available(s).length;
-    put('nav',[
-      ['field','fox','野外'],[worldView&&b?'return':'world','swords',worldView&&b?'回战场':'城战'],['lineup','face0','编队'],
-      ['supply','ninja','招募所'],['merit','star','战功'],[s.phase==='end'?'results':'log','scroll',s.phase==='end'?'结算':'战报']
-    ].map(([act,k,title],i)=>btn(act,img(k)+'<span>'+title+'</span>'+(i===4&&alerts?'<i class="dot">'+alerts+'</i>':''),i===1?'now':'')).join(''));
+    top(s);town(s);
     const [title,note]=coaching(s),stage=['signup','ready','fight','end'].indexOf(s.phase);
     const recent=b?.log.slice(0,3).map(e=>`<li><time>${clock(e.sec)}</time>${e.text}</li>`).join('')||'';
     const notes=s.phase==='signup'?'每晚每方开放 20 个组织名额。首领或副首领报名，成员自由出征。':'按本城累积控镇积分决胜。胜方贡献第一的组织获得驻城权。';
@@ -213,5 +179,5 @@ const Screen=(()=>{
       ${b?`<div class="row"><b>战功 ${u.points}</b><span>击败 ${u.kills}　战败 ${u.deaths}</span></div><ul>${recent}</ul>`:`<div class="coachList">${s.plan.pairs.map(([a,z],i)=>`<div><span>${A.fronts[i]}</span>${[a,z].map(id=>btn('city:'+id,badge(s.owners[id])+A.names[id])).join('')}</div>`).join('')}</div>`}
       <p class="asideNote">${notes}</p>${s.phase==='fight'?`<div class="row">${btn('pause',s.pause?'继续':'暂停')+btn('time',s.speed+'× 倍速')+btn('skip','推演至结算')}</div>`:''}`);
   }
-  return {render,$,put,roads,flags,pos,btn,img,bar,badge,seats,hero,available,forceInfo,clock,phaseName,coaching,num};
+  return {render,$,put,domains,roads,flags,pos,btn,img,bar,badge,seats,hero,available,forceInfo,clock,phaseName,coaching,num};
 })();
