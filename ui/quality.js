@@ -34,6 +34,34 @@ document.body.insertAdjacentHTML('afterbegin', `
         <use href="#itemCorner" transform="translate(120 118) scale(-1)"/>
         <path fill="white" d="M26 3L27 5L33 6L27 7L26 12L25 7L20 6L25 5Z"/>
       </g>
+      <!-- 头像画面通常铺满方框，额外留一圈珐琅色带，避免被角色服饰的固有色干扰。 -->
+      <g id="faceRim">
+        <use href="#itemRim"/>
+        <path fill="var(--tier)" stroke="var(--ink)" stroke-width="1.5" fill-rule="evenodd"
+          d="M10 19L19 10H101L110 19V99L101 109H19L10 99ZM14 22L22 14H98L106 22V96L98 105H22L14 96Z"/>
+      </g>
+      <g id="tierJewel" stroke-linejoin="round">
+        <path fill="var(--gold)" stroke="var(--ink)" stroke-width="1.6" d="M12 1L23 12L12 23L1 12Z"/>
+        <path fill="var(--tier)" stroke="var(--ink)" stroke-width="1.6" d="M12 4L20 12L12 20L4 12Z"/>
+        <path fill="white" opacity=".85" d="M6 12L12 6L11 10Z"/>
+        <path fill="var(--shade)" d="M7 14L14 14L18 11L12 19Z"/>
+      </g>
+      <!-- 绘马保留斜肩和吊扣，珐琅面与方框继承同一品质色，底角共用金属包边。 -->
+      <g id="portraitRim" stroke-linejoin="round">
+        <path fill="var(--shade)" stroke="var(--ink)" stroke-width="2" fill-rule="evenodd"
+          d="M1 32L7 25L80 7L153 25L159 32V123L146 137H14L1 123ZM9 35L14 31L80 15L146 31L151 35V119L142 128H18L9 119Z"/>
+        <path fill="var(--tier)" fill-rule="evenodd"
+          d="M2 31L7 26L80 8L153 26L158 31V121L146 133H14L2 121ZM7 34L13 29L80 13L147 29L153 34V120L144 129H16L7 120Z"/>
+        <path fill="white" opacity=".88" d="M2 74V32L8 26L70 10L49 18L9 28L4 33ZM89 11L152 26L156 30L148 27Z"/>
+        <path fill="var(--glaze)" d="M156 40L157 118L151 125L154 119ZM17 131H144L141 134H19Z"/>
+        <use href="#itemCorner" transform="translate(0 137) scale(.88 -.88)"/>
+        <use href="#itemCorner" transform="translate(160 137) scale(-.88)"/>
+        <path fill="var(--gold)" stroke="var(--ink)" stroke-width="1.6"
+          d="M2 52V31L8 25L28 20L21 27L12 30L7 36L6 45ZM158 52V31L152 25L132 20L139 27L148 30L153 36L154 45Z"/>
+        <path fill="var(--paper)" d="M3 39V32L9 26L25 22L10 28L5 33ZM137 22L151 26L157 32L152 29Z"/>
+        <path fill="var(--ink)" d="M8 28L11 25L14 28L11 31ZM146 28L149 25L152 28L149 31Z"/>
+        <use href="#tierJewel" x="68"/>
+      </g>
       <g id="itemStars" stroke-linejoin="round">
         <path fill="var(--night)" stroke="var(--ink)" stroke-width="2"
           d="M8 96L25 92H95L112 96L106 104L109 109L96 113H24L11 109L14 104Z"/>
@@ -47,18 +75,26 @@ document.body.insertAdjacentHTML('afterbegin', `
  * @param {number} id 图鉴编号。忍具实例必须先取 kind，不用实例键、强化等级或奖池次序推断品质。
  * @param {object} [options] 大图标可显示品质星级，小图标可附加数量或首获标记。
  * @param {boolean} [options.stars] 是否在下沿显示五档品质。
+ * @param {boolean} [options.shard] 碎片沿用角色框，额外标注拼图片。
  * @param {string} [options.badges] 业务层提供的角标。@returns {string} 方形品质图标。
  */
-function qualityIcon(id, { stars = false, badges = '' } = {}) {
+function qualityIcon(id, { stars = false, shard = false, badges = '' } = {}) {
   const tier = quality[id];
   const equipment = id >= 12 && id < scrollId;
   const rank = equipment && stars;
-  const classes = 'itemFrame q' + tier + (equipment ? ' gearSquare' : ' portraitSquare') + (rank ? ' ranked' : '');
-  const label = names[id] + ' · ' + qualityNames[tier] + '色品质';
-  return `<span class="${classes}" data-kind="${id}" data-tier="${tier}" title="${label}" role="img" aria-label="${label}">
+  // 卷轴是无品质的通用消耗品，使用雾蓝底座，不虚构品质或星级。
+  const scroll = id === scrollId;
+  const classes = scroll ? 'scrollSquare' : 'q' + tier + (equipment ? ' gearSquare' : ' portraitSquare');
+  const label = names[id] + (shard ? '碎片' : '') + (scroll ? '' : ' · ' + qualityNames[tier] + '色品质');
+  return `<span class="itemFrame ${classes}${rank ? ' ranked' : ''}" data-kind="${id}" data-tier="${tier ?? 'none'}" title="${label}" role="img" aria-label="${label}">
     <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#itemField"/></svg>
     ${itemImage(id)}
-    <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#itemRim"/>${rank ? '<use href="#itemStars"/>' : ''}</svg>
-    ${rank ? starBar(tier + 1, qualityNames.length) : ''}${badges}
+    <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#${id < 12 ? 'faceRim' : 'itemRim'}"/>${rank ? '<use href="#itemStars"/>' : ''}</svg>
+    ${rank ? starBar(tier + 1, qualityNames.length) : ''}${shard ? piece('art.stamp', 'shardSeal') : ''}${badges}
   </span>`;
+}
+
+/** @param {number} id 忍具穿戴者。@returns {string} 与出战小队同款的品质头像。 */
+function wearerFace(id) {
+  return `<span class="coinFace wearerFace">${qualityIcon(id)}</span>`;
 }

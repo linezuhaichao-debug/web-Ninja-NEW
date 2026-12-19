@@ -54,7 +54,7 @@ function linePrizes({ line, group, picks, id, tag }) {
     <div class="prizeGrid">${picks
       .map(
         ({ id, first }) =>
-          `<div class="prizePick"><span class="prizeArt">${qualityIcon(id)}</span>
+          `<div class="prizePick"><span class="prizeArt">${qualityIcon(id, { shard: group !== 2 && !first })}</span>
        <b>${names[id]}</b><small class="${first ? 'firstPick' : ''}">${group === 2 ? '入库 +1' : first ? '新获得' : '碎片 +1'}</small></div>`,
       )
       .join('')}</div></section>`;
@@ -99,10 +99,10 @@ function historyCard(record, i) {
     .slice(0, short ? 3 : 4)
     .map(
       ({ id, label, first, count }) => {
-        const badge = id >= 12 ? '' : first ? '<em>新</em>' : piece('art.stamp', 'shardSeal');
+        const badge = id < 12 && first ? '<em>新</em>' : '';
         const caption = totals.length === 1 ? `<span>${label}<br></span>` : '';
         return `<span title="${label}" aria-label="${label} ×${count}">
-          <i class="prizeArt">${qualityIcon(id)}${badge}</i>${caption}×${count}</span>`;
+          <i class="prizeArt">${qualityIcon(id, { shard: id < 12 && !first })}${badge}</i>${caption}×${count}</span>`;
       },
     )
     .join('');

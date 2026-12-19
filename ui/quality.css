@@ -1,8 +1,11 @@
 /* 五档色相沿用 comic.css 的 q0…q4 和 art.js 色板。白档用冷银区分纸面与橙档。 */
-.itemFrame.q0, .rarityList .q0 { --tier: color-mix(in srgb,white 80%,var(--mist)); }
-.itemFrame {
+:is(.itemFrame,.characterPlaque,.qualityGem).q0, .rarityList .q0 { --tier: color-mix(in srgb,white 80%,var(--mist)); }
+.scrollSquare { --tier: var(--mist); }
+.itemFrame, .characterPlaque, .qualityGem {
   --glaze: color-mix(in srgb,var(--tier) 72%,var(--slate));
   --shade: color-mix(in srgb,var(--tier) 43%,var(--night));
+}
+.itemFrame {
   position: relative; display: grid; place-items: center; isolation: isolate; width: 100%; aspect-ratio: 1;
 }
 .itemFrame > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -13,8 +16,12 @@
 }
 #app .itemFrame.ranked > .uiGear { width: 77%; height: 73%; top: 6.6%; }
 #app .portraitSquare > .uiFace {
-  position: absolute; width: 84%; height: auto; border-radius: 0;
+  position: absolute; width: 84%; height: 84%; object-fit: cover; border-radius: 0;
   clip-path: polygon(9% 0,91% 0,100% 9%,100% 89%,91% 98%,9% 98%,0 89%,0 9%);
+}
+.itemFrame .shardSeal {
+  position: absolute; z-index: 2; width: 37%; height: auto; left: -2%; bottom: -1%;
+  filter: drop-shadow(.08rem .13rem .05rem var(--ink));
 }
 .itemFrame .starBar {
   position: absolute; inset: auto 15% 8.7%; height: 12%; gap: .6%; z-index: 2;

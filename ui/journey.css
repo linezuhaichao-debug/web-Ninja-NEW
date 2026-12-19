@@ -88,15 +88,14 @@
 .partyMembers, .partyLoot { display: flex; justify-content: space-around; align-items: center; margin-inline: -.78rem; }
 .partyMembers button { flex-direction: column; font: 700 2.04rem var(--writing); gap: .12rem; }
 .partyMembers button::after { content: ""; width: 4.67rem; height: 1px; background: #963223b3; }
-.partyMembers button > span { position: relative; width: 7.74rem; aspect-ratio: 1; display: grid; place-items: center; }
-.partyMembers button > span::after { content: ""; position: absolute; inset: 0; background: url(../assets/ui/art.slot.webp) center/contain; }
-#app .partyMembers .uiFace { width: 92%; border-radius: .85rem; }
+.partyMembers .itemFrame { width: 7.12rem; }
 .partyLoot { margin: 0; font-size: max(12px,1.67rem); }
 .partyLoot > div { display: grid; position: relative; justify-items: center; gap: .2rem; }
-.partyLoot .uiPic {
+.partyLoot > div > .uiPic {
   box-sizing: border-box; width: 7.45rem; height: 7.27rem; padding: .39rem .64rem 1.38rem;
   border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
 }
+.partyLoot .scrollSquare { width: 6.24rem; margin-bottom: 1.03rem; }
 .partyLoot b {
   position: absolute; bottom: 2.7rem; right: .43rem; color: var(--ink); font-size: 1.88rem;
   paint-order: stroke fill; -webkit-text-stroke: .41rem var(--paper);
@@ -122,36 +121,20 @@
 }
 .petPickSheet .pickGrid { grid-auto-rows: 17.85rem; gap: 1.44rem 1.61rem; scroll-snap-type: y proximity; scrollbar-width: none; }
 #app .memberCard { display: block; width: 100%; scroll-snap-align: start; }
-.memberCard::before {
-  content: ""; position: absolute; inset: 0; z-index: 1;
-  background: url(../assets/ui/trim.fine.webp) center/100% 100% no-repeat;
-}
-.memberCard[aria-pressed="true"]::before { background-image: url(../assets/ui/trim.rare.webp); filter: drop-shadow(0 0 .32rem #ffcc1a); }
+.memberCard[aria-pressed="true"] .characterPlaque { filter: drop-shadow(0 0 .32rem var(--gold)); }
 .petPickSheet .paperTrack { top: 15.44rem; bottom: 9.81rem; right: 3.08rem; }
 #app .petPickSheet .memberCard:last-child:nth-child(odd) { grid-column: span 2; width: 47%; justify-self: center; }
-.petPickSheet .memberCard::before { bottom: 16%; background-image: url(../assets/ui/v10.emaknot.webp); }
-.pickArt {
-  position: absolute; inset: 3.4%; overflow: hidden; border-radius: 1.2rem; display: grid; place-items: center;
-  background: url(../assets/ui/bg.stage.01.webp) center/cover;
+.petPickSheet .characterPlaque { bottom: 16%; }
+.memberCard .cardLine { inset: auto .67rem .74rem; translate: none; height: 2.78rem; }
+.memberCard .cardLine strong { font-size: 1.85rem; }
+.memberCard .cardLine::before, .memberCard .cardLine::after {
+  content: ""; width: .48rem; aspect-ratio: 1; background: var(--tier); rotate: 45deg;
 }
-.petPickSheet .pickArt {
-  inset: 0 0 16%; clip-path: polygon(4% 24%,50% 6%,96% 24%,96% 92%,90% 96%,10% 96%,4% 92%);
-}
-#app .pickArt .uiPic { width: 100%; height: 100%; object-fit: cover; }
-#app .petPickSheet .pickArt .uiPic { height: 91%; margin-top: 9%; }
-#app .pickArt .uiFace:not(img) { width: 100%; }
-.memberCard:disabled .pickArt { filter: grayscale(1) brightness(.48); }
-.memberCard strong {
-  position: absolute; z-index: 1; inset: auto .56rem .53rem; color: var(--textInk);
-  font: 700 1.85rem/2.78rem var(--writing); background: url(../assets/ui/trim.chip.webp) center/100% 100% no-repeat;
-}
-.petPickSheet .memberCard strong { bottom: 19%; }
 .pickTag {
   position: absolute; top: .6rem; left: .28rem; z-index: 2; color: white; font: 700 1.66rem/2.7rem var(--writing);
   background: url(../assets/ui/trim.tag.webp) center/contain no-repeat; width: 5.56rem;
 }
-.memberCard .pickLock, .memberCard .pickCheck { width: 3.76rem; height: auto; z-index: 2; position: absolute; }
-.memberCard .pickLock { left: 50%; top: 42%; translate: -50% -50%; }
+.memberCard .pickCheck { width: 3.76rem; height: auto; z-index: 2; position: absolute; }
 .memberCard .pickCheck { right: .08rem; top: .08rem; display: none; }
 .petPickSheet .pickCheck { top: 61%; right: .4rem; }
 .memberCard[aria-pressed="true"] .pickCheck { display: block; }
@@ -168,7 +151,8 @@
 /* 宽屏浏览器仍然以竖屏为准，保留首领脸部与打开情报时的全部行高。 */
 @container (aspect-ratio > 7 / 12) {
   #overlay .partySheet .sheetInside { grid-template-rows: minmax(0,1fr) 3.24rem 3.13rem 9.98rem 3.12rem 9.33rem 6.61rem; }
-  .partyMembers button > span { width: 6.85rem; }
-  .partyLoot .uiPic { height: 6.49rem; }
+  .partyMembers .itemFrame { width: 6.85rem; }
+  .partyLoot > div > .uiPic { height: 6.49rem; }
+  .partyLoot .scrollSquare { width: 5.46rem; }
   .scout .nightRaider { top: -24%; width: 78%; }
 }

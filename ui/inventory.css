@@ -80,9 +80,9 @@
 .materialPage h1 { background: none; padding: 0 0 .82rem; font-size: 3.33rem; }
 /* 手册 06L 从第一枚组签开始三等分。库存增加时只增长本组，保留四列和双列的阅读顺序。 */
 .materialPage .collection {
-  --band: calc((100cqh - var(--dockHeight) - 21.963rem) / 3);
+  --band: calc((100cqh - var(--dockHeight) - 23.85rem) / 3);
   --faceSize: min(6.89rem,calc(var(--band) * .51));
-  position: absolute; inset: 13.905rem 3.7rem 1.57rem; scrollbar-width: none;
+  position: absolute; inset: 13.905rem 3.7rem 3.46rem; scrollbar-width: none;
 }
 .materialsBook {
   display: flex; flex-direction: column; min-height: 100%;
@@ -104,14 +104,14 @@
   font-size: var(--plain); text-align: center; line-height: 1.5;
 }
 .scrollStock > span:first-child { position: relative; height: 100%; }
-.scrollStock .uiGear {
+.scrollStock .scrollSquare {
   position: absolute; left: 50%; top: calc(var(--band) * .52 - 1.5rem); translate: -50% -50%;
-  width: min(11.89rem,calc(var(--band) * .89)); height: auto;
+  width: min(9.7rem,calc(var(--band) * .69));
 }
 .scrollStock > span:last-child { translate: -1rem -.67rem; font-size: max(14px,1.55rem); }
 .scrollStock strong { display: block; font: 700 2.22rem/1.5 var(--writing); }
 .scrollStock b {
-  position: absolute; top: calc(var(--band) * .77 - 2.81rem); left: 6.55rem; width: 8.15rem; color: white;
+  position: absolute; top: calc(var(--band) * .74 - 2.36rem); left: 5.12rem; width: 8.15rem; color: white;
   font: 700 1.78rem/2.62rem var(--numbers); background: url(../assets/ui/v10.blot.webp) center/contain no-repeat;
 }
 .shardList {
@@ -120,19 +120,16 @@
   padding-bottom: .36rem;
 }
 .shardCell { display: grid; justify-items: center; font-size: var(--caption); line-height: 1.22; }
-.shardArt { position: relative; display: grid; place-items: center; width: var(--faceSize); aspect-ratio: 1; }
-#app .shardArt > :first-child { position: absolute; width: 93%; height: 93%; object-fit: cover; border-radius: 12%; }
-.shardArt::before { content: ""; position: absolute; z-index: 1; inset: 0; background: url(../assets/ui/art.slot.webp) center/contain; }
-.shardSeal { position: absolute; z-index: 2; width: 34%; height: auto; left: 1%; bottom: 1%; }
+.shardCell .itemFrame { width: var(--faceSize); }
 .shardCell strong { font: 700 1.55rem/1.2 var(--writing); white-space: nowrap; margin-top: .18rem; }
 @media (max-width: 340px) { .shardCell strong { letter-spacing: -.08rem; } }
 .petShards {
   grid-template-columns: repeat(2,minmax(0,1fr));
   margin-top: max(.44rem,calc(var(--band) * .477 - 4.52rem));
 }
-.petShards .shardArt { width: 6.04rem; }
+.petShards .itemFrame { width: 6.04rem; }
 .petShards .shardCell { grid-template-columns: 7.48rem 1fr; font-size: var(--plain); }
-.petShards .shardArt { grid-row: span 2; }
+.petShards .itemFrame { grid-row: span 2; }
 .petShards .shardCell strong { font-size: max(14px,1.59rem); }
 @container (aspect-ratio > 18/35) {
   .scrollStock strong { line-height: 1.12; }

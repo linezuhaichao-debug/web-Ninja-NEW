@@ -28,12 +28,12 @@ function battlePage() {
 function stageLoot(rewards) {
   const rows = [
     ['money.ticket', '抽卡券', rewards.tickets],
-    ['skill.scroll', '卷轴', rewards.scrolls],
+    [scrollId, '卷轴', rewards.scrolls],
     ['money.coin', '铜钱', rewards.gold],
     ['money.ruby', '红玉', rewards.rubies],
   ];
   return rows.filter(([, , amount]) => amount > 0)
-    .map(([image, label, amount]) => `<div>${piece(image)}<span>${label}</span><b>×${amount}</b></div>`)
+    .map(([image, label, amount]) => `<div>${image === scrollId ? qualityIcon(scrollId) : piece(image)}<span>${label}</span><b>×${amount}</b></div>`)
     .join('');
 }
 
@@ -72,7 +72,7 @@ function showFormation(index) {
     const text = partyPositions[slot];
     const label = text + ' · ' + names[id] + ' ' + memberLevel(id);
     return `<button data-do="swap:${id}" title="${label}" aria-label="${label}，调整出战">
-      <span>${itemImage(id)}</span>${text}</button>`;
+      ${qualityIcon(id)}${text}</button>`;
   });
   openSheet('formation', stages[index].name,
     `${scoutCard(index)}
@@ -85,7 +85,7 @@ function showFormation(index) {
 }
 
 /**
- * @param {number} id 候选图鉴编号。@returns {string} 金框标记预选，出战签始终对应已保存阵容。
+ * @param {number} id 候选图鉴编号。@returns {string} 金勾标记预选，出战签始终对应已保存阵容。
  */
 function choiceCard(id) {
   const pet = id >= 7;
@@ -93,9 +93,7 @@ function choiceCard(id) {
   const label = names[id] + (obj ? ' ' + memberLevel(id) : ' 未获得');
   return `<button class="memberCard" data-do="replace:${id}" ${obj ? '' : 'disabled'}
     aria-label="${label}${inTeam(id) ? '，出战中' : ''}" title="${label}" aria-pressed="${id === memberChoice.pick}">
-    <span class="pickArt">${rosterPortrait(id)}</span>
-    <strong>${names[id]}</strong>
-    ${!obj ? piece('trim.lock','pickLock') : ''}
+    ${characterPlaque(id)}
     ${!pet && inTeam(id) ? '<span class="pickTag">出战</span>' : ''}
     ${piece('trim.check','pickCheck')}
     ${pet ? starBar(obj?.rank || 0, Math.max(5, obj?.rank || 0)) : ''}

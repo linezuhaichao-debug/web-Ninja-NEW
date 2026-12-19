@@ -15,7 +15,7 @@ function header() {
     })
     .join('');
   $('header').innerHTML =
-    `<button data-do="player" class="player" aria-label="影无月，查看等级与战力">${roundFace(0)}</button>
+    `<button data-do="player" class="player" aria-label="影无月，查看等级与战力">${playerFace()}</button>
      <div class="resources">${wallets}</div>
      <button data-do="settings" class="settings" aria-label="设置">
        <span class="gearRim"><span class="cog">${piece('glyph.gear')}</span></span></button>`;
@@ -59,7 +59,7 @@ function playerInfo() {
   openSheet(
     'player',
     '个人资料',
-    `<div class="playerCard">${roundFace(0)}<div><strong>影无月</strong>
+    `<div class="playerCard">${playerFace()}<div><strong>影无月</strong>
       <div><span>等级</span>${s.cleared + 1}</div><div><span>战力</span>${fmt(power(s))}</div>
     </div></div>
     <div class="twinKeys">${uiButton('history', piece('mark.journal') + '转盘记录', 'skyKey')}

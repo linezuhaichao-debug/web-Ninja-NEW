@@ -26,7 +26,7 @@ function candidateRow({ id, count }, current, bonus) {
     </button>
     <div class="choiceTitle" title="${wornBy}">${names[kind]}<b>+${lv}</b></div>
     <span class="choiceValue" title="${wornBy} ${gearSlots[activeSlot].stat} +${value}">
-      ${owner == null ? statPic(gearSlots[activeSlot].stat) : roundFace(owner)}
+      ${owner == null ? statPic(gearSlots[activeSlot].stat) : wearerFace(owner)}
       <b class="${owner == null ? '' : 'srOnly'}">+${value} ${change}</b></span>
     ${uiButton('copy:' + id, '养成' + gearDot(id), 'smallJade')}
     ${uiButton((transfer ? 'transfer:' : 'wear:') + id, action + growthDot(ready, '可装配'), worn ? 'smallRed' : 'smallGold')}
@@ -52,7 +52,7 @@ function openSlot(slot) {
   openSheet(
     'candidates',
     '选择' + type,
-    `<div class="slotSummary">${roundFace(selected)}${statPic(stat)}当前${stat} <b class="${slot === 1 ? 'better' : ''}">+${bonus}</b></div>
+    `<div class="slotSummary">${wearerFace(selected)}${statPic(stat)}当前${stat} <b class="${slot === 1 ? 'better' : ''}">+${bonus}</b></div>
      <div class="candidates scrollPaper">${list || '<p>暂无' + type + '，可通过转盘获得</p>'}</div>`,
     'picker',
   );
@@ -69,8 +69,8 @@ function confirmTransfer(id) {
     '转移忍具',
     `<div class="moveArt">${itemImage(kind)}</div>
       <div class="moveTitle">${names[kind]} <b>+${lv}</b></div>
-      <div class="ownerSwap"><div title="${names[owner]}">${roundFace(owner)}<span class="srOnly">${names[owner]}</span></div>
-        ${piece('trim.transfer')}<div title="${names[selected]}">${roundFace(selected)}<span class="srOnly">${names[selected]}</span></div></div>
+      <div class="ownerSwap"><div title="${names[owner]}">${wearerFace(owner)}<span class="srOnly">${names[owner]}</span></div>
+        ${piece('trim.transfer')}<div title="${names[selected]}">${wearerFace(selected)}<span class="srOnly">${names[selected]}</span></div></div>
       <p>${replacement}</p>
       <div class="twinKeys">${uiButton('close', '取消', 'blueKey')}${uiButton('wear:' + id, '确认转移', 'sunKey')}</div>`,
     'picker',
@@ -88,7 +88,7 @@ function gearPreview(id, full, confirm = false) {
   const name = confirm
     ? `<div class="trainCompare"><strong>${names[kind]}</strong><b>+${lv}${piece('trim.gain')}<em>+${lv + 1}</em></b></div>`
     : `<div class="trainName">${names[kind]} <b>+${lv}</b></div>`;
-  const badge = !confirm && !full && owner != null ? `<div title="${names[owner]}穿戴">${roundFace(owner)}</div>` : '';
+  const badge = !confirm && !full && owner != null ? `<div title="${names[owner]}穿戴">${wearerFace(owner)}</div>` : '';
   const meta = `<span class="srOnly">${grade(kind)} ${type}，${owner == null ? '闲置' : names[owner] + '穿戴'}</span>`;
   return `<div class="trainArt">${itemImage(kind)}${badge}${meta}</div>
     ${name}

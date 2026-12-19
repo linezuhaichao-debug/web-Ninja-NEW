@@ -27,15 +27,20 @@ function resourceAmount(value) {
 
 /** @param {number} id 图鉴编号。@returns {string} 动态头像与忍具图，编号不受背包实例键影响。 */
 function itemImage(id) {
-  if (id < 6 || id === 8 || id === 9) return piece('face.' + String(id).padStart(2, '0'), 'uiFace');
-  if (id < 12) return panels.portrait(id, 'uiFace');
+  if (id < 12) {
+    // 图鉴大卡与碎片小图同源。没有单独切图的通灵兽按图鉴编号取图集格子。
+    const head = id < 4 ? 'v10.head' + id : {
+      4: 'face.04', 5: 'face.05', 8: 'v10.beast0', 9: 'v10.beast1',
+    }[id];
+    return head ? piece(head, 'uiFace') : panels.portrait(id, 'uiFace');
+  }
   const named = { 12: 'v10.shuriken', 14: 'v10.fanleaf', 18: 'v10.bloomcloak' };
   return piece(named[id] || 'item.' + id, 'uiGear');
 }
 
-/** @param {number} id 角色编号。@returns {string} 带金边的小头像。 */
-function roundFace(id) {
-  return `<span class="coinFace">${itemImage(id)}</span>`;
+/** @returns {string} 玩家账号头像沿用顶栏圆形徽章，不属于角色图鉴。 */
+function playerFace() {
+  return `<span class="coinFace">${piece('face.00', 'uiFace')}</span>`;
 }
 
 /** @param {number} value 已点亮数量。@param {number} max 星槽数。@returns {string} 兼容灰度的星级指示。 */

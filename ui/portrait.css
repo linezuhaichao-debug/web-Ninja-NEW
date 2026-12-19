@@ -105,6 +105,11 @@
 }
 .spiritPage.lockedPage:not(.viewing) .portraitScene::before { width: 45.85rem; top: calc(100% - 4.04rem); }
 .portraitLabel { position: absolute; inset: 0; pointer-events: none; }
+.qualityGem { position: absolute; width: 2.85rem; height: 2.85rem; }
+.heroLabels > b { position: relative; }
+.heroLabels .qualityGem { top: .38rem; right: -.93rem; }
+.nameScroll .qualityGem { bottom: -.4rem; left: calc(50% - 1.425rem); }
+.heroPage .nameScroll .qualityGem { bottom: -.75rem; }
 .nameInk {
   position: absolute; bottom: -.77rem; left: -.3rem;
   background: url(../assets/ui/detail.identity.webp) center/100% 100% no-repeat;

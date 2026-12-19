@@ -14,24 +14,22 @@ body[data-page="1"] .catalog h1 { font-size: 3.1rem; }
   grid-template-rows: repeat(3,max(12.8rem,round(down,calc((100cqh - var(--dockHeight) - 16.111rem) / 3),.037037rem)));
 }
 #app .rosterCard { display: block; color: white; padding: 0; width: 100%; margin: 0 0 .074rem; }
-.rosterCard::after {
-  content: ""; position: absolute; inset: 0;
-  border-image: url(../assets/ui/art.card.webp) 27% 0 16% fill / 5.08rem 0 3rem;
-}
+.characterPlaque { position: absolute; inset: 0; isolation: isolate; }
+.characterPlaque > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 #app .rosterCard:last-child:nth-child(odd) { grid-column: 1 / -1; width: 59.86%; justify-self: center; }
 .cardCrop {
   position: absolute; inset: 0; display: grid; place-items: center;
-  clip-path: polygon(3.6% 22.6%,50% 6.5%,96.4% 22.6%,96.4% 91%,90% 96%,10% 96%,3.6% 91%);
+  clip-path: polygon(3.6% 22.6%,50% 7%,96.4% 22.6%,96.4% 88%,90% 96%,10% 96%,3.6% 88%);
   overflow: hidden; background: url(../assets/ui/bg.stage.01.webp) center/cover;
 }
-.cardCrop > .uiPic { position: absolute; inset: .815rem 0 auto; height: 91%; object-fit: cover; object-position: 50% 33%; }
+#app .cardCrop > .uiPic { position: absolute; inset: .815rem 0 auto; height: 91%; object-fit: cover; object-position: 50% 33%; }
 #app .cardCrop .uiFace:not(.uiPic) {
-  width: max(100%, 19.5rem); position: absolute; left: 50%; top: 50%; translate: -50% -50%;
+  width: max(100%, 15.8rem); position: absolute; left: 50%; top: 50%; translate: -50% -50%;
 }
-#app .cardCrop .uiFace.uiPic { height: 91%; object-position: 50% 59%; }
-.unowned .cardCrop { filter: grayscale(1) brightness(.51) sepia(.16) hue-rotate(190deg); }
-.unowned .cardCrop > .uiPic { top: 0; height: 100%; object-position: 50% 39%; }
-.rosterCard .lockSeal { position: absolute; left: 50%; top: 50%; width: 4.2rem; height: auto; translate: -50% -37%; }
+#app :is([data-kind="4"],[data-kind="5"]) .cardCrop > .uiPic { object-position: 50% 55%; }
+.characterPlaque:has(.lockSeal) .cardCrop { filter: grayscale(1) brightness(.51) sepia(.16) hue-rotate(190deg); }
+#app .cardCrop > .uiFace { border-radius: 0; }
+.characterPlaque .lockSeal { position: absolute; left: 50%; top: 50%; width: 4.2rem; height: auto; translate: -50% -37%; }
 .rosterCard .teamSeal {
   position: absolute; top: 1.12rem; right: 0; z-index: 1; rotate: -10deg;
   background: url(../assets/ui/trim.tag.webp) center/100% 100% no-repeat;
@@ -40,9 +38,9 @@ body[data-page="1"] .catalog h1 { font-size: 3.1rem; }
 #app .rosterCard .growthDot { top: 9%; right: auto; left: 1%; }
 .cardLine {
   z-index: 1; position: absolute; inset: 84% .63rem auto; translate: 0 -50%; border-radius: .69rem;
-  border: 1px solid var(--gold); background: #141424fa; height: 3.37rem;
+  border: .15rem solid var(--tier); background: #141424fa; box-shadow: 0 0 0 .11rem var(--ink); height: 3.37rem;
   display: flex; align-items: center; justify-content: space-evenly; gap: .33rem; padding: .1rem .36rem;
-  font-size: var(--caption); white-space: nowrap;
+  font-size: var(--caption); white-space: nowrap; color: white;
 }
 .cardLine strong { font: 700 2.41rem/1 var(--writing); position: relative; bottom: .08rem; min-width: 30%; }
 body[data-page="0"] .cardLine > span:not(.starBar) { font-size: max(12px,1.63rem); }

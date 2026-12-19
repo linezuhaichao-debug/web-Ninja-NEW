@@ -12,6 +12,7 @@ const screens = {
 const groups = { '01': '召集与收藏', '03L': '角色养成', '05L': '忍具与背包', '07L': '关卡与战报', '12L': '开奖与补给', '14L': '资料与资源', '16L': '选兽、立绘与反馈' };
 const notes = {
   '01': '九格、倍率和扣券数均可操作。红点根据当前存档亮起。',
+  '02L': '绘马框色与菱形扣表示品质，星星显示养成进度。空山使用与详情立绘一致的白须斗笠头像。',
   '02C': '手册试装与游戏的通灵兽名单不同。实机沿用稻荷狐、雪狛、蛙仙、镰鼬和太鼓狸。',
   '02R': '框色和亮星表示品质，右上角显示强化等级。装备中和闲置两层可分别横滑翻页。',
   '04L': '手册称为白焰，实机沿用稻荷狐的名字、技能和出战状态。',
@@ -92,6 +93,8 @@ function render() {
     addLink('game/' + file + '-extra.jpg', current === '13L' ? '查看玩法图解' : '查看领取后红点');
   if (['02R', '05C', '13L', '17C'].includes(current))
     addLink('../Moonrise-Quality.jpg', '对照三处品质框');
+  if (['02L', '02C', '03C', '03R', '04C', '06L', '07C', '07R', '11L', '12L', '12R', '13L', '16L'].includes(current))
+    addLink('../Moonrise-Portraits.jpg', '逐件对照角色与材料');
   for (const [key, url] of Object.entries(urls)) {
     $('#' + key + ' img').src = url;
     $('#' + key + ' a').href = url;

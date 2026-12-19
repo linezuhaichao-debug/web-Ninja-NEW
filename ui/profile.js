@@ -24,11 +24,14 @@ function spiritNumber(value) {
 /** @param {number} id 角色编号。@returns {string} 名签、职业和当前成长状态。 */
 function profileInfo(id) {
   const obj = owned(id);
+  const tier = quality[id];
+  const gem = `<svg class="qualityGem q${tier}" data-kind="${id}" data-tier="${tier}" viewBox="0 0 24 24"
+    role="img" aria-label="${qualityNames[tier]}色品质"><use href="#tierJewel"/></svg>`;
   if (id >= 7 || profileTab === 3) {
-    return `<div class="nameScroll">${names[id]}</div>` + (obj?.rank ? starBar(obj.rank) : '');
+    return `<div class="nameScroll">${gem}${names[id]}</div>` + (obj?.rank ? starBar(obj.rank) : '');
   }
   return `<div class="nameInk">${names[id]}</div>
-    <div class="heroLabels"><b>${heroes[id][1]}</b>
+    <div class="heroLabels"><b>${gem}${heroes[id][1]}</b>
       ${obj ? `<div><strong>Lv. ${obj.lv}</strong>${starBar(obj.star)}</div>` : ''}
     </div>`;
 }
@@ -100,7 +103,7 @@ function growthView(id, star) {
   return `${rows}
     ${hero ? `<strong class="expenseName">${u.title}消耗</strong>` : ''}
     <div class="materialCosts">
-      <div>${id === 8 ? piece('symbol.fox') : itemImage(star ? id : scrollId)}<span>${u.material}${quantity(u.material, u.have, u.cost)}</span></div>
+      <div>${qualityIcon(star ? id : scrollId, { shard: star })}<span>${u.material}${quantity(u.material, u.have, u.cost)}</span></div>
       <div>${piece('money.coin')}<span>铜钱${quantity('铜钱', s.gold, u.gold)}</span></div>
     </div>
     ${uiButton('upgrade:' + Number(star), '确认' + u.title + growthDot(!u.missing, '可' + u.title))}`;
@@ -115,7 +118,7 @@ function loadout(hero) {
       const item = s.equips[key];
       const label = item ? names[item.kind] + ' +' + item.lv : type;
       const tip = type + '，' + (item ? label + '，' + stat + ' +' + gearValue(s, key) : '点击装配');
-      const image = item?.kind === 12 ? piece('mount.blade') : item ? itemImage(item.kind) : piece('mount.plus');
+      const image = item ? qualityIcon(item.kind, { stars: true }) : piece('mount.plus');
       return `<button data-do="slot:${slot}" class="mountSlot ${item ? 'filled' : ''}" aria-label="${tip}" title="${tip}">
       ${image}<strong>${item ? names[item.kind] + ' <b>+' + item.lv + '</b>' : label}</strong>
       ${item ? gearDot(key) : growthDot(hints.fillable[slot].has(hero), '可装配' + type)}</button>`;

@@ -1,9 +1,19 @@
 'use strict';
 
-/** @param {number} id 图鉴编号。@returns {string} 图鉴与出战选择器共用同一张头像。 */
-function rosterPortrait(id) {
-  const head = id < 4 ? 'v10.head' + id : { 5: 'v10.ninjaside', 8: 'v10.beast0', 9: 'v10.beast1' }[id];
-  return head ? piece(head) : itemImage(id);
+/**
+ * 图鉴和替换阵容共用绘马。选中、出战、锁定与品质分层，锁定只处理画面，保留框色。
+ * @param {number} id 忍者或通灵兽编号。@param {string} [progress] 图鉴中的等级与养成星阶。
+ * @returns {string} 可缩放的角色卡，选择器自行在卡外标注候选状态。
+ */
+function characterPlaque(id, progress = '') {
+  const tier = quality[id];
+  return `<span class="characterPlaque q${tier}" data-kind="${id}" data-tier="${tier}">
+    <span class="cardCrop">${itemImage(id)}</span>
+    <svg viewBox="0 0 160 138" preserveAspectRatio="none" aria-hidden="true"><use href="#portraitRim"/></svg>
+    ${owned(id) ? '' : piece('trim.lock', 'lockSeal')}
+    <span class="cardLine"><strong>${names[id]}</strong>${progress}</span>
+    <span class="srOnly">${grade(id)}</span>
+  </span>`;
 }
 
 /** @param {number} id 图鉴 ID。@returns {string} 从当前阵容、星阶与解锁进度组合的绘马。 */
@@ -18,11 +28,8 @@ function rosterCard(id) {
   const hint = (hero ? hints.heroes : hints.pets).has(id);
   return btn(
     'select:' + id,
-    `<span class="cardCrop">${rosterPortrait(id)}</span>
-      ${obj ? '' : piece('trim.lock', 'lockSeal')}
-      ${inTeam(id) ? '<span class="teamSeal">出战</span>' : ''}
-      <span class="cardLine"><strong>${names[id]}</strong>${progress}</span>
-      <span class="srOnly">${grade(id)}</span>${growthDot(hint)}`,
+    `${characterPlaque(id, progress)}
+      ${inTeam(id) ? '<span class="teamSeal">出战</span>' : ''}${growthDot(hint)}`,
     'rosterCard' + (obj ? '' : ' unowned'),
   );
 }

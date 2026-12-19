@@ -47,9 +47,11 @@ body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag
 .coinFace {
   display: grid; place-items: center; flex: none;
   width: 5rem; aspect-ratio: 1;
+}
+.coinFace:not(.wearerFace) {
   background: url(../assets/ui/hud.avatar.webp) center/contain no-repeat;
 }
-#app .coinFace .uiFace { width: 81.2%; border-radius: 50%; translate: 0 -2%; }
+#app .coinFace > .uiFace { width: 81.2%; border-radius: 50%; translate: 0 -2%; }
 .starBar { display: flex; justify-content: center; align-items: center; height: 1.65rem; }
 .starBar .uiPic { width: auto; height: 100%; aspect-ratio: 1; min-width: 0; }
 .starBar .unlit { filter: grayscale(1) brightness(.74); opacity: .7; }

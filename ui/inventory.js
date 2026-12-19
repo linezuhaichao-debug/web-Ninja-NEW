@@ -10,7 +10,7 @@ function bagTile({ id, count }) {
   const label = `${names[kind]}，${qualityNames[quality[kind]]}色，强化 +${lv}，${title}`;
   const extra =
     owner != null
-      ? roundFace(owner)
+      ? wearerFace(owner)
       : count > 1
         ? `<span class="copies${count >= 100 ? ' many' : ''}" title="共 ${count} 件">×${resourceAmount(count)}</span>`
         : '';
@@ -89,9 +89,8 @@ function revealGear(id) {
 
 /** @param {number} id 忍者或通灵兽编号。@returns {string} 碎片头像、名称和真实库存。 */
 function shardCell(id) {
-  const icon = id < 4 ? piece('v10.head' + id) : itemImage(id);
   return `<div class="shardCell">
-    <span class="shardArt">${icon}${piece('art.stamp', 'shardSeal')}</span>
+    ${qualityIcon(id, { shard: true })}
     <strong>${names[id]}碎片</strong><b>持有 ${fmt(owned(id).shards)}</b>
   </div>`;
 }
@@ -102,7 +101,7 @@ function materials() {
   return `<div class="materialsBook">
     <section><h3>修行卷轴</h3>
       <button class="scrollStock" data-do="nav:0" aria-label="修行卷轴 ${fmt(s.scrolls)}，前往忍者升级">
-        <span>${itemImage(scrollId)}<b>×${resourceAmount(s.scrolls)}</b></span>
+        <span>${qualityIcon(scrollId)}<b>×${resourceAmount(s.scrolls)}</b></span>
         <span><strong>修行卷轴</strong>忍者升级所需的修行道具。<br>点击前往忍者图鉴</span>
       </button>
     </section>
