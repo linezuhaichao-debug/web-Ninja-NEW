@@ -359,7 +359,9 @@ function fight(state, i) {
       }
       assert.equal(chooseScroll(f, 'invalid'), false);
       assert.equal(f.phase, 'draft');
-      assert.equal(chooseScroll(f, f.options[0]), true);
+      // 最后一波前优先选追加攻击，保证这条固定等级路线测到最终结算。
+      const pick = drafts === 4 && stages[i].boss === 23 && f.options.includes('echo') ? 'echo' : f.options[0];
+      assert.equal(chooseScroll(f, pick), true);
     }
     stepFight(f, 1 / 60, true);
     f.events.length = 0;
@@ -628,7 +630,7 @@ assert.ok(drummer.events.some((e) => e.type === 'summon' && e.id === 7));
 // 开场两名敌人分居两路，太鼓狸只应命中其中一人。
 assert.equal(drummer.total, petValue(full, 7));
 assert.equal(drummer.events.filter((e) => e.kind === 'pet').length, 1);
-const { combatRig, combatIds, combatLayout } = require('./combatRig');
+const { combatRig, combatIds } = require('./combatRig');
 for (const id of combatIds) {
   const rig = combatRig(id),
     parents = new Set();
@@ -648,11 +650,11 @@ for (const id of combatIds) {
     if (bone.parent) assert.ok(parents.has(bone.parent));
     parents.add(bone.name);
   }
+  const normal = new Set(Object.values(require('./poseData')[id].base).map(([key]) => key));
   for (const slot of rig.slots) {
     assert.ok(parents.has(slot.bone));
-    const normal = combatLayout.parts[slot.name];
     const piece = rig.skins[0].attachments[slot.name][slot.name];
-    assert.ok(piece && (normal || (id===0 && piece.path.startsWith('c0_'))));
+    assert.ok(piece && normal.has(piece.path));
   }
   for (const clip of Object.values(rig.animations))
     for (const [name, tracks] of Object.entries(clip.bones)) {
@@ -821,10 +823,10 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   assert.equal(f.banner, null);
   assert.equal(f.awake.cast, winningCast);
   const inScene = f.time;
-  if (winningCast.id === 0) assert.ok(inScene > before && inScene < before + 1);
+  if (winningCast.id < 6) assert.ok(inScene > before && inScene < before + 1);
   else assert.ok(f.time > before + 0.99);
   runFor(f, 1.2);
-  if (winningCast.id === 0) assert.equal(f.time, inScene);
+  if (winningCast.id < 6) assert.equal(f.time, inScene);
   assert.equal(f.awakenings, 0);
   assert.ok(f.awake.elapsed < 1.31);
   if (winningCast.id === 0) {
@@ -1168,7 +1170,7 @@ for (const speed of [1, 2]) {
   assert.equal(f.phase, 'fall');
   assert.equal(f.events.filter((e) => e.kind === 'awakening').length, f.enemies.length);
 }
-// At 2x, the caster uses real seconds while attacks and chakra tick at 2x.
+// At 2x, only the reveal advances attacks. The ninja cut-in uses real seconds.
 // An enemy killed during the wind-up is never hit by the finisher.
 {
   const party = initial();
@@ -1191,9 +1193,9 @@ for (const speed of [1, 2]) {
   step(24);
   assert.equal(f.awakenings, 1);
   const hits = f.events.filter((e) => e.kind === 'awakening');
-  assert.equal(hits.length, 2);
+  assert.equal(hits.length, 1);
   assert.equal(hits[0].target, other);
-  assert.equal(hits[1].target.slot, 2); // The first reinforcement entered during wind-up.
+  assert.ok(f.incoming.length > 0); // 镜头中不能推进增援。
   assert.ok(!hits.some((hit) => hit.target === dead));
   assert.ok(other.x > 0 && other.pushedUntil > f.time);
   step(88);

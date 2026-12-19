@@ -50,10 +50,10 @@ const html = index
   )
   .replace(/<script src="([\w/-]+\.js)"><\/script>/g, (_, file) => {
     let code = read(file);
-    if (file === 'signatureArt.js' || file === 'motion.js' || file === 'battleView.js' || file === 'spiritBattle.js')
+    if (file === 'motion.js' || file === 'battleView.js' || file === 'spiritBattle.js')
       code = code.replace(/assets\/[\w-]+\.png/g, (image) => 'data:image/png;base64,' + encode(image));
-    if (file === 'lotusArt.js' || file === 'emberRain.js')
-      code = code.replace(/assets\/(?:lotus|ember)-[a-z]+\.webp/g, (image) => 'data:image/webp;base64,' + encode(image));
+    if (file === 'clanScene.js' || file === 'lotusArt.js' || file === 'emberRain.js')
+      code = code.replace(/assets\/(?:lotus|ember|clan)-[a-z]+\.webp/g, (image) => 'data:image/webp;base64,' + encode(image));
     return '<script>\n' + code + '\n</script>';
   });
 fs.writeFileSync(path.join(__dirname, 'NinjaWars.html'), html);

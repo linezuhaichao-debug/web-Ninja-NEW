@@ -13,11 +13,62 @@ const { chromium } = require(
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'NinjaWars.html')).href);
+    // 确保离线包有五幅画面。按实际绘制路径验证五个独立镜头都能冻结战场并回到原战斗。
+    const scenes = await page.evaluate(async () => {
+      await Promise.all([battleAtlas.decode(), clanRealms.decode()]);
+      if (!clanRealms.src.startsWith('data:image/webp')) throw Error('离线版缺少五人觉醒场景');
+      const views = new Set();
+      for (const id of [1, 2, 3, 4, 5]) {
+        const state = initial();
+        state.roster[id] = newHero();
+        state.team = [id, ...state.team.filter((n) => n !== id)].slice(0, 3);
+        const f = startFight(state, 0, () => 0.75);
+        for (const u of f.units) u.hp -= 18;
+        const canvas = Object.assign(document.createElement('canvas'), { width: 400, height: 500 });
+        const painter = battlePainter(canvas, f);
+        const c = canvas.getContext('2d');
+        const paint = c.drawImage.bind(c);
+        c.drawImage = (img, ...args) => {
+          if (img === clanRealms) views.add(args[0]);
+          paint(img, ...args);
+        };
+        const u = f.units[0];
+        f.awake = { cast: { id, u, slot: u.slot, super: true }, elapsed: 0, landed: false };
+        const tick = (dt) => {
+          stepFight(f, dt);
+          painter.draw(dt);
+        };
+        tick(0.9);
+        tick(0.4);
+        if (f.time !== 0 || f.total !== 0) throw Error('命中前结算 ' + id);
+        tick(0.011);
+        const damage = f.total;
+        if (!damage || !f.enemies.every((v) => v.hp < v.max)) throw Error('觉醒漏打 ' + id);
+        if (id === 1 && !f.units.every((u) => u.hp === u.max)) throw Error('雪樱漏治');
+        tick(0.12);
+        tick(0.57);
+        if (f.awake || damage !== f.total || f.awakenings !== 1) throw Error('重复命中或未收招 ' + id);
+        tick(0.01);
+        if (!(f.time > 0)) throw Error('战场未恢复');
+        painter.stop();
+      }
+      return views.size;
+    });
+    assert.equal(scenes, 5);
     // 在实际战场上对照两种命中。副刃和火浪只出现在技能里，前后多帧特效只扣一次血。
     const strikes = await page.evaluate(async () => {
-      await Promise.all([emberRain.image.decode(), battleAtlas.decode(), lotusEdge.image.decode(), lotusInk.image.decode()]);
-      if (!emberRain.image.src.startsWith('data:image/webp') || emberRain.image.naturalWidth !== 1254 ||
-          emberRain.image.naturalHeight !== 1254) throw Error('焰雨阵图集未正确打包');
+      await Promise.all([
+        emberRain.image.decode(),
+        battleAtlas.decode(),
+        lotusEdge.image.decode(),
+        lotusInk.image.decode(),
+      ]);
+      if (
+        !emberRain.image.src.startsWith('data:image/webp') ||
+        emberRain.image.naturalWidth !== 1254 ||
+        emberRain.image.naturalHeight !== 1254
+      )
+        throw Error('焰雨阵图集未正确打包');
       const result = [];
       // 单人和双人同路的刀数、火浪数及覆盖宽度必须相同。
       for (const count of [0, 1, 2]) {
@@ -39,7 +90,12 @@ const { chromium } = require(
         const painter = battlePainter(canvas, f);
         const ctx = canvas.getContext('2d');
         const draw = ctx.drawImage.bind(ctx);
-        let blades, waves, widest = 0, peakBlades = 0, peakWaves = 0, fire = false;
+        let blades,
+          waves,
+          widest = 0,
+          peakBlades = 0,
+          peakWaves = 0,
+          fire = false;
         const hits = [];
         ctx.drawImage = (img, ...args) => {
           if (img === emberRain.image && args[0] === 0 && args[1] === 0) blades++;
@@ -73,7 +129,16 @@ const { chromium } = require(
     assert.deepEqual(strikes, [
       { hits: [[18, 'cut', 1]], peakBlades: 0, peakWaves: 0, fire: true, fullRow: false },
       { hits: [[38, 'ult', 1]], peakBlades: 3, peakWaves: 1, fire: true, fullRow: true },
-      { hits: [[38, 'ult', 0], [38, 'ult', 1]], peakBlades: 3, peakWaves: 1, fire: true, fullRow: true },
+      {
+        hits: [
+          [38, 'ult', 0],
+          [38, 'ult', 1],
+        ],
+        peakBlades: 3,
+        peakWaves: 1,
+        fire: true,
+        fullRow: true,
+      },
     ]);
     // 从实战画笔读取贴图四边形，排除震屏位移。停刀时刀尖不动，退焰时只允许透明度下降。
     const rain = await page.evaluate(() => {
@@ -82,7 +147,8 @@ const { chromium } = require(
       const area = { x: 290, y: 400, width: 212, size: 1 };
       return [-0.58, -0.5, -0.35, -0.16, 0.21, 0.34, 0.4, 0.85, 0.95, 1.05].map((t) => {
         const blades = [];
-        let wave, seals = 0;
+        let wave,
+          seals = 0;
         ctx.drawImage = (image, sx, sy, sw, sh) => {
           if (image !== emberRain.image) return;
           const { a, b, c, d, e, f } = ctx.getTransform();
@@ -104,7 +170,10 @@ const { chromium } = require(
     assert.equal(forming.blades.length, 3);
     assert.ok(forming.blades.every((p) => p.alpha > 0 && p.alpha < 1));
     assert.equal(raised.seals, 0);
-    assert.deepEqual(raised.blades.map((p) => p.size[1]), [73, 73, 112]);
+    assert.deepEqual(
+      raised.blades.map((p) => p.size[1]),
+      [73, 73, 112],
+    );
     assert.deepEqual(raised.blades, held.blades);
     assert.deepEqual(peak.blades, planted.blades);
     assert.deepEqual(still, planted);
@@ -184,7 +253,11 @@ const { chromium } = require(
       s.cleared = stages.length;
       return stages.length;
     });
-    const click = (action) => page.locator('[data-do="' + action + '"]').first().click({ timeout: 4000 });
+    const click = (action) =>
+      page
+        .locator('[data-do="' + action + '"]')
+        .first()
+        .click({ timeout: 4000 });
     await click('nav:4');
     for (let i = 0; i < count; i++) {
       await click('stage:' + i);

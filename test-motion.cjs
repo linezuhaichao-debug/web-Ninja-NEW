@@ -43,7 +43,8 @@ async function inspect(sources) {
     for (let f = 0; f <= 120; f++) {
       parts.length = 0;
       ctx.clearRect(-155, -210, 360, 260);
-      const joints = render(ctx, 'awaken', f / 60);
+      const role = id===12 ? 'attack' : !beast && id>=6 ? 'skill':'awaken';
+      const joints = render(ctx,role,f/120*({attack:.66,skill:1.55,awaken:2}[role]));
       const { x, y, r } = joints[beast ? 'pose_head' : 'head'];
       heads.add([x, y, r].map((v) => v.toFixed(3)).join(','));
       textures ??= parts.join('|');
@@ -90,7 +91,7 @@ async function checkSwitch(src) {
     if (c.globalAlpha > 0.01) visible.add(names.get(args[1] + ',' + args[2]));
     paint(...args);
   };
-  for (const id of combatIds) {
+  for (const id of combatIds.filter(id=>id<6)) {
     const render = createPuppet(id, image, true);
     for (const reduced of [false, true]) {
       for (const time of [0, 0.033, 0.12, 0.2, 0.27, 1.31, 1.73, 1.88, 1.97, 2, 0.12]) {
@@ -435,6 +436,20 @@ async function main() {
     const sources = ['duel.png', 'beasts.png'].map(
       (file) => 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets', file), 'base64'),
     );
+    // 检查可见动作、可用 JSON 以及对照卡，防止换人时继承前一位的觉醒轨道。
+    for(const id of [1,2,3,4,5,6,23,12]) {
+      await page.click('nav [data-key="'+id+'"]');
+      if(id!==12) await page.click('#clips [data-key="compare"]');
+      await page.click('#hit');
+      const clips = await page.locator('#clips button:visible').evaluateAll(nodes=>nodes.map(n=>n.dataset.key));
+      assert.equal(clips.includes('awaken'),id<6);
+      assert.equal(clips.includes('skill'),id!==12);
+      assert.equal(await page.getAttribute('#awakeJson','href'),id<6?'spine/awaken-'+id+'.json':null);
+      assert.equal(await page.locator('#plates canvas').count(),id===12?1:2);
+      assert.equal(await page.textContent('#time'),id<6?'1.310 秒':id===12?'0.290 秒':'1.180 秒');
+      await page.click('#back');
+      await page.click('#forward');
+    }
     const stats = await page.evaluate(inspect, sources);
     await page.evaluate(checkSwitch, sources[0]);
     console.table(await page.evaluate(inspectStride));

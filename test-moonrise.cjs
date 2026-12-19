@@ -11,11 +11,41 @@ const signs = data('signs');
 for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   const beast = id >= 7 && id <= 11;
   const normal = data('combat-' + id),
-    rig = data('awaken-' + id);
+    enemy = !beast && id >= 6,
+    rig = enemy ? null : data('awaken-' + id);
   const make = beast ? spiritRig : combatRig;
-  assert.deepEqual(normal, JSON.parse(JSON.stringify(make(id, 'skill'))));
-  assert.deepEqual(rig, JSON.parse(JSON.stringify(make(id, 'awaken'))));
-  assert.deepEqual(Object.keys(rig.animations), ['awaken']);
+  assert.deepEqual(normal, JSON.parse(JSON.stringify(make(id, id === 12 ? 'idle' : 'skill'))));
+  if (enemy) {
+    assert.throws(() => make(id, 'awaken'), RangeError);
+    assert.ok(!fs.existsSync(path.join(__dirname, 'spine/awaken-' + id + '.json')));
+    if (id !== 12) {
+      assert.equal(normal.slots.find(s=>s.name==='arc').color,'ffffff00');
+      assert.equal(normal.animations.attack.slots.arc.attachment[0].name,null);
+      assert.equal(normal.animations.skill.slots.arc.attachment[0].name,'arc');
+    }
+    if (id === 12) assert.throws(() => make(12, 'skill'), RangeError);
+  } else {
+    assert.deepEqual(rig, JSON.parse(JSON.stringify(make(id, 'awaken'))));
+    assert.deepEqual(Object.keys(rig.animations), ['awaken']);
+  }
+  if (!beast && id > 0) {
+    for (const form of [normal, rig].filter(Boolean)) {
+      const parents = Object.fromEntries(form.bones.map((b) => [b.name, b.parent]));
+      for (const [name, base] of Object.entries({
+        head: 'neck',
+        neck: 'body',
+        grip: 'hand',
+        edge: 'grip',
+        shin: 'leg',
+        backShin: 'backLeg',
+      }))
+        assert.equal(parents[name], base);
+    }
+    assert.equal(normal.animations.run.slots.edge.attachment[0].name, null);
+    if (rig)
+      for (const key of ['head', 'edge'])
+        assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
+  }
   assert.ok(!normal.animations.awaken);
   if (beast) {
     assert.deepEqual(Object.keys(normal.animations), ['skill']);
@@ -25,7 +55,10 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   }
   if (id === 0) {
     // 空中双靴以胫骨为父级，常态仍由地面控制点反解双膝。两套姿势不能串用。
-    for (const [boot, calf] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
+    for (const [boot, calf] of [
+      ['foot', 'shin'],
+      ['backFoot', 'backShin'],
+    ]) {
       assert.equal(rig.bones.find((b) => b.name === boot).parent, calf);
       assert.equal(normal.bones.find((b) => b.name === boot).parent, 'root');
     }
@@ -38,7 +71,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.ok(normal.skins[0].attachments.offGrip && !normal.skins[0].attachments.palm);
     assert.ok(rig.skins[0].attachments.palm && !rig.skins[0].attachments.offGrip);
     // 刀在指节下层，与手型共用拳心。动作内只允许手腕带刀转动。
-    for (const form of [normal, rig]) {
+    for (const form of [normal, rig].filter(Boolean)) {
       const pair = form.slots.filter((s) => s.name === 'edge' || s.name === 'grip');
       assert.deepEqual(
         pair.map((s) => [s.name, s.bone]),
@@ -79,13 +112,25 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     // 朝右时，左拳从躯干后伸出，右肩、右腕、刀柄在前。包括刚导入的绑定姿势。
     const order = normal.slots.map((slot) => slot.name);
     assert.deepEqual(order.slice(order.indexOf('offArm')), [
-      'offArm', 'offHand', 'offGrip', 'body', 'neck', 'belt', 'head', 'arm', 'hand', 'edge', 'grip',
+      'offArm',
+      'offHand',
+      'offGrip',
+      'body',
+      'neck',
+      'belt',
+      'head',
+      'arm',
+      'hand',
+      'edge',
+      'grip',
     ]);
     const skin = normal.skins[0].attachments;
     // 压低重心时，踝带仍随小腿转动，并始终盖在靴身和绑腿上面。
     assert.equal(normal.slots.find((s) => s.name === 'backCuff').bone, 'backShin');
     assert.deepEqual(order.slice(order.indexOf('backFoot'), order.indexOf('backLeg')), [
-      'backFoot', 'backShin', 'backCuff',
+      'backFoot',
+      'backShin',
+      'backCuff',
     ]);
     assert.equal(skin.backFoot.backFoot.path, 'c0_stance');
     assert.equal(skin.backCuff.backCuff.path, 'c0_cuff');
@@ -113,31 +158,33 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     }
   }
   // 只允许零秒时设置形态。后续帧必须沿用相同部位并真正驱动关节。
-  const awake = rig.animations.awaken;
-  const live = [];
-  for (const slot of rig.slots) {
-    const keys = awake.slots[slot.name]?.attachment;
-    if (keys) {
-      assert.equal(keys.length, 1, 'mid-clip switch ' + id + ' ' + slot.name);
-      assert.equal(keys[0].time, 0);
+  if (rig) {
+    const awake = rig.animations.awaken;
+    const live = [];
+    for (const slot of rig.slots) {
+      const keys = awake.slots[slot.name]?.attachment;
+      if (keys) {
+        assert.equal(keys.length, 1, 'mid-clip switch ' + id + ' ' + slot.name);
+        assert.equal(keys[0].time, 0);
+      }
+      if (keys ? keys[0].name : slot.attachment) live.push(slot.bone);
     }
-    if (keys ? keys[0].name : slot.attachment) live.push(slot.bone);
+    const torso = beast ? 'pose_body' : 'body';
+    assert.ok(live.includes(torso));
+    assert.ok(live.includes(beast ? 'pose_head' : 'head'));
+    const moving = live.filter((key) => {
+      if (awake.slots[key]?.color) return false;
+      const angles = awake.bones[key]?.rotate?.map((k) => k.angle) || [];
+      return Math.max(...angles) - Math.min(...angles) > 6;
+    });
+    assert.ok(moving.length >= 5, 'independent joints ' + id + ' ' + moving);
+    const keys = awake.bones[beast ? 'pose_body' : 'hip'].translate;
+    assert.ok(keys.some((k) => k.time === 1.31));
+    assert.ok(keys.some((k) => k.time > 1.31 && k.time < 2));
+    assert.deepEqual([keys[0].x, keys[0].y], [keys.at(-1).x, keys.at(-1).y]);
   }
-  const torso = beast ? 'pose_body' : 'body';
-  assert.ok(live.includes(torso));
-  assert.ok(live.includes(beast ? 'pose_head' : 'head'));
-  const moving = live.filter((key) => {
-    if (awake.slots[key]?.color) return false;
-    const angles = awake.bones[key]?.rotate?.map((k) => k.angle) || [];
-    return Math.max(...angles) - Math.min(...angles) > 6;
-  });
-  assert.ok(moving.length >= 5, 'independent joints ' + id + ' ' + moving);
-  const keys = awake.bones[beast ? 'pose_body' : 'hip'].translate;
-  assert.ok(keys.some((k) => k.time === 1.31));
-  assert.ok(keys.some((k) => k.time > 1.31 && k.time < 2));
-  assert.deepEqual([keys[0].x, keys[0].y], [keys.at(-1).x, keys.at(-1).y]);
   const atlas = read('spine/' + (beast ? 'beasts' : 'combat') + '.atlas');
-  for (const setup of [normal, rig]) {
+  for (const setup of [normal, rig].filter(Boolean)) {
     const seen = new Set();
     for (const b of setup.bones) {
       if (b.parent) assert.ok(seen.has(b.parent));
@@ -155,11 +202,13 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
         ? ['awaken']
         : beast
           ? ['skill']
-          : ['idle', 'walk', 'run', 'down', 'attack', 'skill', 'hurt', 'win', 'break'];
+          : ['idle', 'walk', 'run', 'down', 'attack', 'skill', 'hurt', 'win', 'break'].filter(
+              (key) => id !== 12 || key !== 'skill',
+            );
     assert.deepEqual(Object.keys(clips).sort(), expected.sort());
     for (const key of expected) {
       const clip = clips[key];
-      const end = { attack: 0.66, skill: id === 0 ? 1.67 : 0.82, awaken: 2, down: 0.75 }[key];
+      const end = { attack: 0.66, skill: id === 0 ? 1.67 : enemy ? 1.55 : 0.82, awaken: 2, down: 0.75 }[key];
       for (const [name, tracks] of Object.entries(clip.bones)) {
         assert.ok(seen.has(name));
         for (const keys of Object.values(tracks)) {
@@ -174,11 +223,15 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
               assert.ok(Math.abs(keys[0][prop] - keys.at(-1)[prop]) < 1e-5, [id, key, name, prop].join(' '));
         }
       }
-      const hit = { attack: 0.29, skill: id === 0 ? 0.62 : 0.38, awaken: 1.31 }[key];
+      const hit = { attack: 0.29, skill: id === 0 ? 0.62 : enemy ? 1.18 : 0.38, awaken: 1.31 }[key];
       if (hit) assert.deepEqual(clip.events, [{ time: hit, name: 'hit' }]);
     }
   }
   const fx = signs.animations['awaken-' + id];
+  if (enemy) {
+    assert.ok(!fx);
+    continue;
+  }
   assert.ok(fx && !fx.events);
   for (const slot of Object.values(fx.slots)) {
     assert.ok(slot.color.some((k) => k.time === 1.31 && k.color === 'ffffffff'));
@@ -188,7 +241,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
 for (const { x, y, w, h } of Object.values(spiritRegions)) {
   assert.ok(x >= 6 && x + w <= 1821 && y >= 6 && y + h <= 1884);
 }
-console.log('28 independent combat rigs, loop seams, attack events and independent FX passed');
+console.log('25 independent combat rigs, loop seams, attack events and independent FX passed');
 const {
   initial,
   startFight,

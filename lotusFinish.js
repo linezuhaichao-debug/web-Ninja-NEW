@@ -43,16 +43,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   const arc = !hidden?.has('pose_arc');
   const bloom = !hidden?.has('pose_cloud');
   const petalAge = bloom && !reduced ? lotusImpactAge(t, true) : age;
-  if (background) {
-    // 预览取第一关右半边木桥，单独对齐桥沿，以适配动作册的横、竖两种取景。
-    const { width, height } = background;
-    const sh = Math.min(0.548, (0.34 * h) / 400);
-    const lip = Math.round(h * 0.635);
-    const sx = width * 0.505,
-      sw = width - sx;
-    c.drawImage(background, sx, height * (0.548 - sh), sw, height * sh, 0, 0, 400, lip);
-    c.drawImage(background, sx, height * 0.548, sw, height * 0.072, 0, lip, 400, h - lip);
-  }
+  if (background) drawPreviewBridge(c,background,h);
   c.save();
   const restore = easePhase(age, 0.38, AWAKEN_DURATION - AWAKEN_HIT);
   const tension = reduced ? 0 : easePhase(t, lotusRush.end - 0.08, lotusRush.end) - easePhase(age, 0.165, 0.42);
@@ -235,4 +226,19 @@ function lotusCut(c, targets, age, reduced, print, x, y) {
     }
     c.restore();
   }
+}
+
+/**
+ * @param {CanvasRenderingContext2D} c 动作册画布 @param {HTMLImageElement} background 第一关合图
+ * @param {number} h 取景高度 @returns {void} 只用右上角桥面，避开左侧召集转盘和底部操作栏。
+ */
+function drawPreviewBridge(c, background, h) {
+  // 预览取第一关右半边木桥，单独对齐桥沿，以适配动作册的横、竖两种取景。
+  const { width, height } = background;
+  const sh = Math.min(0.548, (0.34 * h) / 400);
+  const lip = Math.round(h * 0.635);
+  const sx = width * 0.505,
+    sw = width - sx;
+  c.drawImage(background, sx, height * (0.548 - sh), sw, height * sh, 0, 0, 400, lip);
+  c.drawImage(background, sx, height * 0.548, sw, height * 0.072, 0, lip, 400, h - lip);
 }

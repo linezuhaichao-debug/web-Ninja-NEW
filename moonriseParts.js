@@ -10,6 +10,18 @@ function inspectParts(images, paint) {
   const list = document.querySelector('#pieces');
   const hidden = new Set();
   const labels = {
+    blossom: '樱印',
+    ridge: '岩柱',
+    ridgeL: '左岩柱',
+    ridgeR: '右岩柱',
+    wingLow: '下蝶翼',
+    drumL: '左雷鼓',
+    drumR: '右雷鼓',
+    mirror: '主镜',
+    mirrorL: '左镜',
+    mirrorR: '右镜',
+    burst: '碎岩',
+    butterfly: '幻蝶',
     head: '头部',
     neck: '颈部',
     body: '躯干',
@@ -63,13 +75,13 @@ function inspectParts(images, paint) {
     list.replaceChildren();
     if (!details.open || details.hidden) return;
     const beast = id >= 7 && id <= 11;
-    const separate = beast || id === 0;
+    const enemy = !beast && id >= 6;
     const slots = new Map();
-    const normal = id === 0 && mode !== 'awaken' ? combatRig(id) : null;
+    const normal = !beast && mode !== 'awaken' ? combatRig(id) : null;
     const clip = mode === 'compare' ? 'skill' : mode;
     const variants =
-      mode === 'compare' || mode === 'awaken'
-        ? separate && mode === 'awaken'
+      !enemy && (mode === 'compare' || mode === 'awaken')
+        ? mode === 'awaken'
           ? ['strike']
           : ['base', 'strike']
         : ['base'];
@@ -128,6 +140,14 @@ function inspectParts(images, paint) {
         }[key];
       const label =
         specific ||
+        (!beast &&
+          {
+            foot: '前靴',
+            backFoot: '后靴',
+            grip: mode === 'run' ? '展掌' : '握武器的手',
+            offGrip: '副手',
+            drum: '雷鼓',
+          }[key]) ||
         (key.startsWith('tail')
           ? '尾巴 ' + (Number(key.slice(4)) + 1)
           : id === 2 && key === 'lock'
@@ -176,6 +196,9 @@ function inspectParts(images, paint) {
       id = role;
       mode = clip;
       details.hidden = mode === 'portrait' || mode === 'reel';
+      for (const link of details.querySelectorAll('.clan'))
+        link.hidden =
+          role === 0 || (role >= 7 && role <= 11) || (role >= 6 && link.classList.contains('ninja'));
       document.querySelector('#source').href = 'design/moonrise/parts/' + role + '.png';
       for (const [link, part] of [
         ['#steps', 'step'],

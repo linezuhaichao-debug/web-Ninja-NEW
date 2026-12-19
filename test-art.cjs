@@ -117,6 +117,15 @@ async function checkStances(page) {
               continue;
             }
             const contact = tip(clip, strike);
+            // 夜蝶留镰在后，以副手放蝶。雷牙常态举刃落雷，觉醒平刺。
+            if (id === 3 || id === 4) {
+              const pose = draw(null, clip, strike);
+              if (id === 3 && (clip === 'skill' ? pose.offGrip.x < pose.edge.x + 25 : pose.edge.c > -.85))
+                throw Error('夜蝶出手方向错误 ' + clip);
+              if (id === 4 && (clip === 'skill' ? contact > -105 : pose.edge.x < 45 || pose.edge.c < .95))
+                throw Error('雷牙出手方向错误 ' + clip);
+              continue;
+            }
             if (contact - tip(clip, lift) < 30 || tip(clip, follow) < contact - 1 || contact > 0)
               throw Error('Invalid ' + clip + ' contact on ' + id);
           }

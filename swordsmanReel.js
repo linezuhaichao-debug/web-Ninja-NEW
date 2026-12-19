@@ -5,12 +5,19 @@
  * @returns {Function} 按逻辑高度返回可重复采样的试演场地
  */
 function lotusExample(atlas, background) {
-  const sample = startFight(initial(), 0, () => 0.75);
-  const u = sample.units.find((p) => p.id === 0);
-  castImpact(sample, { u, slot: u.slot, id: 0, super: true });
-  const hits = sample.events.filter((e) => e.kind === 'awakening');
   const guard = createPuppet(12, atlas, true);
-  return (height) => {
+  const samples = new Map();
+  return (height, id = 0) => {
+    if (!samples.has(id)) {
+      const state = initial();
+      state.roster[id] ??= newHero();
+      state.team = [id, ...state.team.filter(k=>k!==id)].slice(0,3);
+      const sample = startFight(state, 0, () => 0.75);
+      const u = sample.units[0];
+      castImpact(sample, { u, slot: u.slot, id, super: true });
+      samples.set(id, sample.events.filter((e) => e.kind === 'awakening'));
+    }
+    const hits = samples.get(id);
     const h = 400 * height,
       size = Math.min(1.14, h / 246);
     const targets = hits.map(({ amount, target }, i) => {
@@ -160,6 +167,6 @@ function redCombatPreview(fx, rig, clip, t, reduced) {
     const { hit, duration } = emberTiming;
     const phase = t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
     fx.rainLine({ ...p, x: 129, width: 154 }, t - hit, reduced);
-    fx.ninjaMove(0, from, [], [], phase, false, reduced);
+    fx.emberMove(from, phase, reduced);
   }
 }

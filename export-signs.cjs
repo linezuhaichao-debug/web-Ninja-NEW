@@ -18,7 +18,7 @@ function effectRig() {
     animations: {},
   };
   const round = (value) => +value.toFixed(5);
-  for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
+  for (const id of [...combatIds.filter((id) => id < 6), 7, 8, 9, 10, 11]) {
     const clip = { bones: {}, slots: {} };
     rig.animations['awaken-' + id] = clip;
     // 采样包含命中和透明端点，缩放轨道相对 100×100 的附件。

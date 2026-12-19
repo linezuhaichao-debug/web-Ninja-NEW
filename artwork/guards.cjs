@@ -1,251 +1,216 @@
 'use strict';
 const assembly = require('./joints.cjs');
-// 归一化转轴从原件实测。每行依次为上臂、前臂、大腿、小腿。前四个数为近端与远端，最后为宽高比。
-// 小腿的远端落在鞋底中心。前后肢各有独立骨骼，使用同一完整原件，保持两侧服饰一致。
+// 归一化转轴从原件实测。保留原稿上臂和大腿的圆心。前四个数为近端与远端，最后为宽高比。
+
 const joints = {
   1: [
     [0.65, 0.17, 0.34, 0.84, 0.54],
-    [0.65, 0.14, 0.8, 0.86, 0.71],
     [0.6, 0.17, 0.57, 0.84, 0.71],
-    [0.48, 0.13, 0.5, 0.99, 0.5],
   ],
   2: [
     [0.56, 0.25, 0.43, 0.84, 0.94],
-    [0.32, 0.22, 0.67, 0.79, 0.8],
     [0.6, 0.18, 0.39, 0.82, 0.85],
-    [0.4, 0.16, 0.46, 0.99, 0.68],
   ],
   3: [
     [0.7, 0.2, 0.36, 0.84, 0.56],
-    [0.6, 0.14, 0.79, 0.86, 0.75],
     [0.56, 0.2, 0.32, 0.85, 0.46],
-    [0.47, 0.13, 0.5, 0.99, 0.47],
   ],
   4: [
     [0.58, 0.23, 0.31, 0.84, 0.6],
-    [0.47, 0.18, 0.59, 0.82, 0.51],
     [0.6, 0.18, 0.42, 0.84, 0.76],
-    [0.41, 0.18, 0.5, 0.99, 0.51],
   ],
   5: [
     [0.76, 0.17, 0.44, 0.8, 0.79],
-    [0.18, 0.14, 0.78, 0.77, 0.92],
     [0.62, 0.18, 0.42, 0.83, 0.68],
-    [0.47, 0.15, 0.5, 0.99, 0.6],
   ],
   6: [
     [0.54, 0.27, 0.4, 0.82, 0.95],
-    [0.5, 0.2, 0.57, 0.82, 0.67],
     [0.58, 0.18, 0.4, 0.8, 0.85],
-    [0.39, 0.16, 0.44, 0.99, 0.68],
   ],
   23: [
     [0.56, 0.23, 0.46, 0.81, 0.83],
-    [0.4, 0.18, 0.6, 0.81, 0.63],
     [0.35, 0.21, 0.61, 0.8, 0.78],
-    [0.43, 0.17, 0.5, 0.99, 0.61],
   ],
   12: [
     [0.55, 0.2, 0.36, 0.86, 0.64],
-    [0.28, 0.18, 0.69, 0.79, 0.72],
     [0.53, 0.17, 0.43, 0.83, 0.73],
-    [0.39, 0.18, 0.47, 0.99, 0.6],
   ],
 };
-// 腰、头、发根、衣带、主手肩肘腕与副手肩肘腕、武器。尺寸是固定侧视战场的逻辑单位。
-const dress = {
-  1: {
-    hip: 45,
-    body: [55, 61, 0.5, 0.5],
-    head: [7, 72, 39, 34, 0.53, 0.8],
-    lock: [1, 94, 49, 44, 0.9, 0.34, 6],
-    sash: [-7, 47, 55, 40, 0.9, 0.18, 0],
-    main: [
-      [9, 65],
-      [18, 52],
-      [33, 48],
-    ],
-    free: [
-      [-9, 64],
-      [-20, 53],
-      [-33, 46],
-    ],
-    edge: [37, 25, 0.5, 0.91, 13],
-  },
-  2: {
-    hip: 46,
-    body: [56, 54, 0.5, 0.63],
-    head: [9, 74, 42, 51, 0.44, 0.8],
-    lock: [2, 48, 9, 21, 0.5, 0.12, -10],
-    sash: [-15, 66, 28, 23, 0.55, 0.35, 1],
-    main: [
-      [17, 66],
-      [26, 49],
-      [39, 36],
-    ],
-    free: [
-      [-14, 65],
-      [-21, 48],
-      [-24, 30],
-    ],
-    edge: [53, 20, 0.2, 0.49, 18],
-  },
-  3: {
-    hip: 43,
-    body: [40, 47, 0.51, 0.63],
-    head: [6, 70, 38, 41, 0.5, 0.8],
-    lock: [-1, 94, 51, 41, 0.92, 0.23, -8],
-    sash: [-7, 47, 44, 32, 0.91, 0.18, 4],
-    main: [
-      [8, 61],
-      [20, 48],
-      [34, 40],
-    ],
-    free: [
-      [-9, 61],
-      [-20, 48],
-      [-28, 34],
-    ],
-    edge: [36, 23, 0.24, 0.45, 13],
-  },
-  4: {
-    hip: 45,
-    body: [35, 47, 0.5, 0.68],
-    head: [7, 74, 44, 35, 0.53, 0.79],
-    lock: [-1, 92, 36, 24, 0.91, 0.58, 4],
-    sash: [-4, 47, 53, 35, 0.85, 0.18, -7],
-    main: [
-      [10, 65],
-      [18, 50],
-      [33, 42],
-    ],
-    free: [
-      [-10, 64],
-      [-20, 49],
-      [-29, 34],
-    ],
-    edge: [56, 15, 0.14, 0.48, 19],
-  },
-  5: {
-    hip: 46,
-    body: [59, 66, 0.5, 0.5],
-    head: [4, 76, 43, 39, 0.57, 0.55],
-    lock: [5, 96, 68, 45, 0.5, 0.47, 0],
-    sash: [-5, 83, 45, 32, 0.91, 0.36, 0],
-    main: [
-      [12, 65],
-      [21, 52],
-      [37, 46],
-    ],
-    free: [
-      [-12, 65],
-      [-24, 53],
-      [-34, 40],
-    ],
-    edge: [39, 27, 0.5, 0.89, 10],
-  },
-  6: {
-    hip: 43,
-    body: [61, 53, 0.5, 0.63],
-    head: [8, 70, 47, 58, 0.44, 0.8],
-    lock: [-3, 91, 86, 70, 0.79, 0.58, 0],
-    sash: [-9, 45, 47, 34, 0.88, 0.34, 7],
-    main: [
-      [-17, 57],
-      [-25, 43],
-      [-24, 25],
-    ],
-    free: [
-      [19, 61],
-      [30, 46],
-      [43, 35],
-    ],
-    edge: [81, 29, 0.205, 0.47, 9],
-  },
-  23: {
-    hip: 42,
-    body: [56, 53, 0.5, 0.65],
-    head: [8, 71, 46, 54, 0.5, 0.81],
-    lock: [-3, 90, 73, 58, 0.87, 0.55, -4],
-    sash: [-11, 67, 64, 57, 0.87, 0.1, 6],
-    main: [
-      [-14, 59],
-      [-22, 43],
-      [-21, 25],
-    ],
-    free: [
-      [17, 61],
-      [28, 46],
-      [41, 36],
-    ],
-    edge: [82, 29, 0.21, 0.47, 8],
-  },
-  12: {
-    hip: 37,
-    body: [35, 40, 0.5, 0.62],
-    head: [7, 60, 41, 40, 0.53, 0.79],
-    lock: [-3, 58, 46, 24, 0.9, 0.35, 17],
-    sash: [-3, 57, 43, 25, 0.91, 0.25, 1],
-    main: [
-      [-10, 52],
-      [-19, 41],
-      [-24, 27],
-    ],
-    free: [
-      [11, 53],
-      [22, 43],
-      [36, 39],
-    ],
-    edge: [35, 12, 0.31, 0.51, 144],
-  },
+
+// 身体宽高与腰点、头部宽高与颌点、后发相对下颌、飘带相对腰椎、武器及握点。
+// 武器和手分别围绕拳心与腕口旋转。附着点始终是相邻部件的内部点。
+const costume = {
+  1: [
+    [46, 54, 0.5, 0.54],
+    [36, 31, 0.56, 0.8],
+    [-6, 16, 48, 43, 0.9, 0.33],
+    [-7, 2, 48, 35, 0.91, 0.19],
+    [39, 26, 0.5, 0.9],
+  ],
+  2: [
+    [55, 52, 0.5, 0.62],
+    [41, 49, 0.5, 0.81],
+    [-1, 2, 10, 23, 0.5, 0.14],
+    [-8, 20, 25, 22, 0.55, 0.35],
+    [59, 21, 0.2, 0.5],
+  ],
+  3: [
+    [38, 46, 0.51, 0.64],
+    [36, 40, 0.53, 0.81],
+    [-6, 19, 51, 41, 0.91, 0.22],
+    [-8, 4, 45, 29, 0.91, 0.18],
+    [42, 26, 0.23, 0.44],
+  ],
+  4: [
+    [35, 46, 0.5, 0.67],
+    [42, 34, 0.56, 0.8],
+    [-6, 14, 32, 21, 0.9, 0.58],
+    [-5, 1, 48, 33, 0.87, 0.18],
+    [55, 14, 0.14, 0.48],
+  ],
+  5: [
+    [49, 57, 0.5, 0.53],
+    [41, 37, 0.57, 0.57],
+    [0, 18, 64, 39, 0.5, 0.47],
+    [-5, 8, 41, 30, 0.9, 0.36],
+    [42, 29, 0.5, 0.89],
+  ],
+  6: [
+    [58, 52, 0.5, 0.63],
+    [46, 56, 0.44, 0.8],
+    [-7, 18, 77, 66, 0.8, 0.57],
+    [-10, 3, 44, 31, 0.88, 0.34],
+    [71, 20, 0.2, 0.49],
+  ],
+  23: [
+    [54, 52, 0.5, 0.63],
+    [47, 54, 0.5, 0.81],
+    [-8, 17, 69, 54, 0.87, 0.55],
+    [-10, 20, 61, 52, 0.89, 0.1],
+    [70, 24, 0.19, 0.49],
+  ],
+  12: [
+    [35, 44, 0.5, 0.66],
+    [37, 37, 0.54, 0.79],
+    [-8, -2, 43, 22, 0.87, 0.35],
+    [-6, 24, 39, 23, 0.89, 0.35],
+    [35, 12, 0.29, 0.49],
+  ],
+};
+const arsenal = {
+  1: [3, 52, 37, 0.5, 0.88],
+  2: [6, 69, 27, 0.19, 0.54],
+  3: [4, 49, 31, 0.23, 0.42],
+  4: [7, 69, 19, 0.18, 0.55],
+  5: [5, 54, 38, 0.51, 0.88],
 };
 /**
- * @param {number} id 战斗编号
- * @param {string[]} keys 原件名
- * @returns {object} 按后发、后肢、躯干、前肢及握持遮挡顺序装好的人形与独立法术
+ * @param {number} id 人形编号 @param {string[]} keys 旧九格内仍使用的完整原画
+ * @param {object} sources 共享原件字典，同一件在运行时只打包一次
+ * @returns {object} 常态、疾跑手型与独立觉醒的附件，位置均相对于局部父骨。
  */
-module.exports = function human(id, keys) {
-  const { parts, put, link } = assembly(keys);
-  const { hip, body, head, lock, sash, main, free, edge } = dress[id];
-  const [arm, fore, thigh, shin] = joints[id];
-  const heavy = [2, 6, 23].includes(id),
-    near = [6, 23, 12].includes(id);
-  const cloth = (key, index, [x, y, w, h, u, v, r]) => put(key, index, [x, y], [w, h], [u, v], r);
-  if (id !== 5 && id !== 2) cloth('lock', 3, lock);
-  if (id !== 2) cloth('sash', 4, sash);
-  for (const back of [true, false]) {
-    const side = back ? -1 : 1;
-    const knee = [side * (heavy ? 26 : 20), heavy ? 22 : 24];
-    const sole = [knee[0] - (back ? 3 : 0), back ? 1 : 0];
-    link(back ? 'backFoot' : 'foot', 8, knee, sole, shin);
-    link(back ? 'backLeg' : 'leg', 7, [side * (heavy ? 9 : 6), hip], knee, thigh);
+module.exports = function human(id, keys, sources) {
+  const [torso, face, lock, sash, weapon] = costume[id];
+  const heavy = [2, 6, 23].includes(id);
+  const glove = id === 1 ? 0 : [3, 12, 23].includes(id) ? 6 : 3;
+  const boot = id < 6 ? id - 1 : id === 12 ? 3 : 5;
+  const cuff = heavy ? 6 : glove === 6 ? 8 : 7;
+  const sleeve = { 1: 0, 3: 1, 5: 2 }[id];
+  const add = (sheet, cell, name = sheet + cell) => {
+    const path = 'clan_' + name;
+    sources[path] ??= { sheet, cell, group: 'combat' };
+    return keys.push(path) - 1;
+  };
+  const wrap = add('steps', cuff);
+  const fist = add('grips', glove);
+  const grasp = heavy ? 16 : 12.4;
+  const trail = assembly(keys);
+  // 腕口向右的展掌，和前臂一起旋转。右手的武器在疾跑时卸下。
+  trail.put('trail', add('grips', glove + 2), [0, 0], [18, 9.5], [0.84, 0.4], -90);
+  trail.put('palm', add('grips', glove + 1), [0, 0], [18, 14], [0.17, 0.55], 90);
+  function form(awake) {
+    const { put, link, parts } = assembly(keys);
+    const mantle = (key, cell, [x, y, w, h, u, v]) => put(key, cell, [x, y], [w, h], [u, v]);
+    const spell = (name, sheet, cell, w, h) => put(name, add(sheet, cell), [0, 0], [w, h]);
+    // 觉醒法器使用独立骨骼，位于发尾与披风之后。首领的破地和挑斩只挂在技能上。
+    if (awake) {
+      if (id === 1) spell('blossom', 'crowns', 5, 91, 91);
+      if (id === 2) for (const n of ['ridge', 'ridgeL', 'ridgeR']) spell(n, 'crowns', 8, 31, 72);
+      if (id === 3) for (const n of ['wing', 'wingLow']) spell(n, 'sleeves', 8, 104, 66);
+      if (id === 4) for (const n of ['drum', 'drumL', 'drumR']) spell(n, 'crowns', 6, 39, 39);
+      if (id === 5) for (const n of ['mirror', 'mirrorL', 'mirrorR']) spell(n, 'crowns', 7, 60, 61);
+    }
+    if (id !== 5 && id !== 2) mantle('lock', 3, lock);
+    if (id !== 2) mantle('sash', 4, sash);
+    for (const rear of [false, true]) {
+      const leg = rear ? 'backLeg' : 'leg';
+      const hip = [rear ? -6 : 6, -1];
+      const fw = heavy ? 17 : 14.8;
+      put(
+        rear ? 'backFoot' : 'foot',
+        add('steps', boot),
+        rear ? [-36, 8] : [28, 8],
+        [fw, boot === 5 ? 15 : 11.7],
+        [0.29, boot === 5 ? 0.47 : 0.32],
+      );
+      put(rear ? 'backShin' : 'shin', wrap, [0, -24], [heavy ? 13 : 10.7, 30.4], [0.5, 0.13]);
+      link(leg, 7, hip, [hip[0], -25], joints[id][1]);
+    }
+    const armLen = heavy ? 15 : 13;
+    const foreLen = heavy ? 15 : 13.5;
+    const limb = (near) => {
+      const shoulder = near ? [heavy ? -11 : -8, 20] : [heavy ? 10 : 6, 22];
+      link(near ? 'arm' : 'offArm', 5, shoulder, [shoulder[0], shoulder[1] - armLen], joints[id][0]);
+      put(
+        near ? 'hand' : 'offHand',
+        sleeve === undefined ? wrap : add('sleeves', sleeve),
+        [0, -armLen],
+        [sleeve === undefined ? (heavy ? 12.5 : 9.5) : 15, foreLen + 6.5],
+        [0.5, 0.16],
+      );
+      if (near) {
+        const [cell, w, h, u, v] = awake ? arsenal[id] : [null, ...weapon];
+        put('edge', awake ? add('sleeves', cell) : 9, [0, -grasp * 0.4], [w, h], [u, v]);
+      }
+      const open = !near && id !== 2 && (awake || id === 1 || id === 5);
+      if (open)
+        put(
+          'offGrip',
+          add('grips', glove + 1),
+          [0, -foreLen],
+          [awake ? 20 : 16, awake ? 15 : 12],
+          [0.16, 0.55],
+          90,
+        );
+      else put(near ? 'grip' : 'offGrip', fist, [0, -foreLen], [grasp, grasp * 1.05], [0.35, 0.32], 32);
+    };
+    limb(false);
+    put('body', 2, [0, 0], torso.slice(0, 2), torso.slice(2));
+    const neck = torso[1] * torso[3] - 3.6;
+    put('neck', add('0-neck.svg', 0, 'neck'), [0, neck], [heavy ? 14 : 11, 10], [0.42, 0.9]);
+    const [w, h, u, v] = face;
+    put(
+      'head',
+      awake ? add('crowns', id - 1) : 1,
+      [1.6, 0],
+      [w, awake ? [0, 33, 49, 40, 36, 41][id] : h],
+      [u, v],
+    );
+    if (id === 2 || id === 5) mantle('lock', 3, lock);
+    if (id === 2) mantle('sash', 4, sash);
+    limb(true);
+    if (awake || id === 6 || id === 23) {
+      const cell = id === 6 ? 6 : id === 23 ? 7 : id - 1;
+      spell(
+        'arc',
+        'rites-fx',
+        cell,
+        ...[[102, 86], [110, 105], [105, 92], [75, 107], [125, 64], null, [117, 71], [114, 90]][cell],
+      );
+    }
+    if (awake && id === 3) spell('butterfly', 'rites-fx', 5, 30, 25);
+    if (awake && id === 2) spell('burst', 'rites-fx', 8, 65, 62);
+    return parts;
   }
-  /** @param {boolean} armed 当前手是否持有武器，刀柄置于握拳后方 */
-  function limb(armed) {
-    const [a, b, c] = armed ? main : free;
-    link(armed ? 'arm' : 'offArm', 5, a, b, arm);
-    if (armed) cloth('edge', 9, [...c, ...edge]);
-    link(armed ? 'hand' : 'offHand', 6, b, c, fore);
-  }
-  limb(!near);
-  put('body', 2, [0, hip], body.slice(0, 2), body.slice(2));
-  if (id === 2) cloth('lock', 3, lock);
-  cloth('head', 1, head);
-  if (id === 5) cloth('lock', 3, lock);
-  limb(near);
-  if (id === 2) cloth('sash', 4, sash);
-  const fx = assembly(keys);
-  const [cell, x, y, w, h, u = 0.5, v = 0.5] = {
-    1: [11, 35, 62, 129, 106],
-    2: [12, 62, 2, 115, 79, 0.5, 0.97],
-    3: [13, 66, 55, 89, 92],
-    4: [14, 62, 56, 138, 54],
-    5: [15, 55, 58, 98, 102],
-    6: [12, 67, 2, 123, 81, 0.5, 0.97],
-    23: [16, 54, 56, 103, 108],
-    12: [18, 88, 60, 89, 60],
-  }[id];
-  fx.put('arc', cell, [x, y], [w, h], [u, v]);
-  if (id === 3) fx.put('wing', 17, [-11, 62], [114, 84], [0.5, 0.5], -18);
-  return { base: parts, strike: fx.parts };
+  return { base: form(false), strike: id < 6 ? form(true) : {}, hands: trail.parts };
 };

@@ -6,16 +6,16 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const notes = {
     0: '普攻烈火斩压刀前劈，焰雨阵跃起落掌，唤出火焰苦无刺入敌阵。红莲一闪腾空探掌，穿过敌阵，停刀后斩痕齐发。',
     1: '小扇回春，觉醒时踏风送出双环樱雨。',
-    2: '横架守阵，觉醒时高举重兵砸出岩壁。',
-    3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
+    2: '双手压锤震出岩阵，觉醒时跃至山巅，重锤砸落后岩柱破土。',
+    3: '短镰后收，左手放出毒蝶。觉醒时蝶翼展开，俯身掠地。',
     4: '举刃落雷，觉醒时空中蓄电，俯身突刺。',
-    5: '扇面照镜，觉醒时三镜合一，推扇发出金色弧光。',
+    5: '金扇引镜，觉醒时身后三镜展开，沉身出掌，三束金光扫过敌阵。',
     7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
     8: '摇铃引狐火，觉醒形态以九尾蓄力，分束展开。',
     9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
     10: '蛤蟆仙人合掌结印，觉醒时跃起倾倒药葫芦，水浪伤敌并治疗全队。',
     11: '屈身亮出双镰，觉醒时贴地穿行，枫叶卷成风刃。',
-    12: '反握突刺，腾跃时甩出飞刀。',
+    12: '面具兵持短刃贴身突刺，只用单体普攻。',
   };
   const clips = {
     reel: '连播',
@@ -36,14 +36,23 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const images = {};
   await Promise.all(
-    Object.entries({ ...portraitSheets, human: 'assets/duel.png', beast: 'assets/beasts.png', bridge: 'assets/pass.png' }).map(
-      async ([key, src]) => {
-        images[key] = Object.assign(new Image(), { src });
-        await images[key].decode();
-      },
-    ),
+    Object.entries({
+      ...portraitSheets,
+      human: 'assets/duel.png',
+      beast: 'assets/beasts.png',
+      bridge: 'assets/pass.png',
+    }).map(async ([key, src]) => {
+      images[key] = Object.assign(new Image(), { src });
+      await images[key].decode();
+    }),
   );
-  await Promise.all([emberRain.image.decode(), signatureSheet.decode(), lotusInk.image.decode(), lotusEdge.image.decode(), lotusMoon.decode()]);
+  await Promise.all([
+    clanRealms.decode(),
+    emberRain.image.decode(),
+    lotusInk.image.decode(),
+    lotusEdge.image.decode(),
+    lotusMoon.decode(),
+  ]);
   const example = lotusExample(images.human, images.bridge);
   const inspector = inspectParts(images, paint);
   let id = 0,
@@ -68,9 +77,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   for (const key of roster)
     buttons('nav', { [key]: key === 12 ? '面具兵' : names[key] }, (value) => (id = Number(value)));
   buttons('#clips', clips, (value) => (mode = value));
-  // 赤影沿用人形的 walk / run 轨道，其他角色保留原有的行走和跑步名称。
+  // 人形共用赤影的步态时间。
   const gaitNames = { walk: '慢跑', run: '疾跑' };
-  const clipName = (key) => (id === 0 && gaitNames[key]) || clips[key];
+  const clipName = (key) => gaitNames[key] || clips[key];
   /** @param {string} clip 动作名 @returns {object} 时长、命中点与指定秒数的绘制函数 */
   function plate(clip) {
     const monster = id === 12 || !!bossTraits[id],
@@ -80,9 +89,11 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     if (mode !== 'compare') fig.className = 'solo';
     const label = document.createElement('figcaption');
     const cast = clip === 'awaken' || clip === 'skill';
-    const move = monster ? bossTraits[id]?.move || '飞袭' : finisher(id);
-    label.textContent = id === 0 && clip === 'attack' ? '普攻 · 烈火斩' :
-      clipName(clip) + (cast ? ' · ' + (clip === 'awaken' ? move : monster ? '突击' : slotSkill(id)) : '');
+    const move = monster ? bossTraits[id]?.move : finisher(id);
+    label.textContent =
+      id === 0 && clip === 'attack'
+        ? '普攻 · 烈火斩'
+        : clipName(clip) + (cast ? ' · ' + (clip === 'awaken' ? move : monster ? move : slotSkill(id)) : '');
     fig.append(canvas, label);
     get('#plates').append(fig);
     if (clip === 'reel') {
@@ -100,9 +111,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const anim = rig.animations[clip];
     // 赤影冲出镜头后由战场演出接管，尾段时长超出独立骨架。
     const lotus = id === 0 && clip === 'awaken';
-    const duration = lotus ? LOTUS_DURATION : Math.max(
-      ...Object.values(anim.bones).flatMap((b) => Object.values(b).map((k) => k.at(-1).time)),
-    );
+    const duration = lotus
+      ? LOTUS_DURATION
+      : Math.max(...Object.values(anim.bones).flatMap((b) => Object.values(b).map((k) => k.at(-1).time)));
     const hit = lotus ? LOTUS_HIT : anim.events?.[0].time;
     canvas.width = 780;
     canvas.height = 624;
@@ -118,28 +129,35 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       draw(t) {
         c.resetTransform();
         c.clearRect(0, 0, 780, 624);
-        if (lotus)
-          return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden, example(624 / 780));
-        const center = {
-          0: 28,
-          1: 4,
-          2: 16,
-          3: 0,
-          4: 34,
-          5: 12,
-          6: 26,
-          23: -7,
-          12: 9,
-          7: 8,
-          8: -9,
-          9: 4,
-          10: 17,
-          11: 0,
-        };
-        const strike = id === 0 && (clip === 'attack' || clip === 'skill');
-        const zoom = id !== 0 ? 2.67 : clip === 'skill' ? 2.51 : strike ? 2.84 : 3.36;
+        if (lotus) return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden, example(624 / 780));
+        if (clip === 'awaken' && !beast)
+          return clanScene(
+            c,
+            images.human,
+            player,
+            id,
+            t,
+            780,
+            624,
+            reduced,
+            inspector.hidden,
+            example(624 / 780, id),
+          );
+        const strike = !beast && (clip === 'attack' || clip === 'skill');
+        const zoom =
+          id !== 0
+            ? strike
+              ? clip === 'skill'
+                ? 2.23
+                : 2.79
+              : 3.1
+            : clip === 'skill'
+              ? 2.51
+              : strike
+                ? 2.84
+                : 3.36;
         // 单独看赤影慢跑时，镜头跟随角色。每步经过三格，暂停、拖动和循环都按落脚时刻定位。
-        if (id === 0 && clip === 'walk') {
+        if (clip === 'walk') {
           const { speed, period } = swordsmanGait.walk;
           const pitch = (speed * period * zoom) / 6;
           const travel = reduced ? 0 : speed * t * zoom;
@@ -147,23 +165,29 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
           c.fillRect(0, 535, canvas.width, 2);
           for (let x = -(travel % pitch); x < canvas.width; x += pitch) c.fillRect(x, 537, 3, 10);
         }
-        c.translate(390 - (strike ? 130 : clip === 'awaken' ? center[id] * zoom : beast ? 18 : 38), 535);
+        c.translate(390 - (strike ? 130 : beast ? 18 : 38), 535);
         c.scale(zoom, zoom);
         const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
-        if (clip === 'awaken' && !beast) signatureArt(c, id, v, reduced);
         const world = player(c, clip, t, undefined, inspector.hidden, reduced);
         if (trails && (clip === 'skill' || id === 10)) trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
-        if (strike) redCombatPreview(fx, world, clip, t, reduced);
-        else if (clip === 'skill' && !beast && !monster) {
-          const from = {
-            x: 0,
-            y: 0,
-            size: 1,
-            u: { id },
-            hand: world.edge,
-            t: clip === 'skill' ? (t < hit ? 0.93 * v : 0.93 + 1.07 * (v - 1)) : t,
-          };
-          fx.ninjaMove(id, from, [], [], v, clip === 'awaken', reduced);
+        if (id === 0 && strike) redCombatPreview(fx, world, clip, t, reduced);
+        else if (strike && !monster) {
+          const from = { x: 0, y: 0, size: 1, u: { id }, hand: world.edge, t: t / 0.66 };
+          if (clip === 'skill') {
+            clanField(
+              c,
+              images.human,
+              id,
+              from,
+              { x: id === 1 ? 26 : 120, y: 0, width: 168, size: 0.84 },
+              t - hit,
+              reduced,
+            );
+          } else {
+            if (id !== 1 && id !== 5) fx.meleeSweep(from, t - hit, reduced);
+            else clanFan(c, images.human, id, world.edge, { x: 125, y: -48 }, t - hit);
+            clanTouch(c, images.human, id, id === 1 || id === 5 ? 125 : 91, -48, t - hit, reduced);
+          }
         }
       },
     };
@@ -172,24 +196,27 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const monster = id === 12 || !!bossTraits[id];
     const beast = id >= 7 && id <= 11;
     const available = (key) =>
-      (id === 0 || !['reel', 'break', 'win'].includes(key)) &&
-      (!monster || key !== 'portrait') &&
+      (id === 0 || key !== 'reel') &&
+      (!monster || !['portrait', 'awaken', 'win'].includes(key)) &&
+      (id !== 12 || !['skill', 'compare'].includes(key)) &&
       (!beast || ['portrait', 'compare', 'skill', 'awaken'].includes(key));
-    if (!available(mode)) mode = 'compare';
+    if (!available(mode)) mode = id === 12 ? 'attack' : 'compare';
     get('h2').textContent = id === 12 ? '面具兵' : names[id];
     get('p').textContent = notes[id] || bossTraits[id].hint;
     get('#board').href =
       'design/moonrise/' +
       (monster ? 'raid' : id < 3 ? 'guard' : id < 6 ? 'veil' : id < 10 ? 'shrine' : 'swamp') +
       '.png';
+    if (id > 0 && id < 6) get('#board').href = 'design/moonrise/five-forms.png';
     if (id === 0) get('#board').href = 'design/moonrise/akakage.png';
     get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
     get('#json').textContent = mode === 'portrait' ? '立绘 JSON ↗' : beast ? '技能 JSON ↗' : '常态 JSON ↗';
     get('#json').hidden = mode === 'awaken';
-    get('#awakeJson').href = 'spine/awaken-' + id + '.json';
-    get('#awakeJson').hidden = !['compare', 'awaken', 'reel'].includes(mode);
+    if (monster) get('#awakeJson').removeAttribute('href');
+    else get('#awakeJson').href = 'spine/awaken-' + id + '.json';
+    get('#awakeJson').hidden = monster || !['compare', 'awaken', 'reel'].includes(mode);
     get('#plates').replaceChildren();
-    frames = (mode === 'compare' ? ['skill', 'awaken'] : [mode]).map(plate);
+    frames = (mode === 'compare' ? (monster ? ['attack', 'skill'] : ['skill', 'awaken']) : [mode]).map(plate);
     inspector.select(id, mode);
     for (const btn of document.querySelectorAll('[data-key]')) {
       if (gaitNames[btn.dataset.key]) btn.textContent = clipName(btn.dataset.key);

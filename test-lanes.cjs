@@ -17,10 +17,17 @@ function encounter(lanes) {
   const f = startFight(initial(), 0, () => 0.95);
   const pool = [...f.enemies, ...f.incoming];
   f.incoming = [];
-  f.enemies = lanes.map((lane, i) => Object.assign(pool[i], {
-    x: 233 + i * 22, lane, max: 10000, hp: 10000, cd: Infinity,
-  }));
-  for (const u of f.units) Object.assign(u, { x: 145 - 35 * u.slot, max: 2000, hp: 1000, atk: 100, cd: Infinity });
+  f.enemies = lanes.map((lane, i) =>
+    Object.assign(pool[i], {
+      x: 233 + i * 22,
+      lane,
+      max: 10000,
+      hp: 10000,
+      cd: Infinity,
+    }),
+  );
+  for (const u of f.units)
+    Object.assign(u, { x: 145 - 35 * u.slot, max: 2000, hp: 1000, atk: 100, cd: Infinity });
   f.value = 100;
   return f;
 }
@@ -36,6 +43,24 @@ function strike(f, id, big) {
   const cast = { u, id, slot: id >= 7 ? 3 : u.slot, super: big, power: 1 };
   castImpact(f, cast);
   return f.enemies.map((v, i) => before[i] - v.hp);
+}
+
+// 连续六次出手覆盖两种首领技能周期，验证面具兵在第三、六击仍只普攻。
+for (const [id, period] of [
+  [12, 0],
+  [6, 3],
+  [23, 2],
+]) {
+  const f = encounter([1]);
+  const enemy = f.enemies[0];
+  Object.assign(enemy, { id, boss: id !== 12, attacks: 0 });
+  for (let turn = 1; turn <= 6; turn++) {
+    Object.assign(enemy, { cd: 0, action: null });
+    stepFight(f, 1 / 60, false);
+    assert.equal(enemy.action.all, !!period && turn % period === 0);
+    assert.equal(enemy.action.target.lane, 1);
+    assert.ok(!f.awake);
+  }
 }
 
 // 中路只有一人，仍然优先于上路两人。同行清空后转向人数最多的行，忽略倒地者。
@@ -94,22 +119,46 @@ function strike(f, id, big) {
   stepFight(f, 0.2);
   assert.equal(f.spin.lane, 2);
   stepFight(f, 0.19);
-  assert.deepEqual(f.enemies.map((e) => e.hp), [9900, 0, 10000, 10000]);
+  assert.deepEqual(
+    f.enemies.map((e) => e.hp),
+    [9900, 0, 10000, 10000],
+  );
 }
 
 // 夜蝶的 45% 易伤和空山的 35% 增攻均沿用先加状态再伤害的次序。雷牙对半血敌人逐个计算倍率。
-for (const [id, damage] of [[0, 200], [2, 100], [3, 203], [4, 180], [5, 135], [7, 100], [8, 100], [9, 100], [11, 100]]) {
+for (const [id, damage] of [
+  [0, 200],
+  [2, 100],
+  [3, 203],
+  [4, 180],
+  [5, 135],
+  [7, 100],
+  [8, 100],
+  [9, 100],
+  [11, 100],
+]) {
   for (const big of [false, true]) {
     const f = encounter([1, 0, 0, 2]);
     f.enemies[3].hp = 5000;
     const hits = strike(f, id, big);
-    const expected = big ? [2 * damage, 2 * damage, 2 * damage, id === 4 ? 560 : 2 * damage]
-      : id >= 7 ? [0, damage, damage, 0] : [damage, 0, 0, 0];
+    const expected = big
+      ? [2 * damage, 2 * damage, 2 * damage, id === 4 ? 560 : 2 * damage]
+      : id >= 7
+        ? [0, damage, damage, 0]
+        : [damage, 0, 0, 0];
     assert.deepEqual(hits, expected, '编号 ' + id + (big ? ' 觉醒' : ' 技能'));
     assert.equal(f.events.filter((e) => e.type === 'hit').length, expected.filter(Boolean).length);
     if (id === 11) assert.equal(f.chakra, big ? 55 : 35);
-    if (id === 9) assert.deepEqual(f.enemies.map((e) => e.frozenUntil), big ? [4.5, 4.5, 4.5, 4.5] : [0, 3, 3, 0]);
-    if (id === 3) assert.deepEqual(f.enemies.map((e) => e.weakUntil), big ? [6, 6, 6, 6] : [4, 0, 0, 0]);
+    if (id === 9)
+      assert.deepEqual(
+        f.enemies.map((e) => e.frozenUntil),
+        big ? [4.5, 4.5, 4.5, 4.5] : [0, 3, 3, 0],
+      );
+    if (id === 3)
+      assert.deepEqual(
+        f.enemies.map((e) => e.weakUntil),
+        big ? [6, 6, 6, 6] : [4, 0, 0, 0],
+      );
   }
 }
 {
@@ -127,7 +176,10 @@ for (const [id, damage] of [[0, 200], [2, 100], [3, 203], [4, 180], [5, 135], [7
   const g = encounter([1, 0, 0, 2]);
   strike(g, 3, false);
   for (const v of g.enemies) hurt(g, g.units[0], v, 100, 'link');
-  assert.deepEqual(g.enemies.map((v) => v.hp), [9652, 9900, 9900, 9900]);
+  assert.deepEqual(
+    g.enemies.map((v) => v.hp),
+    [9652, 9900, 9900, 9900],
+  );
 }
 
 // 两种治疗的普通技能不伤敌，全队均受益。觉醒伤害只取自身数值，不再加上其他队员的攻击。

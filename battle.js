@@ -565,10 +565,14 @@ function impact(f, u, a) {
   if (has('bolt') && ++f.strikes % (t.burn > f.time ? 2 : 4) === 0) lightning(f, u, t);
 }
 /**
- * 红莲一闪接管镜头期间只推进演出时钟。转盘揭晓和其他人物的觉醒仍在实战中播放。
+ * 忍者觉醒接管镜头时只推进演出时钟。转盘揭晓与通灵兽仍在实战中播放。
  * @param {object} f 当前战斗
  * @returns {boolean} 是否暂停场内移动、冷却、增益、普攻和增援
  */
+function ninjaPlaying(f) {
+  return f.awake?.cast.id < 6;
+}
+/** @param {object} f 当前战斗 @returns {boolean} 是否使用红莲一闪的独立命中拍 */
 function lotusPlaying(f) {
   return f.awake?.cast.id === 0;
 }
@@ -662,7 +666,7 @@ function stepFight(f, dt, auto = false, realDt = dt) {
     return;
   }
   if (f.phase !== 'battle' || f.over) return;
-  if (lotusPlaying(f)) {
+  if (ninjaPlaying(f)) {
     advanceAwakening(f, realDt);
     // 收势后再处理清场、补位或结算，防止最后一击提前切走镜头。
     if (!f.awake) updateFront(f);
@@ -674,7 +678,7 @@ function stepFight(f, dt, auto = false, realDt = dt) {
   advanceLine(f, dt);
   if (now - f.lastHit > 2.5) f.combo = 0;
   advanceAwakening(f, realDt);
-  if (lotusPlaying(f)) return;
+  if (ninjaPlaying(f)) return;
   if (auto && !f.spin && f.chances) startSpin(f);
   spinStep(f);
   if (f.pending && f.activeTime < f.pending.impactAt) aimCast(f, f.pending);
@@ -719,7 +723,9 @@ function stepFight(f, dt, auto = false, realDt = dt) {
       const line = foe ? Math.max(...targets.map((v) => v.x)) : target.x;
       if (Math.abs(u.x - line) > reach) continue;
       const basic = basicForm(u, target);
-      const all = foe && ++u.attacks % (u.id === nightBoss ? 2 : 3) === 0;
+      if (foe) u.attacks++;
+      // 面具兵每次都只普攻，首领按各自的重击间隔释放技能。
+      const all = foe && u.boss && u.attacks % (u.id === nightBoss ? 2 : 3) === 0;
       const delay = foe ? (all ? 1.18 : 0.78) : 0.29;
       u.action = { start: now, target, all, basic, hit: now + delay, end: now + delay + 0.37 };
       u.moving = false;

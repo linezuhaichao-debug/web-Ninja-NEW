@@ -39,7 +39,7 @@ async function unpack(page, stage, atlas) {
   } else {
     const sheet = read('spine/' + atlas + '.atlas').replaceAll('\r', '');
     const region =
-      /^(\w+)\n  rotate: false\n  xy: (\d+), (\d+)\n  size: (\d+), (\d+)\n  orig: \4, \5\n  offset: 0, 0$/gm;
+      /^([\w-]+)\n  rotate: false\n  xy: (\d+), (\d+)\n  size: (\d+), (\d+)\n  orig: \4, \5\n  offset: 0, 0$/gm;
     for (const [, key, x, y, w, h] of sheet.matchAll(region)) list.push(['assets/' + key, +x, +y, +w, +h]);
     assert.equal(list.length, sheet.match(/^  rotate:/gm).length);
   }
@@ -84,6 +84,7 @@ async function pack() {
       'output/Moonrise-Contracts.png',
       'output/Moonrise-Lineup.png',
       'output/Moonrise-Parts.png',
+      'output/Moonrise-Five.png',
       'output/Moonrise-Assembly.gif',
       'output/Moonrise-Akakage.gif',
       'output/Moonrise-Akakage.png',
@@ -95,6 +96,7 @@ async function pack() {
       ...scripts,
       'assets/OFL.txt',
       'assets/pass.png',
+      'assets/clan-realms.webp',
       'assets/lotus-moon.webp',
       'assets/lotus-edge.webp',
       'assets/lotus-ink.webp',
@@ -103,6 +105,9 @@ async function pack() {
       ...[
         'guard.png',
         'akakage.png',
+        'five-forms.png',
+        'five-realms.png',
+        '五人动作提示词.txt',
         'ember-rain.png',
         'ember-icon.png',
         '焰雨阵提示词.txt',
@@ -140,7 +145,7 @@ async function pack() {
     const output = path.join(__dirname, 'output', 'Moonrise-Spine-3.8.zip');
     fs.mkdirSync(path.dirname(output), { recursive: true });
     const zip = stage + '.zip';
-    if (process.platform === 'win32') execFileSync('tar.exe', ['-a', '-cf', zip, '.'], { cwd: stage });
+    if (process.platform === 'win32') execFileSync('tar.exe', ['-a', '-cf', zip, '--options', 'zip:hdrcharset=UTF-8', '.'], { cwd: stage });
     else execFileSync('zip', ['-qr', zip, '.'], { cwd: stage });
     fs.copyFileSync(zip, output);
     fs.unlinkSync(zip);

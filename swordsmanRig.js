@@ -195,10 +195,11 @@ function poseSpline(keys, loop) {
  * @param {string} name 动作
  * @param {number[][]} rows 表演关键姿势
  * @param {object} parts 原件和父骨偏移
+ * @param {boolean} clan 是否为五名同伴或敌人，用本人的肩宽、靴位与腕角
  * @returns {object} 已解算的局部曲线。飘带和发束分别跟随之前的肩、头与风向。
  */
-function bakeStance(name, rows, parts) {
-  const fixed = [28, 8, 0, -36, 8, 0];
+function bakeStance(name, rows, parts, clan = false) {
+  const fixed = clan ? [26, 8, 0, -29, 8, 0] : [28, 8, 0, -36, 8, 0];
   const keys = rows.map((row) => (row.length === 11 ? [...row, ...fixed] : row));
   const loop = ['idle', 'run', 'walk'].includes(name);
   const running = name === 'run';
@@ -329,4 +330,4 @@ function settleSwordsman(world, sideBoot) {
   leg(world.leg, world.shin, world.foot, true);
   leg(world.backLeg, world.backShin, world.backFoot, sideBoot);
 }
-if (typeof module !== 'undefined') module.exports = swordsmanRig;
+if (typeof module !== 'undefined') module.exports = Object.assign(swordsmanRig, { bakeStance, poseSpline });

@@ -246,7 +246,7 @@ function battleUI(f, onEnd) {
       lastSpin = null;
     }
     wrap.classList.toggle('casting', !!f.awake);
-    wrap.classList.toggle('lotus', lotusPlaying(f));
+    wrap.classList.toggle('lotus', ninjaPlaying(f));
     wrap.classList.toggle('jackpot', !!(r?.index && r.triple));
     wrap.classList.toggle('hasSpin', !!f.chances && !f.outro);
     button.disabled = !!r || !f.chances || f.phase !== 'battle';
@@ -383,7 +383,7 @@ function battleUI(f, onEnd) {
     if (f.buff > f.time) alert += '　强攻';
     if (foes.some((e) => e.weakUntil > f.time)) alert += '　蝶毒';
     set(hud['.forecast'], hp && f.phase === 'battle' ? alert : '');
-    hud['.forecast'].classList.toggle('heavy', alert==='全体重击' && !!hp && f.phase==='battle');
+    hud['.forecast'].classList.toggle('heavy', !!windup?.boss && !!windup.action.all && !!hp && f.phase==='battle');
     hud['.forecast'].classList.toggle('extended', alert.length>6);
     hud['.forecast'].classList.toggle('warn', !!windup && f.phase === 'battle');
     hud['.comboCount'].hidden = f.combo < 2;

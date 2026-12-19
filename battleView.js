@@ -101,8 +101,8 @@ function battlePainter(canvas, f) {
     };
   }
   const history = new WeakMap();
-  // 战场时钟在红莲期间冻结。命中事件交给演出时钟消费，避免收势后再次播放普通跳字。
-  const lotusHits = new Map();
+  // 战场时钟在忍者觉醒期间冻结。命中事件交给演出时钟消费，避免收势后再次播放普通跳字。
+  const sceneHits = new Map(), healing = new Map();
   let rushed = false;
   function castTime(dt, hit, end, contact) {
     // A fallen ally's double shares the same two contact frames as a living caster.
@@ -122,15 +122,15 @@ function battlePainter(canvas, f) {
     return f.awake ? f.awake.elapsed + recovery(f.awake.cast) : Infinity;
   }
   /**
-   * @param {object} p 起始站位 @param {object} target 追击目标 @param {boolean} awake 是否为觉醒
+   * @param {object} p 起始站位 @param {object} target 追击目标
    * @param {number} progress 蓄力进度 @param {number} follow 收招进度
    * @returns {object} 跨排突进与回跳的位置，air 保留脚底阴影距地面的高度。
    */
-  function chase(p, target, awake, progress, follow) {
+  function chase(p, target, progress, follow) {
     const { u } = p;
     const dest = spot(target || u);
     const close = u.id !== 1 && u.id !== 5;
-    const reach = (awake ? [123, 0, 106, 94, 113, 0] : [94, 0, 94, 74, 100, 0])[u.id] * p.size;
+    const reach = [94, 0, 94, 74, 100, 0][u.id] * p.size;
     const launch = u.id === 4 ? 0.68 : u.id === 3 ? 0.46 : 0.29;
     const dash = easePhase(progress, launch, 1);
     const retreat = easePhase(follow, 0.24, 0.99);
@@ -139,7 +139,7 @@ function battlePainter(canvas, f) {
     const x = p.x + travel * dx;
     const y = p.y + (close ? travel * (dest.y - p.y) : 0);
     const jump = clamp01((progress - 0.22) / 0.78);
-    const heightLimit = Math.min(height * 0.16, (awake ? [26, 14, 43, 2, 35, 4] : [5, 3, 6, 13, 7, 0])[u.id]);
+    const heightLimit = Math.min(height * 0.16, [5, 3, 6, 13, 7, 0][u.id]);
     let air = 4 * jump * (1 - jump) * heightLimit;
     if (close) air += Math.min(21, Math.abs(dx) * 0.22 + 7) * 4 * retreat * (1 - retreat);
     return { x, y: y - air, air };
@@ -158,20 +158,17 @@ function battlePainter(canvas, f) {
       t = f.sceneTime + u.slot * 0.58,
       air = 0;
     if (f.transition && u.hp) return { ...p, clip, t, side, hurt, air, opacity: 1 };
-    const awake = !lotusPlaying(f) && awakeningTime() < AWAKEN_DURATION && f.awake.cast.u === u && f.awake.cast.slot !== 3;
-    if (awake || (u.hp && a?.ult)) {
-      const move = awake ? f.awake.cast : a;
-      const dt = awake ? awakeningTime() : now - a.start;
-      const hit = awake ? AWAKEN_HIT : a.hit - a.start,
-        end = awake ? AWAKEN_DURATION : a.end - a.start;
+
+    if (u.hp && a?.ult) {
+      const dt = now - a.start;
+      const hit = a.hit - a.start, end = a.end - a.start;
       const progress = dt / hit;
       const follow = clamp01((dt - hit) / (end - hit));
-      clip = awake ? 'awaken' : 'skill';
-      const contact = awake ? AWAKEN_HIT : 0.93;
-      t = castTime(dt, hit, end, contact);
+      clip = 'skill';
+      t = castTime(dt, hit, end, .93);
       // 焰雨阵的腾空和落掌都在骨架内完成，根节点保留原站位。
       if (!reduced && u.id !== 0) {
-        ({ x, y, air } = chase(p, move.target, awake, progress, follow));
+        ({ x, y, air } = chase(p, a.target, progress, follow));
       }
     } else if (!u.hp) {
       clip = 'down';
@@ -193,7 +190,7 @@ function battlePainter(canvas, f) {
         dt = now - a.start;
       if (u.id === 0 && !reduced) {
         // 保留烈火斩原有的追身距离、跨排突进和回跳，按普攻的命中与收势时钟重排。
-        ({ x, y, air } = chase(p, a.target, false, dt / 0.29, -until / 0.37));
+        ({ x, y, air } = chase(p, a.target, dt / 0.29, -until / 0.37));
       } else if (a.basic === 'close' && !reduced) {
         const dest = spot(a.target);
         let travel = until > 0 ? clamp01((0.26 - until) / 0.18) : clamp01(1 - (-until - 0.105) / 0.258);
@@ -214,8 +211,8 @@ function battlePainter(canvas, f) {
       t = until > 0.17 ? (0.12 * dt) / windup : 0.29 - until;
       // 群攻沿用原有预警和收招时长，按比例映射到独立大招的蓄力、命中和恢复。
       if (a.all && u.enemy) {
-        clip = u.boss ? 'awaken' : 'skill';
-        t = castTime(dt, a.hit - a.start, a.end - a.start, u.boss ? AWAKEN_HIT : 0.93);
+        clip = 'skill';
+        t = castTime(dt, a.hit - a.start, a.end - a.start, 0.93);
       }
     } else if (hurt < 0.25) {
       clip = 'hurt';
@@ -248,7 +245,7 @@ function battlePainter(canvas, f) {
       side,
       hurt,
       air,
-      opacity: u.hp ? 1 : awake ? 0.72 : 1 - easePhase(death, DOWN_HOLD, DOWN_DURATION),
+      opacity: u.hp ? 1 : 1 - easePhase(death, DOWN_HOLD, DOWN_DURATION),
     };
   }
   function puppet(id, x, y, sz, sy, clip, t, opacity, blend) {
@@ -258,12 +255,6 @@ function battlePainter(canvas, f) {
     ctx.translate(x, y);
     ctx.scale(sz, sy);
     const big = f.wave === FINAL_WAVE && stages[f.index].boss === 6;
-    if (clip === 'awaken') {
-      const v = t < AWAKEN_HIT ? t / AWAKEN_HIT : 1 + (t - AWAKEN_HIT) / (AWAKEN_DURATION - AWAKEN_HIT);
-      // 后景随蓄力淡出，与骨架上的命中弧光交叠，避免在固定时刻整层消失。
-      signatureArt(ctx, id, v, reduced);
-    }
-    if (clip === 'skill' && id === 12) signatureArt(ctx, id, t / 0.93, reduced);
     const live = !battleAtlas.naturalWidth && actors03.draw(ctx, id, clip, t, blend, big ? id === 1 ? 0.688 : 0.641 : 0.492);
     if (!live && !battleAtlas.naturalWidth) {
       ctx.restore();
@@ -278,7 +269,7 @@ function battlePainter(canvas, f) {
     const prev = history.get(p.u);
     if (prev) {
       if (p.clip === 'run') {
-        const speed = p.u.id === 0 ? swordsmanGait.run.speed : 132;
+        const speed = swordsmanGait.run.speed;
         p.t = prev.clip === 'run' ? (prev.t + ((p.x - prev.x) * p.side) / (speed * p.size) + 0.52) % 0.52 : 0;
       }
       if (p.u.enemy && p.u.frozenUntil > f.time && p.clip === 'idle') p.t = prev.clip === 'idle' ? prev.t : 0;
@@ -347,29 +338,8 @@ function battlePainter(canvas, f) {
     }
     p.hand = puppet(u.id, x, y, size * side, size, clip, t, 1, p.blend) || { x, y: y - 50 * size };
     if (clip === 'attack' && a.basic === 'fan' && !a.done) {
-      const q = easePhase(f.time, a.hit - 0.19, a.hit);
       const target = spot(a.target);
-      if (q > 0) {
-        const px = p.hand.x + (target.x - p.hand.x) * q;
-        const py = p.hand.y + (target.y - 52 * target.size - p.hand.y) * q;
-        vfx.shape(
-          [
-            [px - 23, py + 2],
-            [px, py - 5],
-            [px + 9, py],
-            [px, py + 4],
-          ],
-          tint(u.id),
-        );
-        vfx.line(
-          [
-            [px - 15, py + 1],
-            [px + 6, py],
-          ],
-          pigment.paper,
-          1.6,
-        );
-      }
+      clanFan(ctx,battleAtlas,u.id,p.hand,{x:target.x,y:target.y-52*target.size},f.time-a.hit);
     }
     if (!silhouette && u.enemy && u.hp && f.phase !== 'fall') {
       if (u.frozenUntil > f.time) vfx.spires(x, y, 31 * size, 1, inkPalette[7], true);
@@ -416,12 +386,23 @@ function battlePainter(canvas, f) {
       spirit(cast, t, height, foes, allies, focus);
     } else {
       const caster = actors.find((p) => p.u === u);
-      const phase = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
+      // 一行共用一个落点，不跟随被击退的单个目标。雪樱的风场覆盖友方。
+      const field = (from) => {
+        if (!from?.hand || big) return;
+        if (id === 0) {
+          const phase = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
+          return vfx.emberMove(from, phase, reduced);
+        }
+        const area = id === 1
+          ? {x:100, y:height*.86, width:188, size:1}
+          : {x:290, y:cast.target ? spot(cast.target).y : focus?.y ?? height*.81, width:212, size:Math.min(1,height/500)};
+        clanField(ctx,battleAtlas,id,from,area,t-hit,reduced);
+      };
       if (!u.hp && !big) {
         const ghost = { ...caster, x: u.x, y: spot(u).y - 0.08 * height, t: castTime(t, hit, end, 0.93) };
         ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68);
-        if (ghost.hand) vfx.ninjaMove(id, ghost, foes, allies, phase, big, reduced);
-      } else if (caster?.hand && !big) vfx.ninjaMove(id, caster, foes, allies, phase, big, reduced);
+        field(ghost);
+      } else field(caster);
     }
     if (t >= hit && (id === 1 || id === 10)) for (const p of allies) vfx.recovery(p, t - hit, reduced);
   }
@@ -485,12 +466,13 @@ function battlePainter(canvas, f) {
               ? pigment.gold
               : tint(e.u?.id);
     ctx.save();
-    const flameCut = e.kind === 'cut' && e.school === 0;
-    const technique = flameCut || e.kind === 'pet' || e.kind === 'ult' || e.kind === 'awakening';
-    // 焰雨阵由施法事件绘制一次，每个命中事件只负责自己的跳字。
-    if (technique && t < 0.48 && !(e.school === 0 && e.kind === 'ult')) {
+    const ninjaCut = e.kind === 'cut' && e.school < 6;
+    const technique = ninjaCut || e.kind === 'pet' || e.kind === 'ult' || e.kind === 'awakening';
+    // 整行特效由施法事件绘制一次，每个命中事件只负责自己的跳字。
+    if (technique && t < 0.48 && !(e.school < 6 && e.kind === 'ult')) {
       const hit = actors.find((p) => p.u === e.target) || e.pos;
-      vfx.castHit(e.school, hit.x, hit.y - 55 * hit.size, hit.size, t, e.kind === 'awakening', reduced);
+      if (ninjaCut && e.school !== 0) clanTouch(ctx,battleAtlas,e.school,hit.x,hit.y-55*hit.size,t,reduced);
+      else vfx.castHit(e.school, hit.x, hit.y - 55 * hit.size, hit.size, t, e.kind === 'awakening', reduced);
     }
     if (e.type === 'break') {
       ctx.globalAlpha = clamp01(0.8 - t * 1.5);
@@ -615,28 +597,33 @@ function battlePainter(canvas, f) {
       ctx.restore();
     }
   }
-  /** @param {boolean} lotus 红莲镜头是否已接手本帧的音效和跳字 @returns {void} */
-  function handle(lotus) {
-    if (!lotus) {
-      lotusHits.clear();
+  /** @param {boolean} cinematic 觉醒镜头是否已接手本帧的音效和跳字 @returns {void} */
+  function handle(cinematic) {
+    if (!cinematic) {
+      sceneHits.clear();
+      healing.clear();
       rushed = false;
-    } else if (!rushed && f.awake.elapsed >= lotusRush.start) {
+    } else if (lotusPlaying(f) && !rushed && f.awake.elapsed >= lotusRush.start) {
       rushed = true;
       battleSound(false, false);
     }
     for (const e of f.events) {
       if (e.type === 'awaken') {
         // 之前的普攻跳字随切镜结束，避免时停把旧数字留在穿阵镜头里。
-        if (lotus) fx = fx.filter((old) => !old.amount);
+        if (cinematic) fx = fx.filter((old) => !old.amount);
         battleSound(true, true);
         continue;
       }
-      if (lotus && e.kind === 'awakening' && e.school === 0) {
-        if (!lotusHits.size) {
+      if (cinematic && e.type === 'heal') {
+        healing.set(e.u, (healing.get(e.u) || 0) + e.amount);
+        continue;
+      }
+      if (cinematic && e.kind === 'awakening' && e.school < 6) {
+        if (!sceneHits.size) {
           battleSound(true, true);
           lastSound = f.sceneTime;
         }
-        lotusHits.set(e.target, e);
+        sceneHits.set(e.target, e);
         continue;
       }
       e.at ??= f.sceneTime;
@@ -673,9 +660,10 @@ function battlePainter(canvas, f) {
     f.events.length = 0;
   }
   function draw(dt) {
-    const lotus = lotusPlaying(f) && battleAtlas.naturalWidth > 0;
-    handle(lotus);
-    if (lotus) shake = zoom = 0;
+    const cinematic = ninjaPlaying(f) && battleAtlas.naturalWidth > 0;
+    const red = cinematic && lotusPlaying(f);
+    handle(cinematic);
+    if (cinematic) shake = zoom = 0;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     ctx.clearRect(0, 0, 400, height);
     ctx.lineJoin = 'round';
@@ -703,7 +691,7 @@ function battlePainter(canvas, f) {
       .sort((a, b) => a.y - b.y);
     fx = fx.filter((e) => effectTime(e) < (e.cast ? skillTiming(e.id).duration : 1));
     // 焰雨阵随施法采样一次。用原始站位定行高，敌人突进、击退、倒地都不会带走火阵。
-    const rain = !lotus && fx.find((e) => e.type === 'cast' && e.id === 0 &&
+    const rain = !cinematic && fx.find((e) => e.type === 'cast' && e.id === 0 &&
       e.cast.target && (!f.outro || e.cast.hitOffset != null));
     const rainAge = rain && effectTime(rain) - emberTiming.hit;
     const area = rain && { x: 290, y: spot(rain.cast.target).y, width: 212, size: Math.min(1, height / 500) };
@@ -714,32 +702,35 @@ function battlePainter(canvas, f) {
       ctx.fillRect(-10, -10, 420, height + 20);
       ctx.restore();
     }
-    const awake = !lotus && awakeningTime() < AWAKEN_DURATION && f.awake;
-    const caster = awake && awake.cast.slot !== 3 && actors.find((p) => p.u === awake.cast.u);
+    const awake = !cinematic && awakeningTime() < AWAKEN_DURATION && f.awake;
     const targets = [];
     // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。
     // 只改当帧的绘制坐标，保留战斗距离和姿势混合用的历史坐标。
-    const boss = lotus && !reduced && actors.find((p) => p.boss && (p.u.hp || lotusHits.has(p.u)));
+    const boss = cinematic && !reduced && actors.find((p) => p.boss && (p.u.hp || sceneHits.has(p.u)));
     // 回场用原两秒轨道的局部时间，停刀延长后仍与火莲消散同步。
-    const lotusTime = lotus ? AWAKEN_HIT + lotusImpactAge(f.awake.elapsed) : 0;
-    const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(lotusTime, 1.64, 1.96)) : 0;
+    const sceneTime = red ? AWAKEN_HIT + lotusImpactAge(f.awake.elapsed) : cinematic ? f.awake.elapsed : 0;
+    const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(sceneTime, 1.64, 1.96)) : 0;
     // 按脚底深度插入整行火阵，让前一层未命中的敌人自然遮住后方火浪。
     let pendingLine = area;
     for (const p of actors) {
-      if (p === caster) continue;
       if (pendingLine && p.y > area.y + 0.04 * height) {
         vfx.rainLine(area, rainAge, reduced);
         pendingLine = null;
       }
-      if (lotus && f.awake.elapsed > 0.25) {
-        // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。穿阵时不在原地重复绘制赤影。
+      if (cinematic && f.awake.elapsed > 0.25) {
+        // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。演出时不在原地重复绘制施法者。
         p.x -= pan;
-        if (p.u === f.awake.cast.u) p.opacity *= easePhase(lotusTime, 1.75, 1.98);
-        if (p.u.enemy && (p.u.hp || lotusHits.has(p.u))) {
-          const event = lotusHits.get(p.u);
+        if (p.u === f.awake.cast.u) p.opacity *= easePhase(sceneTime, 1.75, 1.98);
+        if (p.u.enemy && (p.u.hp || sceneHits.has(p.u))) {
+          const event = sceneHits.get(p.u);
           targets.push({
             x: p.x, y: p.y - 50 * p.size, size: p.size,
-            amount: event?.amount, crit: event?.crit, paint: (_, silhouette) => fighter(p, silhouette),
+            amount: event?.amount, crit: event?.crit, paint: (_, silhouette, age) => {
+              // 时停时独立采样受击并回到冻结姿势，不能推进真实动作、打断蓄力或提前派发攻击。
+              if (red || reduced || !event || !(age >= 0 && age < .28)) return fighter(p,silhouette);
+              const weight = 1 - easePhase(age,0,.04) + easePhase(age,.18,.28);
+              fighter({...p,clip:'hurt',t:age,blend:{clip:p.clip,t:p.t,weight}},silhouette);
+            },
           });
           continue;
         }
@@ -747,7 +738,6 @@ function battlePainter(canvas, f) {
       fighter(p);
     }
     if (pendingLine) vfx.rainLine(area, rainAge, reduced);
-    if (caster) fighter(caster);
     if (f.transition) {
       ctx.restore();
       return;
@@ -763,8 +753,21 @@ function battlePainter(canvas, f) {
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();
     // 在镜头震动和角色缩放之外合成，开场与收势透出原站位。伤害只由战斗时钟结算。
-    if (lotus)
-      lotusScene(ctx, puppets.get(0), f.awake.elapsed, 400, height, reduced, undefined, { targets });
+    if (red) lotusScene(ctx, puppets.get(0), f.awake.elapsed, 400, height, reduced, undefined, { targets });
+    else if (cinematic) {
+      const {cast,elapsed} = f.awake;
+      clanScene(ctx,battleAtlas,puppets.get(cast.id),cast.id,elapsed,400,height,reduced,undefined,{targets});
+    }
+    if (healing.size) {
+      const age = Math.max(0,sceneTime-AWAKEN_HIT);
+      ctx.save();
+      ctx.globalAlpha = 1-easePhase(age,.4,.66);
+      for (const [u,n] of healing) {
+        const p = spot(u);
+        label('+'+n,p.x,p.y-95*p.size-(reduced?0:24*age),19,pigment.jade);
+      }
+      ctx.restore();
+    }
   }
   return { draw, stop: () => observer.disconnect() };
 }

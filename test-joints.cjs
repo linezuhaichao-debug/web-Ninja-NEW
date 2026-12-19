@@ -33,7 +33,7 @@ async function sampleJoints(data) {
     const beast = id >= 7 && id <= 11;
     const { width, pixels } = pages[Number(beast)];
     const render = createPuppet(id, null, true);
-    for (const action of ['skill', 'awaken']) {
+    for (const action of id===12 ? ['idle'] : !beast && id>=6 ? ['skill'] : ['skill', 'awaken']) {
       const rig = beast ? spiritRig(id, action) : combatRig(id, action);
       const matrices = {};
       const contours = {};
@@ -45,7 +45,7 @@ async function sampleJoints(data) {
         const key = visible[index++];
         if (
           (!beast && key === 'edge') ||
-          (id === 0 &&
+          (!beast &&
             ['foot', 'backFoot', 'backCuff', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm']
               .includes(key))
         ) {
@@ -95,8 +95,10 @@ async function sampleJoints(data) {
         );
         // 准备完整站姿的绘制顺序，按实际起停时机分别切换双手和靴型。
         const switching = id === 0 && action === 'skill';
+        const clan = !beast && id !== 0 && action !== 'awaken';
         const armed = rig.slots
           .filter((s) => {
+            if (clan && s.name === 'edge') return true;
             if (switching && (s.name === 'edge' || s.name === 'backCuff')) return true;
             const keys = anim.slots?.[s.name]?.attachment;
             return keys ? keys[0].name : s.attachment;
@@ -116,7 +118,7 @@ async function sampleJoints(data) {
           if (!armed.includes(b.name)) continue;
           const name = b.name.replace(/^pose_/, '');
           if (['arc', 'sprig', 'spark', 'sparkLow', 'spray', 'flare', 'wing', 'orb', 'drum'].includes(name)) continue;
-          const joins = id === 0 && { foot: 'shin', backFoot: 'backShin', leg: 'belt', backLeg: 'belt' };
+          const joins = beast ? {} : id !== 0 ? {foot:'shin',backFoot:'backShin'} : { foot: 'shin', backFoot: 'backShin', leg: 'belt', backLeg: 'belt' };
           const parent = joins?.[b.name] || (b.parent === 'hip' ? 'body' : b.parent);
           if (!armed.includes(parent) || b.name === parent) continue;
           joints.push([b.name, parent]);
@@ -126,7 +128,7 @@ async function sampleJoints(data) {
           index = 0;
           bottom = -Infinity;
           const pose = blend?.weight > 0.5 ? blend.clip : clip;
-          const open = switching && ['run', 'skill'].includes(pose);
+          const open = (switching && ['run', 'skill'].includes(pose)) || (clan && pose==='run');
           const moving =
             switching &&
             (['walk', 'run'].includes(clip) || (blend?.weight > 0.15 && ['walk', 'run'].includes(blend.clip)));
@@ -173,7 +175,7 @@ async function sampleJoints(data) {
                 throw Error(['颈根偏离领口', blend?.clip, clip, t, u, v].join(' '));
             }
           }
-          if (open) {
+          if (open && switching) {
             unarmed++;
             for (const key of ['grip', 'offGrip']) {
               const { x, y } = world[key];
@@ -248,7 +250,7 @@ async function sampleJoints(data) {
         }
         for (let i = 0; i <= Math.ceil(duration * 60); i++) check(Math.min(i / 60, duration));
         // 复查实战打断、持刀慢跑起停、加速和出刀。每段取 16 个起点及 12 个过渡帧。
-        if (id === 0 && action === 'skill') {
+        if (switching || clan) {
           // 所有常态动作与待机双向衔接，另测两种跑姿的加速和急停出招。
           const sources = (clip === 'idle' ? Object.keys(rig.animations) : ['idle', 'walk', 'run'])
             .filter((from) => from !== clip);
@@ -281,15 +283,15 @@ async function main() {
     const { count, frames, transitions, unarmed, issues } = await page.evaluate(sampleJoints, urls);
     console.log(frames + ' frames, ' + transitions + ' blended frames, ' + count + ' joint contacts');
     if (Object.keys(issues).length) console.table(issues);
-    // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
+    // 忍者十段，首领九段，面具兵八段，契约兽两段。缺失任何动作均由 test-moonrise 检出。
     const rainFrames = 1 + Math.ceil(1.67 * 60);
-    assert.equal(frames, 6308 + rainFrames);
-    // 八组进待机，八组从待机出发，另外两种跑姿各自转向其余七种动作。
-    assert.equal(transitions, (8 + 8 + 2 * 7) * 16 * 12);
+    assert.equal(frames, 5980 + rainFrames);
+    // 每名常态人形从待机进出八组动作，两种跑姿再转向七种动作。面具兵各少一组技能。
+    assert.equal(transitions, (8 * (8 + 8 + 2 * 7) + (7 + 7 + 2 * 6)) * 16 * 12);
     // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
-    // 赤影常态除焰雨阵外 439 帧、觉醒 121 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。
-    assert.equal(count, (76342 + 18 * rainFrames) + (439 + rainFrames) + 121 + 19 * transitions - unarmed);
+    // 每个实测接触都需要至少 12 个重叠实像素，含各人形的膝踝、领口和双腕。
+    assert.equal(count, 968121);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

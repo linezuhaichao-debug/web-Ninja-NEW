@@ -29,7 +29,7 @@ for (const id of roles) {
     keys.push(key);
   });
   for (let i = 0; i < 9; i++) keys.push('strike' + id + '_fx' + i);
-  const pose = (animal ? spirit : human)(id, keys);
+  const pose = animal ? spirit(id, keys) : human(id, keys, sources);
   for (const [name, part] of Object.entries(pose.strike)) {
     if (sources[part[0]]) continue;
     const cell = keys.indexOf(part[0]) - 10;

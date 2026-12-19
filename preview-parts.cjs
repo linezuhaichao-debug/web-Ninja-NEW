@@ -17,9 +17,8 @@ const dest = (name) => path.join(__dirname, 'output', 'Moonrise-' + name);
  */
 async function renderProof({ table, urls, layers }) {
   // 录制页经由 file 协议打开。后景也使用内嵌图源，保证画布允许逐帧读回。
-  signatureSheet.src = urls[2];
   [lotusMoon.src, lotusInk.image.src, lotusEdge.image.src, emberRain.image.src] = layers;
-  await Promise.all([emberRain.image.decode(), signatureSheet.decode(), lotusMoon.decode(), lotusInk.image.decode(), lotusEdge.image.decode()]);
+  await Promise.all([emberRain.image.decode(), lotusMoon.decode(), lotusInk.image.decode(), lotusEdge.image.decode()]);
   const atlas = await Promise.all(
     urls.map(async (src) => {
       const img = Object.assign(new Image(), { src });
@@ -42,7 +41,7 @@ async function renderProof({ table, urls, layers }) {
     c.fillText(s, x, y);
   };
   const name = (id) => (id === 12 ? '面具兵' : names[id]);
-  const example = lotusExample(atlas[0], atlas[3]);
+  const example = lotusExample(atlas[0], atlas[2]);
   const rigs = {},
     pieces = {};
   for (const id of ids) {
@@ -85,18 +84,22 @@ async function renderProof({ table, urls, layers }) {
   box(0, 0, canvas.width, canvas.height, ink);
   write('晴岚月轮    ／    透明原件', 221, 41, paper, 28);
   write('起势', 1060, 41, gold, 24);
-  write('觉醒    ·    命中帧', 1304, 41, gold, 24);
+  write('代表招式 · 命中帧', 1304, 41, gold, 24);
   for (const [i, id] of ids.entries()) {
     const y = 62 + i * 150;
     box(0, y, 88, 146, night);
     write(name(id), 44, y + 80, paper, 20);
     box(90, y, 864, 146, i % 2 ? mist : paper);
-    tiles(id, 90, y + 25, 96, 9);
+    if ((id > 0 && id <= 6) || id === 12 || id === 23) {
+      // 第二行放备用手型和独立觉醒件，饰物、表情与常态共用的纹理只列一遍。
+      const regions = new Set(Object.values(boards[id]).flatMap(parts => Object.values(parts).map(([path]) => path)));
+      tiles(id, 90, y + 4, 69, 12, Array.from(regions, path => window.materials[path]));
+    } else tiles(id, 90, y + 25, 96, 9);
     box(957, y, 205, 146, slate);
     box(1165, y, 285, 146, night);
     draw(id, 957, y, 205, 146, id >= 7 && id <= 11 ? 'skill' : 'idle', 0, 0.99, 101, 133);
-    const hit = id === 0 ? LOTUS_HIT : AWAKEN_HIT;
-    draw(id, 1165, y, 285, 146, 'awaken', hit, id === 0 ? 0.8 : 0.91, id === 12 ? 92 : 126, 131);
+    const hit = id === 0 ? LOTUS_HIT : id === 12 ? .29 : bossTraits[id] ? 1.18 : AWAKEN_HIT;
+    draw(id, 1165, y, 285, 146, id === 12 ? 'attack' : bossTraits[id] ? 'skill' : 'awaken', hit, id === 0 ? 0.8 : 0.91, id === 12 ? 92 : 126, 131);
   }
   const still = canvas.toDataURL().split(',')[1];
   const sample = document.createElement('canvas');
@@ -349,7 +352,7 @@ async function main() {
     await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href);
     await page.waitForSelector('#plates canvas');
     await originals(page, dest('Parts'));
-    const urls = ['duel', 'beasts', 'signs', 'pass'].map(
+    const urls = ['duel', 'beasts', 'pass'].map(
       (file) =>
         'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets', file + '.png'), 'base64'),
     );
@@ -359,6 +362,7 @@ async function main() {
     layers.push('data:image/webp;base64,' + fs.readFileSync(path.join(__dirname, 'assets', 'ember-rain.webp'), 'base64'));
     const proof = await page.evaluate(renderProof, { table: sources, urls, layers });
     fs.writeFileSync(dest('Parts.png'), Buffer.from(proof.still, 'base64'));
+    if (process.argv.includes('--parts-only')) return;
     fs.writeFileSync(dest('Akakage.png'), Buffer.from(proof.red, 'base64'));
     fs.writeFileSync(dest('Akakage-Grip.png'), Buffer.from(proof.grip, 'base64'));
     fs.writeFileSync(path.join(__dirname, 'output', 'cut-frames.png'), Buffer.from(proof.cuts, 'base64'));

@@ -35,9 +35,10 @@ const { spiritRig } = require('./spiritRig');
 for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
   const make = id >= 7 && id <= 11 ? spiritRig : combatRig;
   for (const [prefix, clip] of [
-    ['combat-', 'skill'],
+    ['combat-', id === 12 ? 'idle' : 'skill'],
     ['awaken-', 'awaken'],
   ]) {
+    if (make === combatRig && id >= 6 && clip === 'awaken') continue;
     fs.writeFileSync(path.join(folder, prefix + id + '.json'), JSON.stringify(make(id, clip)));
   }
 }

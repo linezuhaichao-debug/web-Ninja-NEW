@@ -18,7 +18,7 @@ const easePhase = (t, a, b) => {
   return v * v * (3 - 2 * v);
 };
 // Weapon tip relative to the grip in each region of duel.png.
-const bladeOffsets = { 0: [50, -5.5], 2: [34, 4], 3: [24, -5], 4: [38, 29] };
+const bladeOffsets = { 0: [50, -5.5], 2: [47, 0], 3: [32, -9], 4: [47, 0] };
 const bladeWindows = { attack: [0.2 / 0.66, 0.35 / 0.66], skill: [0.68, 1.18], awaken: [1.05, 1.52] };
 const bladePaths = new Map();
 function bladePath(id, clip) {
@@ -567,82 +567,6 @@ function inkEffects(c) {
     ring(0, 0, 18 + progress * 6, pigment.paper, 1.5, -2.2, 1.3);
     c.restore();
   }
-  function ninjaMove(id, from, foes, allies, v, big, reduced) {
-    if (id === 0 && !big) return emberCast(c, from, v, reduced);
-    const pal = inkPalette[styleFor[id]];
-    const { x, y } = from.hand;
-    const phase = reduced ? 0 : v;
-    const q = easePhase(v, 0.57, 1);
-    const reach = from.size * (big ? 100 : 74);
-    c.save();
-    c.globalAlpha *= easePhase(v, 0.12, 0.53) * (1 - easePhase(v, 1.04, 1.33));
-    if (id === 3) flower(x, y, 17, phase, pal, true);
-    if (id === 3 || id === 4)
-      bladeInk(from, big ? 'awaken' : 'skill', easePhase(v, 1.12, 1.38), reduced);
-    if (id === 1) flower(x, y, 21, phase, pal);
-    if (id === 5) seal(x, y, (big ? 47 : 32) * from.size, phase, pal);
-    if (id === 4) bolt(x, y, 28 + q * 62, phase, pal, 1.7);
-    if (id === 2 && v > 0.8) {
-      c.save();
-      c.translate(from.x + 48 * from.size, from.y);
-      c.scale(1, 0.23);
-      ring(0, 0, reach * q, pigment.gold, 4);
-      c.restore();
-    }
-    if (q > 0) {
-      const amount = reduced ? 1 : q;
-      if (id === 1)
-        for (const p of allies) {
-          const px = x + (p.x - x) * amount;
-          const py = y + (p.y - 54 * p.size - y) * amount - Math.sin(amount * Math.PI) * 32;
-          flower(px, py, 13, phase * 2, pal);
-        }
-      if (id !== 1 || big)
-        for (const p of foes) {
-          const tx = p.x,
-            ty = p.y - p.size * 51;
-          const ex = x + (tx - x) * amount,
-            ey = y + (ty - y) * amount;
-          if (id === 3 || id === 1)
-            flower(ex, ey - Math.sin(amount * Math.PI) * 14, 16, phase, pal, id === 3);
-          else if (id === 2 && v > 0.84) {
-            const start = from.x + 43 * from.size;
-            const crack = [
-              [start, from.y],
-              [(start + tx) / 2, from.y + (p.y - from.y) * 0.6],
-              [start + (tx - start) * amount, from.y + (p.y - from.y) * amount],
-            ];
-            line(crack, pigment.ink, 6);
-            line(crack, pigment.amber, 2);
-          } else if (id === 4 && v > 0.78) bolt(tx, ty - 160 * (1 - amount), 60, phase, pal, 2);
-          else if (id === 0 && v < 1) {
-            c.save();
-            c.translate(ex, ey - 18 * Math.sin(Math.PI * amount));
-            c.rotate(Math.atan2(ty - y - 18 * Math.PI * Math.cos(Math.PI * amount), tx - x));
-            crescent(-25, 0, big ? 39 : 30, 0.37, 0.81, pal, 0.74);
-            c.restore();
-          } else if (id === 5) {
-            line(
-              [
-                [x, y],
-                [ex, ey],
-              ],
-              pal[1],
-              big ? 5 : 3,
-            );
-            line(
-              [
-                [x, y],
-                [ex, ey],
-              ],
-              paper,
-              1.5,
-            );
-          }
-        }
-    }
-    c.restore();
-  }
   return {
     oval,
     line,
@@ -661,6 +585,6 @@ function inkEffects(c) {
     castHit,
     rainLine: (area, t, reduced) => emberImpact(c, area, t, reduced),
     recovery,
-    ninjaMove,
+    emberMove: (from, phase, reduced) => emberCast(c, from, phase, reduced),
   };
 }
