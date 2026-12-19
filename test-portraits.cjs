@@ -111,7 +111,7 @@ async function check(browser, width, height) {
       await inspect(id, '[data-do="select:' + id + '"] .characterPlaque', 'catalog');
       await page.evaluate(i => { selected = i; profileTab = 2; showDetail(); }, id);
       await inspect(id, '.qualityGem');
-      await inspect(id, '.materialCosts .itemFrame', 'cost', true);
+      await inspect(id, '.materialCosts .shardSquare', 'cost', true);
       if (id === heroes[0]) {
         await page.evaluate(() => changeProfileTab(1));
         await inspect(scroll, '.materialCosts .scrollSquare', 'cost');

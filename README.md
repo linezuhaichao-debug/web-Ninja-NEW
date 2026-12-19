@@ -62,6 +62,8 @@
 
 运行 `node test-ui.cjs` 和 `node test-ui.cjs NinjaWars.html` 分别检查网页版和离线版。测试在临时浏览器中操作，覆盖领取、换券、升级、进阶、忍具转移、升星与强化、刷新恢复、八线命中和历史回看。
 
+[货币品质框](output/Moonrise-Review/game/390/13C.webp)沿用道具的四角包边。铜钱为白色，红玉与抽卡券为橙色。运行 `node test-currency.cjs NinjaWars.html` 可核对顶栏、货币详情、补给、任务、转盘、养成消耗和关卡奖励中的品质色。
+
 运行 `node test-forge.cjs NinjaWars.html --preview` 从旧版存档验证首通、复刷、选材、满星后继续强化和刷新恢复，并更新[忍具实机对照](output/Moonrise-Forge.jpg)。
 
 运行 `node test-inventory.cjs` 或 `node test-inventory.cjs NinjaWars.html`，在 583 × 924、360 × 640 和 390 × 844 下检查双层货架、独立翻页、升星与强化后的定位和碎片滚动。背包对照图两侧使用相同的临时存档，含三件已穿戴忍具和六件闲置忍具。

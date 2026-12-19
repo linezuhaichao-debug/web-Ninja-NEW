@@ -1,16 +1,14 @@
 'use strict';
 
-const currencyIcons = ['money.coin', 'money.ruby', 'money.ticket'];
-const currencyNames = ['铜钱', '红玉', '抽卡券'];
-
 /** 按最新余额重绘通用顶栏。读屏及资源窗显示完整数量。@returns {void} */
 function header() {
-  const wallets = [s.gold, s.rubies, s.tickets]
-    .map((value, i) => {
-      const label = currencyNames[i] + ' ' + fmt(value);
+  const wallets = walletKeys
+    .map((key, i) => {
+      const value = s[key];
+      const label = currencies[key].name + ' ' + fmt(value);
       const amount = resourceAmount(value);
       return `<button data-do="wallet:${i}" class="currency${amount.length > (i ? 3 : 5) ? ' longBalance' : ''}" aria-label="${label}" title="${label}">
-      <span class="walletPlate">${piece(currencyIcons[i], 'tender')}<strong class="balance">${amount}</strong>${piece('hud.plus', 'addCoin')}</span>
+      <span class="walletPlate">${currencyIcon(key)}<strong class="balance">${amount}</strong>${piece('hud.plus', 'addCoin')}</span>
     </button>`;
     })
     .join('');
@@ -36,7 +34,8 @@ function moonNav(indicators) {
 
 /** @param {number} i 货币索引。@returns {void} 打开当前余额与可用操作。 */
 function wallet(i) {
-  const amount = [s.gold, s.rubies, s.tickets][i];
+  const key = walletKeys[i];
+  const amount = s[key];
   const desc = [
     '用于升级、进阶和强化。<br>通关可获得铜钱。',
     '每日补给可获得红玉。',
@@ -48,9 +47,9 @@ function wallet(i) {
       : uiButton('daily', '每日补给', 'mint') + uiButton('buy', '100 红玉换 1 张券', 'exchange');
   openSheet(
     'wallet',
-    currencyNames[i],
+    currencies[key].name,
     `${piece(['scene.pile', 'art.ruby', 'art.voucher'][i], 'treasure')}
-    <div class="holding ${amount >= 1000000 ? 'longAmount' : ''}">持有 <b>${fmt(amount)}</b></div><p>${desc}</p>${controls}`,
+    <div class="holding ${amount >= 1000000 ? 'longAmount' : ''}">持有 ${currencyIcon(key)}<b>${fmt(amount)}</b></div><p>${desc}</p>${controls}`,
   );
 }
 
@@ -88,7 +87,7 @@ function settings() {
 function daily() {
   const done = s.daily === day();
   const rewards = [2, 1, 0]
-    .map((i) => `<div>${piece(currencyIcons[i])}${currencyNames[i]}<b>×${dailyGrant[i]}</b></div>`)
+    .map((i) => `<div>${currencyIcon(walletKeys[i])}${currencies[walletKeys[i]].name}<b>×${dailyGrant[i]}</b></div>`)
     .join('');
   openSheet(
     'daily',
@@ -121,7 +120,7 @@ function taskList() {
       <div><strong>${title}</strong><span>${desc.replaceAll(' ', '')}</span>
         <div class="questMeter" style="--progress:${(100 * progress) / goal}%">${progress}/${goal}</div>
       </div>
-      <span>${piece('money.ticket')}×${count}</span>
+      <span>${currencyIcon('tickets')}×${count}</span>
       ${uiButton('task:' + i, text, 'smallGold', !ready(i))}
     </div>`;
     })

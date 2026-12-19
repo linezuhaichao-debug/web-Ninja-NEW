@@ -27,14 +27,14 @@ function battlePage() {
  */
 function stageLoot(rewards) {
   const rows = [
-    ['money.coin', '铜钱', rewards.gold],
+    ['gold', currencies.gold.name, rewards.gold],
     [scrollId, '卷轴', rewards.scrolls],
     [stoneId, '强化石', rewards.stones],
-    ['money.ticket', '抽卡券', rewards.tickets, true],
+    ['tickets', currencies.tickets.name, rewards.tickets, true],
   ];
   return rows.filter(([, , amount]) => amount > 0)
     .map(([image, label, amount, first]) => `<div>
-      ${typeof image === 'number' ? qualityIcon(image) : piece(image)}
+      ${typeof image === 'number' ? qualityIcon(image) : currencyIcon(image)}
       ${first ? '<em class="firstDrop">首通</em>' : ''}<span>${label}</span><b>×${amount}</b>
     </div>`)
     .join('');

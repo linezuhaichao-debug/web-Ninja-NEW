@@ -84,6 +84,33 @@ document.body.insertAdjacentHTML('afterbegin', `
     </defs>
   </svg>`);
 
+// 顺序与顶栏、每日补给保持一致。货币仅使用道具品质色，不参与抽取或升星。
+const currencies = {
+  gold: { name: '铜钱', icon: 'money.coin', tier: 0 },
+  rubies: { name: '红玉', icon: 'money.ruby', tier: 4 },
+  tickets: { name: '抽卡券', icon: 'money.ticket', tier: 4 },
+};
+const walletKeys = Object.keys(currencies);
+
+/**
+ * @param {string} art 主图。@param {boolean} [shard] 是否使用碎片框。@param {number} [stars] 忍具当前星数。
+ * @returns {string} 道具和货币共用的底纹、切角包边及可选星托。
+ */
+function itemLayers(art, shard = false, stars = 0) {
+  return `<svg viewBox="0 0 120 120" aria-hidden="true"><use href="#itemField"/></svg>
+    ${art}
+    <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#${shard ? 'faceRim' : 'itemRim'}"/>${stars ? '<use href="#itemStars"/>' : ''}</svg>
+    ${stars ? starBar(stars, maxGearStars) : ''}${shard ? piece('art.stamp', 'shardSeal') : ''}`;
+}
+
+/** @param {'gold'|'rubies'|'tickets'} key 存档中的货币字段。@returns {string} 所有入口使用相同的图标和品质框。 */
+function currencyIcon(key) {
+  const { name, icon, tier } = currencies[key];
+  const label = name + ' · ' + qualityNames[tier] + '色品质';
+  return `<span class="itemFrame moneySquare q${tier}" data-currency="${key}" data-tier="${tier}"
+    title="${label}" role="img" aria-label="${label}">${itemLayers(piece(icon, 'uiGear'))}</span>`;
+}
+
 /**
  * @param {number} id 图鉴编号。忍具实例必须先取 kind，不用实例键、强化等级或奖池次序推断品质。
  * @param {object} [options] 大图标可显示实例星级，小图标可附加数量或首获标记。
@@ -105,10 +132,7 @@ function qualityIcon(id, { stars = 0, shard = false, badges = '' } = {}) {
     ${itemImage(id)}${piece('art.slot', 'portraitBorder')}${badges}
   </span>`;
   return `<span class="itemFrame ${classes}${rank ? ' ranked' : ''}" ${attrs}>
-    <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#itemField"/></svg>
-    ${itemImage(id)}
-    <svg viewBox="0 0 120 120" aria-hidden="true"><use href="#${shard ? 'faceRim' : 'itemRim'}"/>${rank ? '<use href="#itemStars"/>' : ''}</svg>
-    ${rank ? starBar(stars, maxGearStars) : ''}${shard ? piece('art.stamp', 'shardSeal') : ''}${badges}
+    ${itemLayers(itemImage(id), shard, rank)}${badges}
   </span>`;
 }
 

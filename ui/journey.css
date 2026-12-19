@@ -90,14 +90,10 @@
 .partyMembers button::after { content: ""; width: 4.67rem; height: 1px; background: #963223b3; }
 .partyMembers .itemFrame { width: 7.12rem; }
 .partyLoot { margin: 0; font-size: max(12px,1.58rem); }
-.partyLoot > div { width: 20%; display: grid; position: relative; justify-items: center; gap: .2rem; }
-.partyLoot > div > .uiPic {
-  box-sizing: border-box; width: 5.18rem; height: 5.83rem; margin-bottom: .82rem; padding: .58rem .28rem .92rem;
-  border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
-}
-.partyLoot .itemFrame { width: 5rem; margin-bottom: 1.65rem; }
+.partyLoot > div { width: 23%; display: grid; position: relative; justify-items: center; gap: .2rem; }
+.partyLoot .itemFrame { width: 5.82rem; margin-bottom: .83rem; }
 .firstDrop {
-  position: absolute; top: -.16rem; left: .14rem; color: var(--paper); background: var(--wine);
+  z-index: 1; position: absolute; top: -.16rem; left: .14rem; color: var(--paper); background: var(--wine);
   font: 700 max(12px,1.28rem)/1.16 var(--writing); padding: .08rem .52rem .15rem .26rem;
   clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
 }
@@ -162,7 +158,6 @@
 @container (aspect-ratio > 7 / 12) {
   #overlay .partySheet .sheetInside { grid-template-rows: minmax(0,1fr) 3.24rem 3.13rem 9.98rem 3.12rem 9.33rem 6.61rem; }
   .partyMembers .itemFrame { width: 6.85rem; }
-  .partyLoot > div > .uiPic { margin-bottom: .66rem; }
-  .partyLoot .itemFrame { margin-bottom: 1.49rem; }
+  .partyLoot .itemFrame { margin-bottom: .67rem; }
   .scout .nightRaider { top: -24%; width: 78%; }
 }

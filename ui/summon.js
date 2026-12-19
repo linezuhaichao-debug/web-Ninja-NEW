@@ -24,7 +24,7 @@ function controls() {
         `<button data-do="rate:${n}" aria-pressed="${multiple === n}"><span class="ratePlate">×${n}${multiple === n ? piece('rate.check') : ''}</span></button>`,
     )
     .join('')}</div>
-    <div class="cost" aria-live="polite"><span class="srOnly">消耗抽卡券</span>${piece('money.ticket', 'fare')}<b>×${multiple}</b></div>
+    <div class="cost" aria-live="polite"><span class="srOnly">消耗抽卡券</span>${currencyIcon('tickets')}<b>×${multiple}</b></div>
     <div class="wheelHint srOnly" role="status">${multiple > s.tickets ? '抽卡券不足，降低倍率或补充抽卡券' : '下拉摇杆，每条中奖线抽 ' + multiple + ' 次'}</div>`;
 }
 

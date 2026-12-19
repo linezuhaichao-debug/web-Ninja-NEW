@@ -132,7 +132,7 @@ function forgeCosts(kind, u, rank) {
   }
   const material = `<div>${qualityIcon(rank ? kind : stoneId)}${u.material}${quantity(u.material, u.have, u.cost)}</div>`;
   if (rank) return material;
-  return material + `<div>${piece('money.coin')}铜钱${quantity('铜钱', s.gold, u.gold)}</div>`;
+  return material + `<div>${currencyIcon('gold')}铜钱${quantity('铜钱', s.gold, u.gold)}</div>`;
 }
 
 /**

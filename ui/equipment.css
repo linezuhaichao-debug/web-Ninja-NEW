@@ -120,7 +120,7 @@
 .forgeCosts > strong img { width: 3.12rem; height: auto; }
 .forgeCosts > strong img:last-child { transform: scaleX(-1); }
 .forgeCosts > div + div { border-top: 1px solid #ab7c4e88; }
-.forgeCosts > div > img, .forgeCosts .itemFrame { flex: none; width: 3.12rem; height: 3.12rem; }
+.forgeCosts .itemFrame { flex: none; width: 3.12rem; height: 3.12rem; }
 .forgeCosts > div:only-child .itemFrame { width: 5.3rem; height: 5.3rem; }
 .forgeCosts .quantity { margin-left: auto; font-size: max(14px,1.92rem); }
 #app .trainSheet .primary { font-size: 2.94rem; height: 5.9rem; }

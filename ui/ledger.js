@@ -149,7 +149,7 @@ function drawGuide() {
     <div>三星连线，三类各占 1/3</div>
     <h3>交叉连线分别开奖</h3>
     <div class="spinExample">${cross}<div>
-      <span>${piece('money.ticket')} ×${multiple}　转 1 盘</span>
+      <span>${currencyIcon('tickets')} ×${multiple}　转 1 盘</span>
       <span>2 条线 × ${multiple} 倍 = <b>${2 * multiple} 抽</b></span>
       <small>倍率不改概率，未中也扣券</small>
     </div></div>
