@@ -46,7 +46,7 @@ module.exports = function visitScene(id) {
     if (id === '06L') { bag = 1; render(); }
     if (id === '06C' || id === '06R') showGear(12);
     if (id === '06R') chooseMaterial();
-    if (id === '17R') { showGear(15); toast('强化成功 +12'); }
+    if (id === '17R') { showGear(15); toast('强化成功 +12', 'forge'); }
     return;
   }
   if (profile || id === '02L') {

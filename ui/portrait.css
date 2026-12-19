@@ -73,7 +73,8 @@
   width: 5.85rem; background: url(../assets/ui/mount.zoom.webp) center/4.74rem auto no-repeat;
 }
 #app .portraitBar .viewFigure img { width: 2.96rem; }
-.viewing :is(.portraitLabel,.dossier) { display: none; }
+/* 全屏时释放整个详情区，避免通灵兽面板的 flex 布局占用立绘高度。 */
+#overlay .profile.viewing :is(.portraitLabel,.dossier) { display: none; }
 #overlay .heroPage.viewing .figure {
   top: 49%; width: 124%; height: 98%; transform: translate(-50%,-50%); object-position: center;
 }

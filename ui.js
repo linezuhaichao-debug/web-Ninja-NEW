@@ -53,12 +53,15 @@ function sound(type = 0) {
     }
   } catch {}
 }
-function toast(t) {
-  $('#toast').classList.toggle('shortageNotice', t === '抽卡券不足');
-  $('#toast').textContent = t;
-  $('#toast').classList.add('show');
+/** @param {string} t 提示文字。@param {string} [kind] forge 为忍具培养成功。@returns {void} */
+function toast(t, kind = '') {
+  const notice = $('#toast');
+  notice.classList.toggle('shortageNotice', t === '抽卡券不足');
+  notice.classList.toggle('forgeNotice', kind === 'forge');
+  notice.textContent = t;
+  notice.classList.add('show');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2050);
+  toastTimer = setTimeout(() => notice.classList.remove('show'), 2050);
 }
 function icon(i, item = false) {
   if (!item) return panels.badge(i);

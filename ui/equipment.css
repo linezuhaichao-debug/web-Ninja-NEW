@@ -76,11 +76,23 @@
 .ownerSwap { gap: 2.79rem; }
 .ownerSwap .uiPic { width: 5.35rem; }
 
+/* 17R 成功提示占用养成窗正上方的留白。短屏按实际余量收窄，避开月牙和标题。 */
+#app.moon { --trainHeight: 56.15rem; }
+#app.moon #toast.forgeNotice {
+  --space: calc((var(--liveH) - var(--trainHeight)) * .5);
+  display: flex; align-items: center; justify-content: center; gap: 1.3rem;
+  width: 31.33rem; padding: 0; height: clamp(3.2rem,calc(var(--space) * .8),5.1rem);
+  top: calc(var(--upper) + var(--space) * .5); transform: translate(-50%,-50%);
+  font-size: clamp(2.18rem,calc(var(--space) * .52),3.1rem); text-shadow: var(--outline);
+}
+#app.moon #toast.forgeNotice::before {
+  content: ""; width: 3.4rem; height: 70%; background: url(../assets/ui/status.check.webp) center/contain no-repeat;
+}
 #overlay .trainSheet {
   --frame: url(../assets/ui/v10.trainframe.webp);
   --cutTop: 24.8%; --cutBottom: 12%; --rimTop: 14.8rem; --rimBottom: 7.2rem;
   --cap: 9.26rem; --foot: 3.05rem; --titleY: 4.41rem; --side: 3.12rem; --exitX: 1.37rem; --titleSize: 3.44rem;
-  width: 37.48rem; height: 56.15rem;
+  width: 37.48rem; height: var(--trainHeight);
 }
 .trainArt {
   position: relative; min-height: 7rem; flex: 1;

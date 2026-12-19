@@ -13,7 +13,8 @@
 }
 #app .raid button::before, #app .raid button::after { content: none; }
 #app .raid button:hover { scale: 1; }
-#app .raid button:enabled:active { scale: .97; }
+/* 采用亮度反馈，按住 44px 的页签时也保留完整触摸范围。 */
+#app .raid button:enabled:active { scale: 1; filter: brightness(1.17); }
 #app .raid :focus-visible { outline: 2px solid #27ddff; outline-offset: -2px; }
 #app .raid :is(h2,ul,ol,p) { padding: 0; margin: 0; list-style: none; }
 #app .raid [inert] * { animation-play-state: paused; }

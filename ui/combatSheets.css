@@ -61,7 +61,7 @@
 .raid .memberSkill .skillIcon { width: min(5.1rem,7.9cqh); }
 .raid .moveInfo { text-align: left; padding: .6rem .3rem .9rem; border-top: 1px solid #c98742; }
 #app .raid .moveInfo p { margin-top: .45rem; color: inherit; font: inherit; }
-.raid .moveInfo b, .raid .tomeText b { color: var(--lack); }
+.raid .moveInfo b, .raid .tomeText b, .raid .ruleList p strong { color: var(--lack); }
 #app .raid .ruleList li {
   background: url(../assets/ui/trim.inset.webp) center/100% 100% no-repeat;
   text-align: left; padding: .4rem 1.15rem .65rem; color: inherit; font: inherit;
@@ -72,9 +72,17 @@
 }
 #app .raid .ruleList p { color: inherit; font: inherit; }
 .raid .ruleDemo { display: flex; align-items: center; justify-content: space-evenly; height: 5.55rem; margin-top: .3rem; }
-.raid .ruleDemo > * { width: auto; height: 100%; aspect-ratio: 1; }
-.raid .ruleDemo > .uiPic { width: 14%; }
+.raid .ruleDemo > * { width: auto; height: 100%; aspect-ratio: 1; min-width: 0; }
+.raid .ruleDemo .ruleMask { width: 13%; }
+.raid .ruleDemo .ruleSpark { width: 6%; }
 .raid .ruleDemo > .ruleArrow { width: 10%; }
+.raid .ruleResult { position: relative; }
+.raid .ruleResult .ruleAlert { position: absolute; top: -18%; right: -11%; width: 40%; height: 40%; }
+.raid .ruleAwake { display: grid; place-items: center; background: url(../assets/ui/guide.flare.webp) center/contain no-repeat; }
+#app .raid .ruleAwake .uiFace {
+  width: 88%; height: 88%; object-fit: cover;
+  clip-path: polygon(0 38%,22% 28%,15% 10%,41% 13%,59% 0,65% 12%,96% 7%,91% 42%,100% 54%,87% 81%,88% 96%,60% 92%,44% 100%,18% 90%,0 90%,10% 66%);
+}
 .raid .ruleDemo .nightRaider { background-size: 410% auto; }
 .raid .raidStats { padding: 1rem; }
 
@@ -115,6 +123,9 @@
 #app .raidSheet .ownedScrolls.compact { font-size: var(--caption); }
 .raid .scrolls .inspectBody { top: 24%; }
 #app .raid .scrollEntry { grid-template-columns: 32% minmax(0,1fr); min-height: 23.6%; }
+#app .raid .scrollEntry:has(.tomeMark) { grid-template-columns: 32% minmax(0,1fr) 19%; }
+.raid .scrollEntry .tomeMark { width: 91%; height: 62%; }
+.raid .scrollEntry:has(.tomeMark) small { font-size: max(14px,1.76rem); }
 .raid .scrollEntry .tomeArt { height: min(8.62rem,12cqh); }
 #app .raid .scrolls footer button { width: 78%; }
 .raid .emptyBook .inspectTitle { display: none; }

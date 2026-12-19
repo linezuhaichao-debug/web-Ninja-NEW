@@ -134,6 +134,19 @@ async function checkUI(browser, width, height) {
   assert.equal((await data()).pet, 9);
   assert.equal((await data()).pets[9].rank, 8);
   assert.equal(await button('upgrade:1').count(), 0);
+  // 动态通灵兽和手册原画都会进入全屏，详情区不能继续占用立绘高度。
+  await tap('viewFigure');
+  assert.equal(await page.locator('.dossier').isVisible(), false);
+  await tap('backProfile');
+  assert.equal(await page.locator('.profile').getAttribute('data-tab'), '2');
+  await tap('backProfile', 'select:8', 'viewFigure');
+  assert.equal(await page.locator('.fullFox').isVisible(), true);
+  assert.equal(await page.locator('.dossier').isVisible(), false);
+  await tap('pose');
+  assert.equal(await page.locator('.portraitScene canvas').isVisible(), true);
+  await tap('backProfile');
+  assert.equal(await page.locator('.dossier').isVisible(), true);
+  assert.equal(await page.locator('.portraitScene canvas').count(), 0);
   await tap('backProfile', 'select:7', 'backProfile', 'nav:0', 'select:0', 'profile:2', 'upgrade:1');
   assert.equal((await data()).roster[0].star, 2);
   await tap('profile:3', 'slot:1', 'wear:15', 'slot:0', 'copy:12', 'forgeTab:1', 'upgrade:1');
@@ -160,6 +173,7 @@ async function checkUI(browser, width, height) {
   assert.equal(after.equips[15].owner, 0);
   assert.equal(after.equips[12].lv, 12);
   assert.equal(await page.locator('.trainArt .levelTag').textContent(), '+12');
+  assert.equal(await page.locator('#toast.forgeNotice').textContent(), '强化成功 +12');
   assert.equal(await page.locator('.trainName').textContent(), '风魔手里剑');
   assert.ok(!after.equips[17] && after.equips[16]);
   assert.equal(await button('upgrade:0').isDisabled(), true);

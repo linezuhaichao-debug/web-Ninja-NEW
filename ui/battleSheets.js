@@ -26,6 +26,13 @@ const tomeImages = {
   fire: 'art.fire', bolt: 'art.bolt', guard: 'art.ice', sun: 'art.lotus',
   moon: 'art.luna', star: 'art.demon', fortune: 'tome.fortune',
 };
+// 09R 的水印只标注对应秘卷。其他条目留足空间显示各自的效果和进度。
+const learnedTomes = {
+  fire: ['tome.flame', '普攻点燃目标。'],
+  guard: ['recap.shield', scrollBook.guard[2].replace('受到的伤害降低', '减伤')],
+  sun: ['tome.rain', '忍者技能召唤火雨。'],
+  fortune: ['tome.wind', ''],
+};
 
 /**
  * @param {string} key 本局秘卷 ID。
@@ -37,12 +44,14 @@ function scrollRow(key, boss, progress = '') {
   const [tag, name, desc] = scrollBook[key];
   const icon = tomeImages[key] ? piece(tomeImages[key]) : skillIcon(scrollIcons[key] || schoolIcons[tag]);
   const counter = bossTraits[boss]?.counters.includes(key);
-  const text = desc.replace(/(\d+(?:\.\d+)?%?)/g, '<b>$1</b>');
+  // 选卷显示完整效果，已习得的转运突出实时进度，避免长说明挤出第四行。
+  const [mark, summary] = (!boss && learnedTomes[key]) || [null, desc];
+  const text = summary.replace(/(\d+(?:\.\d+)?%?)/g, '<b>$1</b>');
   return `<span class="tomeArt">${icon}</span>
     <span class="tomeText"><strong class="${name.length > 2 ? 'long' : ''}">${name}</strong>
       ${counter ? '<em>克制' + names[boss] + '</em>' : ''}
-      <small>${text}${progress ? ' <b>' + progress + '</b>' : ''}</small></span>
-    ${boss ? piece('glyph.next', 'pickArrow') : ''}`;
+      <small title="${desc}">${text}${progress ? ' <b>' + progress + '</b>' : ''}</small></span>
+    ${boss ? piece('glyph.next', 'pickArrow') : mark ? piece(mark, 'tomeMark') : ''}`;
 }
 
 /**
@@ -78,21 +87,34 @@ function memberRow(f, id, u) {
     </div></details></li>`;
 }
 
-/** @param {object} f 本局数据。@returns {string} 用当前队伍和本关首领演示三种规则。 */
-function battleRules(f) {
-  const stageInfo = stages[f.index], starRate = reelStarPercent(f);
+/**
+ * @param {object} f 当前战斗。@param {number} boss 本关首领编号。
+ * @returns {string[]} 波次、出手顺序与三连图解。头像取实际阵容，赤影以外的角色沿用自己的头像。
+ */
+function battleDiagrams(f, boss) {
   const head = id => '<span class="ruleFace">' + battlePortrait(id) + '</span>';
   const ids = battleOrder.map(k => slotId(f, k));
   const arrow = piece('guide.arrow', 'ruleArrow');
-  const demo = [
-    piece('road.mask').repeat(FINAL_WAVE - 1) + arrow + head(stageInfo.boss),
-    ids.map(head).join('') + arrow + skillIcon(slotSkill(ids[0])),
-    head(ids[2]).repeat(3) + arrow + piece('guide.flare'),
+  const attention = icon => '<span class="ruleResult">' + icon + piece('guide.attention', 'ruleAlert') + '</span>';
+  const foe = boss === nightBoss ? head(boss) : piece('guide.oni');
+  const lead = ids[2];
+  const awake = lead === 0 ? piece('battle.fightingface', 'uiFace') : battlePortrait(lead);
+  return [
+    piece('guide.mask', 'ruleMask').repeat(FINAL_WAVE - 1) + arrow + attention(foe),
+    ids.map(head).join('') + arrow + attention(piece('guide.burst')),
+    Array(3).fill(head(lead)).join(piece('guide.spark', 'ruleSpark')) + arrow +
+      '<span class="ruleAwake">' + awake + '</span>',
   ];
+}
+
+/** @param {object} f 本局数据。@returns {string} 用当前队伍和本关首领演示三种规则。 */
+function battleRules(f) {
+  const stageInfo = stages[f.index], starRate = reelStarPercent(f);
+  const demo = battleDiagrams(f, stageInfo.boss);
   const rules = [
-    ['连续五波', '前 4 波为普通敌人，第 5 波首领单独登场。'],
+    ['连续五波', '前 <strong>4</strong> 波为普通敌人，第 <strong>5</strong> 波首领单独登场。'],
     ['从左到右', '依次出招，重复连放，倒下由分身代打。'],
-    ['三连觉醒', '三个相同头像触发觉醒，对全体敌人施放强化技能。'],
+    ['三连觉醒', '三个相同头像触发<strong>觉醒</strong>，对全体敌人施放强化技能。'],
     [
       '普攻蓄力',
       `命中 +${BASIC_GAIN + (f.scrolls.includes('focus') ? 4 : 0)} 查克拉，满 ${CHAKRA_MAX} 点转一次。`,

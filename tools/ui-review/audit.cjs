@@ -15,6 +15,12 @@ module.exports = function auditScene(id) {
     '.partyMembers', '.partyLoot', '.scoutInfo', '.pickState', '.topStats', '.moreStats', '.recapKeys',
   ].join(',');
   const errors = [];
+  if (id === '16C' || id === '16R') {
+    const scene = root.querySelector('.portraitScene');
+    if (!root.matches('.profile.viewing') || root.querySelector('.dossier').getClientRects().length ||
+        !scene.querySelector(id === '16C' ? '.fullHero' : '.fullFox')?.getClientRects().length)
+      errors.push('全屏立绘未显示或详情仍占位');
+  }
   // 以设置弹窗的蒙黑为基准。调整阵容时，底层出战卷轴不能再叠加一层。
   if (root.matches('.sheet')) {
     const veils = [...document.querySelectorAll('#overlay .veil')];

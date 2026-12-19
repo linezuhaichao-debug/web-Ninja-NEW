@@ -151,7 +151,7 @@ function trainGear(material) {
   showGear(inspectedGear, rank);
   sound(1);
   const item = s.equips[inspectedGear];
-  toast(rank ? '升星成功 ' + item.star + ' 星' : '强化成功 +' + item.lv);
+  toast(rank ? '升星成功 ' + item.star + ' 星' : '强化成功 +' + item.lv, 'forge');
 }
 
 /** @param {number} id 材料实例键。@returns {boolean} 消耗后是否会损失额外投入。 */
