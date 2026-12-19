@@ -122,6 +122,7 @@ async function pack() {
       'Moonrise.html',
       'output/Moonrise-Contracts.png',
       'output/Moonrise-Inari.png',
+      'output/Moonrise-Inari-Stance.png',
       'output/Moonrise-Inari.mp4',
       'artwork/inari.cjs',
       'artwork/joints.cjs',
@@ -194,7 +195,7 @@ async function pack() {
     }
     assert.equal(fs.readdirSync(path.join(stage, 'portraits')).length, 11);
     console.log(archive(stage, 'Inari-', [
-      ...spiritFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png',
+      ...spiritFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png', 'output/Moonrise-Inari-Stance.png',
     ]));
     console.log(archive(stage, ''));
   } finally {

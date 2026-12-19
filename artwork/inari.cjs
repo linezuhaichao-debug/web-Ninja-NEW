@@ -5,7 +5,7 @@ const assembly = require('./joints.cjs');
  * 稻荷狐的两套区域附件。以提爪站姿和腾跃原画分别标定头、肩、髋骨与脚底。
  * @param {string[]} keys 头部九宫格与法术图的格号索引
  * @param {object} sources 导出器的原件登记表
- * @returns {{base:object,strike:object}} 各形态按从后至前排列的插槽与中立轴心
+ * @returns {{base:object,strike:object,air:object}} 地面站姿、觉醒站姿和离地时换入的爪形
  */
 module.exports = function inari(keys, sources) {
   const extra = ['mantle', 'ruff', 'ribbon', 'shoulder', 'paw', 'pad', 'haunch', 'hock', 'whorl'];
@@ -14,7 +14,7 @@ module.exports = function inari(keys, sources) {
     sources[path] = { sheet: '8-joints', cell, group: 'beasts' };
     keys[19 + cell] = path;
   });
-  // 小腿与抬爪按受力状态单列，站姿横掌着地，腾跃时伸直脚尖。
+  // 四格稿的最后一格是弯腕备选稿，保留原件，站姿与出击均不用它。
   ['beast8_thigh', 'beast8_ankle', 'strike8_kick', 'beast8_curl'].forEach((path, cell) => {
     sources[path] = { sheet: '8-paws', cell, group: 'beasts' };
     keys[31 + cell] = path;
@@ -47,20 +47,17 @@ module.exports = function inari(keys, sources) {
       put('tail1', 5, root, [64, 46], [.83, .71], 11);
       put('tail2', 27, root, [52, 53], [.81, .855], -38);
     }
-    // 骨骼沿局部竖轴绑定。link 通过原稿上的两个实际关节换算预转角，保留大腿斜收和肘后的毛尖。
-    // 后肢先放小腿再画上段，以毛尖盖住转轴。远肢藏进腹下，近侧肩根交给披帛和胸毛遮挡。
+    // 肩、髋在左右两侧略微错开，两侧肢段等长。肘膝以下共用原件和尺寸，远近只靠遮挡与明暗区分。
+    // 大腿毛尖盖住后膝，前爪上缘藏在胸毛里。站立时四个脚掌都有独立的落点。
     for (const far of [true, false]) {
       const side = far ? 'Far' : '';
-      const hip = far ? -5 : -12, shoulder = far ? 14 : 18;
-      const thigh = far ? 18.5 : 19.5;
-      // 近侧后足沿胫骨伸直，远侧踝保留折角。两足交叠时仍能区分发力腿与支撑腿。
-      if (big && !far) put('heel', 33, [hip, 42 - thigh], [25.5, 25], [.765, .199], -39);
-      else put('heel' + side, 32, [hip, 42 - thigh], [15.6, 30.1], [.55, .197]);
-      link('leg' + side, 31, [hip, 42], [hip, 42 - thigh], [.641, .284, .213, .752, .935]);
-      link('arm' + side, 22, [shoulder, 43], [shoulder, 26], [.644, .238, .50, .854, .72]);
-      if (far) put('handFar', 23, [shoulder, 26], [16.6, 32.4], [.409, .181]);
-      else if (big) put('hand', 24, [shoulder, 26], [19, 32], [.65, .205], -18);
-      else put('hand', 34, [shoulder, 26], [31.6, 24.5], [.296, .342], 55);
+      const hip = far ? [-7.5, 43.5] : [-17.5, 41.7];
+      const shoulder = far ? [11.5, 43] : [22, 43];
+      const knee = [hip[0], hip[1] - 19], elbow = [shoulder[0], shoulder[1] - 17];
+      put('heel' + side, 32, knee, [16.6, 31.1], [.55, .197]);
+      link('leg' + side, 31, hip, knee, [.641, .284, .213, .752, .935]);
+      link('arm' + side, 22, shoulder, elbow, [.644, .238, .50, .854, .72]);
+      put('hand' + side, 23, elbow, [14.8, 32.7], [.409, .181]);
       if (far) put('body', 19, [0, 42], [56, 28]);
     }
     put('neck', 20, [20, 56], [41, 44], [.45, .308]);
@@ -71,5 +68,9 @@ module.exports = function inari(keys, sources) {
     put('spark', 29, [32, 44], [17, 23], [.5, .8]);
     return parts;
   }
-  return { base: build(false), strike: build(true) };
+  // 离地附件直接相对肘、膝定位。先把画稿里的斜肢转回竖轴，动画按同一根骨骼的方向出爪。
+  const air = assembly(keys);
+  air.put('hand', 24, [0, 0], [15.4, 32.8], [.65, .205], -12);
+  air.put('heel', 33, [0, 0], [37.5, 35], [.625, .34], -44);
+  return { base: build(false), strike: build(true), air: air.parts };
 };

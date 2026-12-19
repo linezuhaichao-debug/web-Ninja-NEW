@@ -92,6 +92,7 @@ function inspectParts(images, paint) {
           : ['base', 'strike']
         : ['base'];
     for (const variant of variants) {
+      const spirit = beast && spiritTemplates[id] ? spiritRig(id, variant === 'strike' ? 'awaken' : 'skill') : null;
       for (const [key, itemData] of Object.entries(boards[id][variant])) {
         // 表情、握法、后靴随动作变换，预览取当前轨道实际指定的附件。
         const selected = variant === 'base' && normal?.animations[clip].slots?.[key]?.attachment?.[0].name;
@@ -102,17 +103,20 @@ function inspectParts(images, paint) {
         // 举刀和常态共用正握底图，比较时要能分别查看和隐藏。
         // 左右镜像叠加半圈预转等于上下翻面。缩略图要和举刀手、火刀的实际装配方向一致。
         const flipped = mirror && (region ? region.rotation : itemData[7]) === -180;
-        const index = key + '-' + path + (flipped ? '-vertical' : '');
-        const item = slots.get(index) || { key, path, mirror, flipped, names: [] };
-        item.names.push((variant === 'strike' ? 'pose_' : '') + key);
+        const name = (variant === 'strike' ? 'pose_' : '') + key;
+        // 一个开关对应一根肢体，同时看踏地和腾空两张原件。隐藏时也同步隐藏两种爪形。
+        const layers = spirit?.slots.filter(slot => slot.bone === name);
+        const paths = layers ? layers.map(s => spirit.skins[0].attachments[s.name][s.attachment].path) : [path];
+        const index = key + '-' + paths.join('/') + (flipped ? '-vertical' : '');
+        const item = slots.get(index) || { key, paths, mirror, flipped, names: [] };
+        if (layers) item.names.push(...layers.map(s => s.name));
+        else item.names.push(name);
         slots.set(index, item);
       }
     }
-    for (const { key, path, mirror, flipped, names } of slots.values()) {
+    for (const { key, paths, mirror, flipped, names } of slots.values()) {
       const button = document.createElement('button');
       const canvas = Object.assign(document.createElement('canvas'), { width: 208, height: 154 });
-      const { x, y, w, h } = boardFrames[path];
-      const s = Math.min(194 / w, 140 / h);
       const c = canvas.getContext('2d');
       if (flipped) {
         c.translate(0, 154);
@@ -121,21 +125,17 @@ function inspectParts(images, paint) {
         c.translate(208, 0);
         c.scale(-1, 1);
       }
-      c.drawImage(
-        images[beast ? 'beast' : 'human'],
-        x,
-        y,
-        w,
-        h,
-        (208 - w * s) / 2,
-        (154 - h * s) / 2,
-        w * s,
-        h * s,
-      );
+      const width = canvas.width / paths.length;
+      for (const [i, path] of paths.entries()) {
+        const { x, y, w, h } = boardFrames[path];
+        const s = Math.min((width - 14) / w, 140 / h);
+        c.drawImage(images[beast ? 'beast' : 'human'], x, y, w, h,
+          i * width + (width - w * s) / 2, (154 - h * s) / 2, w * s, h * s);
+      }
       const specific =
         (id === 8 && {
-          arm: '近侧前肢', armFar: '远侧前肢', hand: path.endsWith('_pad') ? '伸爪' : '提爪',
-          handFar: '远侧前爪', neck: '胸毛与结绳', leg: '近侧后腿', heel: path.endsWith('_kick') ? '蹬伸后爪' : '踏地后爪',
+          arm: '近侧前肢', armFar: '远侧前肢', hand: '近侧前爪', handFar: '远侧前爪',
+          neck: '胸毛与结绳', leg: '近侧后腿', heel: '近侧后爪',
         }[key]) ||
         id === 0 &&
         {
@@ -176,7 +176,7 @@ function inspectParts(images, paint) {
       const text =
         mode === 'compare' && names.length === 1 && names[0].startsWith('pose_') ? '觉醒' + label : label;
       button.dataset.slot = names[0];
-      button.title = path + '.png';
+      button.title = paths.map(path => path + '.png').join(' / ');
       button.append(canvas, document.createTextNode(text));
       button.setAttribute('aria-pressed', 'true');
       button.onclick = () => {

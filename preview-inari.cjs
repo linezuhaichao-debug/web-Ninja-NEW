@@ -5,7 +5,7 @@ const { pathToFileURL } = require('node:url');
 const { spawn } = require('node:child_process');
 const { once } = require('node:events');
 const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }));
-const output = (ext) => path.join(__dirname, 'output', 'Moonrise-Inari.' + ext);
+const output = (ext, suffix = '') => path.join(__dirname, 'output', 'Moonrise-Inari' + suffix + '.' + ext);
 
 /**
  * 在离线动作册中构建双画面取样器。左边按战场分层绘制，右边使用同一秒的骨骼检查模式。
@@ -79,6 +79,21 @@ async function prepare(sources) {
     sheet.getContext('2d').drawImage(panel, 0, 720 * i);
   });
   window.inariSheet = sheet.toDataURL().split(',')[1];
+  // 取动作册的原始画幅，按桥面位置对齐两招起手。保持游戏中的透视和缩放，方便比对四爪。
+  const stance = make(872, 372), pair = stance.getContext('2d');
+  pair.fillStyle = ink;
+  pair.fillRect(0, 0, stance.width, stance.height);
+  pair.font = 'bold 21px "Microsoft YaHei",sans-serif';
+  clips.forEach(({ views }, i) => {
+    const x = i * 440;
+    views[0].draw(0);
+    pair.drawImage(views[0].layer, i ? 57 : 19, i ? 119 : 138, 432, 320, x, 52, 432, 320);
+    pair.fillStyle = gold;
+    pair.fillText(i ? '觉醒' : '技能', x + 18, 34);
+    pair.fillStyle = paper;
+    pair.fillText(i ? '九尾流火' : '狐火', x + 82, 34);
+  });
+  window.inariStance = stance.toDataURL().split(',')[1];
   return clips.map(({ duration }) => duration);
 }
 
@@ -108,7 +123,7 @@ async function film(page, durations) {
   if ((await done)[0]) throw Error('稻荷狐样片编码失败');
 }
 
-/** @returns {Promise<void>} 输出命中对照图，附加 --video 同时输出动作样片。 */
+/** @returns {Promise<void>} 输出站姿和命中对照图，附加 --video 同时输出动作样片。 */
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -119,6 +134,7 @@ async function main() {
       'data:image/' + name.split('.')[1] + ';base64,' + fs.readFileSync(path.join(__dirname, 'assets', name), 'base64'));
     const durations = await page.evaluate(prepare, urls);
     fs.writeFileSync(output('png'), Buffer.from(await page.evaluate(() => window.inariSheet), 'base64'));
+    fs.writeFileSync(output('png', '-Stance'), Buffer.from(await page.evaluate(() => window.inariStance), 'base64'));
     if (process.argv.includes('--video')) await film(page, durations);
   } finally {
     await browser.close();

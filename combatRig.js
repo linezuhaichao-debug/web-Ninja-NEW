@@ -195,6 +195,8 @@ function bindPuppet(data, atlas, realtime) {
   const solved = data.bones.some((bone) => bone.name === 'shin');
   const world = {};
   const slots = data.slots;
+  // 多张原件共用关节时，混合姿势需要同步它们的显隐。独立特效仍按演出时钟采样。
+  const paired = new Set(slots.filter(s => s.name !== s.bone).map(s => s.bone));
   const tracks = {};
   const skillHit = data.animations.skill?.events?.[0]?.time;
   const seconds = (clip, t) => realtime ? t : combatSeconds(clip, t, skillHit, skillRecovery);
@@ -289,6 +291,8 @@ function bindPuppet(data, atlas, realtime) {
       m.size = (p?.size ?? 1) * (b.scaleX ?? 1) * scale;
     }
     const layers = data.animations[clip].slots;
+    // 减动模式将同一招式混向命中姿势。离地爪形跟随占主要权重的姿势，避免伸腿时又切回踏爪。
+    const poseTime = realtime && blend?.clip === clip && blend.weight > .5 ? blend.t : t;
     // 停步接近落地才收回侧靴。鞋身、踝带和鞋底校正须在同一帧切换。
     let boots = layers;
     if (solved && prev) {
@@ -315,7 +319,7 @@ function bindPuppet(data, atlas, realtime) {
       if (m.size <= 0.001) continue;
       ctx.save();
       if (layer && name !== 'cloud') ctx.globalAlpha *= layer.alpha;
-      if (frames?.color) ctx.globalAlpha *= at(tracks[clip].alpha[name], t, 'alpha', true);
+      if (frames?.color) ctx.globalAlpha *= at(tracks[clip].alpha[name], paired.has(bone) ? poseTime : t, 'alpha', true);
       // 区域附件只用等量 RGB 乘色区分前后肢，透明度仍由插槽驱动。
       if (region.color) ctx.filter = 'brightness(' + parseInt(region.color.slice(0, 2), 16) / 255 + ')';
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);

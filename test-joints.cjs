@@ -37,12 +37,16 @@ async function sampleJoints(data) {
       const rig = beast ? spiritRig(id, action) : combatRig(id, action);
       const matrices = {};
       const contours = {};
+      const feet = new Map();
       let visible, index, bottom, lowest;
       // 只记录变换和纹理，避免把已合成画面中其他部件的颜色误算为两件接合。
       ctx.drawImage = (_, sx, sy, w, h, x, y, dw, dh) => {
         const transform = ctx.getTransform();
         const m = transform.inverse();
-        const key = visible[index++];
+        const slot = visible[index++];
+        // 踏爪与伸爪共享一根骨。用当帧主导轮廓检查落点，透明备用件不能替代实际受力的爪子。
+        const key = id === 8 ? slot.replace(/Air$/, '') : slot;
+        if (id === 8 && /^(?:pose_)?(?:hand|heel)(?:Far)?$/.test(key) && ctx.globalAlpha < .5) return;
         if (
           (id === 8 && /^(?:pose_)?(?:hand|heel)(?:Far)?$/.test(key)) ||
           (!beast && key === 'edge') ||
@@ -70,13 +74,21 @@ async function sampleJoints(data) {
             if (!contour.length) throw Error('部件没有实色像素 ' + id + ' ' + key);
             contours[shape] = contour;
           }
+          let foot = -Infinity, left = Infinity, right = -Infinity;
           for (const [a, b] of contour) {
             const y = transform.b * a + transform.d * b + transform.f;
+            if (id === 8) {
+              const x = transform.a * a + transform.c * b + transform.e;
+              foot = Math.max(foot, y);
+              left = Math.min(left, x);
+              right = Math.max(right, x);
+            }
             if (y > bottom) {
               bottom = y;
               lowest = key;
             }
           }
+          if (id === 8) feet.set(key, { foot, left, right });
         }
         matrices[key] = (px, py) => {
           const u = (m.a * px + m.c * py + m.e - x) / dw;
@@ -128,6 +140,7 @@ async function sampleJoints(data) {
         function check(t, blend) {
           index = 0;
           bottom = -Infinity;
+          if (id === 8) feet.clear();
           const pose = blend?.weight > 0.5 ? blend.clip : clip;
           const open = (switching && ['run', 'skill'].includes(pose)) || (clan && pose==='run');
           const moving =
@@ -223,9 +236,19 @@ async function sampleJoints(data) {
               }
             }
           }
-          // 稻荷狐按四爪的实色轮廓测量。起、收势须接地，中间允许腾空，任何时刻不能穿过桥面。
-          if (id === 8 && (!Number.isFinite(bottom) || bottom > 1 || ((t === 0 || t === duration) && bottom < -1)))
-            throw Error('稻荷狐脚底离位 ' + lowest + ' ' + clip + ' ' + t.toFixed(3) + ' ' + bottom);
+          // 单看最低点会漏掉一条腿悬空。静止时四爪各自接地，并按后、前肢的落点顺序分开。
+          if (id === 8) {
+            const planted = t === 0 || t === duration;
+            let previous = -Infinity;
+            for (const part of ['heel', 'heelFar', 'handFar', 'hand']) {
+              const key = action === 'awaken' ? 'pose_' + part : part;
+              const point = feet.get(key);
+              if (!Number.isFinite(point?.foot) || point.foot > 1 || (planted && point.foot < -1))
+                throw Error('稻荷狐脚底离位 ' + key + ' ' + clip + ' ' + t.toFixed(3) + ' ' + point?.foot);
+              if (planted && point.left <= previous) throw Error('稻荷狐站姿腿爪重叠 ' + clip + ' ' + key);
+              previous = point.right;
+            }
+          }
           // 人形允许桥面的两像素接触范围。
           if (!beast && (!Number.isFinite(bottom) || bottom > 2))
             throw Error(
