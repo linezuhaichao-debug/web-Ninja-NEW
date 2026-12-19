@@ -14,7 +14,7 @@ const read = (name) => fs.readFileSync(path.join(__dirname, name), 'utf8');
  * @param {object} page Playwright 页面
  * @param {string} stage 临时包根目录
  * @param {string} atlas 不含扩展名的图集名
- * @returns {Promise<number>} 此图集导出的独立图片数
+ * @returns {Promise<string[]>} 实际导出的图片路径，不含扩展名
  */
 async function unpack(page, stage, atlas) {
   const list = [];
@@ -68,18 +68,18 @@ async function unpack(page, stage, atlas) {
   list.forEach(([name], i) =>
     fs.writeFileSync(path.join(stage, name + '.png'), Buffer.from(pngs[i], 'base64')),
   );
-  return list.length;
+  return list.map(([name]) => name);
 }
 
 /**
  * @param {string} stage 已校验的临时目录
- * @param {string} label 导出文件名中的角色前缀，空字符串表示全员
+ * @param {string} name 文件名中间部分，默认打包全员
  * @param {string[]} entries 包内相对路径，默认为整个目录
  * @returns {string} 生成的 ZIP 路径。压缩成功后才替换上次的可用包。
  */
-function archive(stage, label, entries = ['.']) {
+function archive(stage, name = 'Spine', entries = ['.']) {
   for (const entry of entries) assert.ok(fs.existsSync(path.join(stage, entry)), '导出包缺少 ' + entry);
-  const output = path.join(__dirname, 'output', 'Moonrise-' + label + 'Spine-3.8.zip');
+  const output = path.join(__dirname, 'output', 'Moonrise-' + name + '-3.8.zip');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   const zip = stage + '.zip';
   try {
@@ -90,6 +90,37 @@ function archive(stage, label, entries = ['.']) {
     if (fs.existsSync(zip)) fs.unlinkSync(zip);
   }
   return output;
+}
+
+/**
+ * 由战场名单和人形图集生成合集，保留敌方常态。共用手型、表情和独立特效也随图集交付。
+ * @param {string} stage 已写入原件、图集及导出骨架的临时目录
+ * @param {string[]} regions 从 combat.atlas 实际解出的全部附件路径
+ * @returns {string[]} 人形包内的相对路径，不含通灵兽
+ */
+function humanoidFiles(stage, regions) {
+  const { combatIds } = require('./combatRig');
+  const files = [
+    'spine/combat.atlas', 'assets/duel.png', 'output/Moonrise-Ninjas.png', 'output/Moonrise-Five.png',
+    'assets/clan-realms.webp', 'assets/sakura-dance.webp', 'assets/ember-rain.webp',
+    'assets/lotus-moon.webp', 'assets/lotus-edge.webp', 'assets/lotus-ink.webp',
+    'clanScene.js', 'clanEffects.js', 'design/moonrise/README.md', 'design/moonrise/realms',
+    ...['akakage', 'five-forms', 'five-realms', 'guard', 'veil', 'raid'].map(key => 'design/moonrise/' + key + '.png'),
+    'design/moonrise/五人动作提示词.txt',
+  ];
+  for (const id of combatIds) {
+    files.push('spine/combat-' + id + '.json');
+    if (id < 6) files.push('spine/awaken-' + id + '.json');
+  }
+  const parts = 'design/moonrise/parts/';
+  for (const file of fs.readdirSync(path.join(stage, parts))) {
+    const id = file.match(/^(\d+)[.-]/);
+    if (id ? combatIds.includes(+id[1]) : /^(crowns|grips|guard-fx|rites-fx|sleeves|steps)\.png$/.test(file))
+      files.push(parts + file);
+  }
+  for (const region of regions)
+    files.push(region + '.png', 'originals/' + path.basename(region) + '.png');
+  return files;
 }
 
 /**
@@ -137,6 +168,7 @@ async function pack() {
       'artwork/joints.cjs',
       'output/Moonrise-Lineup.png',
       'output/Moonrise-Parts.png',
+      'output/Moonrise-Ninjas.png',
       'output/Moonrise-Five.png',
       'output/Moonrise-Finishes.mp4',
       'output/Moonrise-Iwazo.mp4',
@@ -207,11 +239,15 @@ async function pack() {
       ...sheets.map((s) => 'assets/' + (s === 'combat' ? 'duel' : s) + '.png'),
     ])
       fs.cpSync(path.join(__dirname, name), path.join(stage, name), { recursive: true });
+    const regions = {};
     const browser = await chromium.launch({ channel: 'chrome' });
     try {
       const page = await browser.newPage({ offline: true });
       await require('./artwork/source.cjs').originals(page, path.join(stage, 'originals'));
-      for (const name of sheets) console.log(name, await unpack(page, stage, name));
+      for (const name of sheets) {
+        regions[name] = await unpack(page, stage, name);
+        console.log(name, regions[name].length);
+      }
     } finally {
       await browser.close();
     }
@@ -226,16 +262,27 @@ async function pack() {
             );
     }
     assert.equal(fs.readdirSync(path.join(stage, 'portraits')).length, 11);
-    console.log(archive(stage, 'Iwazo-', [
+    console.log(archive(stage));
+    fs.writeFileSync(path.join(stage, '使用说明.txt'), [
+      '六名忍者与三名敌方人形 · Spine 3.8',
+      '0 赤影、1 雪樱、2 岩藏、3 夜蝶、4 雷牙、5 空山。敌方为 6 赤鬼、12 面具兵、23 夜叉。',
+      '导入 spine/combat-编号.json 或 spine/awaken-编号.json 时保留 assets 目录。原尺寸透明件在 originals。',
+      '每名忍者有九个常态动作和一套独立觉醒骨架。面具兵仅普攻，两位首领有普攻和技能，敌方没有觉醒。',
+      '本包提供人形骨架、图集和部分演出素材。完整镜头、特效及战斗时序由游戏合成，可在全员包的 Moonrise.html 查看。',
+    ].join('\n'));
+    console.log(archive(stage, 'Humanoids', [...humanoidFiles(stage, regions.combat), '使用说明.txt']));
+    // 单角色包可附带单独录制的验收片。同步合集时不覆盖这些文件。
+    if (process.argv.includes('--combined')) return;
+    console.log(archive(stage, 'Iwazo-Spine', [
       ...fighterFiles(2), 'design/moonrise/realms/hammer.png', 'output/Moonrise-Iwazo.mp4',
     ]));
-    console.log(archive(stage, 'Inari-', [
+    console.log(archive(stage, 'Inari-Spine', [
       ...fighterFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png',
       'output/Moonrise-Inari-Stance.png', 'output/Moonrise-Inari-Foxfire.png', 'output/Moonrise-Inari-Blaze.png',
     ]));
     // 每个单兽包附带两种构图的场景原画，保留独立文件，避免把战场背景绑到躯干。
     for (const [id, name] of [[7, 'Taiko'], [9, 'Komainu'], [10, 'Kaeru'], [11, 'Kamaitachi']]) {
-      console.log(archive(stage, name + '-', [
+      console.log(archive(stage, name + '-Spine', [
         ...fighterFiles(id),
         ...fs.readdirSync(path.join(stage, 'design/moonrise/parts'))
           .filter(file => file.startsWith(id + '-') && file.endsWith('.png'))
@@ -245,7 +292,6 @@ async function pack() {
         'output/Moonrise-Contracts.png',
       ]));
     }
-    console.log(archive(stage, ''));
   } finally {
     if (path.dirname(path.resolve(stage)) === tmp && path.basename(stage).startsWith('moonrise-'))
       fs.rmSync(stage, { recursive: true, force: true });

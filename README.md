@@ -16,6 +16,10 @@
 
 ## 晴岚月轮 · 立绘与战斗动作
 
+[六名忍者的战场动作与觉醒对照](output/Moonrise-Ninjas.png)　·　[动作册](Moonrise.html)
+
+同步忍者时依次执行 `node export-combat.cjs`、`node bundle.cjs`、`node test-ninjas.cjs --preview`。检查会对照主游戏、离线版和导出的立绘、常态及觉醒骨架，验证战斗图集重试与 60 个动作的采样，并更新上方对照图。执行 `node pack-moonrise.cjs --combined` 可更新 `output/` 下的人形包和全员包，保留单角色独立包。
+
 [赤影动作连播](Moonrise.html#akakage)　·　[红莲一闪独立演出](Moonrise.html#lotus)　·　[样板拆件和关键姿势](output/Moonrise-Akakage.png)　·　[动图](output/Moonrise-Akakage.gif)　·　[普攻、技能与觉醒实战](output/Moonrise-Akakage.mp4)
 
 可单独查看赤影的[持刀慢跑](output/Moonrise-Akakage-Walk.gif)、[空手疾跑](output/Moonrise-Akakage-Run.gif)和[手型近景](output/Moonrise-Akakage-Grip.png)。[原速录像](output/Moonrise-Akakage-Gait.mp4)按每秒 60 帧并排播放待机、慢跑和疾跑，[慢放动图](output/Moonrise-Akakage-Gait.gif)将两种跑姿各一个周期对齐，方便比较落地、蹬地和回收。
