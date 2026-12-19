@@ -348,54 +348,95 @@ const { chromium } = require(
     assert.equal(slash.moving, 22, '从跳字到火莲展开，命中画面必须逐帧变化');
     assert.ok(slash.bloom, '火莲尚未散尽时，不能提前切回战斗');
     assert.deepEqual(slash.after.numbers, []);
-    const count = await page.evaluate(() => {
-      s.cleared = stages.length;
-      return stages.length;
-    });
-    const click = (action) =>
-      page
-        .locator('[data-do="' + action + '"]')
-        .first()
-        .click({ timeout: 4000 });
-    await click('nav:4');
-    for (let i = 0; i < count; i++) {
-      await click('stage:' + i);
-      await click('start');
-      await page.locator('.duel').evaluate(async (el) => {
-        for (const layer of [null, '::after']) {
-          const bg = getComputedStyle(el, layer).backgroundImage;
-          const src = bg.match(/url\("([^"]+)"\)/)?.[1];
-          if (!src || !/^(blob|data):/.test(src)) throw Error('Missing offline image on ' + (layer || '.duel'));
-          const image = new Image();
-          image.src = src;
-          await image.decode();
-          if (!image.naturalWidth || !image.naturalHeight) throw Error('Empty scenery');
-        }
-      });
-      console.log(await page.locator('.raidTools h2').innerText(), 'background and floor passed');
-      await click('pause');
-      assert.equal(await page.locator('#teamView .memberRow:visible').count(), 4);
-      if (i === 0) {
-        await click('inspect:rules');
-        assert.equal(await page.locator('#rulesView .ruleList li:visible').count(), 12);
-        assert.match(await page.locator('#rulesView').innerText(), /普攻打单体[\s\S]*通灵兽选敌人最多的一行/);
-        assert.match(await page.locator('#rulesView').innerText(), /崩山锤[\s\S]*削韧翻倍/);
-        assert.match(await page.locator('#rulesView').innerText(), /前 4 波为普通敌人，第 5 波首领单独登场/);
-        assert.equal(await page.locator('#teamView').isVisible(), false);
-        assert.equal(await page.locator('.decision .scrollRow').count(), 0);
-        await click('resume');
-        await click('scrolls');
-        assert.equal(await page.locator('.emptyScrolls').isVisible(), true);
-        assert.equal(await page.locator('.decision [role=tab], .decision [data-do=retreat]').count(), 0);
-        await click('resume');
-        await click('pause');
-        assert.equal(await page.locator('#teamTab').getAttribute('aria-selected'), 'true');
-        assert.equal(await page.locator('#teamView').isVisible(), true);
-      }
-      await click('retreat');
-    }
+    await checkBattlePages(page, true);
+    await page.goto(pathToFileURL(path.join(__dirname, 'index.html')).href);
+    await page.evaluate(() => battleAtlas.decode());
+    await checkBattlePages(page, false);
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();
   }
 })();
+
+/**
+ * @param {object} page 当前游戏页。@param {boolean} offline 是否要求所有图像内嵌。
+ * @returns {Promise<void>} 逐关核对远景、桥面、战场投影以及暂停和返回。
+ */
+async function checkBattlePages(page, offline) {
+  const count = await page.evaluate(() => {
+    s.cleared = stages.length;
+    return stages.length;
+  });
+  const click = (action) =>
+    page
+      .locator('[data-do="' + action + '"]')
+      .first()
+      .click({ timeout: 4000 });
+  await click('nav:4');
+  for (let i = 0; i < count; i++) {
+    // 分别覆盖截图比例、短屏和带额外安全区的长屏，轮换六个关卡远景。
+    const [width, height] = [[583, 924], [360, 640], [390, 844]][i % 3];
+    await page.setViewportSize({ width, height });
+    await click('stage:' + i);
+    await click('start');
+    await page.locator('.duel').evaluate(async (el, embedded) => {
+      // 取一帧真实投影的上下沿，按画布矩阵换算回 CSS 像素。不能只检查背景已加载。
+      const canvas = el.querySelector('canvas');
+      const ctx = canvas.getContext('2d'), ellipse = ctx.ellipse;
+      const shadows = [];
+      ctx.ellipse = function (x, y, rx, ry, ...rest) {
+        if (Math.abs(rx / ry - 37 / 7) < .001) {
+          const matrix = ctx.getTransform();
+          const at = dy => (matrix.d * dy + matrix.f) * canvas.clientHeight / canvas.height;
+          shadows.push([at(y - ry), at(y + ry)]);
+        }
+        return ellipse.call(this, x, y, rx, ry, ...rest);
+      };
+      try {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      } finally {
+        ctx.ellipse = ellipse;
+      }
+      const bgStyle = getComputedStyle(el);
+      // 手册 bridgefield 原图中，第一排桥面木板从图高的 61.6% 开始。
+      const top = parseFloat(bgStyle.backgroundPositionY);
+      const bgHeight = parseFloat(bgStyle.backgroundSize.split(' ')[1]);
+      const floor = top + bgHeight * .616 - canvas.offsetTop;
+      if (!Number.isFinite(floor) || shadows.length < 5 ||
+          shadows.some(([back, front]) => back < floor - 1 || front > canvas.clientHeight + 1))
+        throw Error('投影离开木桥 ' + JSON.stringify({ floor, shadows }));
+      const layers = [null, '::after'];
+      if (el.closest('.raid').dataset.stage !== '0') layers.push('::before');
+      for (const layer of layers) {
+        const bg = getComputedStyle(el, layer).backgroundImage;
+        const src = bg.match(/url\("([^"]+)"\)/)?.[1];
+        if (!src || (embedded && !/^(blob|data):/.test(src))) throw Error('Missing image on ' + (layer || '.duel'));
+        const image = new Image();
+        image.src = src;
+        await image.decode();
+        if (!image.naturalWidth || !image.naturalHeight) throw Error('Empty scenery');
+      }
+    }, offline);
+    console.log(offline ? '离线版' : '网页版', await page.locator('.raidTools h2').innerText(), 'background and floor passed');
+    await click('pause');
+    assert.equal(await page.locator('#teamView .memberRow:visible').count(), 4);
+    if (i === 0) {
+      await click('inspect:rules');
+      assert.equal(await page.locator('#rulesView .ruleList li:visible').count(), 12);
+      assert.match(await page.locator('#rulesView').innerText(), /普攻打单体[\s\S]*通灵兽选敌人最多的一行/);
+      assert.match(await page.locator('#rulesView').innerText(), /崩山锤[\s\S]*削韧翻倍/);
+      assert.match(await page.locator('#rulesView').innerText(), /前 4 波为普通敌人，第 5 波首领单独登场/);
+      assert.equal(await page.locator('#teamView').isVisible(), false);
+      assert.equal(await page.locator('.decision .scrollRow').count(), 0);
+      await click('resume');
+      await click('scrolls');
+      assert.equal(await page.locator('.emptyScrolls').isVisible(), true);
+      assert.equal(await page.locator('.decision [role=tab], .decision [data-do=retreat]').count(), 0);
+      await click('resume');
+      await click('pause');
+      assert.equal(await page.locator('#teamTab').getAttribute('aria-selected'), 'true');
+      assert.equal(await page.locator('#teamView').isVisible(), true);
+    }
+    await click('retreat');
+  }
+}

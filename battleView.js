@@ -46,23 +46,33 @@ function battleSound(heavy, ring) {
 function battlePainter(canvas, f) {
   const ctx = canvas.getContext('2d'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let height = 650,
+  let bridgeLine,
+    height = 650,
     scale = 1,
     fx = [],
     shake = 0,
     zoom = 0,
     lastSound = -1;
-  function resize() {
-    const r = canvas.getBoundingClientRect();
-    if (!r.width || !r.height) return;
+  /**
+   * @param {DOMRectReadOnly} r 未应用 CSS 缩放的画布布局框。选卷时仅缩放显示尺寸。
+   * @returns {boolean} 仅在像素缓冲被重建，需要重绘时返回真。
+   */
+  function resize(r) {
+    if (!r.width || !r.height) return false;
     height = (400 * r.height) / r.width;
+    // 战场和桥面共享同一条地平线。独立的动作预览没有战斗样式，沿用相同默认值。
+    bridgeLine = parseFloat(getComputedStyle(canvas).getPropertyValue('--bridge-line')) || 0.715;
     scale = Math.min(3, (r.width * devicePixelRatio) / 400);
-    if (canvas.width === Math.round(400 * scale) && canvas.height === Math.round(height * scale)) return;
+    if (canvas.width === Math.round(400 * scale) && canvas.height === Math.round(height * scale)) return false;
     canvas.width = Math.round(400 * scale);
     canvas.height = Math.round(height * scale);
+    return true;
   }
-  resize();
-  const observer = new ResizeObserver(resize);
+  resize(canvas.getBoundingClientRect());
+  const observer = new ResizeObserver(([entry]) => {
+    // 手机地址栏收放也会触发尺寸变化。暂停、选卷时没有下一帧可补画。
+    if (resize(entry.contentRect)) draw(0);
+  });
   observer.observe(canvas);
   const tau = Math.PI * 2;
   const vfx = inkEffects(ctx);
@@ -89,6 +99,10 @@ function battlePainter(canvas, f) {
     ctx.lineWidth = w;
     ctx.stroke();
   }
+  /**
+   * @param {object} u 战斗单位，含所属路线和阵营。
+   * @returns {object} 400 宽逻辑画布上的脚底坐标与缩放。投影、落地特效和人物共用落点。
+   */
   function spot(u) {
     const { boss, lane } = u;
     // The illustrated encounter spreads the two sides across the full bridge.
@@ -97,11 +111,11 @@ function battlePainter(canvas, f) {
     return {
       u,
       x: u.x + (duel ? boss ? 73 : [-25,0,6][lane] : 0),
-      y: height * (duel ? boss ? .886 : [.758,.751,.915][lane] : .701 + .111 * lane),
+      y: height * (bridgeLine + (duel ? boss ? .18 : [.085, .068, .227][lane] : .055 + .086 * lane)),
       size:
         (boss ? 1.44 : u.enemy ? 0.76 : u.id === 2 ? 1.01 : 0.94) *
         (0.94 + lane * 0.05) *
-        Math.min(1, height / 500),
+        Math.min(1.12, height / 434),
       boss,
     };
   }
@@ -316,7 +330,10 @@ function battlePainter(canvas, f) {
       ctx.lineWidth = 6;
       ctx.stroke();
       ctx.strokeStyle = pigment.red;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = pigment.paper;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
     }
     if (!u.enemy && u.hp && f.guard > f.time) {

@@ -393,7 +393,15 @@ async function check(browser, width, height, reducedMotion) {
   await page.touchscreen.tap(8, 8);
   await page.waitForTimeout(350);
   assert.deepEqual(await snapshot(), held);
-  const chosen = await choices.locator('button').first().getAttribute('data-do');
+  const options = () => choices.locator('button').evaluateAll(items => items.map(item => item.dataset.do));
+  const offered = await options();
+  await page.locator('.ownedScrolls').tap();
+  assert.equal(await page.locator('.inspection.scrolls').isVisible(), true);
+  assert.equal(await page.locator('.raid > [inert]').count(), 2);
+  await tap('resume');
+  assert.deepEqual(await options(), offered, '查看秘卷不能重抽或跳过选卷');
+  assert.deepEqual(await snapshot(), held);
+  const chosen = offered[0];
   await tap(chosen);
   assert.equal(await page.evaluate(() => window.testFight.scrolls[0]), chosen.split(':')[1]);
   assert.equal(await page.evaluate(() => window.testFight.phase), 'transition');

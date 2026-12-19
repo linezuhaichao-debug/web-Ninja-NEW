@@ -1,0 +1,114 @@
+'use strict';
+const schoolIcons = {
+  火: '烈火斩',
+  雷: '落雷',
+  影: '蝶毒',
+  破: '不动阵',
+  血: '樱吹雪',
+  气: '明镜',
+  灵: '狐火',
+  御: '冰封',
+  风: '风切',
+  禁: '火鼓',
+};
+const scrollIcons = {
+  crit: '落雷',
+  echo: '风切',
+  flare: '火鼓',
+  luck: '狐火',
+  starlight: '灵雨',
+  trio: '不动阵',
+  finale: '烈火斩',
+  rebound: '明镜',
+};
+// 与手册 09R、10L/C 同源的独立切图。未单独绘制的秘卷沿用所属流派的技能图标。
+const tomeImages = {
+  fire: 'art.fire', bolt: 'art.bolt', guard: 'art.ice', sun: 'art.lotus',
+  moon: 'art.luna', star: 'art.demon', fortune: 'tome.fortune',
+};
+
+/**
+ * @param {string} key 本局秘卷 ID。
+ * @param {number} [boss] 选卷时的首领 ID，已习得列表不显示克制标记。
+ * @param {string} [progress] 本波效果或跨波计数。
+ * @returns {string} 共用图标、卷名和完整数值说明。
+ */
+function scrollRow(key, boss, progress = '') {
+  const [tag, name, desc] = scrollBook[key];
+  const icon = tomeImages[key] ? piece(tomeImages[key]) : skillIcon(scrollIcons[key] || schoolIcons[tag]);
+  const counter = bossTraits[boss]?.counters.includes(key);
+  const text = desc.replace(/(\d+(?:\.\d+)?%?)/g, '<b>$1</b>');
+  return `<span class="tomeArt">${icon}</span>
+    <span class="tomeText"><strong class="${name.length > 2 ? 'long' : ''}">${name}</strong>
+      ${counter ? '<em>克制' + names[boss] + '</em>' : ''}
+      <small>${text}${progress ? ' <b>' + progress + '</b>' : ''}</small></span>
+    ${boss ? piece('glyph.next', 'pickArrow') : ''}`;
+}
+
+/**
+ * @param {object} f 当前战斗。@param {number} id 图鉴编号。
+ * @param {object} [u] 忍者的实时战斗数据。通灵兽无独立血量。
+ * @returns {string} 暂停列表行，展开后可查看普通技能和觉醒说明。
+ */
+function memberRow(f, id, u) {
+  const position = u ? laneNames[u.lane] : '通灵兽';
+  const level = u ? `Lv.${s.roster[id].lv} · ${s.roster[id].star} 星` : `${s.pets[id].rank} 阶`;
+  const stat = u ? `攻击 <b>${fmt(u.atk)}</b>` : `威力 <b>${fmt(f.value)}</b>`;
+  const skill = u ? heroes[id][3] : petInfo(id)[2];
+  const damage = id === 1 ? '全体 1 倍攻击伤害' : id === 10 ? '全体 1 倍威力伤害' : '全体承受技能的 2 倍伤害';
+  const extra = {
+    1: '，治疗全队',
+    2: '，全队减伤 65% 持续 5 秒',
+    3: '，敌方易伤 45% 持续 6 秒',
+    5: '，全队增攻 35% 持续 6 秒',
+    9: '，冰封 4.5 秒',
+    10: '，治疗全队',
+    11: '，获得 55 点查克拉',
+  };
+  const meter = u ? `<div class="vital"><i style="transform:scaleX(${u.hp / u.max})"></i></div>
+    <span>${u.hp ? fmt(u.hp) : '倒下'} / ${fmt(u.max)}</span>` : '<span>—</span>';
+  return `<li class="memberRow"><details>
+    <summary>
+      <div class="memberArt${u && !u.hp ? ' fallen' : ''}">${battlePortrait(id)}</div>
+      <div class="memberHead"><strong>${names[id]}</strong>${meter}</div>
+      <div class="memberSkill">${skillIcon(slotSkill(id))}<b>${slotSkill(id)}</b></div>
+    </summary>
+    <div class="moveInfo">${position}　${level}　${stat}
+      <p><b>${slotSkill(id)}</b>　${skill}</p><p><b>${finisher(id)}</b>　${damage}${extra[id] || ''}</p>
+    </div></details></li>`;
+}
+
+/** @param {object} f 本局数据。@returns {string} 用当前队伍和本关首领演示三种规则。 */
+function battleRules(f) {
+  const stageInfo = stages[f.index], starRate = reelStarPercent(f);
+  const head = id => '<span class="ruleFace">' + battlePortrait(id) + '</span>';
+  const ids = battleOrder.map(k => slotId(f, k));
+  const arrow = piece('guide.arrow', 'ruleArrow');
+  const demo = [
+    piece('road.mask').repeat(FINAL_WAVE - 1) + arrow + head(stageInfo.boss),
+    ids.map(head).join('') + arrow + skillIcon(slotSkill(ids[0])),
+    head(ids[2]).repeat(3) + arrow + piece('guide.flare'),
+  ];
+  const rules = [
+    ['连续五波', '前 4 波为普通敌人，第 5 波首领单独登场。'],
+    ['从左到右', '依次出招，重复连放，倒下由分身代打。'],
+    ['三连觉醒', '三个相同头像触发觉醒，对全体敌人施放强化技能。'],
+    [
+      '普攻蓄力',
+      `命中 +${BASIC_GAIN + (f.scrolls.includes('focus') ? 4 : 0)} 查克拉，满 ${CHAKRA_MAX} 点转一次。`,
+    ],
+    ['选敌顺序', '双方优先攻击同路对手。该路无人时选对手最多的一路，人数相同选最近的目标。'],
+    ['攻击范围', '普攻打单体，攻击技能打一行。通灵兽选敌人最多的一行。攻击觉醒造成双倍技能伤害。雪樱和蛙仙治疗全队，觉醒时追加自身攻击或威力 1 倍的全体伤害。'],
+    ['自动转动', '开启后有次数就转，次数可跨波保留。'],
+    ['本波血量', '红条含援军生命，点按查看血量和守关进度。击倒小怪后援军陆续进场，击退一波自动回血。'],
+    ['秘卷三选一', `前 ${FINAL_WAVE - 1} 波结束后各选一卷。第 ${FORBIDDEN_WAVE} 波结束后可选禁术。`],
+    ['万能星', '复制最左边的头像，三颗星由中路忍者觉醒。'],
+    [names[stageInfo.boss] + ' · ' + bossTraits[stageInfo.boss].move, bossTraits[stageInfo.boss].hint],
+    ['每格概率', `万能星 ${starRate}%，四种头像各 ${(100 - starRate) / 4}%。`],
+  ];
+  return `<ol class="ruleList">${rules
+    .map(([name, text], i) => `<li><b>${name}</b><p>${text}</p>
+      ${demo[i] ? '<div class="ruleDemo">' + demo[i] + '</div>' : ''}</li>`)
+    .join('')}</ol>
+    <div class="raidStats">本局转动 ${f.spins} 次　觉醒 ${f.awakenings} 次</div>`;
+}

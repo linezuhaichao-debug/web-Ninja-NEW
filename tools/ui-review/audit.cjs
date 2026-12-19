@@ -4,13 +4,14 @@
  * @param {string} id 手册画面编号。@returns {void} 超出容器或热区不足时报出节点与画面号。
  */
 module.exports = function auditScene(id) {
-  const dialog = document.querySelector('.sheet:not([inert]),.profile:not([inert]),.recapPage');
+  const dialog = document.querySelector('.raidSheet') || document.querySelector('.raid') || document.querySelector('.sheet:not([inert]),.profile:not([inert]),.recapPage');
   const root = dialog || document.getElementById(id === '14L' ? 'opening' : 'app');
   const content = [
     '.sheetInside', '.infoPaper', '.abilityInfo', '.quest', '.cardLine', '.materialCosts>div',
     '.changeRow', '.entryBody>div', '.sacrifice', '.choiceValue', '.starChange', '.shardCell',
     '.settingRow', '.playerCard', '.holding', '.trainStat', '.grantList', '.twinKeys',
     '.rarityList', '.symbolChances', '.drawSummary', '.chances h3', '.spinExample', '.ruleIcons',
+    '.raidTools', '.memberHead', '.inspectTabs', '.scrollRow', '.tomeText', '.ownedScrolls',
     '.partyMembers', '.partyLoot', '.scoutInfo', '.pickState', '.topStats', '.moreStats', '.recapKeys',
   ].join(',');
   const errors = [];

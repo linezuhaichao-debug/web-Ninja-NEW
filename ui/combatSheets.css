@@ -1,0 +1,134 @@
+/* 09 · 暂停与已习得秘卷。遮罩覆盖整个屏幕，弹窗留在安全区内。 */
+.raid .decision {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  padding-block: var(--upper) var(--lower); background: #080e27a0; color: var(--textInk);
+}
+#app .decision .raidSheet {
+  position: relative; width: 39.7rem; height: min(65.78rem,100%); border: 0; box-shadow: none;
+  text-align: center; background: url(../assets/ui/v10.pauseframe.webp) center/100% 100% no-repeat;
+  text-shadow: none; font: 700 var(--plain)/1.22 var(--numbers);
+}
+#app .raidSheet h2, .inspectTitle span, .raidSheet footer, .raid .inspectTabs {
+  position: absolute; left: 50%; translate: -50% -50%; width: 82%; top: 14.35%;
+  color: var(--textInk); text-shadow: none; font: 700 3.76rem/1 var(--writing);
+}
+.raid .inspectTitle span {
+  top: 20%; width: 52%; height: 4.5%; display: grid; place-items: center;
+  background: url(../assets/ui/guide.stagePlate.webp) center/100% 100% no-repeat;
+  color: var(--paper); font: 700 max(12px,1.72rem)/1 var(--writing);
+}
+.raid .inspectTabs, .raid .raidSheet footer {
+  display: flex; align-items: center; justify-content: center; top: 25.65%; height: 6.2%;
+  font-size: max(16px,2.56rem);
+}
+.raid .inspectTabs { min-height: 44px; }
+#app .raid .inspectTabs button {
+  width: 50%; height: 100%; background: url(../assets/ui/guide.tabOff.webp) center/100% 100% no-repeat;
+}
+#app .raid .inspectTabs [aria-selected=true] {
+  background-image: url(../assets/ui/guide.tabOn.webp); font-weight: 900;
+}
+.raid .raidSheet footer { top: 92%; height: 8%; gap: 1%; width: 82%; font-size: 3.01rem; }
+#app .raidSheet footer button {
+  width: 54%; height: 100%; background: url(../assets/ui/art.goldedge.webp) center/100% 100% no-repeat;
+}
+#app .raidSheet footer [data-do=retreat] {
+  width: 45%; background-image: url(../assets/ui/v10.ivorykey.webp);
+}
+.raid .inspectBody, .raid .choices {
+  position: absolute; inset: 30% 7.5% 13%; overflow: auto; overscroll-behavior: contain;
+  scrollbar-color: #a27138 transparent; scrollbar-width: thin; touch-action: pan-y;
+}
+.raid .memberList { height: 100%; }
+#app .raid .memberRow {
+  background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
+  box-shadow: none; margin-bottom: .5%; min-height: 24%; padding: .28rem 1.22rem;
+}
+.raid .memberRow summary {
+  display: grid; grid-template-columns: 24% 47% 23%; gap: 3%; place-items: center;
+  min-height: max(44px,min(7.75rem,11.55cqh)); list-style: none; cursor: pointer;
+}
+.raid .memberRow summary::-webkit-details-marker { display: none; }
+.raid .memberRow summary:active { filter: brightness(1.2); }
+.raid .memberArt { width: 100%; }
+.raid .memberHead { width: 100%; font: 700 var(--plain)/1 var(--numbers); }
+.raid .memberHead span { display: block; }
+.raid .memberHead strong {
+  display: block; margin-left: .4rem; text-align: left; font: 700 2.35rem/1.12 var(--writing);
+}
+.raid .memberHead .vital { width: 100%; height: 1.44rem; margin: .42rem auto .17rem; }
+.raid .memberSkill { display: grid; justify-items: center; gap: .17rem; font: 700 var(--caption)/1.1 var(--numbers); }
+.raid .memberSkill .skillIcon { width: min(5.1rem,7.9cqh); }
+.raid .moveInfo { text-align: left; padding: .6rem .3rem .9rem; border-top: 1px solid #c98742; }
+#app .raid .moveInfo p { margin-top: .45rem; color: inherit; font: inherit; }
+.raid .moveInfo b, .raid .tomeText b { color: var(--lack); }
+#app .raid .ruleList li {
+  background: url(../assets/ui/trim.inset.webp) center/100% 100% no-repeat;
+  text-align: left; padding: .4rem 1.15rem .65rem; color: inherit; font: inherit;
+}
+#app .raid .ruleList li > b {
+  display: block; padding-left: 3.5rem; margin: 0 -1rem .24rem; color: var(--paper);
+  font: 700 2.18rem/1.15 var(--writing); background: url(../assets/ui/guide.section.webp) center/100% 100% no-repeat;
+}
+#app .raid .ruleList p { color: inherit; font: inherit; }
+.raid .ruleDemo { display: flex; align-items: center; justify-content: space-evenly; height: 5.55rem; margin-top: .3rem; }
+.raid .ruleDemo > * { width: auto; height: 100%; aspect-ratio: 1; }
+.raid .ruleDemo > .uiPic { width: 14%; }
+.raid .ruleDemo > .ruleArrow { width: 10%; }
+.raid .ruleDemo .nightRaider { background-size: 410% auto; }
+.raid .raidStats { padding: 1rem; }
+
+/* 10 · 选卷与图鉴共用卷轴排版，三选一时保留右侧箭头。 */
+#app .decision :is(.draft,.emptyBook) {
+  align-self: end; width: 40rem; height: var(--scrollH); margin-bottom: 1.4rem;
+  background-image: url(../assets/ui/v10.spellframe.webp); outline: none;
+}
+#app .decision .forbidden { background-image: url(../assets/ui/v10.bloodframe.webp); }
+#app .raidSheet #draftTitle { top: 17%; font-size: 4.1rem; }
+#app .forbidden #draftTitle { color: #ffde64; text-shadow: var(--outline); }
+.raid .choices { inset: 24% 6.8% 16%; }
+#app .raid .scrollRow {
+  display: grid; grid-template-columns: 32% minmax(0,1fr) 9%; align-items: center;
+  justify-items: center; padding: .42rem .9rem; min-height: 31.7%; margin-bottom: 1.65%;
+  box-shadow: none; color: inherit; text-align: left; font: inherit;
+  background: url(../assets/ui/tome.paper.webp) center/100% 100% no-repeat;
+}
+.raid .tomeArt { width: 100%; height: min(9.3rem,13.4cqh); display: grid; place-items: center; }
+.raid .tomeArt .skillIcon { width: min(7.3rem,11cqh); }
+.raid .tomeArt .uiPic { min-height: 0; }
+.raid .tomeText { width: 100%; padding-left: .47rem; }
+.raid .tomeText strong {
+  display: inline-grid; place-items: center; background: url(../assets/ui/tome.short.webp) center/100% 100% no-repeat;
+  width: 9.4rem; height: 3.02rem; font: 700 2.16rem/1 var(--writing);
+}
+.raid .tomeText strong.long { width: 12.1rem; background-image: url(../assets/ui/tome.long.webp); }
+.raid .tomeText em { display: inline-block; color: var(--lack); margin-left: .25rem; font: 700 var(--caption)/1 var(--writing); }
+#app .raid .scrollRow small {
+  display: block; margin-top: .35rem; color: inherit; font: 700 var(--plain)/1.17 var(--numbers); text-wrap: pretty;
+}
+.raid .scrollRow .pickArrow { height: 3.4rem; width: 2.35rem; }
+#app .raidSheet .ownedScrolls {
+  position: absolute; bottom: 4.1%; left: 50%; translate: -50%; height: 9%; width: 74%;
+  background: url(../assets/ui/tome.learned.webp) center/100% 85% no-repeat;
+  color: var(--paper); font: 700 max(12px,1.65rem)/1 var(--writing); white-space: nowrap;
+}
+#app .raidSheet .ownedScrolls.compact { font-size: var(--caption); }
+.raid .scrolls .inspectBody { top: 24%; }
+#app .raid .scrollEntry { grid-template-columns: 32% minmax(0,1fr); min-height: 23.6%; }
+.raid .scrollEntry .tomeArt { height: min(8.62rem,12cqh); }
+#app .raid .scrolls footer button { width: 78%; }
+.raid .emptyBook .inspectTitle { display: none; }
+.raid .emptyBook .inspectBody { inset: 12% 8% 24%; }
+.raid .emptyScrolls { height: 100%; display: grid; grid-template-rows: 68% 20% 12%; align-items: center; }
+.raid .emptyScrolls strong {
+  display: grid; place-items: center; height: 100%; font: 700 3.65rem/1 var(--writing); color: var(--paper);
+  background: url(../assets/ui/recap.emptyInk.webp) center/contain no-repeat;
+}
+.raid .emptyScrolls span { display: flex; justify-content: space-evenly; align-items: center; font-size: 1.94rem; }
+.raid .emptyScrolls span::before, .raid .emptyScrolls span::after {
+  content: ""; width: 9%; height: 1rem; background: url(../assets/ui/recap.dash.webp) center/contain no-repeat;
+}
+.raid .emptyBook footer { top: 85%; height: 17.6%; font-size: 4.05rem; }
+#app .raid .emptyBook footer button {
+  width: 92%; padding-bottom: 1.1rem; background-image: url(../assets/ui/art.spin.webp);
+}

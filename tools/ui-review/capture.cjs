@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(require.resolve('playwright-core', { paths: [process.cwd(), '.test'] }));
+const visitBattle = require('./battle.cjs');
 const visitScene = require('./scenes.cjs');
 const auditScene = require('./audit.cjs');
 const { root: manual, ids, history } = require('./manual.cjs');
@@ -48,6 +49,7 @@ async function capture(browser, width, name) {
       await image.decode();
     });
     if (reference) await page.evaluate(key => openPage(key), id);
+    else if (/^(08|09|10)/.test(id)) await page.evaluate(visitBattle, id);
     else if (id !== '14L') await page.evaluate(visitScene, id);
     await page.evaluate(async () => {
       await document.fonts.ready;

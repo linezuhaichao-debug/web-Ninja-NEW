@@ -4,9 +4,11 @@
 
 ## 晴岚月轮 · 召集与养成
 
-[进入游戏](index.html)　·　[单文件离线版](NinjaWars.html)　·　[39 屏手册与实机对照](output/Moonrise-Review/index.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[背包调整前后对照](output/Moonrise-Inventory.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/README.md)
+[进入游戏](index.html)　·　[单文件离线版](NinjaWars.html)　·　[48 屏手册与实机对照](output/Moonrise-Review/index.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[背包调整前后对照](output/Moonrise-Inventory.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/README.md)
 
-召集、图鉴、养成、背包、补给、设置、关卡、出战小队与结算已接入原有存档。左侧吊牌可查概率、[玩法图解](output/Moonrise-Review/game/390/13L-extra.jpg)和最近 60 盘记录，点一盘可回看逐线奖励。右侧吊牌可领取每日补给和任务奖励。[领完每日补给](output/Moonrise-Review/game/390/13C-extra.jpg)后仍可点蓝色任务按钮，红点表示有奖励可领。顶栏余额用 K、M、B、T 缩写，点开查看完整数量。关卡内部的战斗沿用原版。
+召集、图鉴、养成、背包、补给、设置、关卡、出战小队与结算已接入原有存档。左侧吊牌可查概率、[玩法图解](output/Moonrise-Review/game/390/13L-extra.jpg)和最近 60 盘记录，点一盘可回看逐线奖励。右侧吊牌可领取每日补给和任务奖励。[领完每日补给](output/Moonrise-Review/game/390/13C-extra.jpg)后仍可点蓝色任务按钮，红点表示有奖励可领。顶栏余额用 K、M、B、T 缩写，点开查看完整数量。
+
+[战斗界面](output/Moonrise-Review/index.html#08L)沿用侧视战场与三格转盘。点查克拉图标可查本局秘卷，暂停后点队员可查技能。选卷时点「已习得」可查看当前搭配，返回后仍保留原选项。
 
 实机预览用临时新档固定了一次两线命中的抽取，方便对照首获、碎片和图鉴解锁。游戏仍按原概率抽取。
 
@@ -62,9 +64,9 @@
 
 新版页面按功能分在 `ui/`，使用 `assets/ui/` 的透明 WebP 切图和 [Moonrise Numerals](design/ui-review/10-match/Fonts/OFL.txt) 数字字体。更换 10-match 原图后运行 `node pack-ui.cjs` 转码，再用 `node bundle.cjs` 生成离线版。两条命令都在仓库根目录执行。转码和浏览器测试需要 Chrome 和 playwright-core。
 
-在仓库根目录依次运行 `node tools/ui-review/capture.cjs` 和 `node tools/ui-review/export.cjs`，更新逐屏对照页。前者在 360 × 640 和 390 × 844 下分别打开[手册](design/ui-review/10-match/index.html)和游戏，原始双倍截图保存在 `.test/` 下。后者核对手册归档图并更新实机截图。「调整前」保留同一测试存档的画面，07、11、13L、13C 和 16L 来自 `55b57e3`，其余来自 `3f2043c`。对照范围不含关卡内战斗、暂停和选卷。
+在仓库根目录依次运行 `node tools/ui-review/capture.cjs` 和 `node tools/ui-review/export.cjs`，更新逐屏对照页。前者在 360 × 640 和 390 × 844 下分别打开[手册](design/ui-review/10-match/index.html)和游戏，原始双倍截图保存在 `.test/` 下。后者核对手册归档图并更新实机截图。「调整前」保留同一测试存档的画面，07、11、13L、13C 和 16L 来自 `55b57e3`，08 至 10 来自 `2ac7df4`，其余来自 `3f2043c`。战斗截图在临时存档中固定波次、转盘结果与动画帧。
 
-执行 `node test-journey.cjs` 或 `node test-journey.cjs NinjaWars.html`，检查关卡解锁、换位、选兽、取消、存档恢复、首通与复刷。实际开战、胜负结算和再战由 `node test-art.cjs` 验证。
+执行 `node test-journey.cjs` 或 `node test-journey.cjs NinjaWars.html`，检查关卡解锁、换位、选兽、取消、存档恢复、首通与复刷。实际开战、胜负结算和再战由 `node test-art.cjs` 验证。重新打包后运行 `node test-field.cjs`，逐关检查网页和离线版的远景、桥面和三路落点。
 
 运行 `node test-ui.cjs` 和 `node test-ui.cjs NinjaWars.html` 分别检查网页版和离线版。测试在临时浏览器中操作，覆盖领取、换券、升级、进阶、忍具转移、升星与强化、刷新恢复、八线命中和历史回看。
 

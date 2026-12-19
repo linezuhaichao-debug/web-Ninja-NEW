@@ -1,0 +1,100 @@
+/* 08 · 柜体高度跟随战场，横向中心取自 1080 母稿。安全区内只延伸底色。 */
+.raid .orders {
+  position: absolute; inset: auto 0 var(--lower); height: var(--dock); z-index: 3;
+  background: url(../assets/ui/art.deck.webp) center top/101.1% 103% no-repeat,
+    linear-gradient(transparent 15%, #121d3c 15%);
+}
+.raid .orders::before, .raid .orders::after {
+  content: ""; position: absolute; top: 19%; width: 8.33%; height: 38%;
+  background: url(../assets/ui/art.tassel.webp) center top/contain no-repeat;
+}
+.raid .orders::before { left: -.5%; }
+.raid .orders::after { right: -.5%; scale: -1 1; }
+.raid .raidTeam {
+  position: absolute; top: 11.5%; left: 12.64%; width: 75.84%; translate: 0 -50%; display: flex;
+}
+.raid .raidAlly { display: flex; align-items: center; width: 33.333%; }
+.raid .headCoin { width: 38.46%; flex: none; z-index: 1; }
+.raid .downed .headCoin, .raid .fallen { filter: grayscale(1) brightness(.65); }
+.raid .vital {
+  width: 71.8%; height: 1.48rem; margin-left: -15%; flex: none;
+  background: url(../assets/ui/bar.ally.track.webp) center/100% 100% no-repeat;
+  filter: hue-rotate(-76deg) brightness(1.13) saturate(1.6);
+}
+.raid .vital i { background-image: url(../assets/ui/bar.ally.hp.webp); }
+#app .orders .bookKey, .raid .manaRow {
+  position: absolute; top: 22.6%; left: 22.22%; translate: -50% -50%;
+}
+#app .orders .bookKey { width: 4rem; height: 4rem; z-index: 3; }
+.raid .bookKey .uiPic { width: 3.67rem; height: 3.67rem; }
+.raid .manaRow { left: 50.46%; width: 60.56%; height: 2.07rem; }
+.raid .manaGauge {
+  position: relative; width: 100%; height: 100%;
+  background: url(../assets/ui/road.charge.webp) center/100% 100% no-repeat;
+}
+.raid .manaGauge i {
+  position: absolute; inset: 11% 1%; width: 98%; height: 78%;
+  background-image: url(../assets/ui/road.glow.webp);
+}
+.raid .manaGauge::after {
+  content: ""; position: absolute; inset: 15% 4%; transform: skew(-25deg);
+  background: repeating-linear-gradient(to right, transparent 0 calc(100% / 6 - .16rem), #082441 0 calc(100% / 6));
+}
+.fullChakra .manaGauge { filter: drop-shadow(0 0 .44rem #80ffff); }
+
+/* 窗口保留方形。仅肖像滚带裁切，金框、连携箭头和当前指针不受遮罩影响。 */
+.raid .reelBox {
+  position: absolute; width: 84.17%; height: min(9.7rem,31.5%); left: 50%; top: 45.4%; translate: -50% -50%;
+}
+.raid .slotLane { height: 100%; display: grid; grid-template-columns: repeat(3,1fr); justify-items: center; }
+.raid .slotLane::before, .raid .slotLane::after {
+  content: ""; position: absolute; width: 1.63rem; height: 100%; left: 33.33%; translate: -50%;
+  background: url(../assets/ui/detail.chain.webp) center/contain no-repeat;
+}
+.raid .slotLane::after { left: 66.67%; }
+.raid .slotWindow { position: relative; height: 100%; aspect-ratio: 1; min-height: 0; }
+.raid .slotWindow::before, .raid .slotWindow::after {
+  content: ""; position: absolute; inset: 0; background: url(../assets/ui/art.slot.webp) center/contain no-repeat; z-index: 1;
+}
+.raid .slotWindow::before { inset: 5%; background: #121d3c; z-index: 0; border-radius: 17%; }
+.raid .reelMask, .raid .skillFace { position: absolute; inset: 5.5%; overflow: hidden; border-radius: 13%; }
+.raid .reelTape { height: 100%; }
+.raid .slotFace { width: 100%; height: 100%; overflow: hidden; }
+#app .raid .slotFace .uiFace { width: 100%; height: 100%; object-fit: cover; }
+.raid .slotFace.joker { background: #ffedb0; }
+.raid .slotWindow:has(.skillFace:not([hidden])) .reelTape { visibility: hidden; }
+#app .raid .skillFace .uiFace { height: 100%; object-fit: cover; }
+.raid .litReel { filter: drop-shadow(0 0 .45rem #ffc828); }
+.raid .litReel:not(.spent) .skillFace::after {
+  content: ""; position: absolute; left: 33%; top: -18%; width: 34%; height: 34%; z-index: 2;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
+}
+.raid .litReel .skillFace { overflow: visible; }
+.raid .spent .skillFace, .raid .spent::after { filter: grayscale(1) brightness(.8); }
+.raid .spent::before { inset: 2%; z-index: 2; background: url(../assets/ui/road.spent.webp) center/contain no-repeat; }
+.raid .slotMessage {
+  position: absolute; width: 100%; height: 1px; clip-path: inset(50%); overflow: hidden;
+  font-size: var(--caption); white-space: normal;
+}
+#app .raid .spinKey {
+  position: absolute; left: 13.33%; bottom: 2%; width: 73.34%; height: min(9.78rem,34.2%);
+  background: url(../assets/ui/art.spin.webp) center/100% 100% no-repeat; color: var(--textInk);
+}
+.raid .keyStand {
+  position: absolute; inset: auto 2.96% 0; height: min(8.7rem,30%);
+  background: url(../assets/ui/v10.battleframe.webp) center top/100% 100% no-repeat;
+}
+#app .raid .spinKey:has(.srOnly)::after {
+  content: ""; position: absolute; width: 42%; height: 42%; top: 8%;
+  background: url(../assets/ui/battle.spinword.webp) center/contain no-repeat;
+}
+#app .raid .spinKey strong:not(.srOnly) {
+  position: absolute; top: 10%; font: 700 3.35rem/1 var(--writing); color: var(--textInk); text-shadow: none;
+}
+#app .raid .spinKey span {
+  position: absolute; display: grid; place-items: center; top: 50%; width: 22.72%; height: 22%;
+  background: url(../assets/ui/detail.counter.webp) center/100% 100% no-repeat;
+  color: var(--paper); text-shadow: none; font: 700 max(14px,1.7rem)/1 var(--numbers);
+}
+#app .raid .spinKey:disabled { filter: none; }
+#app .raid:not(.hasSpin,.casting) .spinKey:disabled span { color: #ffd69c; }
