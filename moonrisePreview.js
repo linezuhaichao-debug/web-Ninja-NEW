@@ -117,7 +117,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
         c.resetTransform();
         c.clearRect(0, 0, 780, 624);
         if (id === 0 && clip === 'awaken')
-          return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden, example(624 / 780, t));
+          return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden, example(624 / 780));
         const center = {
           0: 28,
           1: 4,

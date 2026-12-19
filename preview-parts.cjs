@@ -72,7 +72,7 @@ async function renderProof({ table, urls, layers }) {
     c.clip();
     if (id === 0 && clip === 'awaken') {
       c.translate(x, y);
-      lotusScene(c, rigs[id], t, w, h, false, undefined, example(h / w, t));
+      lotusScene(c, rigs[id], t, w, h, false, undefined, example(h / w));
       c.restore();
       return;
     }

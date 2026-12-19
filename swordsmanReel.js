@@ -2,7 +2,7 @@
 /**
  * 用独立的第一关试算生成两个面具兵和伤害样本。只在打开动作册时算一次，拖动进度不触发战斗事件。
  * @param {HTMLImageElement} atlas 人形图集 @param {HTMLImageElement} background 木桥原画
- * @returns {Function} 按逻辑高度和时间返回可重复采样的试演场地
+ * @returns {Function} 按逻辑高度返回可重复采样的试演场地
  */
 function lotusExample(atlas, background) {
   const sample = startFight(initial(), 0, () => 0.75);
@@ -10,7 +10,7 @@ function lotusExample(atlas, background) {
   castImpact(sample, { u, slot: u.slot, id: 0, super: true });
   const hits = sample.events.filter((e) => e.kind === 'awakening');
   const guard = createPuppet(12, atlas, true);
-  return (height, t) => {
+  return (height) => {
     const h = 400 * height,
       size = Math.min(1.14, h / 246);
     const targets = hits.map(({ amount, target }, i) => {
@@ -21,7 +21,8 @@ function lotusExample(atlas, background) {
         y: floor - 50 * size,
         size,
         amount,
-        paint(c) {
+        // 受击动画与斩痕共用命中时钟，顿帧期间不会自行恢复待机。
+        paint(c, _silhouette, age) {
           c.save();
           c.translate(x, floor);
           c.scale(-size, size);
@@ -29,7 +30,6 @@ function lotusExample(atlas, background) {
           c.beginPath();
           c.ellipse(0, 0, 35, 5, 0, 0, Math.PI * 2);
           c.fill();
-          const age = t - AWAKEN_HIT;
           if (age < 0) guard(c, 'idle', 0.28 + 0.5 * i);
           else if (!target.hp) guard(c, 'down', Math.min(0.75, age));
           else guard(c, age < 0.28 ? 'hurt' : 'idle', age);
@@ -102,7 +102,7 @@ function swordsmanReel(canvas, atlas, reduced, example) {
       for (let n = Math.floor(distance / 16) - 15; n < distance / 16 + 15; n++)
         c.fillRect(355 + (16 * n - distance) * z, 440, 2, n % 4 === 0 ? 13 : 6);
       if (name === 'awaken') {
-        lotusScene(c, draw, t, 780, 461, reduced, undefined, example(461 / 780, t));
+        lotusScene(c, draw, t, 780, 461, reduced, undefined, example(461 / 780));
       } else {
         c.save();
         c.translate(355, 438);

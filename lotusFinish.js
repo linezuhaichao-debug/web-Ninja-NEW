@@ -3,6 +3,22 @@
 const lotusRush = { start: 0.93, end: 1.13 };
 
 /**
+ * 刀路反白结束后，让斩痕、受击者、火星和伤害数字同时停在红刃最亮的一拍。
+ * 按绝对秒数采样，跳帧或回拖也不会重复结算。斩痕消散后才加快余焰，收势仍在两秒结束。
+ * @param {number} t 从觉醒开始计的秒数
+ * @returns {number} 命中特效的局部秒数，负数表示尚未命中
+ */
+function lotusImpactAge(t) {
+  const age = t - AWAKEN_HIT;
+  // 105 毫秒时刀痕仍完整，火莲刚从刃后绽开。停留等同于 60 Hz 下的八帧。
+  const peak = 0.105, pause = 8 / 60;
+  if (age <= peak) return age;
+  if (age <= peak + pause) return peak;
+  const recover = easePhase(age, 0.3 + pause, AWAKEN_DURATION - AWAKEN_HIT);
+  return age - pause * (1 - recover);
+}
+
+/**
  * @param {CanvasRenderingContext2D} c 战场画布，宽 400
  * @param {Function} player 红莲骨架 @param {number} t 觉醒时间
  * @param {number} h 画布高度 @param {boolean} reduced 减少动态
@@ -11,7 +27,7 @@ const lotusRush = { start: 0.93, end: 1.13 };
  */
 function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   const { background, targets } = field;
-  const age = t - AWAKEN_HIT;
+  const age = lotusImpactAge(t);
   const arc = !hidden?.has('pose_arc');
   const bloom = !hidden?.has('pose_cloud');
   if (background) {
@@ -25,7 +41,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
     c.drawImage(background, sx, height * 0.548, sw, height * 0.072, 0, lip, 400, h - lip);
   }
   c.save();
-  const restore = easePhase(t, 1.69, AWAKEN_DURATION);
+  const restore = easePhase(age, 0.38, AWAKEN_DURATION - AWAKEN_HIT);
   const tension = reduced ? 0 : easePhase(t, 1.05, lotusRush.end) - easePhase(age, 0.165, 0.42);
   c.globalAlpha *= (0.76 + 0.2 * tension) * (1 - restore);
   c.fillStyle = pigment.ink;
@@ -83,7 +99,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
       c.rotate(0.24 * f);
       c.translate(-p.x, -p.y);
     }
-    p.paint(c, print);
+    p.paint(c, print, age);
     c.restore();
   }
   if (!hit) lotusPass(c, player, t, x, y, reduced, skip, arc);

@@ -274,7 +274,7 @@ async function main() {
       const player = createPuppet(0, null, true);
       const c = Object.assign(document.createElement('canvas'), { width: 340, height: 320 }).getContext('2d');
       c.setTransform(2, 0, 0, 2, 100, 310);
-      return [0.54, 0.69, 0.8, 0.93].map((t) => {
+      return [0.55, 0.64, 0.71, 0.8].map((t) => {
         const pose = player(null, 'awaken', t);
         const a = pose.edge;
         c.clearRect(-50, -155, 170, 160);
@@ -304,6 +304,12 @@ async function main() {
     assert.ok(!dash.equals(hold));
     assert.ok(hold.equals(await seek(1280)));
     assert.ok(!hold.equals(await seek(1310)));
+    // 命中后 105 毫秒开始顿帧，持续约 133 毫秒。倒拖时不能把反白帧、定格帧和收刀帧混在一起。
+    const peak = await seek(1420);
+    assert.ok(peak.equals(await seek(1540)));
+    assert.ok(!peak.equals(await seek(1570)));
+    assert.ok(!peak.equals(await seek(1350)));
+    assert.ok(peak.equals(await seek(1460)));
     assert.ok(dash.equals(await seek(1040)));
     await page.click('#clips [data-key="reel"]');
     await page.click('#hit');

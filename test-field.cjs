@@ -47,15 +47,25 @@ const { chromium } = require(
       }
       const hold = frame(AWAKEN_HIT - 0.01);
       const hit = frame(0.011);
-      frame(AWAKEN_DURATION - AWAKEN_HIT);
+      // 复查阵亡与存活目标都停在同一斩痕帧，且血量和跳字不会再结算一次。
+      const still = frame(0.11);
+      const stopped = canvas.toDataURL();
+      const last = frame(0.12);
+      const frozen = stopped === canvas.toDataURL();
+      frame(0.05);
+      const released = stopped !== canvas.toDataURL();
+      frame(AWAKEN_DURATION - f.awake.elapsed);
       const after = frame(0.1);
       painter.stop();
-      return { hold, hit, after, casts: f.awakenings };
+      return { hold, hit, still, last, frozen, released, after, casts: f.awakenings };
     });
     assert.deepEqual(slash.hold, { numbers: [], lost: [0, 0] });
     assert.equal(slash.casts, 1);
     assert.ok(slash.hit.lost.includes(73));
     assert.deepEqual(slash.hit.numbers, slash.hit.lost);
+    assert.deepEqual(slash.still, slash.hit);
+    assert.deepEqual(slash.last, slash.hit);
+    assert.ok(slash.frozen && slash.released, '顿帧期间画面必须保持，随后恢复运动');
     assert.deepEqual(slash.after.numbers, []);
     const count = await page.evaluate(() => {
       s.cleared = stages.length;
