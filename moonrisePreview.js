@@ -216,7 +216,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       '.png';
     if (id > 0 && id < 6) get('#board').href = 'design/moonrise/five-forms.png';
     if (id === 0) get('#board').href = 'design/moonrise/akakage.png';
-    if (id === 8) get('#board').href = 'output/Moonrise-Inari.png';
+    if (id === 8) get('#board').href = 'design/moonrise/inari.png';
     get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
     get('#json').textContent = mode === 'portrait' ? '立绘 JSON ↗' : beast ? '技能 JSON ↗' : '常态 JSON ↗';
     get('#json').hidden = mode === 'awaken';

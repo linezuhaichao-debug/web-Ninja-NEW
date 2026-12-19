@@ -167,6 +167,7 @@ async function pack() {
         '通灵兽提示词.txt',
         '九尾流火提示词.txt',
         '通灵兽模板.md',
+        'inari.png',
         'inari-gate.png',
       ].map((n) => 'design/moonrise/' + n),
       ...sheets.map((s) => 'assets/' + (s === 'combat' ? 'duel' : s) + '.png'),
@@ -191,7 +192,9 @@ async function pack() {
             );
     }
     assert.equal(fs.readdirSync(path.join(stage, 'portraits')).length, 11);
-    console.log(archive(stage, 'Inari-', [...spiritFiles(8), 'output/Moonrise-Inari.png']));
+    console.log(archive(stage, 'Inari-', [
+      ...spiritFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png',
+    ]));
     console.log(archive(stage, ''));
   } finally {
     if (path.dirname(path.resolve(stage)) === tmp && path.basename(stage).startsWith('moonrise-'))

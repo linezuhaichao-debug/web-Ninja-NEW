@@ -21,6 +21,22 @@ function checkRig(big) {
   assert.equal(rig.slots.length, big ? 24 : 17);
   assert.deepEqual(Object.keys(rig.animations), [clip]);
   const anim = rig.animations[clip];
+  // 两招的受力姿势与表情分别出稿。共用的远侧腿仍是踏地爪。
+  const piece = key => rig.skins[0].attachments[name(key)][name(key)].path;
+  assert.equal(piece('head'), big ? 'strike8_head' : 'beast8_head');
+  assert.equal(piece('hand'), big ? 'beast8_pad' : 'beast8_curl');
+  assert.equal(piece('heel'), big ? 'strike8_kick' : 'beast8_ankle');
+  assert.equal(piece('heelFar'), 'beast8_ankle');
+  if (big) {
+    const tails = rig.slots.filter(slot => slot.name.startsWith('pose_tail'));
+    const alpha = tails.map(slot => anim.slots[slot.name]?.color);
+    assert.equal(tails.length, 9);
+    assert.equal(alpha.filter(keys => !keys || keys[0].color === 'ffffffff').length, 3);
+    for (const keys of alpha.filter(Boolean)) {
+      assert.equal(keys.findLast(k => k.time <= 1.31).color, 'ffffffff');
+      assert.equal(keys.at(-1).color, 'ffffff00');
+    }
+  }
   assert.deepEqual(anim.events, [{ time: big ? 1.31 : .38, name: 'hit' }]);
   assert.equal(Math.max(...Object.values(anim.bones).flatMap(b => Object.values(b).map(k => k.at(-1).time))), big ? 2 : .82);
   const chains = { hand: 'arm', handFar: 'armFar', heel: 'leg', heelFar: 'legFar',
@@ -69,6 +85,7 @@ async function checkPreview(browser, width, height, reduce) {
   if (reduce) await page.addStyleTag({ content: 'html{filter:grayscale(1)}' });
   await page.click('#hit');
   assert.equal(await page.textContent('h2'), '稻荷狐');
+  assert.equal(await page.getAttribute('#board', 'href'), 'design/moonrise/inari.png');
   assert.equal(await page.locator('#plates canvas').count(), 2);
   assert.match(await page.textContent('#info'), /0\.38.+1\.31/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -84,6 +101,7 @@ async function checkPreview(browser, width, height, reduce) {
   await page.click('#back');
   assert.ok(hit.equals(await still()), '返回命中帧时应还原两套姿势与火道');
   await page.click('#parts summary');
+  assert.ok(await page.isVisible('#paws'));
   await page.click('#skeleton');
   assert.equal(await page.getAttribute('#skeleton', 'aria-pressed'), 'true');
   const bones = await still();
@@ -94,6 +112,7 @@ async function checkPreview(browser, width, height, reduce) {
   await page.dispatchEvent('#restore', 'click');
   assert.ok(bones.equals(await still()));
   await page.click('[data-key="7"]');
+  assert.ok(await page.isHidden('#paws'));
   assert.ok(await page.isHidden('#skeleton'));
   assert.deepEqual(errors, []);
   await page.close();

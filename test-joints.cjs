@@ -44,6 +44,7 @@ async function sampleJoints(data) {
         const m = transform.inverse();
         const key = visible[index++];
         if (
+          (id === 8 && /^(?:pose_)?(?:hand|heel)(?:Far)?$/.test(key)) ||
           (!beast && key === 'edge') ||
           (!beast &&
             ['foot', 'backFoot', 'backCuff', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm']
@@ -222,7 +223,10 @@ async function sampleJoints(data) {
               }
             }
           }
-          // 允许桥面的两像素接触范围。
+          // 稻荷狐按四爪的实色轮廓测量。起、收势须接地，中间允许腾空，任何时刻不能穿过桥面。
+          if (id === 8 && (!Number.isFinite(bottom) || bottom > 1 || ((t === 0 || t === duration) && bottom < -1)))
+            throw Error('稻荷狐脚底离位 ' + lowest + ' ' + clip + ' ' + t.toFixed(3) + ' ' + bottom);
+          // 人形允许桥面的两像素接触范围。
           if (!beast && (!Number.isFinite(bottom) || bottom > 2))
             throw Error(
               '部件离位或探入地面 ' + id + ' ' + lowest + ' ' + clip + ' ' + t.toFixed(3) + ' ' + bottom,

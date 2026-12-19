@@ -134,8 +134,8 @@ function inspectParts(images, paint) {
       );
       const specific =
         (id === 8 && {
-          arm: '近侧前肢', armFar: '远侧前肢', hand: path.endsWith('_pad') ? '亮掌' : '前爪',
-          handFar: '远侧前爪', neck: '胸毛与结绳', leg: '近侧后腿',
+          arm: '近侧前肢', armFar: '远侧前肢', hand: path.endsWith('_pad') ? '伸爪' : '提爪',
+          handFar: '远侧前爪', neck: '胸毛与结绳', leg: '近侧后腿', heel: path.endsWith('_kick') ? '蹬伸后爪' : '踏地后爪',
         }[key]) ||
         id === 0 &&
         {
@@ -220,7 +220,7 @@ function inspectParts(images, paint) {
       for (const link of details.querySelectorAll('.clan'))
         link.hidden =
           role === 0 || (role >= 7 && role <= 11) || (role >= 6 && link.classList.contains('ninja'));
-      for (const link of ['#joints', '#plume', '#guardian']) document.querySelector(link).hidden = role !== 8;
+      for (const link of ['#joints', '#paws', '#plume', '#guardian']) document.querySelector(link).hidden = role !== 8;
       skeleton.hidden = !spiritShows[role];
       legend.hidden = !this.bones;
       document.querySelector('#source').href = 'design/moonrise/parts/' + role + '.png';
