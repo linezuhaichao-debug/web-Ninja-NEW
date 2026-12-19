@@ -82,6 +82,9 @@ async function sampleJoints(data) {
     count = 0;
   for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     const beast = id >= 7 && id <= 11;
+    // 从左到右按脚底投影采样。两足的太鼓狸和蛙仙只检查后腿，前臂参与施法。
+    const feetOrder = id === 8 ? ['heel', 'heelFar', 'handFar', 'hand']
+      : id === 9 || id === 11 ? ['leg', 'legFar', 'handFar', 'hand'] : ['leg', 'legFar'];
     const { width, pixels } = pages[Number(beast)];
     const render = createPuppet(id, null, true);
     for (const action of id===12 ? ['idle'] : !beast && id>=6 ? ['skill'] : ['skill', 'awaken']) {
@@ -137,10 +140,11 @@ async function sampleJoints(data) {
         }
         const slot = visible[index++];
         // 踏爪与伸爪共享一根骨。用当帧主导轮廓检查落点，透明备用件不能替代实际受力的爪子。
-        const key = id === 8 ? slot.replace(/Air$/, '') : slot;
-        if (id === 8 && /^(?:pose_)?(?:hand|heel)(?:Far)?$/.test(key) && ctx.globalAlpha < .5) return;
+        const key = beast ? slot.replace(/Air$/, '') : slot;
+        const footSlot = beast && feetOrder.includes(key.replace(/^pose_/, ''));
+        if (footSlot && ctx.globalAlpha < .5) return;
         if (
-          (id === 8 && /^(?:pose_)?(?:hand|heel)(?:Far)?$/.test(key)) ||
+          footSlot ||
           (!beast && key === 'edge') ||
           (!beast &&
             ['skirt', 'foot', 'backFoot', 'backCuff', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm']
@@ -169,18 +173,21 @@ async function sampleJoints(data) {
           let foot = -Infinity, left = Infinity, right = -Infinity;
           for (const [a, b] of contour) {
             const y = transform.b * a + transform.d * b + transform.f;
-            if (id === 8) {
+            if (footSlot) {
               const x = transform.a * a + transform.c * b + transform.e;
               foot = Math.max(foot, y);
-              left = Math.min(left, x);
-              right = Math.max(right, x);
+              // 狐狸的爪子独立成件。其他兽从腿根画到脚底，只取贴地肉垫，排除交叠的肩胯。
+              if (id === 8 || y >= -3.5) {
+                left = Math.min(left, x);
+                right = Math.max(right, x);
+              }
             }
             if (y > bottom) {
               bottom = y;
               lowest = key;
             }
           }
-          if (id === 8) feet.set(key, { foot, left, right });
+          if (footSlot) feet.set(key, { foot, left, right });
         }
         matrices[key] = (px, py) => {
           const u = (m.a * px + m.c * py + m.e - x) / dw;
@@ -232,7 +239,7 @@ async function sampleJoints(data) {
         function check(t, blend) {
           index = 0;
           bottom = -Infinity;
-          if (id === 8) feet.clear();
+          if (beast) feet.clear();
           const pose = blend?.weight > 0.5 ? blend.clip : clip;
           const open = (switching && ['run', 'skill'].includes(pose)) || (clan && pose==='run');
           const moving =
@@ -351,20 +358,20 @@ async function sampleJoints(data) {
             }
           }
           // 单看最低点会漏掉一条腿悬空。静止时四爪各自接地，并按后、前肢的落点顺序分开。
-          if (id === 8) {
+          if (beast) {
             const planted = t <= (action === 'awaken' ? .395 : .23) || t === duration;
             let previous = -Infinity;
-            for (const part of ['heel', 'heelFar', 'handFar', 'hand']) {
+            for (const part of feetOrder) {
               const key = action === 'awaken' ? 'pose_' + part : part;
               const point = feet.get(key);
               if (!Number.isFinite(point?.foot) || point.foot > 1 || (planted && point.foot < -1))
-                throw Error('稻荷狐脚底离位 ' + key + ' ' + clip + ' ' + t.toFixed(3) + ' ' + point?.foot);
-              if (planted && point.left <= previous) throw Error('稻荷狐站姿腿爪重叠 ' + clip + ' ' + key);
+                throw Error(id + ' 脚底离位 ' + key + ' ' + clip + ' ' + t.toFixed(3) + ' ' + point?.foot);
+              if (planted && (!Number.isFinite(point.left) || !Number.isFinite(point.right) || point.left <= previous)) throw Error(id + ' 站姿腿爪重叠 ' + clip + ' ' + key);
               // 低伏时重心前后移，支撑爪必须留在入场的落点。取轮廓中点，避免只测脚尖。
               const center = (point.left + point.right) / 2;
               if (t === 0) footing.set(key, center);
               if (planted && Math.abs(center - footing.get(key)) > .75)
-                throw Error('稻荷狐支撑爪滑动 ' + key + ' ' + clip + ' ' + t.toFixed(3));
+                throw Error(id + ' 支撑爪滑动 ' + key + ' ' + clip + ' ' + t.toFixed(3));
               previous = point.right;
             }
           }
@@ -431,20 +438,20 @@ async function main() {
     if (Object.keys(issues).length) console.table(issues);
     // 忍者十段，首领九段，面具兵八段，契约兽两段。缺失任何动作均由 test-moonrise 检出。
     const rainFrames = 1 + Math.ceil(1.67 * 60);
-    const foxFrames = 1 + Math.ceil(1.28 * 60);
-    assert.equal(frames, 5929 + foxFrames + rainFrames);
+    const petFrames = 1 + Math.ceil(1.28 * 60), awakeFrames = 1 + 2 * 60;
+    assert.equal(frames, 5120 + 5 * (petFrames + awakeFrames) + rainFrames);
     // 每名常态人形从待机进出八组动作，两种跑姿再转向七种动作。面具兵各少一组技能。
     assert.equal(transitions, (8 * (8 + 8 + 2 * 7) + (7 + 7 + 2 * 6)) * 16 * 12);
     // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
     // 独立附件需要至少 12 个重叠实像素。雪樱的右腕独立成骨，另检查从肘到腕的连续截面。
-    // 狐火每帧检查 17 个连接。觉醒在原有计数上增加肘、膝、跗、胸颈和披帛的八个连接。
-    const inariContacts = foxFrames * 17 + 121 * 8;
+    // 依次是太鼓狸、稻荷狐、雪狛、蛙仙和镰鼬。祭鼓、莲台和枫叶挂于根骨，与身体分离。
+    const petContacts = petFrames * (8 + 17 + 7 + 7 + 10) + awakeFrames * (8 + 23 + 9 + 7 + 10);
     const sakuraWrist = 1 + 2 * 60;
     // 独立前裾与腰封在常态、转场、觉醒各增加一组接缝检查。
     const sakuraSkirt = 490 + (8 + 8 + 2 * 7) * 16 * 12 + sakuraWrist;
     // 觉醒副手也拆为独立展掌，袖口到掌根新增一组接缝。
-    assert.equal(count, 967662 + inariContacts + 2 * sakuraWrist + sakuraSkirt);
+    assert.equal(count, 960515 + petContacts + 2 * sakuraWrist + sakuraSkirt);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

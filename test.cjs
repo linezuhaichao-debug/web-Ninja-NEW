@@ -629,6 +629,8 @@ for (const luck of [false, true]) {
 console.log('Battle star rates, matching bonuses, guaranteed triples and once-per-wave refund passed');
 const drummer = reelTest(full, [3, 2, 1]);
 runFor(drummer, 2.12);
+assert.equal(drummer.total, 0); // 旧版命中时间，当前仍在举槌。
+runFor(drummer, drummer.pending.impactAt - drummer.activeTime + 1 / 60);
 assert.ok(drummer.events.some((e) => e.type === 'summon' && e.id === 7));
 // 开场两名敌人分居两路，太鼓狸只应命中其中一人。
 assert.equal(drummer.total, petValue(full, 7));
@@ -712,6 +714,11 @@ for (const pet of ids[1]) {
   const run = reelTest(party, [3, 2, 1]);
   run.units.forEach((u) => (u.hp -= 50));
   runFor(run, 2.12);
+  assert.equal(run.casts, 0);
+  const cast = run.pending;
+  runFor(run, cast.impactAt - run.activeTime + 1 / 60);
+  assert.equal(run.casts, 1);
+  assert.equal(cast.targets.length, pet === 10 ? 0 : 1);
   if (pet === 9) assert.equal(run.enemies.filter((v) => v.frozenUntil > run.time).length, 1);
   if (pet === 10) assert.ok(run.units.every((u) => u.hp === u.max));
   if (pet === 11) assert.equal(run.chakra, 35);

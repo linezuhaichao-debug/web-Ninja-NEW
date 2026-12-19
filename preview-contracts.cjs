@@ -13,8 +13,8 @@ const { chromium } = require(
  */
 function compare(roster) {
   const get = (s) => document.querySelector(s);
-  const width = 1116,
-    row = 268,
+  const width = 1196,
+    row = 362,
     header = 108;
   const sheet = Object.assign(document.createElement('canvas'), {
     id: 'proof',
@@ -23,7 +23,7 @@ function compare(roster) {
   });
   const ctx = sheet.getContext('2d');
   ctx.imageSmoothingQuality = 'high';
-  const { ink, paper, gold, red, sky } = pigment;
+  const { ink, paper, gold, red, sky, slate, night } = pigment;
   const rect = (x, y, w, h, color) => {
     ctx.fillStyle = color;
     ctx.fillRect(x, y, w, h);
@@ -39,9 +39,9 @@ function compare(roster) {
   title('通灵契约', 42, 49, 34, paper, 'left');
   title('忍战  ／  月下召集', width - 22, 44, 21, gold, 'right');
   const columns = [
-    [10, 300, '起势   ·   0.12 秒', paper, ink],
-    [315, 380, '技能   ·   命中', '#93B8CD', ink],
-    [700, 406, '觉醒   ·   1.31 秒', '#485C86', paper],
+    [8, 390, '起势   ·   0.12 秒', night, paper],
+    [403, 390, '普通技   ·   命中', night, sky],
+    [798, 390, '觉醒   ·   1.31 秒', slate, paper],
   ];
   columns.forEach(([x, w, text], i) => title(text, x + w / 2, 94, 22, [paper, sky, gold][i]));
   for (const [i, id] of roster.entries()) {
@@ -58,10 +58,9 @@ function compare(roster) {
       const [x, w, , bg, fg] = columns[index];
       rect(x, y, w, row - 5, bg);
       const cx = x + w / 2;
-      // 稻荷狐按完整战场取景，九尾和上路契印都需要保留画布上沿。
-      if (spiritShows[id]) ctx.drawImage(source, cx - 140, y, 280, 224);
-      else ctx.drawImage(source, cx - 185, y - 46, 370, 296);
-      title(label, cx, y + 247, 24, fg);
+      // 画布与动作册等比，标题区单独留出 45 像素，不压住下路脚底。
+      ctx.drawImage(source, x, y, w, w * .8);
+      title(label, cx, y + 342, 23, fg);
     };
     draw(0, get('#plates canvas'), get('h2').textContent);
     get('#clips [data-key="compare"]').click();
@@ -84,7 +83,7 @@ function compare(roster) {
 async function main() {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    const page = await browser.newPage({ viewport: { width: 1150, height: 1520 }, offline: true });
+    const page = await browser.newPage({ viewport: { width: 1220, height: 1940 }, offline: true });
     await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href);
     await page.waitForSelector('#plates canvas');
     await page.evaluate(compare, [10, 8, 7, 9, 11]);
@@ -92,6 +91,7 @@ async function main() {
     await page
       .locator('#proof')
       .screenshot({ path: path.join(__dirname, 'output', 'Moonrise-Contracts.png') });
+    if (process.argv.includes('--video')) await require('./contract-film.cjs')(page);
   } finally {
     await browser.close();
   }

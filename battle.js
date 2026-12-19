@@ -47,15 +47,15 @@ const SLOT_STAR = 4,
   BASIC_GAIN = 12.5;
 // 焰雨阵落掌后，火浪展开并退净用 0.40 秒，留刃 0.45 秒，淡出 0.20 秒，下一格再接招。
 const emberTiming = { hit: 0.62, duration: 1.67 };
-// 狐火从落爪起计时，画外入场仍使用揭晓末段。收势完成后再让下一格出手。
-const foxTiming = { hit: 0.60, duration: 1.28 };
+// 通灵兽从落定起计时，画外入场仍使用揭晓末段。收势完成后再让下一格出手。
+const spiritTiming = { hit: 0.60, duration: 1.28 };
 const defaultTiming = { hit: SKILL_HIT, duration: SKILL_DURATION };
 /**
  * @param {number} id 出招的忍者或通灵兽编号
  * @returns {{hit:number,duration:number}} 单次技能的命中秒数和完整时长，转盘和战场共用。
  */
 function skillTiming(id) {
-  if (id === 8) return foxTiming;
+  if (id >= 7 && id <= 11) return spiritTiming;
   return id === 0 ? emberTiming : defaultTiming;
 }
 // 觉醒骨架与战场分开计时，快慢段由各自镜头控制。伤害、治疗与收招均只听战斗时钟。

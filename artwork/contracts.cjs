@@ -1,102 +1,127 @@
 'use strict';
 const assembly = require('./joints.cjs');
-/** @param {object} kit 关节装配工具 @param {boolean} big 进场时选定的觉醒姿势 */
-function drummer({ put, link }, big) {
-  const b = big ? [-11, 58] : [0, 42];
-  if (big) put('arc', 10, [21, 72], [147, 143]);
-  put('tail', 4, [b[0] - 19, b[1] - 6], [56, 63], [0.81, 0.68], big ? 13 : 0);
-  put('legFar', 5, [b[0] + 14, b[1] - 14], [25, 37], [0.5, 0.25], big ? 34 : -21);
-  put('leg', 5, [b[0] - 15, b[1] - 14], [26, 37], [0.5, 0.25], big ? 65 : 22, true);
-  put('body', 2, b, [65, 52]);
-  put('head', big ? 3 : 1, [b[0] + 7, b[1] + 20], [65, 56], [0.46, 0.79], big ? 6 : 0);
-  const drum = big ? [26, 0] : [23, 9];
-  put('drum', 7, drum, big ? [56, 48] : [45, 44], [0.5, 1], big ? 0 : -6);
-  for (const far of [true, false]) {
-    const a = [b[0] + (far ? 19 : -20), b[1] + 8];
-    const fist = big ? (far ? [33, 58] : [-2, 56]) : far ? [43, 64] : [-39, 67];
-    const name = big ? 'arm' : 'hand',
-      suffix = far ? 'Far' : '';
-    put('stick' + suffix, 8, fist, [15, 49], [0.5, 0.58], big ? (far ? 159 : 130) : far ? 12 : -12);
-    link(name + suffix, 6, a, fist, [0.32, 0.27, 0.75, 0.8, 0.9]);
-  }
-}
-/** @param {object} kit 关节装配工具 @param {boolean} big 狛犬的前爪在觉醒落地时越过冰棱 */
-function guardian({ put }, big) {
-  const b = big ? [-8, 57] : [0, 46],
-    [x, y] = b;
-  if (big) {
-    put('spray', 14, [0, 76], [141, 106]);
-    put('arc', 13, [24, 1], [135, 65], [0.5, 0.98]);
-  }
-  put('tail', 4, [x - 22, y + 1], [47, 58], [0.81, 0.8], big ? -19 : 0);
-  put('legFar', 6, [x - 8, y - 14], [28, 42], [0.61, 0.27], big ? 41 : -14);
-  put('handFar', 5, [x + 20, y - 4], [26, 43], [0.42, 0.22], big ? -31 : -62);
-  put('body', 2, b, [66, 55], [], big ? 12 : 0);
-  put('leg', 6, [x - 21, y - 12], [37, 47], [0.59, 0.27], big ? 51 : 15);
-  put('hand', 5, [x + 8, y - 9], [30, 47], [0.4, 0.23], big ? -21 : 6);
-  if (!big) put('orb', 7, [41, 16], [32, 32]);
-  put('head', big ? 3 : 1, [x + 11, y + 17], [70, 62], [0.42, 0.83], big ? 4 : 0);
-}
-/** @param {object} kit 关节装配工具 @param {boolean} big 瓶嘴和水流使用同一个局部坐标系 */
-function toad({ put, link }, big) {
-  const b = big ? [-4, 49] : [1, 33],
-    [x, y] = b;
-  if (big) {
-    put('sprig', 17, [68, 47], [18, 19]);
-    const fist = [43, 66],
-      angle = 104;
-    const gourd = put('flask', 7, fist, [35, 49], [0.51, 0.5], angle);
-    put('arc', 15, gourd(0.56, 0.09), [88, 74], [0.33, 0.27], 0);
-    link('grip', 9, [x + 21, y + 7], fist, [0.25, 0.5, 0.81, 0.37, 1.38]);
-  } else put('gourd', 7, [-33, 41], [37, 53], [0.5, 0.45], -24);
-  put('legFar', 5, [x + 18, y - 13], [29, 38], [0.46, 0.27], big ? -44 : -43, true);
-  put('body', 2, b, [66, 54]);
-  put('leg', 5, [x - 16, y - 12], [32, 39], [0.5, 0.28], big ? 33 : 43);
-  put('head', big ? 3 : 1, [x + 3, y + 20], [75, 53], [0.5, 0.77], 0);
-  put('hat', 4, [x, y + 58], [85, 45], [0.5, 0.7], -3);
-  if (big) put('palm', 8, [x - 20, y + 7], [48, 31], [0.22, 0.55], -4, true);
-  else {
-    put('handFar', 6, [x + 22, y + 5], [36, 34], [0.22, 0.53], -4, true);
-    put('hand', 6, [x - 17, y + 5], [36, 34], [0.22, 0.53], 5);
-  }
-}
-/** @param {object} kit 关节装配工具 @param {boolean} big 双镰各自绕金色腕扣挥动 */
-function weasel({ put }, big) {
-  const b = big ? [-5, 62] : [0, 36],
-    [x, y] = b;
-  if (big) put('arc', 18, [21, 62], [128, 113]);
-  put('tail', 4, [x - 24, y], [55, 72], [0.74, 0.92], big ? -15 : 4);
-  put('scarf', 7, [x + 17, y + 10], [67, 31], [0.9, 0.48], big ? 12 : 22);
-  put('legFar', 6, [x - 12, y - 6], [25, 42], [0.5, 0.24], big ? 56 : -7);
-  const limb = (far) => {
-    const key = far ? 'Far' : '';
-    const arm = put(
-      'hand' + key,
-      5,
-      [x + (far ? 23 : 11), y - (far ? 1 : 5)],
-      [40, 32],
-      [0.26, 0.32],
-      big ? (far ? -43 : -29) : far ? 9 : 31,
-    );
-    put('blade' + key, 8, arm(0.59, 0.48), [41, 19], [0.13, 0.35], big ? (far ? 5 : 12) : far ? 6 : 57);
-  };
-  limb(true);
-  put('body', 2, b, [69, 33], [], big ? 1 : -5);
-  put('leg', 6, [x - 21, y - 5], [26, 43], [0.48, 0.25], big ? 68 : 22);
-  put('scroll', 9, [x - 5, y + 11], [26, 24], [0.5, 0.54], -22);
-  limb(false);
-  put('head', big ? 3 : 1, [x + 24, y + 12], [50, 38], [0.38, 0.7], big ? 10 : 0);
-}
+
 /**
- * @param {number} id 7 至 11
- * @param {string[]} keys 原件路径索引。两种形态共用原件和纹理，表情、手势独立
- * @returns {object} 常态及觉醒的装配表
+ * 双手以掌心定位槌柄。近槌的球心向右下落在鼓皮左半，远槌反向落在右半。
+ * @param {object} kit 轴心、附件和两点定向工具
+ * @param {boolean} big 觉醒时在身后多装三面空中祭鼓
+ * @returns {void} 按远鼓、尾巴、身体、主鼓、近臂的遮挡关系登记部件
  */
-module.exports = function spirit(id, keys) {
-  const build = (big) => {
+function drummer({ put, link }, big) {
+  if (big) {
+    put('echoL', 7, [-57, 81], [32, 33], [], -18);
+    put('echoR', 7, [54, 92], [32, 33], [], 18);
+    put('echo', 7, [-10, 121], [39, 40]);
+  }
+  put('tail', 4, [-25, 34], [57, 62], [.78, .68], -5);
+  put('legFar', 5, [8, 26.15], [24, 33], [.5, .21]);
+  put('leg', 5, [-24, 26], [26, 34], [.5, .235], 0, true);
+  put('stickFar', 8, [35, 61], [14, 46], [.51, .58], 17);
+  link('handFar', 6, [15, 51], [35, 61], [.32, .25, .75, .78, .925]);
+  put('body', 2, [-5, 41], [54, 51]);
+  put('head', big ? 3 : 1, [1, 59], [57, 51], [.47, .78]);
+  put('drum', 7, [25, 0], [43, 43], [.5, 1]);
+  put('stick', 8, [-27, 70], [14, 47], [.51, .58], -23);
+  link('hand', 9, [-23, 51], [-27, 70], [.65, .24, .29, .79, .787]);
+}
+
+/**
+ * 雪狛的脚掌沿地面先后错开。蓝色远肢只用轻微透视缩放，保持前后掌厚度。
+ * @param {object} kit 附件装配工具
+ * @param {boolean} big 狛神裂冰在肩背装一对向后斜出的冰冠
+ * @returns {void} 前臂以肩为轴，冰珠在爪前有自己的浮沉轨道
+ */
+function guardian({ put }, big) {
+  put('tail', 4, [-26, 36], [51, 57], [.79, .78], 10);
+  put('legFar', 6, [-7.5, 31], [32, 40], [.59, .225]);
+  put('handFar', 5, [11, 31], [27, 39], [.34, .205]);
+  if (big) {
+    put('crystalFar', 10, [-18, 42], [21, 58], [.5, .86], -54);
+    put('crystal', 10, [-6, 43], [24, 66], [.5, .88], -28);
+  }
+  put('body', 2, [0, 39], [78, 50]);
+  put('leg', 6, [-32, 32], [34, 42], [.6, .238]);
+  put('hand', 5, [34, 32], [30, 41], [.34, .22]);
+  put('head', big ? 3 : 1, [28, 54], [64, 61], [.39, .70], -5);
+  put('charm', 8, [23, 35], [10, 15], [.5, .12]);
+  put('orb', 7, [66, 20], [24, 24]);
+}
+
+/**
+ * 荷叶笠挂在头骨上。结印手型与倾葫芦的手型分别装配，瓶颈挂点跟随握拳的手。
+ * @param {object} kit 附件装配工具
+ * @param {boolean} big 仙瓢回春改用正握、开掌和莲台
+ * @returns {void} 折起的蛙腿支住宽身，两只脚的肉垫与脚底原点对齐
+ */
+function toad({ put, link }, big) {
+  if (big) {
+    put('lotus', 10, [0, 1], [118, 53], [.5, .76]);
+    put('flask', 7, [50, 41], [34, 46], [.48, .48], 10);
+    link('grip', 9, [24, 37], [50, 41], [.25, .48, .78, .4, 1.34]);
+  } else put('gourd', 7, [-33, 36], [36, 49], [.48, .48], -26);
+  put('legFar', 5, [19, 23.22], [28, 33], [.48, .30], 0, true);
+  put('leg', 5, [-18, 23], [29, 34], [.48, .32]);
+  put('body', 2, [0, 33], [63, 50]);
+  put('head', big ? 3 : 1, [4, 53], [68, 54], [.5, .76]);
+  put('hat', 4, [1, 96], [84, 46], [.5, .66], -4);
+  if (big) put('palm', 8, [-21, 36], [45, 32], [.23, .5], 6, true);
+  else {
+    put('handFar', 6, [23, 34], [32, 32], [.255, .59], -5, true);
+    put('hand', 6, [-14, 34], [32, 32], [.26, .59], 6);
+  }
+}
+
+/**
+ * 镰鼬把两副腕镰分别锁在远近臂的金环上，前爪不交叉；卷轴和围巾先后回弹。
+ * @param {object} kit 附件装配工具
+ * @param {boolean} big 双镰蓄势时的两片引风枫叶
+ * @returns {void} 沿低伏的背线排出刀尾和前后脚的间距
+ */
+function weasel({ put }, big) {
+  if (big) {
+    put('leaf', 10, [47, 68], [23, 21]);
+    put('leafLow', 10, [68, 32], [17, 16]);
+  }
+  put('tail', 4, [-27, 35], [59, 71], [.8, .90], -6);
+  put('legFar', 6, [-12, 26], [23, 34], [.48, .235]);
+  put('scarf', 7, [24, 43], [66, 35], [.86, .52], 14);
+  const arm = far => {
+    const suffix = far ? 'Far' : '';
+    const at = put('hand' + suffix, 5, [far ? 5 : 25, 26], [42, 34], [.24, .235]);
+    put('blade' + suffix, 8, at(.48, .62), [36, 16], [.135, .33], far ? 3 : -10);
+  };
+  arm(true);
+  put('body', 2, [0, 31], [74, 38], [.50, .5], -4);
+  put('leg', 6, [-30, 27], [26, 36], [.48, .25]);
+  put('scroll', 9, [-7, 44], [25, 24], [.43, .53], -10);
+  arm(false);
+  put('head', big ? 3 : 1, [31, 43], [52, 41], [.39, .69]);
+}
+
+/**
+ * @param {number} id 契约兽编号
+ * @param {string[]} keys 原画九格的名称索引，10 是独立特效件
+ * @param {object} sources 合图和散件的共用登记表
+ * @returns {object} 按实际遮挡排好的常态和觉醒装配表
+ */
+module.exports = function contract(id, keys, sources) {
+  const prop = { 9: ['crystal', 4], 10: ['lotus', 7], 11: ['leaf', 2] }[id];
+  if (prop) {
+    keys[10] = 'strike' + id + '_' + prop[0];
+    sources[keys[10]] = { sheet: 'contract-fx', group: 'beasts', cell: prop[1] };
+  }
+  const build = big => {
     const kit = assembly(keys);
     ({ 7: drummer, 9: guardian, 10: toad, 11: weasel })[id](kit, big);
     return kit.parts;
   };
-  return { base: build(false), strike: build(true) };
+  const result = { base: build(false), strike: build(true) };
+  if (id === 9) {
+    // 腾空爪形仍围绕肩头旋转。以踏地前臂的方向为零度，沿飞跃轨道前伸。
+    const air = assembly(keys);
+    air.put('hand', 9, [0, 0], [43, 32], [.20, .73], 102);
+    air.put('handFar', 9, [0, 0], [42, 31], [.20, .73], 102);
+    result.air = air.parts;
+  }
+  return result;
 };

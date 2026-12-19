@@ -294,6 +294,11 @@ async function checkPreview(browser, width, height, reduce) {
   assert.ok(bones.equals(await still()));
   await page.click('[data-key="7"]');
   assert.ok(await page.isHidden('#paws'));
+  assert.ok(await page.isVisible('#skeleton'));
+  assert.ok(await page.isVisible('#elements'));
+  assert.match(await page.getAttribute('#source', 'href'), /7-contract\.png$/);
+  await page.click('[data-key="0"]');
+  assert.ok(await page.isHidden('#elements'));
   assert.ok(await page.isHidden('#skeleton'));
   assert.deepEqual(errors, []);
   await page.close();

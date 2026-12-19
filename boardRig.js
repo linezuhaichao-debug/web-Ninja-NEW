@@ -58,22 +58,18 @@ function jointTracks(poses) {
 /**
  * @param {number} id 战斗编号
  * @param {object} rig 装好基本动作的战斗骨架
- * @returns {object} 通灵兽在入场时选择觉醒形态。人形从始至终沿用原身体，额外层只绘制法术。
+ * @returns {object} 人形从始至终沿用原身体，额外层只绘制法术。
  */
 function addStrike(id, rig) {
   const parts = boards[id].strike;
   const anim = rig.animations.awaken;
-  const beast = id >= 7 && id <= 11;
-  const moves = beast
-    ? (typeof module === 'undefined' ? summonMotion : require('./summonMotion'))(id)
-    : guardEffects(id);
+  const moves = guardEffects(id);
   const layers = (anim.slots = {});
-  if (beast) anim.bones = {};
   const mounted = new Set();
   /** @param {string} key 附件名 @returns {void} 确保 Spine 父骨排在子骨前面 */
   function mount(key) {
     if (mounted.has(key)) return;
-    const parent = moves.parents?.[key] ?? (key === 'body' || !beast ? 'root' : 'body');
+    const parent = moves.parents?.[key] ?? 'root';
     const [, x, y] = parts[key];
     if (parent !== 'root') mount(parent);
     const name = 'pose_' + key;
@@ -87,8 +83,6 @@ function addStrike(id, rig) {
       y: wing ? 19 : y - py,
     });
     const rows = moves[key];
-    // 预览连续循环时也沿原关节回到起势，不在最后一帧更换绘制内容。
-    if (beast) rows[rows.length - 1] = [2, ...rows[0].slice(1)];
     const { bones, color } = jointTracks(rows);
     anim.bones[name] = bones;
     layers[name] = { attachment: [{ time: 0, name }] };
@@ -100,12 +94,10 @@ function addStrike(id, rig) {
     if (!moves[key]) throw Error('缺少觉醒轨道 ' + id + ' ' + key);
     mount(key);
     const name = 'pose_' + key;
-    slots.push({ name, bone: name, ...(beast ? { attachment: name } : {}) });
+    slots.push({ name, bone: name });
     rig.skins[0].attachments[name] = { [name]: boardPiece(part) };
   }
-  // 插槽顺序来自装配表，独立于父子顺序。例如鼓槌跟随手腕，但槌柄必须绘制在掌心后面。
-  if (beast) rig.slots.push(...slots);
-  else rig.slots.unshift(...slots);
+  rig.slots.unshift(...slots);
   return rig;
 }
 /** @param {number} id 人形编号 @returns {object} 只给武器挥击添加的弧光、投射物、碎岩或蝶翼 */

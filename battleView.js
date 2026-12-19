@@ -65,7 +65,6 @@ function battlePainter(canvas, f) {
   observer.observe(canvas);
   const tau = Math.PI * 2;
   const vfx = inkEffects(ctx);
-  const spirit = spiritPainter(ctx, vfx, reduced);
   function ellipse(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -383,39 +382,36 @@ function battlePainter(canvas, f) {
     const { id, u } = cast;
     const allies = actors.filter((p) => !p.u.enemy && p.u.hp);
     // 前摇只向选中行发射。命中后沿用已结算的名单，避免把刚入场的增援画成受击者。
-    if (spiritShows[id]) return; // 分层演出已按同一施法记录在战场合成。
     const foes = castFoes(cast, actors);
     const focus = foes.find((p) => p.u === cast.target) || foes[0];
-    if (cast.slot === 3) {
-      spirit(cast, t, height, foes, allies, focus);
-    } else {
-      const caster = actors.find((p) => p.u === u);
-      // 一行共用一个落点，不跟随被击退的单个目标。雪樱的风场覆盖友方。
-      const field = (from) => {
-        if (!from?.hand || big) return;
-        if (id === 0) {
-          const phase = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
-          return vfx.emberMove(from, phase, reduced);
-        }
-        const area = id === 1
-          ? {x:100, y:height*.86, width:188, size:1}
-          : {x:290, y:cast.target ? spot(cast.target).y : focus?.y ?? height*.81, width:212, size:Math.min(1,height/500)};
-        clanField(ctx,battleAtlas,id,from,area,t-hit,reduced);
-      };
-      if (!u.hp && !big) {
-        const ghost = { ...caster, x: u.x, y: spot(u).y - 0.08 * height, t: castTime(t, hit, end, 0.93) };
-        ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68);
-        field(ghost);
-      } else field(caster);
-    }
-    if (t >= hit && (id === 1 || id === 10)) for (const p of allies) vfx.recovery(p, t - hit, reduced);
+    const caster = actors.find((p) => p.u === u);
+    // 一行共用一个落点，不跟随被击退的单个目标。雪樱的风场覆盖友方。
+    const field = (from) => {
+      if (!from?.hand || big) return;
+      if (id === 0) {
+        const phase = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
+        return vfx.emberMove(from, phase, reduced);
+      }
+      const area = id === 1
+        ? {x:100, y:height*.86, width:188, size:1}
+        : {x:290, y:cast.target ? spot(cast.target).y : focus?.y ?? height*.81, width:212, size:Math.min(1,height/500)};
+      clanField(ctx,battleAtlas,id,from,area,t-hit,reduced);
+    };
+    if (!u.hp && !big) {
+      const ghost = { ...caster, x: u.x, y: spot(u).y - 0.08 * height, t: castTime(t, hit, end, 0.93) };
+      ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68);
+      field(ghost);
+    } else field(caster);
+    if (t >= hit && id === 1) for (const p of allies) vfx.recovery(p, t - hit, reduced);
   }
   function effectTime(e) {
     return (e.cast ? f.time + recovery(e.cast) : f.sceneTime) - e.at;
   }
   function effect(e, actors) {
     const t = effectTime(e);
-    if (e.type === 'cast' || e.type === 'summon') {
+    // 通灵兽已在战场按深度合成，逐事件只处理忍者出招和实际受击。
+    if (e.type === 'summon') return;
+    if (e.type === 'cast') {
       if (!f.outro || e.cast.hitOffset != null) showMove(e.cast, t, actors);
       return;
     }
@@ -723,7 +719,7 @@ function battlePainter(canvas, f) {
       : cast && spiritShows[cast.id] && spiritStage(ctx, beasts.get(cast.id), {
           id: cast.id, big: cast.super, t: awake ? awakeningTime() : effectTime(summon), h: height, reduced,
           stay: !cast.super && f.spin?.icons[f.spin.index] === 3 && !f.outro,
-          rowY: !cast.super && cast.target ? spot(cast.target).y : null,
+          rowY: !cast.super && cast.id !== 10 && cast.target ? spot(cast.target).y : null,
           foes: castFoes(cast, actors), allies: actors.filter((p) => !p.u.enemy && p.u.hp),
         }));
     if (scene) scene.back();
@@ -776,7 +772,7 @@ function battlePainter(canvas, f) {
       vfx.meleeSweep(p, f.time + recovery(action) - action.hit, reduced);
     }
     if (scene) scene.front();
-    else if (awake) showMove(awake.cast, awakeningTime(), actors);
+    else if (awake && awake.cast.slot !== 3) showMove(awake.cast, awakeningTime(), actors);
     for (const e of fx) if (!e.amount) effect(e, actors);
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();

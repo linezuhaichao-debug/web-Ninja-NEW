@@ -10,11 +10,11 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     3: '短镰后收，左手放出毒蝶。觉醒时化蝶穿阵，折返回勾留下交叉刃痕，合翼时引爆。',
     4: '举刃落雷。觉醒时三声鼓响，抬剑接雷，沉肩俯冲。剑尖贯穿敌阵，回雷随后落下。',
     5: '金扇引镜。觉醒时三面镜子依次映出敌人，镜光折回掌心，推掌时镜面碎裂，金光横扫敌阵。',
-    7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
+    7: '太鼓狸抱鼓跳入，单槌击出一行火浪。觉醒时背后展开三面祭鼓，双槌落下震起全场焰轮。',
     8: '稻荷狐从左侧跃入，落爪后出招。狐火沿一行掠过，三束焰尾翻起。九尾流火在敌方三路同时引燃焰阵。展开下方的部件检查可查看骨骼。',
-    9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
-    10: '蛤蟆仙人合掌结印，觉醒时跃起倾倒药葫芦，水浪伤敌并治疗全队。',
-    11: '屈身亮出双镰，觉醒时贴地穿行，枫叶卷成风刃。',
+    9: '雪狛跃入，抬爪催动冰珠，冰棱沿一行破土。觉醒时伏身腾起，前爪压下，敌阵冰峰合围。',
+    10: '蛙仙跳入，双指结印。灵雨只在我方盛开疗愈莲花。觉醒时翻转药葫芦，治疗全队并以潮水覆盖敌方。',
+    11: '镰鼬贴地掠入，压低前肩后挥镰，金风扫过整行。觉醒时双刃回旋，红枫随交叉风刃卷过三路。',
     12: '面具兵持短刃贴身突刺，只用单体普攻。',
   };
   const clips = {
@@ -49,6 +49,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   await Promise.all([
     clanRealms.decode(),
     emberRain.image.decode(),
+    contractArt.image.decode(),
     inariFire.image.decode(),
     inariShow.gate.decode(),
     lotusInk.image.decode(),
@@ -57,7 +58,8 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   ]);
   const example = lotusExample(images.human, images.bridge);
   const inspector = inspectParts(images, paint);
-  let id = location.hash === '#inari' ? 8 : 0,
+  const entrances = { '#taiko': 7, '#inari': 8, '#komainu': 9, '#kaeru': 10, '#kamaitachi': 11 };
+  let id = entrances[location.hash] ?? 0,
     mode = location.hash === '#lotus' ? 'awaken' : location.hash === '#akakage' ? 'reel' : 'compare',
     playing = !reduced,
     progress = 0,
@@ -127,10 +129,6 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       return { duration, hit, draw, lead: spiritShows[id].lead || 0 };
     }
     const fx = inkEffects(c);
-    // 动作册没有敌我站位，使用固定的落点，保证拖动和反复播放时轨迹一致。
-    const trails = beast && cast && spiritTrails(c, fx, reduced);
-    const foes = [{ x: 110, y: 0, size: 1, u: { lane: 1 } }];
-    const allies = [-76, 82, 109].map((x) => ({ x, y: 41, size: 1 }));
     return {
       duration,
       hit,
@@ -175,9 +173,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
         }
         c.translate(390 - (strike ? 130 : beast ? 18 : 38), 535);
         c.scale(zoom, zoom);
-        const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);
         const world = player(c, clip, t, undefined, inspector.hidden, reduced);
-        if (trails && (clip === 'skill' || id === 10)) trails(id, clip === 'awaken', v, 0, 0, 1, foes, allies);
         if (id === 0 && strike) redCombatPreview(fx, world, clip, t, reduced);
         else if (strike && !monster) {
           const from = { x: 0, y: 0, size: 1, u: { id }, hand: world.edge, t: t / 0.66 };
@@ -217,7 +213,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       '.png';
     if (id > 0 && id < 6) get('#board').href = 'design/moonrise/five-forms.png';
     if (id === 0) get('#board').href = 'design/moonrise/akakage.png';
-    if (id === 8) get('#board').href = 'design/moonrise/inari.png';
+    if (beast) get('#board').href = id === 8 ? 'design/moonrise/inari.png' : 'design/moonrise/parts/' + id + '-contract.png';
     get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
     get('#json').textContent = mode === 'portrait' ? '立绘 JSON ↗' : beast ? '技能 JSON ↗' : '常态 JSON ↗';
     get('#json').hidden = mode === 'awaken';

@@ -107,10 +107,10 @@ for (const [id, period] of [
   assert.equal(battleTarget(f.units, top), lead);
 }
 
-// 通灵兽不继承代放者所在行。前摇中人数改变时弹道与实际落点同步转移。
-{
+// 攻击型通灵兽不继承代放者所在行。蓄力中人数改变时，范围与实际落点一起转移。
+for (const id of [7, 8, 9, 11]) {
   const f = encounter([2, 0, 0, 1]);
-  f.pet = 7;
+  f.pet = id;
   f.spin = f.result = { start: 0, next: 0, icons: [3, 1, 2], index: 0 };
   spinStep(f);
   assert.equal(f.pending.target, f.enemies[1]);
@@ -118,7 +118,10 @@ for (const [id, period] of [
   f.enemies[1].dead = 0;
   stepFight(f, 0.2);
   assert.equal(f.spin.lane, 2);
-  stepFight(f, 0.19);
+  assert.equal(f.pending.impactAt, 0.60);
+  stepFight(f, 0.39);
+  assert.equal(f.enemies[0].hp, 10000, '蓄力时提前命中 ' + id);
+  stepFight(f, 0.02);
   assert.deepEqual(
     f.enemies.map((e) => e.hp),
     [9900, 0, 10000, 10000],

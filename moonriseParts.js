@@ -54,6 +54,15 @@ function inspectParts(images, paint) {
     drum: '太鼓',
     bell: '铃铛',
     orb: '冰珠',
+    charm: '金穗',
+    echo: '中祭鼓',
+    echoL: '左祭鼓',
+    echoR: '右祭鼓',
+    crystal: '冰冠',
+    crystalFar: '远侧冰冠',
+    lotus: '莲台',
+    leaf: '上枫叶',
+    leafLow: '下枫叶',
     hat: '荷叶笠',
     gourd: '葫芦',
     flask: '药葫芦',
@@ -137,6 +146,11 @@ function inspectParts(images, paint) {
         (id === 1 && {
           grip: mode === 'run' ? '主手展掌' : '执扇手', offGrip: '副手展掌', edge: '折扇',
           leg: '前侧内褶', backLeg: '后侧内褶', foot: '前足草履', backFoot: '后足草履',
+        }[key]) ||
+        (id === 7 && { hand: '近侧握槌手', handFar: '远侧握槌手', leg: '近侧后足', legFar: '远侧后足' }[key]) ||
+        (id === 10 && { hand: '结印左手', handFar: '结印右手', leg: '左蹼足', legFar: '右蹼足' }[key]) ||
+        ((id === 9 || id === 11) && {
+          hand: '近侧前爪', handFar: '远侧前爪', leg: '近侧后爪', legFar: '远侧后爪',
         }[key]) ||
         (id === 8 && {
           arm: '近侧前肢', armFar: '远侧前肢', hand: '近侧前爪', handFar: '远侧前爪',
@@ -232,7 +246,10 @@ function inspectParts(images, paint) {
       legend.hidden = !this.bones;
       // 雪樱的初稿还包含绑腿和旧扇。检查共用服饰时直接打开当前的肩袖与草履。
       const source = document.querySelector('#source');
-      source.href = 'design/moonrise/parts/' + (role === 1 ? '1-zori' : role) + '.png';
+      const contract = role >= 7 && role <= 11 && role !== 8;
+      const part = role === 1 ? '1-zori' : contract ? role + '-contract' : role;
+      source.href = 'design/moonrise/parts/' + part + '.png';
+      document.querySelector('#elements').hidden = !contract;
       source.textContent = role === 1 ? '肩袖与草履 ↗' : '部件原稿 ↗';
       for (const [link, part] of [
         ['#steps', 'step'],

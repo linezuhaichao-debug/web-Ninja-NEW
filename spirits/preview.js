@@ -8,22 +8,27 @@
 function previewSpirit(c, { id, clip, rig, images, player, inspector, reduced }) {
   const big = clip === 'awaken';
   const enemy = createPuppet(12, images.human, true);
+  // 灵雨只展示队友。仙瓢回春保留友方三名和敌方三路。
+  const party = id === 10 ? [0, 2, 5].map((role, i) => ({
+    x: [50, 159, 97][i], y: [260, 263, 302][i], size: .64, draw: createPuppet(role, images.human, true),
+  })) : [];
+  const healing = id === 10 && !big;
   const points = big ? [[217, 236, 0], [352, 265, 1], [276, 301, 2]] : [[260, 260, 1], [340, 260, 1]];
   const hit = rig.animations[clip].events[0].time;
   const bones = spiritBones(rig);
   return function draw(t) {
     const age = t - hit;
-    const recoil = reduced ? 0 : 9 * easePhase(age, 0, .072) * (1 - easePhase(age, .08, .305));
+    const recoil = reduced || healing ? 0 : 9 * easePhase(age, 0, .072) * (1 - easePhase(age, .08, .305));
     const foes = points.map(([x, y, lane]) => ({ x: x + recoil, y, size: .76, u: { lane } }));
     const scene = spiritStage(c, player, {
-      id, big, t, h: 320, foes, allies: [], rowY: big ? null : 260, reduced,
+      id, big, t, h: 320, foes: healing ? [] : foes, allies: party, rowY: big || healing ? null : 260, reduced,
       preview: true, inspect: inspector.open, hidden: inspector.hidden, bones: inspector.bones ? bones : null,
     });
     c.clearRect(0, 0, 780, 624);
     c.save();
     c.scale(1.95, 1.95);
     c.imageSmoothingQuality = 'high';
-    if (!big && !inspector.open) {
+    if ((!big || id !== 8) && !inspector.open) {
       // 与赤影演示取同一侧木桥，木板前沿对齐演示敌人脚下。
       const { width: w, height: h } = images.bridge;
       c.drawImage(images.bridge, .505 * w, .276 * h, .495 * w, .344 * h, 0, 0, 400, 320);
@@ -32,6 +37,13 @@ function previewSpirit(c, { id, clip, rig, images, player, inspector, reduced })
     }
     scene.back();
     if (!inspector.bones) {
+      for (const p of party) {
+        c.save();
+        c.translate(p.x, p.y);
+        c.scale(p.size, p.size);
+        p.draw(c, 'idle', Math.max(0, t));
+        c.restore();
+      }
       for (const p of foes) {
         c.save();
         c.translate(p.x, p.y);
@@ -41,14 +53,14 @@ function previewSpirit(c, { id, clip, rig, images, player, inspector, reduced })
         c.beginPath();
         c.ellipse(0, 1, 32, 4, 0, 0, fullTurn);
         c.fill();
-        const hurt = !reduced && age >= 0 && age < .28;
+        const hurt = !healing && !reduced && age >= 0 && age < .28;
         enemy(c, hurt ? 'hurt' : 'idle', hurt ? age : 0);
         c.restore();
       }
     }
     scene.row();
     scene.front();
-    if (age >= 0 && !inspector.bones) {
+    if (!healing && age >= 0 && !inspector.bones) {
       for (const p of foes) spiritShows[id].contact?.(c, p.x, p.y - 55 * p.size, p.size, age, big, reduced);
     }
     c.restore();

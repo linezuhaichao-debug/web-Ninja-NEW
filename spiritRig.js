@@ -1,8 +1,9 @@
 'use strict';
 // 按每个契约兽自己的轮廓建立父子关系。铃、槌、刀和葫芦随各自的系结点移动。
-const spiritArt = typeof module === 'undefined' ? { boards, boardPiece, addStrike, jointTracks } : require('./boardRig');
+const spiritArt = typeof module === 'undefined' ? { boards, boardPiece, jointTracks } : require('./boardRig');
 // 每只采用新模板的通灵兽只登记一次，浏览器和离线导出读取同一个动作工厂。
 const spiritTemplates = {
+  ...(typeof module === 'undefined' ? contractMotion : require('./spirits/contractMotion')),
   8: typeof module === 'undefined' ? inariMotion : require('./spirits/inariMotion'),
 };
 const spiritRegions = {};
@@ -16,7 +17,6 @@ for (const id of [7, 8, 9, 10, 11])
  */
 function spiritRig(id, clip = 'skill') {
   if (clip !== 'skill' && clip !== 'awaken') throw Error('通灵兽没有此动作 ' + clip);
-  const parts = spiritArt.boards[id].base;
   const attachments = {};
   const rig = {
     skeleton: { spine: '3.8.99', x: -98, y: 0, width: 196, height: 150, images: '../assets/' },
@@ -26,37 +26,7 @@ function spiritRig(id, clip = 'skill') {
     events: { hit: {} },
     animations: {},
   };
-  if (spiritTemplates[id]) return assembleSpirit(id, clip, rig);
-  if (clip === 'awaken') {
-    rig.animations.awaken = { events: [{ time: 1.31, name: 'hit' }] };
-    return spiritArt.addStrike(id, rig);
-  }
-  const follow = {
-    hat: 'head',
-    stick: 'hand',
-    stickFar: 'handFar',
-    blade: 'hand',
-    bladeFar: 'handFar',
-  };
-  const made = new Set();
-  /** @param {string} name 图层名，递归先装父骨，绘制顺序由原画遮挡决定 */
-  function mount(name) {
-    if (made.has(name)) return;
-    const parent = name === 'body' ? 'root' : follow[name] || 'body';
-    if (parent !== 'root') mount(parent);
-    const [, x, y] = parts[name],
-      [, px, py] = parts[parent] || ['', 0, 0];
-    rig.bones.push({ name, parent, x: x - px, y: y - py });
-    made.add(name);
-  }
-  for (const [name, part] of Object.entries(parts)) {
-    mount(name);
-    rig.slots.push({ name, bone: name, attachment: name });
-    attachments[name] = { [name]: spiritArt.boardPiece(part) };
-  }
-  const moves = typeof module === 'undefined' ? spiritMoves : require('./spiritMoves');
-  moves(id, rig);
-  return rig;
+  return assembleSpirit(id, clip, rig);
 }
 /**
  * 从同一套动作描述构建一份可独立导入的 Spine 3.8 文件。先排父骨，再按原画顺序叠插槽。

@@ -1,6 +1,6 @@
 'use strict';
 // 演出只消费战场已选好的对象。增加通灵兽时登记绘制方法，不在这里选敌或发放伤害。
-const spiritShows = { 8: inariShow };
+const spiritShows = { ...contractShows, 8: inariShow };
 
 /**
  * @param {object} f 当前战斗。普通技跟随转盘时间，觉醒跟随横幅的实秒。

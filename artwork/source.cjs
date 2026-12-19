@@ -25,7 +25,7 @@ for (const id of roles) {
   const keys = [''];
   names.forEach((name, i) => {
     const key = name === 'shout' ? 'strike' + id + '_head' : (animal ? 'beast' : 'c') + id + '_' + name;
-    sources[key] = { sheet: String(id), cell: i, group };
+    sources[key] = { sheet: animal && id !== 8 ? id + '-contract' : String(id), cell: i, group };
     keys.push(key);
   });
   for (let i = 0; i < 9; i++) keys.push('strike' + id + '_fx' + i);
@@ -33,13 +33,17 @@ for (const id of roles) {
     actors[id] = require('./inari.cjs')(keys, sources);
     continue;
   }
-  const pose = animal ? spirit(id, keys) : human(id, keys, sources);
+  if (animal) {
+    actors[id] = spirit(id, keys, sources);
+    continue;
+  }
+  const pose = human(id, keys, sources);
   for (const [name, part] of Object.entries(pose.strike)) {
     if (sources[part[0]]) continue;
     const cell = keys.indexOf(part[0]) - 10;
     if (cell < 0) throw Error('法术原件丢失 ' + id + name);
     part[0] = 'strike' + id + '_' + name;
-    sources[part[0]] = { sheet: animal ? 'beast-fx' : 'guard-fx', cell, group };
+    sources[part[0]] = { sheet: 'guard-fx', cell, group };
   }
   actors[id] = pose;
 }

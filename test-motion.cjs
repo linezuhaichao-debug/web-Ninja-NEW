@@ -388,10 +388,11 @@ async function main() {
       return plate.screenshot();
     };
     const full = await shot();
-    await flask.click();
+    // 两个按钮都在手机视口下方。与稻荷狐的拆件检查一样直接触发点击，避免滚动吸顶使画布上下偏移一个像素。
+    await flask.dispatchEvent('click');
     assert.equal(await flask.getAttribute('aria-pressed'), 'false');
     assert.ok(!full.equals(await shot()), '隐藏葫芦后画面没有变化');
-    await page.locator('#restore').click();
+    await page.locator('#restore').dispatchEvent('click');
     assert.ok(full.equals(await shot()), '恢复后没有回到同一画面');
     assert.equal(await page.textContent('#time'), '1.327 秒');
     await page.click('nav [data-key="0"]');

@@ -87,6 +87,7 @@ async function build() {
   try {
     const page = await browser.newPage({ offline: true });
     await originals(page, path.join(__dirname, 'output/Moonrise-Parts'));
+    await require('./artwork/elements.cjs')(page);
     for (const [group, [width, height, ratio]] of Object.entries(size))
       pages[group] = await page.evaluate(pack, { layers: layers[group], width, height, ratio });
   } finally {

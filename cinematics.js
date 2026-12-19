@@ -480,73 +480,12 @@ function inkEffects(c) {
       flower(0, 0, 29 * k, reduced ? 0 : p * 0.52, pal, id === 3);
     } else if (id === 2) {
       spires(0, (48 * size) / r, 42, k, pal, false);
-    } else if (id === 9) {
-      // The persistent ice is drawn by the fighter, at the feet.
-      c.scale(k, k);
-      for (let arm = 0; arm < 6; arm++) {
-        c.rotate(fullTurn / 6);
-        for (const [edge, width] of [
-          [pigment.slate, 5],
-          [paper, 2],
-        ]) {
-          line(
-            [
-              [0, 0],
-              [0, -23],
-            ],
-            edge,
-            width,
-          );
-          line(
-            [
-              [-7, -18],
-              [0, -12],
-              [7, -18],
-            ],
-            edge,
-            width,
-          );
-        }
-      }
     } else if (id === 4) {
       bolt(0, 25, 135 + 40 * k, reduced ? 0 : Math.min(t, 0.12), pal, 3.8);
     } else if (id === 5) {
       ring(0, 0, 40 * k, pal[1], 3);
       ring(0, 0, 34 * k, paper, 1.5);
       rays(0, 0, 64, k * 0.77, pal, 10);
-    } else if (id === 7) {
-      // 太鼓的回声沿着鼓面上的两道金边扩散。中心留出空间，让敌人的受击反应可见。
-      const radius = (reduced ? 34 : 27 + 18 * p) * k;
-      ring(0, 0, radius, wine, 7);
-      ring(0, 0, radius, red, 5);
-      ring(0, 0, radius - 2, gold, 2);
-      ring(0, 0, radius * 0.68, paper, 1.8, -2.8, 1.2);
-      rays(0, 0, radius * 1.55, 0.88, pal, 13);
-      if (big) {
-        for (let i = 0; i < 3; i++) {
-          c.rotate(fullTurn / 3);
-          ignite(0, -radius, 0.43 * k, 1.13);
-        }
-      }
-    } else if (id === 11) {
-      // 腕镰的寒光从两侧错开切入，保留带弧度的刃尖。
-      c.scale(k, k);
-      c.rotate(reduced ? 0.25 : p * 1.3);
-      for (let i = 0; i < 2; i++) {
-        c.rotate(Math.PI);
-        for (const [fill, width] of [[ink, 18], [gold, 13], [paper, 6]]) {
-          c.beginPath();
-          c.moveTo(-41, 19);
-          c.quadraticCurveTo(-14, -40 - width, 33, -27);
-          c.quadraticCurveTo(-14, -40 + width, -41, 19);
-          c.fillStyle = fill;
-          c.fill();
-        }
-      }
-    } else if (id === 10) {
-      c.scale(k, 0.56 * k);
-      ring(0, 0, 46, jade, 5, -2.8, 1.6);
-      ring(0, 0, 37, paper, 2, 0.1, 3.7);
     }
     c.restore();
   }

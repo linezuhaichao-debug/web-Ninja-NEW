@@ -121,6 +121,7 @@ async function pack() {
     for (const name of [
       'Moonrise.html',
       'output/Moonrise-Contracts.png',
+      'output/Moonrise-Contracts.mp4',
       'output/Moonrise-Inari.png',
       'output/Moonrise-Inari-Stance.png',
       'output/Moonrise-Inari-Foxfire.png',
@@ -129,6 +130,8 @@ async function pack() {
       'output/Moonrise-Inari-Blaze.gif',
       'output/Moonrise-Inari.mp4',
       'artwork/inari.cjs',
+      'artwork/contracts.cjs',
+      'artwork/elements.cjs',
       'artwork/joints.cjs',
       'output/Moonrise-Lineup.png',
       'output/Moonrise-Parts.png',
@@ -161,6 +164,7 @@ async function pack() {
       'assets/lotus-edge.webp',
       'assets/lotus-ink.webp',
       'assets/ember-rain.webp',
+      'assets/contract-elements.webp',
       'assets/inari-gate.webp',
       'assets/inari-foxfire.webp',
       'spine',
@@ -185,6 +189,7 @@ async function pack() {
         'README.md',
         '绘图提示词.txt',
         '通灵兽提示词.txt',
+        '四兽拆件提示词.txt',
         '九尾流火提示词.txt',
         '通灵兽模板.md',
         'inari.png',
@@ -218,6 +223,13 @@ async function pack() {
       ...spiritFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png',
       'output/Moonrise-Inari-Stance.png', 'output/Moonrise-Inari-Foxfire.png', 'output/Moonrise-Inari-Blaze.png',
     ]));
+    // 只取骨架实际引用的散件。演示用的战场、范围和逐人特效保留在完整包。
+    for (const [id, name] of [[7, 'Taiko'], [9, 'Komainu'], [10, 'Kaeru'], [11, 'Kamaitachi']]) {
+      console.log(archive(stage, name + '-', [
+        ...spiritFiles(id), 'design/moonrise/parts/' + id + '-contract.png',
+        'output/Moonrise-Contracts.png',
+      ]));
+    }
     console.log(archive(stage, ''));
   } finally {
     if (path.dirname(path.resolve(stage)) === tmp && path.basename(stage).startsWith('moonrise-'))

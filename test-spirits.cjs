@@ -17,7 +17,10 @@ async function check(browser, width, height, reduced) {
   await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || 'NinjaWars.html')).href);
   await page.evaluate(async (reduced) => {
     const texture = inariFire.image;
-    await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), texture.decode()]);
+    await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), texture.decode(), contractArt.image.decode()]);
+    if (contractArt.image.naturalWidth !== 1152 || contractArt.image.naturalHeight !== 1152 ||
+        (location.pathname.endsWith('NinjaWars.html') && !contractArt.image.src.startsWith('data:image/webp')))
+      throw Error('四兽元素图集尺寸或离线引用不符');
     if (texture.naturalWidth !== 1254 || texture.naturalHeight !== 1254 ||
         (location.pathname.endsWith('NinjaWars.html') && !texture.src.startsWith('data:image/webp')))
       throw Error('狐火图集尺寸或离线引用不符');
@@ -51,16 +54,18 @@ async function check(browser, width, height, reduced) {
     };
     // 记录同一战斗时钟下的真实入场和逐人受击。暂停重画不能制造新的命中。
     const arrivals = [], impacts = [];
-    const fox = spiritShows[8], { arrive, contact } = fox;
-    fox.arrive = frame => {
-      const pose = arrive(frame);
-      arrivals.push(frame.x + frame.size * pose.dx);
-      return pose;
-    };
-    fox.contact = (c, x, y, size, age, big, reduced) => {
-      if (age === 0) impacts.push([x, y]);
-      contact(c, x, y, size, age, big, reduced);
-    };
+    for (const show of Object.values(spiritShows)) {
+      const { arrive, contact } = show;
+      show.arrive = frame => {
+        const pose = arrive(frame);
+        arrivals.push(frame.x + frame.size * pose.dx);
+        return pose;
+      };
+      show.contact = (c, x, y, size, age, big, reduced) => {
+        if (age === 0) impacts.push([x, y]);
+        contact(c, x, y, size, age, big, reduced);
+      };
+    }
     window.testCast = (id, big) => {
       arrivals.length = impacts.length = 0;
       keys.clear();
@@ -88,14 +93,14 @@ async function check(browser, width, height, reduced) {
       run(big ? 160 : 111);
       const casting = big ? f.awake?.cast : f.pending;
       if (casting?.id !== id || f.casts || !keys.size) throw Error('Wrong cast before contact ' + id);
-      if (!big && id === 8) {
+      if (!big) {
         // 从本格的收势时刻反推起手，校验伤害、Spine 事件和下一格的排期。
         const { hit, duration } = skillTiming(id);
         const clip = spiritRig(id).animations.skill;
         if (duration !== 1.28 || hit !== .60 || clip.events[0].time !== hit ||
             clip.bones.body.translate.at(-1).time !== duration ||
             Math.abs(f.spin.next - casting.impactAt - (duration - hit)) > 1e-6)
-          throw Error('狐火的骨骼和战斗时间不一致');
+          throw Error(id + ' 骨骼和战斗时间不一致');
       }
       const cue = document.querySelector('.castCue');
       const alert = document.querySelector('.forecast');
@@ -118,13 +123,12 @@ async function check(browser, width, height, reduced) {
       if (f.casts) throw Error('Early impact');
       run(7);
       if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');
-      if (id === 8) {
-        if (arrivals.length < 15 || arrivals[0] > -70 || arrivals.at(-1) < 120 ||
-            arrivals.some((x, i) => i && x < arrivals[i - 1] - .01))
-          throw Error('稻荷狐未从场外跃至召唤印');
-        if (impacts.length !== casting.targets.length || !impacts.length)
-          throw Error('受击次数与本次结算人数不符');
-      }
+      if (arrivals.length < 15 || arrivals[0] > -70 || arrivals.at(-1) < 120 ||
+          arrivals.some((x, i) => i && x < arrivals[i - 1] - .01))
+        throw Error(id + ' 未从场外跃至召唤印');
+      const healsOnly = id === 10 && !big;
+      if (impacts.length !== casting.targets.length || (healsOnly ? impacts.length !== 0 : !impacts.length))
+        throw Error(id + ' 受击次数与本次结算人数不符');
       if (id === 9 && f.enemies.filter((e) => e.frozenUntil > f.time).length !== (big ? 2 : 1))
         throw Error('雪狛冰封范围不符');
       if (id === 10 && !f.units.some((u) => u.hp === u.max)) throw Error('Missing healing');
