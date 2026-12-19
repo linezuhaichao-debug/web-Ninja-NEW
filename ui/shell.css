@@ -161,3 +161,41 @@ body #app.moon nav {
 #app .mint, #app .walletSheet [data-do="recharge"] { font-size: 2.86rem; }
 #app .mint { --skin: url(../assets/ui/trim.heal.webp); }
 #app .exchange { --skin: url(../assets/ui/trim.yellow.webp); }
+
+/* 抽卡券沿用原钱包底板。缩短票券插画，给数量、报价和两个操作各留一行。 */
+.walletSheet:has(.ticketQuantity) .sheetInside { justify-content: space-evenly; gap: .35rem; }
+.walletSheet:has(.ticketQuantity) .treasure { height: 11.1rem; margin-bottom: -.32rem; }
+.ticketQuantity {
+  display: grid; align-items: center; grid-template-columns: 5.55rem 1fr 5.55rem 8.65rem;
+  gap: .44rem; margin: 0 .75rem;
+}
+.ticketQuantity :is(.stepDown,.stepUp) {
+  display: grid; place-items: center; height: 5.55rem; padding: 0;
+  background: url(../assets/ui/art.token.webp) center/91% auto no-repeat;
+}
+.ticketQuantity :is(.stepDown,.stepUp)::before, .ticketQuantity .stepUp::after {
+  content: ""; grid-area: 1/1; width: 2.18rem; height: .53rem; background: var(--textInk); border-radius: .15rem;
+}
+.ticketQuantity .stepUp::after { rotate: 90deg; }
+#app .ticketQuantity button:disabled { filter: grayscale(1); opacity: .58; }
+#app .ticketQuantity .blueKey { width: 100%; height: 5.18rem; font-size: 2.08rem; }
+.ticketQuantity input {
+  width: 100%; min-width: 0; height: 5.4rem; min-height: 44px; padding: 0 .65rem .28rem;
+  border: 0; background: url(../assets/ui/trim.ticket.webp) center/100% 100% no-repeat;
+  color: var(--textInk); font: 700 max(16px,2.56rem) var(--numbers); text-align: center; user-select: text;
+}
+.ticketQuantity input:focus-visible { outline: .22rem solid var(--slate); outline-offset: -.3rem; border-radius: .6rem; }
+.ticketQuantity input[aria-invalid="true"] { color: var(--lack); }
+.ticketPrice, .ticketPrice span { display: flex; align-items: center; justify-content: center; }
+.ticketPrice { grid-column: 1/-1; gap: 2.1rem; min-height: 3.6rem; font-size: max(14px,1.8rem); white-space: nowrap; }
+.ticketPrice .currencyArt { width: 2.65rem; height: 2.65rem; margin: 0 .25rem; }
+.ticketPrice b { font: 700 2.15rem var(--numbers); }
+.ticketPrice .ticketTotal { color: var(--wine); }
+.ticketActions { display: grid; grid-template-columns: 2fr 3fr; gap: .5rem; margin: 0 .85rem; }
+#app .ticketActions .uiButton { width: 100%; height: 5.95rem; font-size: max(16px,2.28rem); }
+/* 长数字用完整张数和红玉总额，不用顶栏的缩写。最大按钮移到报价右侧。 */
+.ticketQuantity.largeOrder { grid-template-columns: 5.55rem 1fr 5.55rem; }
+.largeOrder input { font-size: max(16px,1.9rem); }
+.largeOrder .ticketPrice { grid-row: 2; grid-column: 1/3; flex-direction: column; gap: 0; }
+.largeOrder .ticketPrice b { font-size: max(14px,1.74rem); }
+#app .largeOrder .blueKey { grid-row: 2; grid-column: 3; font-size: max(14px,1.75rem); }

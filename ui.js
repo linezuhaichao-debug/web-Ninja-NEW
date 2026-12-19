@@ -344,15 +344,21 @@ document.addEventListener('click', (ev) => {
       wallet(1);
       toast('红玉 +' + fmt(rubyRecharge));
       break;
-    case 'buy':
-      if (s.rubies < 100) return toast('红玉不足，每日补给可得');
-      s.rubies -= 100;
-      s.tickets++;
+    case 'ticketStep':
+      updateTicketOrder(i);
+      break;
+    case 'ticketMax':
+      updateTicketOrder('max');
+      break;
+    case 'buy': {
+      const count = ticketCount();
+      if (!exchangeTickets(s, count)) return updateTicketOrder();
       save();
       render();
       wallet(2);
-      toast('获得抽卡券 ×1');
+      toast('获得抽卡券 ×' + fmt(count));
       break;
+    }
     case 'settings':
       settings();
       break;

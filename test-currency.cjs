@@ -101,6 +101,50 @@ function checkCurrencies() {
   if (s.rubies !== initial().rubies) throw Error('首通或复刷多发红玉');
 }
 
+/**
+ * @param {import('playwright-core').Page} page 临时游戏页。
+ * @returns {Promise<void>} 核对手输、步进、最大兑换和持久化，验证余额不足时不会扣款。
+ */
+async function checkExchange(page) {
+  await page.evaluate(() => {
+    s = initial();
+    s.rubies = 2780;
+    save();
+    navigate(2);
+  });
+  const action = id => page.locator('button[data-do="' + id + '"]');
+  const input = page.getByLabel('兑换张数');
+  const total = page.locator('.ticketTotal');
+  const balance = () => page.evaluate(() => [s.rubies, s.tickets]);
+  await action('wallet:2').tap();
+  assert.equal(await input.inputValue(), '1');
+  assert.equal(await action('ticketStep:-1').isDisabled(), true);
+  await action('ticketStep:1').tap();
+  assert.equal(await total.textContent(), '200');
+  await action('ticketStep:-1').tap();
+  assert.equal(await input.inputValue(), '1');
+  for (const invalid of ['', '0', '-1', '1.5', '1e1', '28']) {
+    await input.fill(invalid);
+    assert.equal(await action('buy').isDisabled(), true);
+    assert.equal(await page.evaluate(() => exchangeTickets(s, ticketCount())), false);
+  }
+  await input.fill('12');
+  assert.equal(await total.textContent(), '1,200');
+  assert.deepEqual(await balance(), [2780, 30]);
+  await action('buy').tap();
+  assert.deepEqual(await balance(), [1580, 42]);
+  await action('ticketMax').tap();
+  assert.equal(await input.inputValue(), '15');
+  assert.equal(await action('ticketStep:1').isDisabled(), true);
+  assert.equal(await total.textContent(), '1,500');
+  await action('buy').tap();
+  assert.equal(await action('buy').isDisabled(), true);
+  assert.equal(await input.isDisabled(), true);
+  assert.deepEqual(await balance(), [80, 57]);
+  await page.reload();
+  assert.deepEqual(await balance(), [80, 57]);
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
@@ -112,9 +156,10 @@ function checkCurrencies() {
       await page.goto(pathToFileURL(process.argv[2] || 'index.html').href);
       await page.evaluate(() => document.fonts.ready);
       await page.evaluate(checkCurrencies);
+      await checkExchange(page);
       assert.deepEqual(errors, []);
       await page.close();
-      console.log(width, height, '货币显示范围、品质色和背包详情核对通过');
+      console.log(width, height, '货币显示、背包详情、批量换券与余额持久化通过');
     }
   } finally {
     await browser.close();

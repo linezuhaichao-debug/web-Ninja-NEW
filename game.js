@@ -105,6 +105,33 @@ function initial() {
     tasks: [],
   };
 }
+const ticketPrice = 100;
+
+/** @param {object} s 当前存档。@returns {number} 余额可购买且库存可精确记录的最大张数。 */
+function ticketLimit(s) {
+  return Math.min(Math.floor(s.rubies / ticketPrice), Number.MAX_SAFE_INTEGER - s.tickets);
+}
+
+/**
+ * @param {object} s 当前存档。@param {number} count 想兑换的抽卡券张数。
+ * @returns {number|null} 实付红玉。无效数量不报价，避免按其他数量扣款。
+ */
+function ticketCost(s, count) {
+  return Number.isSafeInteger(count) && count > 0 && count <= ticketLimit(s) ? count * ticketPrice : null;
+}
+
+/**
+ * @param {object} s 当前存档。@param {number} count 玩家确认的张数。
+ * @returns {boolean} 成交前按最新余额复核。成功时一次性扣红玉并发券，失败时不改存档。
+ */
+function exchangeTickets(s, count) {
+  const cost = ticketCost(s, count);
+  if (cost === null) return false;
+  s.rubies -= cost;
+  s.tickets += count;
+  return true;
+}
+
 // Each winning line determines one category, including a line of three wilds.
 const WILD = 3;
 const symbolOdds = [32, 32, 32, 4];

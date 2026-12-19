@@ -35,30 +35,82 @@ function moonNav(indicators) {
 // 本地存档直接发放，弹窗说明和实际到账使用同一面额。
 const rubyRecharge = 1000;
 
+/** @returns {string} 数量是本次弹窗的临时选择。总价和可操作状态在挂载后按存档计算。 */
+function ticketControls() {
+  const ruby = currencyIcon('rubies');
+  return `<div class="ticketQuantity" role="group" aria-label="兑换数量，每张消耗 ${ticketPrice} 红玉">
+    <button class="stepDown" data-do="ticketStep:-1" aria-label="减少一张"></button>
+    <input type="text" inputmode="numeric" autocomplete="off" value="1" aria-label="兑换张数">
+    <button class="stepUp" data-do="ticketStep:1" aria-label="增加一张"></button>
+    ${uiButton('ticketMax', '最大', 'blueKey')}
+    <div class="ticketPrice" aria-live="polite">
+      <span>单价${ruby}<b>${ticketPrice}</b></span>
+      <span>合计${ruby}<b class="ticketTotal"></b></span>
+    </div>
+  </div>
+  <div class="ticketActions">${uiButton('daily', '每日补给', 'smallJade')}${uiButton('buy', '兑换', 'sunKey')}</div>`;
+}
+
+/** @returns {number} 只读取十进制整数。空值、负数、小数与混合文本均不可成交。 */
+function ticketCount() {
+  const text = $('.ticketQuantity input').value.trim();
+  return /^\d+$/.test(text) ? Number(text) : NaN;
+}
+
+/**
+ * @param {number|'max'} [step] 点按增减或最大时更新输入值，手输时保留原文供玩家修改。
+ * @returns {void} 原地更新报价和按钮，保留输入焦点，不写入存档。
+ */
+function updateTicketOrder(step) {
+  const row = $('.ticketQuantity');
+  const input = row.querySelector('input');
+  const limit = ticketLimit(s);
+  if (!limit || step === 'max') input.value = limit;
+  else if (step) input.value = Math.min(limit, Math.max(1, (ticketCount() || 0) + step));
+  const count = ticketCount();
+  const cost = ticketCost(s, count);
+  // 布局按余额决定，输入过程中保持按钮位置固定。
+  const largeOrder = limit >= 10000;
+  row.classList.toggle('largeOrder', largeOrder);
+  input.disabled = !limit;
+  input.setAttribute('aria-invalid', String(limit > 0 && cost === null));
+  row.querySelector('.stepDown').disabled = !limit || !(count > 1);
+  row.querySelector('.stepUp').disabled = !limit || count >= limit;
+  row.querySelector('[data-do="ticketMax"]').disabled = !limit || count === limit;
+  $('.ticketTotal').textContent = cost === null ? '—' : fmt(cost);
+  const buy = $('.ticketActions [data-do="buy"]');
+  buy.disabled = cost === null;
+  if (!limit) buy.textContent = '红玉不足';
+  else if (count > limit) buy.textContent = largeOrder ? '超出上限' : '最多 ' + fmt(limit) + ' 张';
+  else if (cost === null) buy.textContent = '请输入正整数';
+  else buy.textContent = count >= 10000 ? '确认兑换' : '兑换 ' + fmt(count) + ' 张';
+}
+
 /** @param {number} i 货币索引。@returns {void} 打开当前余额与可用操作。 */
 function wallet(i) {
   const key = walletKeys[i];
   const amount = s[key];
-  const desc = [
-    '用于升级、进阶和强化。<br>通关可获得铜钱。',
-    `每次充值获得 ${fmt(rubyRecharge)} 红玉。`,
-    '首通、每日补给和任务可得抽卡券。',
-  ][i];
   let controls;
   if (key === 'gold') {
-    controls = uiButton('nav:4', '前往战斗', 'go');
+    controls = '<p>用于升级、进阶和强化。<br>通关可获得铜钱。</p>' + uiButton('nav:4', '前往战斗', 'go');
+  } else if (key === 'rubies') {
+    controls = `<p>每次充值获得 ${fmt(rubyRecharge)} 红玉。</p>` +
+      uiButton('daily', '每日补给', 'mint') + uiButton('recharge', '充值', 'exchange');
   } else {
-    const action = key === 'rubies'
-      ? uiButton('recharge', '充值', 'exchange')
-      : uiButton('buy', '100 红玉换 1 张券', 'exchange');
-    controls = uiButton('daily', '每日补给', 'mint') + action;
+    controls = ticketControls();
   }
   openSheet(
     'wallet',
     currencies[key].name,
     `${piece(['scene.pile', 'art.ruby', 'art.voucher'][i], 'treasure')}
-    <div class="holding ${amount >= 1000000 ? 'longAmount' : ''}">持有 <b>${fmt(amount)}</b></div><p>${desc}</p>${controls}`,
+    <div class="holding ${amount >= 1000000 ? 'longAmount' : ''}">持有 <b>${fmt(amount)}</b></div>${controls}`,
   );
+  if (key === 'tickets') {
+    const input = $('.ticketQuantity input');
+    input.addEventListener('focus', () => input.select());
+    input.addEventListener('input', () => updateTicketOrder());
+    updateTicketOrder();
+  }
 }
 
 /** 显示实时等级、出战战力和记录入口。@returns {void} */

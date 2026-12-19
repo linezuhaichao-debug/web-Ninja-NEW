@@ -84,6 +84,9 @@ async function checkUI(browser, width, height) {
   assert.equal(await button('wallet:1').locator('.balance').textContent(), '12.8T');
   await tap('wallet:1');
   assert.equal(await page.locator('.holding b').textContent(), '12,800,000,000,000');
+  await tap('close', 'wallet:2', 'ticketMax');
+  assert.equal(await page.locator('.ticketTotal').textContent(), '12,800,000,000,000');
+  assert.equal(await page.getByLabel('兑换张数').inputValue(), '128000000000');
   await tap('close');
   await page.evaluate(() => {
     s.rubies = initial().rubies;
