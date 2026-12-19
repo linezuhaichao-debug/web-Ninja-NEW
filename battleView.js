@@ -5,14 +5,19 @@ const puppets = new Map(combatIds.map((id) => [id, createPuppet(id, battleAtlas)
 const tint = (id) => combatTints[combatIds.indexOf(id)] || pigment.gold;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 let combatNoise;
-function battleSound(heavy, ring) {
-  if (!audio || !s.sound) return;
-  const t = audio.currentTime;
+/** @returns {AudioBuffer} 全部打击声共用的短白噪声，首次播放时建立。 */
+function battleNoise() {
   if (!combatNoise) {
     combatNoise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.32), audio.sampleRate);
     const data = combatNoise.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
   }
+  return combatNoise;
+}
+function battleSound(heavy, ring) {
+  if (!audio || !s.sound) return;
+  const t = audio.currentTime;
+  battleNoise();
   const duration = heavy ? 0.27 : 0.135;
   function play(node, out, vol, d) {
     const gain = audio.createGain();
@@ -103,7 +108,7 @@ function battlePainter(canvas, f) {
   const history = new WeakMap();
   // 战场时钟在忍者觉醒期间冻结。命中事件交给演出时钟消费，避免收势后再次播放普通跳字。
   const sceneHits = new Map(), healing = new Map();
-  let rushed = false;
+  let rushed = false, lastNote = -1;
   function castTime(dt, hit, end, contact) {
     // A fallen ally's double shares the same two contact frames as a living caster.
     return dt < hit ? (dt / hit) * contact : contact + (2 - contact) * easePhase(dt, hit + 2 / 60, end);
@@ -297,7 +302,7 @@ function battlePainter(canvas, f) {
     const { x, y, size, side, clip, t, u, opacity } = p;
     if (opacity <= 0) return;
     ctx.save();
-    ctx.globalAlpha = opacity;
+    ctx.globalAlpha *= opacity;
     const footprint = 1 - 0.38 * clamp01(p.air / 70);
     ellipse(x, y + p.air + 1, 37 * size * footprint, 7 * size * footprint, pigment.ink + 'aa');
     const a = u.action;
@@ -602,15 +607,21 @@ function battlePainter(canvas, f) {
       sceneHits.clear();
       healing.clear();
       rushed = false;
+      lastNote = -1;
     } else if (lotusPlaying(f) && !rushed && f.awake.elapsed >= lotusRush.start) {
       rushed = true;
       battleSound(false, false);
+    }
+    const score = cinematic && f.awake.cast.id > 0;
+    if (score) {
+      clanSound(f.awake.cast.id, lastNote, f.awake.elapsed);
+      lastNote = f.awake.elapsed;
     }
     for (const e of f.events) {
       if (e.type === 'awaken') {
         // 之前的普攻跳字随切镜结束，避免时停把旧数字留在穿阵镜头里。
         if (cinematic) fx = fx.filter((old) => !old.amount);
-        battleSound(true, true);
+        if (!score) battleSound(true, true);
         continue;
       }
       if (cinematic && e.type === 'heal') {
@@ -619,7 +630,7 @@ function battlePainter(canvas, f) {
       }
       if (cinematic && e.kind === 'awakening' && e.school < 6) {
         if (!sceneHits.size) {
-          battleSound(true, true);
+          if (!score) battleSound(true, true);
           lastSound = f.sceneTime;
         }
         sceneHits.set(e.target, e);
@@ -716,9 +727,11 @@ function battlePainter(canvas, f) {
     // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。
     // 只改当帧的绘制坐标，保留战斗距离和姿势混合用的历史坐标。
     const boss = cinematic && !reduced && actors.find((p) => p.boss && (p.u.hp || sceneHits.has(p.u)));
-    // 回场用原两秒轨道的局部时间，停刀延长后仍与火莲消散同步。
-    const sceneTime = red ? AWAKEN_HIT + lotusImpactAge(f.awake.elapsed) : cinematic ? f.awake.elapsed : 0;
-    const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(sceneTime, 1.64, 1.96)) : 0;
+    // 赤影保留火莲的局部时钟，其他忍者按各自的收势时间还原站位。
+    const timing = cinematic && awakeningTiming(f.awake.cast.id);
+    const age = red ? lotusImpactAge(f.awake.elapsed) : cinematic ? f.awake.elapsed - timing.hit : 0;
+    const remaining = red ? AWAKEN_DURATION - AWAKEN_HIT - age : cinematic ? timing.duration - f.awake.elapsed : 0;
+    const pan = boss ? Math.max(0, boss.x - 246) * easePhase(remaining, .04, .36) : 0;
     // 按脚底深度插入整行火阵，让前一层未命中的敌人自然遮住后方火浪。
     const rowY = area?.y ?? scene?.rowY;
     let pendingLine = area ? () => vfx.rainLine(area, rainAge, reduced) : scene?.rowY != null && scene.row;
@@ -727,10 +740,10 @@ function battlePainter(canvas, f) {
         pendingLine();
         pendingLine = null;
       }
-      if (cinematic && f.awake.elapsed > 0.25) {
+      if (cinematic && (f.awake.elapsed > 0.25 || (!red && reduced))) {
         // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。演出时不在原地重复绘制施法者。
         p.x -= pan;
-        if (p.u === f.awake.cast.u) p.opacity *= easePhase(sceneTime, 1.75, 1.98);
+        if (p.u === f.awake.cast.u) p.opacity *= 1 - easePhase(remaining, .02, .25);
         if (p.u.enemy && (p.u.hp || sceneHits.has(p.u))) {
           const event = sceneHits.get(p.u);
           targets.push({
@@ -766,11 +779,13 @@ function battlePainter(canvas, f) {
     // 在镜头震动和角色缩放之外合成，开场与收势透出原站位。伤害只由战斗时钟结算。
     if (red) lotusScene(ctx, puppets.get(0), f.awake.elapsed, 400, height, reduced, undefined, { targets });
     else if (cinematic) {
-      const {cast,elapsed} = f.awake;
-      clanScene(ctx,battleAtlas,puppets.get(cast.id),cast.id,elapsed,400,height,reduced,undefined,{targets});
+      const { cast, elapsed } = f.awake;
+      clanScene(ctx, battleAtlas, puppets.get(cast.id), cast.id, elapsed, 400, height, reduced, undefined, {
+        targets,
+        allies: actors.filter(p => !p.u.enemy && p.u.hp).map(p => ({ x: p.x, y: p.y - 48 * p.size })),
+      });
     }
     if (healing.size) {
-      const age = Math.max(0,sceneTime-AWAKEN_HIT);
       ctx.save();
       ctx.globalAlpha = 1-easePhase(age,.4,.66);
       for (const [u,n] of healing) {

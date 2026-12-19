@@ -38,15 +38,48 @@ const { chromium } = require(
           stepFight(f, dt);
           painter.draw(dt);
         };
-        tick(0.9);
-        tick(0.4);
+        const { hit, duration } = awakeningTiming(id);
+        // 每个角色都应在真正扣血前与敌人同框完成动作。采样骨架而不绘制时也会传 null，
+        // 故须检查画布、透明度和画面内的原点，不能仅凭 player 被调用判定角色可见。
+        const preview = document.createElement('canvas');
+        preview.width = 400;
+        preview.height = 320;
+        const ctx = preview.getContext('2d');
+        const puppet = puppets.get(id);
+        const sample = (time, quiet = false) => {
+          let actor, victim = false;
+          const player = (g, clip, t, ...args) => {
+            if (g && g.globalAlpha > 0.6) {
+              const { a, e, f } = g.getTransform();
+              if (e > 0 && e < 400 && f > 0 && f < 400) actor = { a, e, f, t };
+            }
+            return puppet(g, clip, t, ...args);
+          };
+          const target = {
+            x: 248, y: 216, size: 1, amount: 50,
+            paint(g) { if (g.globalAlpha > 0.6) victim = true; },
+          };
+          ctx.clearRect(0, 0, 400, 320);
+          clanScene(ctx, battleAtlas, player, id, time, 400, 320, quiet, null, { targets: [target] });
+          if (!actor || !victim) throw Error('出手前缺少同框动作 ' + id + ' @' + time);
+          return actor;
+        };
+        const lead = [0, 1.72, 1.46, 0.85, 1.33, 1.24][id];
+        const first = sample(lead);
+        if (id === 2 && first.t !== sample(1.54).t) throw Error('落锤未压住');
+        if (id === 3 && first.a * sample(1.27).a >= 0) throw Error('第二斩未折返');
+        sample(hit, true);
+        if (JSON.stringify(first) !== JSON.stringify(sample(lead))) throw Error('回拖后动作不同 ' + id);
+        if (!clanNotes[id].some(([at]) => at === hit)) throw Error('缺少同步命中音 ' + id);
+        tick(0.45);
+        tick(hit - 0.46);
         if (f.time !== 0 || f.total !== 0) throw Error('命中前结算 ' + id);
         tick(0.011);
         const damage = f.total;
         if (!damage || !f.enemies.every((v) => v.hp < v.max)) throw Error('觉醒漏打 ' + id);
         if (id === 1 && !f.units.every((u) => u.hp === u.max)) throw Error('雪樱漏治');
         tick(0.12);
-        tick(0.57);
+        tick(duration - hit - 0.121);
         if (f.awake || damage !== f.total || f.awakenings !== 1) throw Error('重复命中或未收招 ' + id);
         tick(0.01);
         if (!(f.time > 0)) throw Error('战场未恢复');

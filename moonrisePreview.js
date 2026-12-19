@@ -5,11 +5,11 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const get = (selector) => document.querySelector(selector);
   const notes = {
     0: '普攻烈火斩压刀前劈，焰雨阵跃起落掌，唤出火焰苦无刺入敌阵。红莲一闪腾空探掌，穿过敌阵，停刀后斩痕齐发。',
-    1: '小扇回春，觉醒时踏风送出双环樱雨。',
-    2: '双手压锤震出岩阵，觉醒时跃至山巅，重锤砸落后岩柱破土。',
-    3: '短镰后收，左手放出毒蝶。觉醒时蝶翼展开，俯身掠地。',
-    4: '举刃落雷，觉醒时空中蓄电，俯身突刺。',
-    5: '金扇引镜，觉醒时身后三镜展开，沉身出掌，三束金光扫过敌阵。',
+    1: '小扇回春。觉醒时第一扇点水腾空，第二扇送出两股樱风。花开时敌人浮空，全队回血。',
+    2: '双手压锤震出岩阵。觉醒时蹬地跃起，举锤砸回战场。锤头压住一拍，地裂传到敌阵后岩脊破土。',
+    3: '短镰后收，左手放出毒蝶。觉醒时化蝶穿阵，折返回勾留下交叉刃痕，合翼时引爆。',
+    4: '举刃落雷。觉醒时三声鼓响，抬剑接雷，沉肩俯冲。剑尖贯穿敌阵，回雷随后落下。',
+    5: '金扇引镜。觉醒时三面镜子依次映出敌人，镜光折回掌心，推掌时镜面碎裂，金光横扫敌阵。',
     7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
     8: '狐火随铃声落满一行。觉醒时九尾展开，狐灵扑向全体敌人。展开下方的部件检查可查看骨骼。',
     9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
@@ -110,12 +110,13 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const rig = beast ? spiritRig(id, clip) : combatRig(id, clip);
     const player = createPuppet(id, images[beast ? 'beast' : 'human'], true);
     const anim = rig.animations[clip];
-    // 赤影冲出镜头后由战场演出接管，尾段时长超出独立骨架。
+    // 忍者觉醒按战场镜头设定进度尺，命中键指向实际跳字的帧。
     const lotus = id === 0 && clip === 'awaken';
-    const duration = lotus
-      ? LOTUS_DURATION
+    const cinematic = id < 6 && clip === 'awaken';
+    const duration = cinematic
+      ? awakeningTiming(id).duration
       : Math.max(...Object.values(anim.bones).flatMap((b) => Object.values(b).map((k) => k.at(-1).time)));
-    const hit = lotus ? LOTUS_HIT : anim.events?.[0].time;
+    const hit = cinematic ? awakeningTiming(id).hit : anim.events?.[0].time;
     canvas.width = 780;
     canvas.height = 624;
     const c = canvas.getContext('2d');
@@ -222,6 +223,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     if (monster) get('#awakeJson').removeAttribute('href');
     else get('#awakeJson').href = 'spine/awaken-' + id + '.json';
     get('#awakeJson').hidden = monster || !['compare', 'awaken', 'reel'].includes(mode);
+    get('#finishes').hidden = id < 1 || id > 5 || get('#awakeJson').hidden;
     get('#plates').replaceChildren();
     frames = (mode === 'compare' ? (monster ? ['attack', 'skill'] : ['skill', 'awaken']) : [mode]).map(plate);
     inspector.select(id, mode);

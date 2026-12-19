@@ -21,6 +21,7 @@ const {
   startSpin,
   resolveIcons,
   gainChakra,
+  awakeningTiming,
   AWAKEN_DURATION,
   LOTUS_DURATION,
   LOTUS_HIT,
@@ -45,7 +46,7 @@ const {
   fs.readFileSync(__dirname + '/game.js', 'utf8') +
     '\n' +
     fs.readFileSync(__dirname + '/battle.js', 'utf8') +
-    '\n({growthHints,gearUpgrade,gearStarUp,restoreGear,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,AWAKEN_DURATION,LOTUS_DURATION,LOTUS_HIT,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
+    '\n({growthHints,gearUpgrade,gearStarUp,restoreGear,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,awakeningTiming,AWAKEN_DURATION,LOTUS_DURATION,LOTUS_HIT,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
 );
 // Reminders depend on what the player can afford right now.
 {
@@ -825,23 +826,18 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   const inScene = f.time;
   if (winningCast.id < 6) assert.ok(inScene > before && inScene < before + 1);
   else assert.ok(f.time > before + 0.99);
-  runFor(f, 1.2);
+  const {hit, duration} = awakeningTiming(winningCast.id);
+  runFor(f, hit - f.awake.elapsed - 0.03);
   if (winningCast.id < 6) assert.equal(f.time, inScene);
   assert.equal(f.awakenings, 0);
-  assert.ok(f.awake.elapsed < 1.31);
-  if (winningCast.id === 0) {
-    runFor(f, 0.1);
-    assert.equal(f.awakenings, 0);
-  }
-  runFor(f, 0.1);
+  assert.ok(f.awake.elapsed < hit);
+  runFor(f, 0.05);
   assert.ok(f.awake.landed);
   assert.equal(f.awakenings, 1);
-  runFor(f, 0.7);
-  if (winningCast.id === 0) {
-    assert.ok(f.awake.landed);
-    assert.equal(f.time, inScene);
-    runFor(f, LOTUS_DURATION - f.awake.elapsed);
-  }
+  runFor(f, duration - f.awake.elapsed - 0.03);
+  assert.ok(f.awake.landed);
+  if (winningCast.id < 6) assert.equal(f.time, inScene);
+  runFor(f, 0.05);
   assert.equal(f.awake, null);
   assert.equal(f.casts, 1);
   assert.equal(f.events.filter((e) => e.type === 'hit').length, f.enemies.length);
@@ -1190,7 +1186,7 @@ for (const speed of [1, 2]) {
   step(140);
   assert.equal(f.awake.cast.target, other);
   assert.equal(f.awakenings, 0);
-  step(24);
+  step(Math.ceil((awakeningTiming(1).hit - f.awake.elapsed) * 120) + 1);
   assert.equal(f.awakenings, 1);
   const hits = f.events.filter((e) => e.kind === 'awakening');
   assert.equal(hits.length, 1);
@@ -1198,7 +1194,7 @@ for (const speed of [1, 2]) {
   assert.ok(f.incoming.length > 0); // 镜头中不能推进增援。
   assert.ok(!hits.some((hit) => hit.target === dead));
   assert.ok(other.x > 0 && other.pushedUntil > f.time);
-  step(88);
+  step(Math.ceil((awakeningTiming(1).duration - f.awake.elapsed) * 120) + 1);
   assert.equal(f.awake, null);
   assert.equal(f.spin, null);
 }

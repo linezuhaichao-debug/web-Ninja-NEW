@@ -183,7 +183,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.ok(keys.some((k) => k.time > 1.31 && k.time < 2));
     assert.deepEqual([keys[0].x, keys[0].y], [keys.at(-1).x, keys.at(-1).y]);
   }
-  const atlas = read('spine/' + (beast ? 'beasts' : 'combat') + '.atlas');
+  const atlas = read('spine/' + (beast ? 'beasts' : 'combat') + '.atlas').replaceAll('\r\n', '\n');
   for (const setup of [normal, rig].filter(Boolean)) {
     const seen = new Set();
     for (const b of setup.bones) {

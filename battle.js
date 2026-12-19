@@ -55,6 +55,20 @@ const defaultTiming = { hit: SKILL_HIT, duration: SKILL_DURATION };
 function skillTiming(id) {
   return id === 0 ? emberTiming : defaultTiming;
 }
+// 觉醒骨架与战场分开计时，快慢段由各自镜头控制。伤害、治疗与收招均只听战斗时钟。
+const ninjaFinishes = [
+  { hit: LOTUS_HIT, duration: LOTUS_DURATION },
+  { hit: 1.95, duration: 3.05 }, // 雪樱，两道扇风合拢
+  { hit: 1.60, duration: 2.80 }, // 岩藏，落锤后地裂抵达
+  { hit: 1.85, duration: 2.75 }, // 夜蝶，交叉痕闭合
+  { hit: 1.35, duration: 2.25 }, // 雷牙，俯冲贯穿
+  { hit: 2.10, duration: 3.10 }, // 空山，三镜归一
+];
+const spiritFinishTiming = { hit: AWAKEN_HIT, duration: AWAKEN_DURATION };
+/** @param {number} id 施法者编号 @returns {{hit:number,duration:number}} 从横幅结束起算的实秒。 */
+function awakeningTiming(id) {
+  return ninjaFinishes[id] ?? spiritFinishTiming;
+}
 const reelStops = [0.46, 0.72, 0.98];
 const awakenNames = ['红莲一闪', '千樱乱舞', '山河崩', '幻蝶夜宴', '天雷绝闪', '万镜归一'];
 const spiritFinish = ['祭鼓焚天', '九尾流火', '狛神裂冰', '仙瓢回春', '枫岚双镰'];
@@ -592,17 +606,16 @@ function advanceAwakening(f, elapsed) {
   }
   const a = f.awake;
   if (!a) return;
-  const lotus = lotusPlaying(f);
+  const { hit, duration } = awakeningTiming(a.cast.id);
   a.elapsed += elapsed;
   if (!a.landed) {
     if (!a.cast.target?.hp) aimCast(f, a.cast);
-    if (a.elapsed >= (lotus ? LOTUS_HIT : AWAKEN_HIT)) {
+    if (a.elapsed >= hit) {
       a.landed = true;
       castImpact(f, a.cast);
     }
   }
-  // 红莲一闪的停刀与火莲占用独立演出时间。容忍逐帧累加的浮点误差，避免多暂停一帧。
-  const duration = lotus ? LOTUS_DURATION : AWAKEN_DURATION;
+  // 每位忍者的收势长度不同。容忍逐帧累加的浮点误差，避免多暂停一帧。
   if (a.elapsed >= duration - 1e-9) {
     f.awake = null;
     f.spin = null;

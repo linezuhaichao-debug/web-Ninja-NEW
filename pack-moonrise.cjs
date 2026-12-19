@@ -128,6 +128,8 @@ async function pack() {
       'output/Moonrise-Lineup.png',
       'output/Moonrise-Parts.png',
       'output/Moonrise-Five.png',
+      'output/Moonrise-Finishes.mp4',
+      'clanSound.js',
       'output/Moonrise-Assembly.gif',
       'output/Moonrise-Akakage.gif',
       'output/Moonrise-Akakage.png',
