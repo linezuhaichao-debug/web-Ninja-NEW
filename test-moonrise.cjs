@@ -55,6 +55,11 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     }
     assert.equal(parts.base.arm[0], parts.base.offArm[0]);
     assert.equal(parts.base.hand[0], parts.base.offHand[0]);
+    // 慢跑握拳、疾跑并指后掠、施法展掌。检查实际选择的原件，避免换了插槽名却仍用同一只手。
+    for (const [clip, path] of [['walk', 'clan_grips0'], ['run', 'clan_grips2'], ['skill', 'clan_grips1']]) {
+      const key = normal.animations[clip].slots.offGrip.attachment[0].name;
+      assert.equal(normal.skins[0].attachments.offGrip[key].path, path);
+    }
     // 两套骨架的裙腰固定，褶边由三根骨分别牵引。损坏的权重会让花纹随角色移动漂离腰封。
     for (const form of [normal, rig]) {
       const shirt = form.skins[0].attachments.body.body;

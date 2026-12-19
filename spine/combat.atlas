@@ -941,65 +941,72 @@ c0_foot
   orig: 76, 54
   offset: 0, 0
   index: -1
-c0_stance
+clan_grips0
   rotate: false
   xy: 1100, 2318
+  size: 54, 54
+  orig: 54, 54
+  offset: 0, 0
+  index: -1
+c0_stance
+  rotate: false
+  xy: 1166, 2318
   size: 63, 52
   orig: 63, 52
   offset: 0, 0
   index: -1
 clan_grips5
   rotate: false
-  xy: 1175, 2318
+  xy: 1241, 2318
   size: 90, 51
   orig: 90, 51
   offset: 0, 0
   index: -1
 c0_thrust
   rotate: false
-  xy: 1277, 2318
+  xy: 1343, 2318
   size: 69, 49
   orig: 69, 49
   offset: 0, 0
   index: -1
 c0_neck
   rotate: false
-  xy: 1358, 2318
+  xy: 1424, 2318
   size: 57, 48
   orig: 57, 48
   offset: 0, 0
   index: -1
 c0_inward
   rotate: false
-  xy: 1427, 2318
+  xy: 1493, 2318
   size: 67, 46
   orig: 67, 46
   offset: 0, 0
   index: -1
 clan_grips8
   rotate: false
-  xy: 1506, 2318
+  xy: 1572, 2318
   size: 90, 46
   orig: 90, 46
   offset: 0, 0
   index: -1
 c0_cuff
   rotate: false
-  xy: 1608, 2318
+  xy: 1674, 2318
   size: 40, 39
   orig: 40, 39
   offset: 0, 0
   index: -1
 clan_grips2
   rotate: false
-  xy: 1660, 2318
+  xy: 1726, 2318
   size: 73, 35
   orig: 73, 35
   offset: 0, 0
   index: -1
 clan_sakuraZori1
   rotate: false
-  xy: 1745, 2318
+  xy: 1811, 2318
   size: 76, 30
   orig: 76, 30
   offset: 0, 0

@@ -83,6 +83,7 @@ function clanRig(id, awake) {
     attachments.grip.trail = boardPiece(hands.trail);
     attachments.offGrip.trail = { ...boardPiece(hands.trail), color: attachments.offGrip.offGrip.color };
     attachments.offGrip.palm = boardPiece(hands.palm);
+    if (hands.fist) attachments.offGrip.fist = { ...boardPiece(hands.fist), color: attachments.offGrip.offGrip.color };
   }
   for (const [name, rows] of Object.entries(actions)) {
     const running = name === 'run';
@@ -120,7 +121,8 @@ function clanRig(id, awake) {
     }
     if (!awake) {
       swap('grip', running ? 'trail' : 'grip');
-      swap('offGrip', running ? 'trail' : skill && id === 3 ? 'palm' : 'offGrip');
+      const free = name === 'walk' && hands.fist ? 'fist' : skill && id === 3 ? 'palm' : 'offGrip';
+      swap('offGrip', running ? 'trail' : free);
       swap('edge', running ? null : 'edge');
     }
     if (id === 2) {

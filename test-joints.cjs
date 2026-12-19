@@ -269,17 +269,38 @@ async function sampleJoints(data) {
                     throw Error('雪樱扬扇时内衬与前褶脱开 ' + t);
               }
             } else if (!blend && (clip === 'walk' || clip === 'run')) {
-              const { body, neck, head, offArm, obi, skirt } = world;
-              const shoulder = (offArm.x - neck.x) * body.s - (offArm.y - neck.y) * body.c;
-              if (shoulder > -5 || !matrices.body(offArm.x, offArm.y) || !matrices.offArm(offArm.x, offArm.y))
+              const { body, neck, head, offArm, obi } = world;
+              // 颈根随收颌向领内移动，衣服的领高仍取绑定姿势。肩窝必须留在领下五个单位以外。
+              const collar = rig.bones.find(b => b.name === 'neck').y;
+              const shoulder = (offArm.x - body.x) * body.s - (offArm.y - body.y) * body.c;
+              if (shoulder > collar - 5 || !matrices.body(offArm.x, offArm.y) || !matrices.offArm(offArm.x, offArm.y))
                 throw Error('雪樱左肩未固定在领下 ' + clip + ' ' + t);
               if (!matrices.head(head.x, head.y) || !matrices.neck(head.x, head.y))
                 throw Error('雪樱下颌脱离颈部 ' + clip + ' ' + t);
-              if (Math.abs(obi.r - skirt.r) > 0.2) throw Error('雪樱腰封与裙腰错转 ' + clip + ' ' + t);
+              // 颈片下缘的两侧均须落在交领实色内，单验下巴交叠会漏掉凸出衣领的三角形。
+              for (const d of [-2, 0, 4.5]) {
+                const x = neck.x + d * neck.c + neck.s, y = neck.y + d * neck.s - neck.c;
+                if (!matrices.neck(x, y) || !matrices.body(x, y))
+                  throw Error(['雪樱颈根悬在领外', clip, t, d].join(' '));
+              }
+              // 整件上衣与腰封同向，裙摆可独立随风偏转。沿腰封横截面检查两层实际覆盖。
+              if (Math.abs(obi.r - body.r) > 1e-5) throw Error('雪樱上衣被腰封扭折 ' + clip + ' ' + t);
               for (const dx of [-5, 0, 5]) {
                 const px = obi.x + dx * obi.c, py = obi.y + dx * obi.s;
                 if (!matrices.body(px, py) || !matrices.skirt(px, py))
                   throw Error(['雪樱裙腰没有压进腰封', clip, t, dx].join(' '));
+              }
+              // 疾跑时轮流抬膝。在腰结下方横向扫到外轮廓，前褶和任一侧内衬之间都不能透底。
+              if (clip === 'run') {
+                const { hip } = world;
+                for (let dy = 10; dy <= 18; dy++) {
+                  let outside = false;
+                  for (let dx = 0; dx <= 29; dx++) {
+                    const x = hip.x + dx, y = hip.y + dy;
+                    if (!matrices.skirt(x, y) && !matrices.leg(x, y) && !matrices.backLeg(x, y)) outside = true;
+                    else if (outside) throw Error(['雪樱裙面与内褶开缝', t, dx, dy].join(' '));
+                  }
+                }
               }
             }
             for (const [forearm, wrist] of [['hand', 'grip'], ['offHand', 'offGrip']]) {

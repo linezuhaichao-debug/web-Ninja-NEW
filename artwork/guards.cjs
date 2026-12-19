@@ -129,6 +129,8 @@ module.exports = function human(id, keys, sources) {
   const reach = id === 1 ? [14.6, 7.7] : [18, 9.5];
   trail.put('trail', add('grips', glove + 2), [0, 0], reach, [0.84, 0.4], -90);
   trail.put('palm', add('grips', glove + 1), [0, 0], [18, 14], [0.17, 0.55], 90);
+  // 雪樱慢跑时左手收拳。转轴取在翠色护腕内，白袖口盖住手套上缘。
+  if (id === 1) trail.put('fist', fist, [0, 0], [10.2, 10.65], [0.31, 0.295], 32);
   function form(awake) {
     const { put, link, parts } = assembly(keys);
     const mantle = (key, cell, [x, y, w, h, u, v]) => put(key, cell, [x, y], [w, h], [u, v]);

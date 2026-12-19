@@ -53,7 +53,7 @@ function bindSakuraSilk(rig, awake) {
     return influences;
   });
 
-  // 一张完整上衣。交领和肩窝跟胸腔，腰封跟髋骨，金穗围绕结扣摆动。
+  // 交领和肩窝跟胸腔，常态下腰封与衣身同向，只有觉醒转身时才分开。金穗绕结扣摆动。
   const shirt = rig.skins[0].attachments.body;
   const chest = rig.bones.findIndex(b => b.name === 'body');
   const obi = rig.bones.length;
@@ -73,7 +73,7 @@ function bindSakuraSilk(rig, awake) {
 /**
  * @param {object} bones 烘焙后的手臂局部轨道 @param {number} i 当前采样
  * @param {object} parts 上臂、前臂与掌根的安装点
- * @returns {void} 把左袖起点从领口移到肩窝。按旧腕点反解屈肘侧，保留手掌的世界朝向。
+ * @returns {void} 把左袖起点从领口移到肩窝。按旧腕点反解屈肘侧，收拳时腕背顺着小臂。
  */
 function settleSakuraElbow(bones, i, parts) {
   const { offArm, offHand, offGrip } = bones;
@@ -95,59 +95,75 @@ function settleSakuraElbow(bones, i, parts) {
   shoulder.y = +(shoulder.y + dy).toFixed(5);
   offArm.rotate[i].angle = +(from / rad).toFixed(5);
   offHand.rotate[i].angle = +((to - from) / rad).toFixed(5);
-  offGrip.rotate[i].angle = +((b - to) / rad).toFixed(5);
+  // 五指收拢后只保留约三分之一的腕部摆角，避免回摆时拳头向下折。
+  offGrip.rotate[i].angle = +(0.32 * (b - to) / rad).toFixed(5);
+}
+/**
+ * @param {object} bones 常态局部轨道，颈骨为头骨的父级
+ * @param {string} clip 动作名 @param {object} parts 手臂的安装点
+ * @returns {void} 颈根压入交领，头骨补回父级位移，只保留收颌量。上衣整片随胸腔前倾。
+ */
+function fitSakuraStride(bones, clip, parts) {
+  const run = clip === 'run', jog = clip === 'walk';
+  const lean = bones.body.rotate;
+  const duration = lean.at(-1).time;
+  // 腰封与衣身共用髋部原点。保持相同角度，交领到腰结之间的布纹就不会在前倾时折断。
+  bones.obi = { rotate: lean.map(key => ({ ...key })) };
+  const x = run ? -2.95 : jog ? -1.9 : 0;
+  const y = run ? -2.6 : jog ? -1.85 : 0;
+  bones.neck = { translate: [0, duration].map(time => ({ time, x, y })) };
+  const fringe = [];
+  bones.fringe = { rotate: fringe };
+  for (const [i, { time }] of lean.entries()) {
+    const wave = Math.sin(4 * Math.PI * time / duration - 0.9);
+    fringe.push({ time, angle: +((run ? 3 : jog ? 2 : 0) * wave).toFixed(5) });
+    if (!run && !jog) continue;
+    const head = bones.head.translate[i];
+    head.x = +(head.x - x - (run ? 1.1 : 0.55)).toFixed(5);
+    head.y = +(head.y - y - (run ? 0.9 : 0.45)).toFixed(5);
+    if (jog) settleSakuraElbow(bones, i, parts);
+    else {
+      // 手臂后掠时，袖山向内压住肩窝下沿，不改变原来的抬臂角与肘弯。
+      bones.arm.translate[i].x = 1;
+      bones.arm.translate[i].y = -1.5;
+    }
+  }
 }
 /**
  * @param {object} bones 同时刻的姿势轨道
  * @param {string} clip 动作名 @param {object} parts 上衣和腰带的安装点
- * @returns {void} 走跑保留胸腔和飘带原轨道，让腰封贴住裙腰。觉醒按展扇姿势带动衣身。
+ * @returns {void} 常态与觉醒分别处理衣身。觉醒展扇时胸腔与髋部反向转动。
  */
 function fitSakuraCoat(bones, clip, parts) {
-  const run = clip === 'run', jog = clip === 'walk';
+  if (clip !== 'awaken') return fitSakuraStride(bones, clip, parts);
   const n = x => +x.toFixed(5), rad = Math.PI / 180;
-  const dance = clip === 'awaken';
   const lean = bones.body.rotate;
   const shift = bones.body.translate = [];
   const belt = [], fringe = [];
   const ties = bones.sash.translate = [];
   const [, sx, sy] = parts.sash;
   bones.obi = { rotate: belt };
-  // 只挪腰封，保留疾跑的前倾和步幅。其余常态动作显式归零，避免从疾跑切出时残留偏移。
-  if (!dance) bones.obi.translate = [0, lean.at(-1).time].map(time => ({
-    time, x: run ? -1.5 : 0, y: run ? -2 : 0,
-  }));
   bones.fringe = { rotate: fringe };
   for (const [i, { time, angle }] of lean.entries()) {
-    const phase = 2 * Math.PI * time / lean.at(-1).time;
-    const stride = Math.cos(phase + 0.4);
-    const tilt = run ? 22 + 2 * stride : jog ? 13 + 1.5 * stride : dance ? Math.min(17, Math.max(-8, -angle)) : -angle;
-    const chest = -angle * rad, waist = dance ? tilt * rad : chest;
+    const tilt = Math.min(17, Math.max(-8, -angle));
+    const chest = -angle * rad, waist = tilt * rad;
     belt.push({ time, angle: n(-tilt) });
-    const wave = Math.sin(2 * phase - 0.9);
-    fringe.push({ time, angle: n(run ? -13 + 5 * wave : jog ? -6 + 4 * wave : dance ? 0.45 * (lean[Math.max(0, i - 5)].angle - angle) : 0) });
+    fringe.push({ time, angle: n(0.45 * (lean[Math.max(0, i - 5)].angle - angle)) });
     shift.push({ time, x: n(10 * (Math.sin(waist) - Math.sin(chest))),
       y: n(10 * (Math.cos(waist) - Math.cos(chest))) });
     // 腰带的根部随腰封转，飘带的风向仍由原动作控制。将腰部锚点换回上衣局部坐标。
     const turn = waist - chest;
     ties.push({ time, x: n(sx * (Math.cos(turn) - 1) + (sy - 10) * Math.sin(turn)),
       y: n((sy - 10) * (Math.cos(turn) - 1) - sx * Math.sin(turn)) });
-    if (dance) {
-      // 发束继续上扬，飘带留在后腰，反向打开的左掌从两者中间经过。
-      const lift = Math.max(0, Math.min(1, (time - 0.7) / 0.28, (1.32 - time) / 0.2));
-      const back = lift * lift * (3 - 2 * lift);
-      bones.sash.rotate[i].angle = n(bones.sash.rotate[i].angle + 22 * back);
-      bones.lock.rotate[i].angle = n(bones.lock.rotate[i].angle - 12 * back);
-      // 肩轴随上臂预转少许，让背向伸展时袖山仍压住袖窿。
-      const reach = Math.min(1, Math.max(0, (bones.arm.rotate[i].angle - 46) / 50));
-      bones.arm.translate[i].x = n(-0.45 * reach);
-      bones.arm.translate[i].y = n(-0.6 * reach);
-    }
-    if (!run && !jog) continue;
-    // 保留原来随呼吸和脚步产生的起伏，只修正颈轴上的安装位置。
-    const head = bones.head.translate[i];
-    head.x = n(head.x - (run ? 1.2 : 0.55));
-    head.y = n(head.y + (run ? 1.0 : 0.35));
-    if (jog) settleSakuraElbow(bones, i, parts);
+    // 发束继续上扬，飘带留在后腰，反向打开的左掌从两者中间经过。
+    const lift = Math.max(0, Math.min(1, (time - 0.7) / 0.28, (1.32 - time) / 0.2));
+    const back = lift * lift * (3 - 2 * lift);
+    bones.sash.rotate[i].angle = n(bones.sash.rotate[i].angle + 22 * back);
+    bones.lock.rotate[i].angle = n(bones.lock.rotate[i].angle - 12 * back);
+    // 肩轴随上臂预转少许，让背向伸展时袖山仍压住袖窿。
+    const reach = Math.min(1, Math.max(0, (bones.arm.rotate[i].angle - 46) / 50));
+    bones.arm.translate[i].x = n(-0.45 * reach);
+    bones.arm.translate[i].y = n(-0.6 * reach);
   }
 }
 /**
@@ -195,7 +211,7 @@ function drapeSakuraSilk(bones, parts, clip) {
     // 前膝高过腰下 15 单位时，裙腰顺着抬腿回转，白褶横向展开盖住膝侧内衬。
     const raised = clip === 'awaken' ? Math.max(0, Math.min(1, (lift - 9) / 9, (reach - 19) / 9)) : 0;
     const forward = raised * raised * (3 - 2 * raised);
-    const swing = run ? -15 : jog ? -9 : Math.max(-14, 6 + 0.43 * angle + 0.22 * wind) + 14 * forward;
+    const swing = run ? -22 : jog ? -9 : Math.max(-14, 6 + 0.43 * angle + 0.22 * wind) + 14 * forward;
     rotate.push({ time, angle: n(swing) });
     scale.push({ time, x: n(size), y: n(size) });
     const offset = (k, x, y) => bones[sakuraHem[k][0]].translate.push({ time, x: n(x), y: n(y) });
@@ -204,8 +220,11 @@ function drapeSakuraSilk(bones, parts, clip) {
       const mid = lag(0.07), back = lag(0.14);
       // 先由膝盖向前撑起白褶，重心换脚时中褶下沉。脚跟离地后花边才从后方甩起。
       const speed = run ? 1 : 0.62;
-      offset(2, 0.51 * (reach - 12) + 1.7 * speed, 5 * speed + 0.84 * lift);
-      offset(1, -speed * 3 + 0.26 * (mid.reach - mid.trail) - 0.35 * mid.lift, speed * 5.5 + 0.35 * mid.lift + 0.2 * (mid.height - height));
+      // 裙身向身后转时，前褶仍由前膝撑住，盖在内衬上。中后褶自由向后扬。
+      const support = run ? 4 : 0;
+      offset(2, 0.51 * (reach - 12) + 1.7 * speed + support, 5 * speed + 0.84 * lift);
+      offset(1, -speed * 3 + 0.26 * (mid.reach - mid.trail) - 0.35 * mid.lift + 0.45 * support,
+        speed * 5.5 + 0.35 * mid.lift + 0.2 * (mid.height - height));
       offset(0, -speed * 6 - 0.33 * back.trail, speed * 8 + 0.35 * back.trail + 0.34 * (height - back.height));
     } else {
       // 转身、跃起及收势时，裙边的应答晚于腰部。低姿态只向上收褶。
