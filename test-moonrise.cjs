@@ -47,38 +47,29 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.equal(normal.skins[0].attachments.grip.grip.path, 'c0_wrap');
     const run = normal.animations.run.slots;
     assert.deepEqual(run.edge.attachment, [{ time: 0, name: null }]);
-    assert.equal(normal.skins[0].attachments.grip.trail.scaleX, -1);
-    assert.equal(normal.skins[0].attachments.offGrip.trail.scaleX, 1);
+    assert.equal(normal.skins[0].attachments.grip.trail.scaleX, 1);
+    assert.equal(normal.skins[0].attachments.offGrip.trail.scaleX, -1);
     for (const key of ['grip', 'offGrip']) {
       assert.deepEqual(run[key].attachment, [{ time: 0, name: 'trail' }]);
       assert.equal(normal.skins[0].attachments[key].trail.path, 'c0_trail');
     }
+    // 朝右时，左拳从躯干后伸出，右肩、右腕、刀柄在前。包括刚导入的绑定姿势。
+    const order = normal.slots.map((slot) => slot.name);
+    assert.deepEqual(order.slice(order.indexOf('offArm')), [
+      'offArm', 'offHand', 'offGrip', 'body', 'neck', 'belt', 'head', 'arm', 'hand', 'edge', 'grip',
+    ]);
+    const skin = normal.skins[0].attachments;
+    assert.equal(skin.offGrip.offGrip.path, 'c0_inward');
+    assert.equal(skin.offGrip.offGrip.rotation, -90);
+    assert.equal(skin.offGrip.offGrip.scaleX, 1);
+    for (const piece of [skin.offArm.offArm, skin.offHand.offHand, skin.offGrip.offGrip, skin.offGrip.trail])
+      assert.equal(piece.color, 'd8d8d8ff');
     for (const [key, clip] of Object.entries(normal.animations)) {
-      // 慢跑时刀臂移到镜头侧，下一段需显式恢复绑定层序。
-      assert.equal(clip.drawOrder.length, 1);
-      assert.equal(clip.drawOrder[0].time, 0);
-      assert.equal(!!clip.drawOrder[0].offsets, key === 'walk');
+      assert.ok(!clip.drawOrder);
       if (key === 'run') continue;
-      const hand = ['attack', 'skill', 'down'].includes(key) ? 'thrust' : 'grip';
-      assert.deepEqual(clip.slots.grip.attachment, [{ time: 0, name: hand }]);
-      for (const name of ['edge', 'arm', 'hand'])
+      for (const name of ['edge', 'grip', 'offGrip'])
         assert.deepEqual(clip.slots[name].attachment, [{ time: 0, name }]);
-      for (const name of ['offArm', 'offHand']) {
-        const pose = key === 'walk' ? 'far' : name;
-        assert.deepEqual(clip.slots[name].attachment, [{ time: 0, name: pose }]);
-        assert.equal(
-          normal.skins[0].attachments[name][pose].path,
-          normal.skins[0].attachments[name][name].path,
-        );
-      }
-      // 同一个拳心换用正反两张空拳，保持腕带方向。远手的掌侧不能用拳背镜像代替。
-      const pose = key === 'walk' ? 'inward' : 'offGrip';
-      const fist = normal.skins[0].attachments.offGrip[pose];
-      assert.deepEqual(clip.slots.offGrip.attachment, [{ time: 0, name: pose }]);
-      assert.equal(fist.path, 'c0_' + pose);
-      assert.equal(fist.scaleX, 1);
-      assert.equal(fist.rotation, key === 'walk' ? -90 : 0);
-      assert.equal(fist.color, normal.skins[0].attachments.offHand[key === 'walk' ? 'far' : 'offHand'].color);
+      assert.deepEqual(clip.bones.edge.translate[0], { time: 0, x: 0, y: 0 });
       assert.deepEqual(clip.bones.offGrip.translate[0], { time: 0, x: 0, y: 0 });
     }
     for (const key of ['head', 'sash', 'lock', 'edge']) {

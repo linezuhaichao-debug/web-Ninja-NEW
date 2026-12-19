@@ -94,7 +94,7 @@ async function sampleJoints(data) {
         const duration = Math.max(
           ...Object.values(anim.bones).flatMap((t) => Object.values(t).map((keys) => keys.at(-1).time)),
         );
-        // 赤影跑停混合时刀、展掌与层序一起换。按预期的遮挡关系独立构造慢跑插槽。
+        // 跑停混合只改变刀和两只手的附件。两臂始终保持右近左远。
         const switching = id === 0 && action === 'skill';
         const armed = rig.slots
           .filter((s) => {
@@ -104,20 +104,6 @@ async function sampleJoints(data) {
           })
           .map((s) => s.name);
         const empty = armed.filter((key) => key !== 'edge');
-        const jog = switching && [
-          ...armed.slice(0, armed.indexOf('arm')),
-          'offArm',
-          'offHand',
-          'offGrip',
-          'body',
-          'neck',
-          'belt',
-          'head',
-          'arm',
-          'hand',
-          'edge',
-          'grip',
-        ];
         // 红巾和上衣共用一张图。颈部须盖住后领的暗面，头部再盖住颈部上缘。
         if (
           switching &&
@@ -140,20 +126,20 @@ async function sampleJoints(data) {
           bottom = -Infinity;
           const pose = blend?.weight > 0.5 ? blend.clip : clip;
           const running = switching && pose === 'run';
-          visible = running ? empty : switching && pose === 'walk' ? jog : armed;
+          visible = running ? empty : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
           if (switching) {
             // 在衣身局部坐标沿领口取左、中、右三点，再取前襟上的一点。混合中也不能露底或盖住前襟。
             const { x, y, c, s } = world.body;
-            // 慢跑和其他动作交接时，镜头侧的袖山必须一直盖住上衣的深色肩窝。
-            if (blend?.clip === 'walk' || clip === 'walk') {
-              const sleeve = matrices[pose === 'walk' ? 'arm' : 'offArm'];
-              for (const u of [-10, -8, -6]) {
-                if (!sleeve(x + u * c + 19 * s, y + u * s - 19 * c))
-                  throw Error(['袖山离开肩窝', blend?.clip, clip, t, u].join(' '));
-              }
+            // 起落、出刀和跨动作混合时，右袖须始终盖住镜头侧的肩窝。
+            for (const u of [-10, -8, -6]) {
+              if (!matrices.arm(x + u * c + 19 * s, y + u * s - 19 * c))
+                throw Error(['右袖离开肩窝', blend?.clip, clip, t, u].join(' '));
             }
+            const neckHeight = (world.head.x - world.neck.x) * s - (world.head.y - world.neck.y) * c;
+            if (neckHeight < 3.9 || neckHeight > 5.1)
+              throw Error(['下颌没有留在颈部上缘', blend?.clip, clip, t, neckHeight].join(' '));
             for (const [u, v, covered] of [
               [-2, 29, true],
               [1, 29, true],
@@ -212,7 +198,7 @@ async function sampleJoints(data) {
         // 复查实战打断、持刀慢跑起停、加速和出刀。每段取 16 个起点及 12 个过渡帧。
         if (id === 0 && action === 'skill') {
           const sources = [clip === 'run' ? 'idle' : 'run'];
-          if (['run', 'idle', 'attack'].includes(clip)) sources.push('walk');
+          if (clip !== 'walk') sources.push('walk');
           if (clip === 'walk') sources.push('idle');
           for (const from of sources) {
             const period = rig.animations[from].bones.hip.rotate.at(-1).time;
@@ -245,7 +231,7 @@ async function main() {
     if (Object.keys(issues).length) console.table(issues);
     // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
     assert.equal(frames, 6359);
-    assert.equal(transitions, 13 * 16 * 12);
+    assert.equal(transitions, 18 * 16 * 12);
     // 跑步 33 帧，另有 10 组涉及进出疾跑的过渡，各一半采样是空手，少一处刀柄接触。
     assert.equal(unarmed, 33 + 10 * 16 * 6);
     // 赤影常态 490 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。

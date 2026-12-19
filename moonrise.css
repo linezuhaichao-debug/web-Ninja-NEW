@@ -302,10 +302,8 @@ main:has(#parts.lightParts[open]:not([hidden])) figure {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
   }
-  #clips:has([data-key='reel']:not([hidden])) {
-    grid-template-columns: repeat(6, 1fr);
-  }
-  #clips [data-key='reel'] {
+  /* 赤影首行放连播、对照和立绘，余下十个单动作分两行。 */
+  #clips:has([data-key='reel']:not([hidden])) :is([data-key='reel'], [data-key='compare']) {
     grid-column: span 2;
   }
   #clips:has([data-key='idle'][hidden]) {

@@ -179,7 +179,7 @@ function inspectStride() {
         // 肩到腕的水平投影应始终朝后，腾空最高点仍保持低姿。
         if (body.r < Math.PI / 3 || hip.y < -46) throw Error('赤影疾跑时起身过高 ' + i);
         if (arm.x - grip.x < 20 || offArm.x - offGrip.x < 20) throw Error('疾跑时手臂前摆 ' + i);
-        if (swords || palms !== 2 || grip.y - offGrip.y < 10) throw Error('疾跑应空手且双掌错开 ' + i);
+        if (swords || palms !== 2 || offGrip.y - grip.y < 10) throw Error('疾跑应空手且右掌在上 ' + i);
       } else {
         // 世界角顺时针为正。肘内角取肩到肘、肘到腕两段方向差的补角。
         const lift = (-edge.r * 180) / Math.PI;
@@ -297,8 +297,13 @@ async function main() {
     for (const [clip, hand, offHand] of [
       ['walk', 'wrap', 'inward'],
       ['run', 'trail', 'trail'],
-      ['idle', 'wrap', 'offGrip'],
-      ['attack', 'thrust', 'offGrip'],
+      ['idle', 'wrap', 'inward'],
+      ['attack', 'wrap', 'inward'],
+      ['skill', 'wrap', 'inward'],
+      ['hurt', 'wrap', 'inward'],
+      ['break', 'wrap', 'inward'],
+      ['down', 'wrap', 'inward'],
+      ['win', 'wrap', 'inward'],
     ]) {
       await page.click('#clips [data-key="' + clip + '"]');
       assert.equal(await page.getAttribute('#pieces [data-slot="grip"]', 'title'), 'c0_' + hand + '.png');

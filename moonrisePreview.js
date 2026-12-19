@@ -28,7 +28,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     skill: '技能',
     awaken: '觉醒',
     hurt: '受击',
+    break: '破防',
     down: '死亡',
+    win: '胜利',
   };
   const roster = [0, 1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 6, 23];
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -163,7 +165,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const monster = id === 12 || !!bossTraits[id];
     const beast = id >= 7 && id <= 11;
     const available = (key) =>
-      (key !== 'reel' || id === 0) &&
+      (id === 0 || !['reel', 'break', 'win'].includes(key)) &&
       (!monster || key !== 'portrait') &&
       (!beast || ['portrait', 'compare', 'skill', 'awaken'].includes(key));
     if (!available(mode)) mode = 'compare';

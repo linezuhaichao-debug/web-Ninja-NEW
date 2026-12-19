@@ -72,7 +72,8 @@ module.exports = function swordsman(id, sources) {
     put('backLeg', 13, [-6, -1], [20.5, 34], [0.58, 0.165], -10);
     // 两侧短袖等宽，单独调节附件尺寸，保持肩肘间距和前臂比例。
     const sleeve = [12.1, 21.4];
-    put('arm', 5, [8.2, 20], sleeve, [0.5, 0.21]);
+    // 常态持刀臂固定在右肩，红莲保留独立肩轴。保持图集录入顺序，绘制顺序由骨架定义。
+    put('arm', 5, big ? [8.2, 20] : [-8.1, 18.8], sleeve, [0.5, 0.21]);
     put('hand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
     const sword = big ? thrust(true) : wrap;
     parts.edge = sword.edge;
@@ -82,10 +83,10 @@ module.exports = function swordsman(id, sources) {
     if (!big) put('neck', 36, [0, 27.5], [11.4, 9.6], [0.39, 0.925]);
     put('belt', 3, [0, 1], [34, 22.6], [0.5, 0.265]);
     put('head', big ? 19 : 1, [1.6, big ? 27.5 : 0], [34.6, 31.4], big ? [0.51, 0.875] : [0.515, 0.865]);
-    put('offArm', 4, [-7.9, 20.4], sleeve, [0.5, 0.21]);
+    put('offArm', 4, big ? [-7.9, 20.4] : [5.5, 22.5], sleeve, [0.5, 0.21]);
     put('offHand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
     if (big) put('palm', 21, [0, -15.5], [21, 18.5], [0.18, 0.71], 103);
-    else put('offGrip', 9, fistPivot, [10.2, 13.6], [0.47, 0.59]);
+    else put('offGrip', 37, fistPivot, [13.4, 9.4], [0.555, 0.5], 90);
     if (big) put('cloud', 26, [0, 52], [157, 148]);
     return parts;
   }
@@ -98,11 +99,10 @@ module.exports = function swordsman(id, sources) {
   for (const [name, { grip, edge }] of Object.entries({ thrust: thrust(false), reverse })) {
     hands.parts[name] = [grip[0], edge[1], edge[2], ...grip.slice(3)];
   }
-  // 两只手都以腕扣为轴。远手翻到另一侧，拇指和指尖朝向与近手区分，空手时拳心退回腕骨原点。
+  hands.put('fistBack', 9, fistPivot, [10.2, 13.6], [0.47, 0.59]);
+  // 右掌挂在刀骨上，空手时刀骨退到腕扣原点，向上预转 45°，手掌原件补回同样角度。
   const cuff = [0.818, 0.304];
-  hands.put('trail', 35, [0, -12.2], [18.8, 12.8], cuff, -90);
-  hands.put('farTrail', 35, [0, 0], [17.5, 11.8], cuff, 177, true);
-  // 远侧空拳的原稿腕口朝左。把拳心转到前臂轴上，腕带仍接在距肘约 12.2 的位置。
-  hands.put('inward', 37, fistPivot, [13.4, 9.4], [0.555, 0.5], 90);
+  hands.put('trail', 35, [0, 0], [18.8, 12.8], cuff, -45);
+  hands.put('farTrail', 35, [0, -12.2], [17.5, 11.8], cuff, 177, true);
   return { base: mount(false), strike: mount(true), faces: faces.parts, hands: hands.parts };
 };

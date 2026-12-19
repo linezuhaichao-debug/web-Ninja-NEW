@@ -455,25 +455,6 @@ function createPuppet(id, atlas, realtime = false) {
   };
 }
 /**
- * 将 Spine 在动作起点指定的插槽移至目标位置，其余插槽按绑定顺序填入空位。
- * @param {object[]} slots 绑定姿势的插槽
- * @param {object} clip 当前动作。项目只在零秒设定绘制顺序。
- * @returns {object[]} 供整个动作复用的绘制顺序，原插槽数组保持不变
- */
-function orderedSlots(slots, clip) {
-  const offsets = clip.drawOrder?.[0]?.offsets;
-  if (!offsets?.length) return slots;
-  const order = new Array(slots.length),
-    rest = [];
-  slots.forEach((slot, i) => {
-    const move = offsets.find((entry) => entry.slot === slot.name);
-    if (move) order[i + move.offset] = slot;
-    else rest.push(slot);
-  });
-  let i = 0;
-  return Array.from(order, (slot) => slot ?? rest[i++]);
-}
-/**
  * @param {object} data 当前形态的 Spine JSON
  * @param {HTMLImageElement|null} atlas 当前角色的纹理
  * @param {boolean} realtime 直接使用战斗秒数
@@ -483,7 +464,6 @@ function bindPuppet(data, atlas, realtime) {
   const solved = data.bones.some((bone) => bone.name === 'shin');
   const world = {};
   const slots = data.slots;
-  const armBones = new Set(['arm', 'hand', 'edge', 'offArm', 'offHand', 'offGrip']);
   const seconds = (clip, t) => (realtime ? t : combatSeconds(clip, t));
   const tracks = {};
   for (const b of data.bones) {
@@ -494,7 +474,6 @@ function bindPuppet(data, atlas, realtime) {
   for (const [name, clip] of Object.entries(data.animations))
     tracks[name] = {
       bones: clip.bones,
-      order: orderedSlots(slots, clip),
       alpha: Object.fromEntries(
         Object.entries(clip.slots || {})
           .filter(([, slot]) => slot.color)
@@ -544,12 +523,6 @@ function bindPuppet(data, atlas, realtime) {
     const prev = blend && tracks[blend.clip];
     // 持刀手和空手的腕扣随各自原件切换。位移和手型在同一拍换，肩肘和腕角保持连续。
     const oldHands = solved && prev && blend.weight > 0.5;
-    const turning = solved && prev && (clip === 'walk') !== (blend.clip === 'walk');
-    // 持刀转身时肘部先向前让出刀柄，前臂反向补偿，刀尖继续沿原来的方向过渡。
-    const lead =
-      turning && clip !== 'run' && blend.clip !== 'run'
-        ? 30 * (4 * blend.weight * (1 - blend.weight)) ** 2
-        : 0;
     for (const b of data.bones) {
       const p = world[b.parent],
         k = bones[b.name],
@@ -569,14 +542,7 @@ function bindPuppet(data, atlas, realtime) {
         }
         const diff = at(old?.rotate, sample, 'angle', baked) - angle;
         angle += (diff - 360 * Math.round(diff / 360)) * weight;
-        let shift = solved && (b.name === 'edge' || b.name === 'offGrip') ? Number(oldHands) : weight;
-        if (turning && (b.name === 'arm' || b.name === 'offArm')) {
-          // 前半段先让远袖到达肩窝，中点换层后原近袖才退开，避免两个袖子同时离开领口。
-          const wasNear = (blend.clip === 'walk') === (b.name === 'arm');
-          shift = wasNear ? Math.min(1, 2 * weight) : Math.max(0, 2 * weight - 1);
-        }
-        if (b.name === 'arm') angle += lead;
-        if (b.name === 'hand') angle -= lead;
+        const shift = solved && (b.name === 'edge' || b.name === 'offGrip') ? Number(oldHands) : weight;
         x += (b.x + at(old?.translate, sample, 'x', baked) - x) * shift;
         y += (-b.y - at(old?.translate, sample, 'y', baked) - y) * shift;
       }
@@ -594,13 +560,13 @@ function bindPuppet(data, atlas, realtime) {
     const rearBoot = solved && prev && blend.weight > 0.15 && data.animations[blend.clip].slots?.backFoot;
     if (solved && prev) settleSwordsman(world, !!(rearBoot || layers?.backFoot));
     if (!ctx) return world;
-    // 肩肘连续混合，遮挡顺序与手型、明暗同时切换，避免交叉时刀柄被衣身截断。
-    const order = oldHands ? prev.order : tracks[clip].order;
-    for (const { name, bone, attachment } of order) {
+    // 常态右臂始终在近侧。只有疾跑起停才随腕扣同步切换刀和双手。
+    for (const { name, bone, attachment } of slots) {
       const key = solved && clip === 'awaken' ? 'pose_' + name : name;
       if (hidden?.has(key)) continue;
       if (layer && (name === 'cloud' ? !layer.cloud : !layer.alpha)) continue;
-      const selected = oldHands && armBones.has(bone) ? data.animations[blend.clip].slots : layers;
+      const selected =
+        oldHands && (bone === 'edge' || bone === 'offGrip') ? data.animations[blend.clip].slots : layers;
       const frames = name === 'backFoot' && rearBoot ? rearBoot : selected?.[name];
       const value = frames?.attachment
         ? frames.attachment.findLast((key) => key.time <= t)?.name

@@ -54,25 +54,29 @@ function swordsmanRig(id, awake) {
     rig.bones.push(bone);
     bound.add(name);
   }
-  for (const [name, part] of Object.entries(pieces)) {
+  // 常态朝右时，左臂在衣身后，右手与刀在腰带前。统一绑定层序，避免转入慢跑时两肩互换。
+  const layers = awake
+    ? Object.keys(pieces)
+    : [
+        'streamer', 'sash', 'lock',
+        'foot', 'shin', 'leg', 'backFoot', 'backShin', 'backLeg',
+        'offArm', 'offHand', 'offGrip',
+        'body', 'neck', 'belt', 'head',
+        'arm', 'hand', 'edge', 'grip',
+      ];
+  for (const name of layers) {
     bind(name);
     // grip 骨负责翻腕，edge 骨位于拳心。手、刀分开绘制，共用后者的变换，跨动作混合也不脱柄。
     rig.slots.push({ name, bone: name === 'grip' ? 'edge' : name, attachment: name });
-    attachments[name] = { [name]: swordsmanSource.boardPiece(part) };
+    attachments[name] = { [name]: swordsmanSource.boardPiece(pieces[name]) };
   }
   const hands = swordsmanSource.boards[id].hands;
   if (!awake) {
-    const { thrust, reverse, trail } = hands;
-    attachments.grip.thrust = swordsmanSource.boardPiece(thrust);
-    attachments.grip.reverse = swordsmanSource.boardPiece(reverse);
-    // 远手到上臂使用同一暗度，交叠时仍能分清两侧手腕和袖口。
+    // 常态只有右手持刀。左拳掌心向内，远侧的手掌、护腕和衣袖共用暗度。
     const shade = 'd8d8d8ff';
-    attachments.grip.trail = { ...swordsmanSource.boardPiece(hands.farTrail), color: shade };
-    for (const key of ['arm', 'hand', 'offArm', 'offHand'])
-      attachments[key].far = { ...attachments[key][key], color: shade };
-    // 慢跑时副手在远侧，能看见弯向掌心的指腹。其他持刀动作沿用近侧拳背。
-    attachments.offGrip.inward = { ...swordsmanSource.boardPiece(hands.inward), color: shade };
-    attachments.offGrip.trail = swordsmanSource.boardPiece(trail);
+    attachments.grip.trail = swordsmanSource.boardPiece(hands.trail);
+    attachments.offGrip.trail = { ...swordsmanSource.boardPiece(hands.farTrail), color: shade };
+    for (const key of ['offArm', 'offHand', 'offGrip']) attachments[key][key].color = shade;
     // 宽站姿的近脚朝向镜头，侧向移动时两脚共用同一张完整的侧面靴和踝轴。
     attachments.backFoot.side = swordsmanSource.boardPiece(pieces.foot);
     // 两腿交错时压暗远侧腿，保留近腿上的高光。共用原件和轴心，不额外占用图集。
@@ -139,29 +143,10 @@ function swordsmanRig(id, awake) {
  */
 function equipSwordsman(clip, name, parts, hands) {
   const running = name === 'run';
-  const jogging = name === 'walk';
-  const thrust = ['attack', 'skill', 'down'].includes(name);
-  // 慢跑时持刀侧朝向镜头。整条手臂连刀移到腰带前，原来的握点与父子骨关系不变。
-  // 按绑定顺序写 Spine 偏移。离开慢跑时显式恢复，直接播放下一段也不会沿用慢跑层序。
-  const order = { time: 0 };
-  if (jogging) {
-    const slots = Object.keys(parts);
-    const toFront = slots.indexOf('offGrip') - slots.indexOf('grip');
-    const toBack = slots.indexOf('arm') - slots.indexOf('offArm');
-    order.offsets = [
-      ...['arm', 'hand', 'edge', 'grip'].map((slot) => ({ slot, offset: toFront })),
-      ...['offArm', 'offHand', 'offGrip'].map((slot) => ({ slot, offset: toBack })),
-    ];
-  }
-  clip.drawOrder = [order];
   const selected = {
-    arm: running ? 'far' : 'arm',
-    hand: running ? 'far' : 'hand',
     edge: running ? null : 'edge',
-    grip: running ? 'trail' : thrust ? 'thrust' : 'grip',
-    offArm: jogging ? 'far' : 'offArm',
-    offHand: jogging ? 'far' : 'offHand',
-    offGrip: running ? 'trail' : jogging ? 'inward' : 'offGrip',
+    grip: running ? 'trail' : 'grip',
+    offGrip: running ? 'trail' : 'offGrip',
   };
   clip.slots = {};
   for (const [slot, value] of Object.entries(selected))
@@ -174,9 +159,8 @@ function equipSwordsman(clip, name, parts, hands) {
       x: +(part[1] - rest[1]).toFixed(5),
       y: +(part[2] - rest[2]).toFixed(5),
     }));
-  const seat = running ? hands.farTrail : thrust ? hands.thrust : parts.edge;
-  clip.bones.edge = { translate: offset(seat, parts.edge) };
-  clip.bones.offGrip.translate = offset(running ? hands.trail : parts.offGrip, parts.offGrip);
+  clip.bones.edge = { translate: offset(running ? hands.trail : parts.edge, parts.edge) };
+  clip.bones.offGrip.translate = offset(running ? hands.farTrail : parts.offGrip, parts.offGrip);
 }
 /**
  * @param {number[][]} keys 时间及整身控制量
@@ -219,6 +203,7 @@ function poseSpline(keys, loop) {
  * @returns {object} 已解算的局部曲线。飘带和发束分别跟随之前的肩、头与风向。
  */
 function bakeStance(name, rows, parts) {
+  const awake = name === 'awaken';
   const fixed = [28, 8, 0, -36, 8, 0];
   const keys = rows.map((row) => (row.length === 11 ? [...row, ...fixed] : row));
   const loop = ['idle', 'run', 'walk'].includes(name);
@@ -253,11 +238,13 @@ function bakeStance(name, rows, parts) {
     const turn = jogging ? spread : 0;
     tilt('belt', 0.34 * (lean - 14) + 1.1 * turn);
     tilt('body', lean);
-    // 颈根留在领口内，只让下颌沿颈轴小幅缓冲落地。疾跑收紧下巴，停步或出刀时复原头部偏移。
-    if (jogging) tilt('head', gaze - lean, -1.65, 4.6 + 0.16 * (48 - y));
-    else if (running) tilt('head', gaze - lean, -1.35, 3);
-    else if (parts.neck && (time === 0 || time === duration)) tilt('head', gaze - lean, 0, 0);
-    else tilt('head', gaze - lean);
+    // 颈根固定在领口。前倾时下颌向颈轴收拢，后仰时随胸口打开，头部始终留在颈部上缘。
+    if (awake) tilt('head', gaze - lean);
+    else if (jogging) tilt('head', gaze - lean, -1.65, 4.6 + 0.16 * (48 - y));
+    else {
+      const tuck = Math.max(0, Math.min(1, (lean - gaze) / 60));
+      tilt('head', gaze - lean, -0.65 - 1.15 * tuck, 4.8 - 0.75 * tuck);
+    }
     const lag = pose(time - 0.065),
       tail = pose(time - 0.118);
     tilt('lock', lag[4] - gaze + 0.49 * (lag[10] - 7) + 0.27 * (lean - lag[3]));
@@ -270,28 +257,31 @@ function bakeStance(name, rows, parts) {
       unfurl('streamer', 1.24 - 0.01 * (tail[10] - 34));
     }
     // 近侧袖山在肩轴下方，摆动时补偿这段偏心距，让袖口始终盖住肩窝。
-    const sleeve = (((jogging ? arm : free) - lean) * Math.PI) / 180;
+    const sleeve = (((awake ? free : arm) - lean) * Math.PI) / 180;
     const sx = 1.9 * Math.sin(sleeve),
       sy = 1.9 * (Math.cos(sleeve) - 1);
-    // 肩窝在上衣局部坐标，随步子小幅反向进退。远肩藏在领口下，近肩留出下颌空间。
-    const reach = jogging ? Math.cos((time * 2 * Math.PI) / duration + 0.4) : 0;
-    if (jogging) {
-      const x = -8.1 + 1.6 * reach + sx,
-        y = 18.8 - 0.25 * reach + sy;
-      tilt('arm', arm - lean, x - parts.arm[1], y - parts.arm[2]);
-    } else {
+    // 慢跑随步子转肩。举刀和劈斩时让右肩随上臂前送，刀镡从脸前经过，袖山仍覆盖肩窝。
+    const reach = jogging
+      ? Math.cos((time * 2 * Math.PI) / duration + 0.4)
+      : Math.max(0, Math.min(1, (lean - arm) / 100));
+    if (awake) {
       const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
-      tilt('arm', arm - lean, running ? -16 : 1.6 * twist, running ? -8 : -0.65 * twist);
-    }
+      tilt('arm', arm - lean, 1.6 * twist, -0.65 * twist);
+    } else if (running) tilt('arm', arm - lean, sx + 0.2, sy + 1.6);
+    else if (jogging) tilt('arm', arm - lean, sx + 1.6 * reach, sy - 0.25 * reach);
+    else tilt('arm', arm - lean, sx + 1.9 * reach, sy - 0.45 * reach);
     tilt('hand', fore - arm);
     // 刀刃轨迹由手腕带动。刀柄的中轴始终穿过四指和拇指围出的孔，不能相对拳心自转。
-    tilt('grip', roll - fore);
-    if (jogging)
+    // 疾跑藏刀时先提起刀轴，抵消展掌附件的安装角，混合至持刀动作时刀尖不扫入地面。
+    tilt('grip', running ? 0.48 * (lag[6] - fore) + 4 - 45 : roll - fore);
+    if (awake) tilt('offArm', free - lean, sx, sy);
+    else if (jogging)
       tilt('offArm', free - lean, 2 - 2.2 * reach - parts.offArm[1], 26 - 0.4 * reach - parts.offArm[2]);
-    else tilt('offArm', free - lean, sx, sy);
+    else if (running) tilt('offArm', free - lean, -7.8 - parts.offArm[1], 12 - parts.offArm[2]);
+    else tilt('offArm', free - lean, 0, 0);
     tilt('offHand', wrist - free);
     if (parts.palm) tilt('palm', 0.27 * (lag[9] - wrist) - 3);
-    else if (running) tilt('offGrip', 0.48 * (lag[9] - wrist) + 4);
+    else if (running) tilt('offGrip', roll - wrist);
     else tilt('offGrip', 0.32 * (lag[9] - wrist));
     /**
      * @param {string} leg 大腿 @param {string} shin 小腿 @param {string} foot 脚
