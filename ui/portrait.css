@@ -115,7 +115,8 @@
   background: url(../assets/ui/detail.identity.webp) center/100% 100% no-repeat;
   width: 14rem; text-align: center; font: 700 4.6rem/7.1rem var(--writing); color: white;
 }
-.heroLabels { position: absolute; bottom: -.22rem; left: 11.296rem; color: white; }
+/* 高星忍者的星条会延伸到右侧枫叶上，层级置于装饰之前。 */
+.heroLabels { position: absolute; z-index: 1; bottom: -.22rem; left: 11.296rem; color: white; }
 .heroLabels > b {
   display: block; width: 9.3rem; margin-left: .69rem; text-align: center; font: 700 2.23rem/3.67rem var(--writing);
   background: url(../assets/ui/detail.tag.webp) center/100% 100% no-repeat;
@@ -125,7 +126,7 @@
   width: 9.6rem; text-align: center; font: 700 2.37rem/3.35rem var(--numbers); color: var(--wine);
   background: url(../assets/ui/detail.level.webp) center/contain no-repeat;
 }
-.heroLabels .starBar { height: 2.38rem; }
+.heroLabels .starBar { height: 2.38rem; max-width: 17.4rem; }
 .nameScroll {
   position: absolute; writing-mode: vertical-rl; top: 6.7rem; left: 1.9rem;
   background: url(../assets/ui/trim.name.webp) center/100% 100% no-repeat;

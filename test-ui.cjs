@@ -207,6 +207,28 @@ async function checkUI(browser, width, height) {
   assert.equal(await page.locator('.sheetHeading').textContent(), '未连线');
   assert.equal((await data()).tickets, 4);
   await tap('close');
+  // 从旧上限连续进阶，核对图鉴更新、满星状态和刷新后的两种成长字段。
+  await page.evaluate(() => {
+    Object.assign(s.roster[0], { lv: 20, star: 5, shards: 18 });
+    s.gold = 9000;
+    save();
+  });
+  await tap('nav:0', 'select:0', 'profile:2');
+  for (const star of [6, 7, 8]) {
+    await tap('upgrade:1');
+    assert.equal((await data()).roster[0].star, star);
+    assert.equal(await page.locator('.heroLabels .starBar img').count(), star);
+  }
+  assert.equal(await button('upgrade:1').count(), 0);
+  assert.equal((await data()).gold, 0);
+  assert.equal((await data()).roster[0].shards, 0);
+  await page.reload();
+  for (const [tab, id] of [[0, 0], [1, 9]]) {
+    await tap('nav:' + tab);
+    const card = button('select:' + id);
+    assert.equal(await card.locator('.starBar img:not(.unlit)').count(), 8);
+    assert.equal(await card.locator('.cardLine').count(), 0);
+  }
   await page.evaluate(async () => {
     await Promise.all([...document.images].map((img) => img.decode()));
   });

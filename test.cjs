@@ -67,6 +67,20 @@ const {
   data.scrolls = 20;
   data.roster[1].lv = 20;
   data.roster[1].star = 5;
+  // 旧存档的五星忍者可以继续逐星进阶，沿用每星消耗和满星后的红点判定。
+  data.roster[1].shards = 5 + 6 + 7;
+  data.gold = 500 * data.roster[1].shards;
+  for (let star = 5; star < 8; star++) {
+    assert.ok(growthHints(data).star.has(1));
+    const next = improvement(data, 1, true);
+    assert.deepEqual([next.cost, next.gold], [star, 500 * star]);
+    assert.ok(next.apply());
+    assert.equal(data.roster[1].star, star + 1);
+  }
+  assert.deepEqual([data.roster[1].shards, data.gold], [0, 0]);
+  data.gold = 10000;
+  data.roster[1].shards = 10;
+  assert.equal(improvement(data, 1, true).apply(), false);
   data.pets[8].rank = 8;
   assert.deepEqual([...growthHints(data).heroes], [0, 2]);
   assert.equal(growthHints(data).pets.size, 0);

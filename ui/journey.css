@@ -125,8 +125,13 @@
 .petPickSheet .paperTrack { top: 15.44rem; bottom: 9.81rem; right: 3.08rem; }
 #app .petPickSheet .memberCard:last-child:nth-child(odd) { grid-column: span 2; width: 47%; justify-self: center; }
 .petPickSheet .characterPlaque { bottom: 16%; }
-.memberCard .cardLine { height: 3.04rem; }
-.memberCard .cardLine strong { font-size: 1.85rem; }
+.memberCard .cardLine {
+  position: absolute; inset: auto 4.6% 4.6%; border-radius: 0 0 2.2rem 2.2rem;
+  border-top: .13rem solid var(--tier); background: #141424f5; height: 3.04rem;
+  display: flex; align-items: center; justify-content: space-evenly; padding: 0 .88rem .43rem;
+  font: 700 1.85rem/1 var(--writing); white-space: nowrap; color: white;
+}
+.memberCard .cardLine strong { position: relative; bottom: .08rem; min-width: 30%; }
 .memberCard .cardLine::before, .memberCard .cardLine::after {
   content: ""; width: .48rem; aspect-ratio: 1; background: var(--tier); rotate: 45deg;
 }

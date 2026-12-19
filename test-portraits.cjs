@@ -39,8 +39,25 @@ function inspectPortrait(frame, { id, shard }) {
   const art = frame.querySelector(scroll ? '.uiGear' : '.uiFace');
   if (art?.outerHTML !== itemImage(id)) fail('头像或图集格子错误');
   if (!!frame.querySelector('.shardSeal') !== shard) fail('碎片角标错误');
-  if (card && getComputedStyle(frame.querySelector('.cardLine strong')).color !== 'rgb(255, 255, 255)')
-    fail('深色名签应使用白字');
+  if (card && frame.closest('.memberCard') && frame.querySelector('.cardLine strong')?.textContent !== names[id])
+    fail('换阵缺少角色名');
+  if (card && frame.closest('.rosterCard')) {
+    const obj = owned(id);
+    const count = obj?.star ?? obj?.rank ?? 0;
+    const stars = frame.querySelectorAll('.starBar img');
+    const level = frame.querySelector('.cardLevel');
+    if (frame.querySelector('.cardLine') || !frame.querySelector('.srOnly')?.textContent.includes(names[id]))
+      fail('图鉴仅给读屏保留名字');
+    if (stars.length !== 8 || stars.length - frame.querySelectorAll('.unlit').length !== count)
+      fail('图鉴星数不一致');
+    if ((level?.textContent || '') !== (obj && id < 6 ? 'Lv.' + obj.lv : '')) fail('图鉴等级错误');
+    const box = frame.getBoundingClientRect();
+    for (const star of stars) {
+      const r = star.getBoundingClientRect();
+      if (r.width < box.width * .1 || r.left < box.left || r.right > box.right || r.bottom > box.bottom)
+        fail('星星过小或超出头像');
+    }
+  }
 }
 
 /**

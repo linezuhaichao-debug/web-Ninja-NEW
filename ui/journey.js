@@ -96,7 +96,7 @@ function choiceCard(id) {
     ${characterPlaque(id)}
     ${!pet && inTeam(id) ? '<span class="pickTag">出战</span>' : ''}
     ${piece('trim.check','pickCheck')}
-    ${pet ? starBar(obj?.rank || 0, Math.max(5, obj?.rank || 0)) : ''}
+    ${pet ? starBar(obj?.rank || 0, maxCharacterStars) : ''}
   </button>`;
 }
 

@@ -34,12 +34,15 @@ body[data-page="1"] .catalog h1 { font-size: 3.1rem; }
   width: 6.2rem; line-height: 2.94rem; text-shadow: var(--outline); font-family: var(--writing);
 }
 #app .rosterCard .growthDot { top: 3.5%; right: auto; left: 1%; }
-.cardLine {
-  position: absolute; inset: auto 4.6% 4.6%; border-radius: 0 0 2.2rem 2.2rem;
-  border-top: .13rem solid var(--tier); background: #141424f5; height: 3.76rem;
-  display: flex; align-items: center; justify-content: space-evenly; gap: .18rem; padding: 0 .88rem .43rem;
-  font-size: var(--caption); white-space: nowrap; color: white;
+/* 图鉴不铺名签。等级避开左上红点，八颗星直接叠在肖像下沿，保持两类卡片同宽。 */
+.rosterCard .cardLevel {
+  position: absolute; z-index: 3; left: 10%; top: 9%;
+  font: 700 max(14px,2.18rem)/1 var(--numbers); color: var(--paper);
+  -webkit-text-stroke: .35rem var(--ink); paint-order: stroke fill; text-shadow: 0 .18rem var(--ink);
 }
-.cardLine strong { font: 700 2.15rem/1 var(--writing); position: relative; bottom: .08rem; min-width: 30%; }
-body[data-page="0"] .cardLine > span:not(.starBar) { font-size: max(12px,1.63rem); }
-.cardLine .starBar { min-width: 0; width: 36%; }
+.rosterCard .starBar {
+  position: absolute; z-index: 3; inset: auto 6.6% 7%; height: auto;
+  filter: drop-shadow(0 .11rem .09rem var(--ink));
+}
+.rosterCard .starBar .uiPic { height: auto; flex: 1; width: 0; scale: 1.11; }
+.rosterCard .starBar .unlit { opacity: 1; filter: grayscale(1) brightness(.7) drop-shadow(0 0 .08rem white); }

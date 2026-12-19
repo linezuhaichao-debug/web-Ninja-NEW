@@ -50,6 +50,8 @@ const stages = chapter.map((name, i) => ({
   atk: [42, 60, 78, 96, 114, 126][i],
   boss: i % 2 ? nightBoss : 6,
 }));
+// 忍者星级与通灵兽阶级共用上限，保留存档原有的 star 和 rank 字段。
+const maxCharacterStars = 8;
 const newHero = () => ({ lv: 1, star: 1, shards: 0 });
 const newPet = () => ({ rank: 1, shards: 0 });
 // Catalog IDs select artwork and stats. Each physical copy has its own inventory key.
@@ -205,7 +207,7 @@ function improvement(s, id, star = false) {
   if (id < 6) {
     obj = s.roster[id];
     key = star ? 'star' : 'lv';
-    max = star ? 5 : 20;
+    max = star ? maxCharacterStars : 20;
     cost = star ? obj.star : Math.ceil(obj.lv / 3);
     source = star ? obj : s;
     stock = star ? 'shards' : 'scrolls';
@@ -215,7 +217,7 @@ function improvement(s, id, star = false) {
   } else {
     obj = source = s.pets[id];
     key = 'rank';
-    max = 8;
+    max = maxCharacterStars;
     stock = 'shards';
     material = names[id] + '碎片';
     cost = Math.ceil(obj.rank / 2);
