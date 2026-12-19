@@ -49,9 +49,12 @@ async function originals(page, folder) {
   fs.mkdirSync(folder, { recursive: true });
   await page.addScriptTag({ path: path.join(__dirname, 'sheets.js') });
   for (const sheet of new Set(Object.values(sources).map((s) => s.sheet))) {
+    // 独立矢量件使用稿件自身的像素尺寸，和多格原稿共用透明边缘检查与图集导出。
+    const vector = sheet.endsWith('.svg');
+    const file = vector ? sheet : sheet + '.png';
     const src =
-      'data:image/png;base64,' +
-      fs.readFileSync(path.join(__dirname, '../design/moonrise/parts', sheet + '.png'), 'base64');
+      (vector ? 'data:image/svg+xml;base64,' : 'data:image/png;base64,') +
+      fs.readFileSync(path.join(__dirname, '../design/moonrise/parts', file), 'base64');
     const table = Object.entries(sources).filter(([, s]) => s.sheet === sheet);
     const files = await page.evaluate(
       async ({ src, table, sheet }) => {

@@ -167,7 +167,8 @@ function inspectStride() {
     for (let i = 0; i < frames; i++) {
       const t = (period * i) / frames;
       boots = swords = grips = palms = 0;
-      const { leg, shin, foot, backFoot, hip, body, arm, hand, grip, edge, offArm, offGrip } = draw(ctx, clip, t);
+      const { leg, shin, foot, backFoot, hip, body, head, arm, hand, grip, edge, offArm, offGrip } =
+        draw(ctx, clip, t);
       if (clip === 'run') {
         // 肩到腕的水平投影应始终朝后，腾空最高点仍保持低姿。
         if (body.r < Math.PI / 3 || hip.y < -46) throw Error('赤影疾跑时起身过高 ' + i);
@@ -182,6 +183,8 @@ function inspectStride() {
         if (elbow < 75 || elbow > 110 || grip.x <= hand.x)
           throw Error('慢跑时持刀侧应屈肘，前臂朝前 ' + i);
         if (body.r < Math.PI / 6 || body.r > Math.PI / 4) throw Error('慢跑前倾角异常 ' + i);
+        // 头骨锚点位于下颌内。整个摆臂周期中，近肩都应在它下方，避免耸肩遮住颈部。
+        if (offArm.y - head.y < 5) throw Error('赤影慢跑时近肩抬得太高 ' + i);
         if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('慢跑时副手遮住刀柄 ' + i);
         // 刀柄末端在拳心后约 9 个单位，抬刀后它是最靠近膝盖的部位。
         const pommel = Math.hypot(edge.x - 9 * edge.c - shin.x, edge.y - 9 * edge.s - shin.y);

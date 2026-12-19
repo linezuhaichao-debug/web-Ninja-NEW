@@ -27,7 +27,8 @@ function swordsmanRig(id, awake) {
     backShin: 'backLeg',
     body: 'hip',
     belt: 'hip',
-    head: 'body',
+    neck: 'body',
+    head: awake ? 'body' : 'neck',
     lock: 'head',
     sash: 'body',
     streamer: 'body',
@@ -203,6 +204,7 @@ function bakeStance(name, rows, parts) {
   const keys = rows.map((row) => (row.length === 11 ? [...row, ...fixed] : row));
   const loop = ['idle', 'run', 'walk'].includes(name);
   const running = name === 'run';
+  const jogging = name === 'walk';
   const pose = poseSpline(keys, loop);
   const bones = {};
   const n = (v) => +v.toFixed(5);
@@ -230,6 +232,10 @@ function bakeStance(name, rows, parts) {
     tilt('hip', 0, x, y - 43);
     tilt('belt', 0.34 * (lean - 14));
     tilt('body', lean);
+    // 颈部沿躯干轴伸出。头、马尾共用位移，落地时颈部略伸，减轻视线起伏。
+    // 其他动作在首尾写回零位，外部播放器直接换轨也会回到原来的领口高度。
+    if (parts.neck && (jogging || time === 0 || time === duration))
+      tilt('neck', 0, jogging ? 0.45 : 0, jogging ? 6.9 + 0.12 * (47 - y) : 0);
     tilt('head', gaze - lean);
     const lag = pose(time - 0.065),
       tail = pose(time - 0.118);
@@ -244,14 +250,20 @@ function bakeStance(name, rows, parts) {
     }
     // 持刀慢跑时远肩随上臂前送，收肘时向身体中线收回最多 2.3 个单位。
     const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
-    const inset = name === 'walk' ? 1.15 * (1 - twist) : 0;
+    const inset = jogging ? 1.15 * (1 - twist) : 0;
     tilt('arm', arm - lean, running ? -16 : 1.6 * twist - inset, running ? -8 : -0.65 * twist);
     tilt('hand', fore - arm);
     // 刀刃轨迹由手腕带动。刀柄的中轴始终穿过四指和拇指围出的孔，不能相对拳心自转。
     tilt('grip', roll - fore);
     // 袖山中心在肩轴下方，随手臂角度补偿相同距离，让前后摆时袖山始终盖住衣身开口。
     const sleeve = ((free - lean) * Math.PI) / 180;
-    tilt('offArm', free - lean, 1.9 * Math.sin(sleeve), 1.9 * (Math.cos(sleeve) - 1));
+    // 慢跑时近肩向后下方放松，屈肘向前时袖山也不顶住耳朵。
+    tilt(
+      'offArm',
+      free - lean,
+      1.9 * Math.sin(sleeve) - (jogging ? 1.4 : 0),
+      1.9 * (Math.cos(sleeve) - 1) - (jogging ? 2.5 : 0),
+    );
     tilt('offHand', wrist - free);
     if (parts.palm) tilt('palm', 0.27 * (lag[9] - wrist) - 3);
     else if (running) tilt('offGrip', 0.48 * (lag[9] - wrist) + 4);

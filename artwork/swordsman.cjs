@@ -15,6 +15,7 @@ module.exports = function swordsman(id, sources) {
     ['-fire', 'head lock palm sash streamer edge arc cloud spark'],
     ['-face', 'focus shout flinch rest'],
     ['-hands', 'wrap thrust reverse trail'],
+    ['-neck.svg', 'neck'],
   ]) {
     names.split(' ').forEach((name, cell) => {
       const path = (suffix === '-fire' ? 'strike' : 'c') + id + '_' + name;
@@ -74,9 +75,11 @@ module.exports = function swordsman(id, sources) {
     const sword = big ? thrust(true) : wrap;
     parts.edge = sword.edge;
     parts.grip = sword.grip;
+    // 颈部在红巾背后，关节落在下颌内。非慢跑动作收回领口，保留原有头部位置。
+    if (!big) put('neck', 36, [0, 27.5], [9.6, 9.6], [0.5, 0.24]);
     put('body', 2, [0, 0], [26.5, 33.4], [0.5, 0.91]);
     put('belt', 3, [0, 1], [34, 22.6], [0.5, 0.265]);
-    put('head', big ? 19 : 1, [1.6, 27.5], [34.6, 31.4], big ? [0.51, 0.875] : [0.515, 0.865]);
+    put('head', big ? 19 : 1, [1.6, big ? 27.5 : 0], [34.6, 31.4], big ? [0.51, 0.875] : [0.515, 0.865]);
     put('offArm', 4, [-7.9, 20.4], sleeve, [0.5, 0.21]);
     put('offHand', 6, [0, -13], [8.2, 19.7], [0.49, 0.16], 4);
     if (big) put('palm', 21, [0, -15.5], [21, 18.5], [0.18, 0.71], 103);
@@ -86,7 +89,7 @@ module.exports = function swordsman(id, sources) {
   }
   const faces = assembly(keys);
   ['focus', 'shout', 'flinch', 'rest'].forEach((name, i) =>
-    faces.put(name, 28 + i, [1.6, 27.5], [34.6, 31.4], [0.515, 0.865]),
+    faces.put(name, 28 + i, [1.6, 0], [34.6, 31.4], [0.515, 0.865]),
   );
   const hands = assembly(keys);
   // 替换手型属于刀骨的插槽。沿用手套的绘制区域，局部坐标记录刀骨到腕扣的偏移。

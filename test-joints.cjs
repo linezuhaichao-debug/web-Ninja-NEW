@@ -204,7 +204,8 @@ async function main() {
     assert.equal(transitions, 13 * 16 * 12);
     // 跑步 33 帧，另有 10 组涉及进出疾跑的过渡，各一半采样是空手，少一处刀柄接触。
     assert.equal(unarmed, 33 + 10 * 16 * 6);
-    assert.equal(count, 77260 + 18 * transitions - unarmed);
+    // 赤影常态 490 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。
+    assert.equal(count, 77260 + 490 + 19 * transitions - unarmed);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

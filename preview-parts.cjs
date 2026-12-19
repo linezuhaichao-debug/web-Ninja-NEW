@@ -131,7 +131,10 @@ async function renderProof({ table, urls }) {
     write(label, 96, top + 82, paper, 23);
     box(184, top, 1244, 136, i % 2 ? mist : paper);
     const items = sheet(key);
-    if (items.length === 4) {
+    if (key === '0') {
+      // 颈部单独出稿，排在常态原有九件之后。
+      tiles(0, 194, top + 7, 122, 10, [...items, ...sheet('0-neck.svg')]);
+    } else if (items.length === 4) {
       const titles = key === '0-hands' ? ['正握', '出刀', '反握', '展掌'] : ['凝神', '出招', '受击', '倒地'];
       items.forEach((img, j) => {
         tiles(0, 198 + j * 310, top, 136, 1, [img]);

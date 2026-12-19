@@ -11,6 +11,7 @@ function inspectParts(images, paint) {
   const hidden = new Set();
   const labels = {
     head: '头部',
+    neck: '颈部',
     body: '躯干',
     arm: '上臂',
     hand: '前臂',
