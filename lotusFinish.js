@@ -1,29 +1,29 @@
 'use strict';
-// 过阵、停刀、爆发分开计时。视觉采样不会写回伤害或推进战场。
-const lotusRush = { start: 0.93, end: 1.13 };
-// 命中后 105 毫秒时刀痕仍完整。火莲从这一帧的位置继续绽放。
-const lotusStop = { peak: 0.105, pause: 14 / 60 };
+// 穿阵结束到实际扣血之间只留细刀光，停留时间等同于 60 Hz 下的 14 帧。
+const lotusRush = { start: 0.93, end: AWAKEN_HIT - 14 / 60 };
+// 斩痕先以原速扫过目标，105 毫秒后火莲从刃后绽放。
+const lotusBloomStart = 0.105;
 
 /**
- * 刀路反白结束后，让斩痕、受击者、火星和伤害数字同时停在红刃最亮的一拍。
- * 按绝对秒数采样，跳帧或回拖也不会重复结算。镜头、受击与回场共同采样原两秒动画。
+ * 命中后连续采样原两秒动画，受击与跳字跟随刀痕，飞瓣单独加速展开。
+ * 只读取演出时间，跳帧或回拖不会触发伤害结算。
  * @param {number} t 从觉醒开始计的秒数
  * @param {boolean} petals 是否采样莲瓣的爆发和飘落，镜头和敌人仍按原节奏回位
  * @returns {number} 命中特效的局部秒数，负数表示尚未命中
  */
 function lotusImpactAge(t, petals = false) {
   const age = t - AWAKEN_HIT;
-  const { peak, pause } = lotusStop;
-  if (age <= peak) return age;
-  if (age <= peak + pause) return peak;
-  const span = LOTUS_DURATION - AWAKEN_HIT - peak - pause;
-  const u = Math.min(1, (age - peak - pause) / span);
-  // 前四帧由快速衰减的冲量撑开花冠，之后二次曲线让飞瓣减速到约 0.39 倍。
-  // 斩痕、跳字和回场单独缓动，两条曲线从同一顿帧出发，在演出结束时汇合。
-  const phase = petals
-    ? 0.2 * (1 - (1 - u) ** 9) + u * (1.1 - 0.3 * u)
-    : u * (0.72 + 0.28 * u);
-  return peak + (AWAKEN_DURATION - AWAKEN_HIT - peak) * phase;
+  if (age <= lotusBloomStart) return age;
+  const span = LOTUS_DURATION - AWAKEN_HIT - lotusBloomStart;
+  const u = Math.min(1, (age - lotusBloomStart) / span);
+  if (petals) {
+    // 爆开时飞瓣快速冲出，随后逐渐减速飘落。
+    const phase = 0.2 * (1 - (1 - u) ** 14) + u * (1.1 - 0.3 * u);
+    return lotusBloomStart + (AWAKEN_DURATION - AWAKEN_HIT - lotusBloomStart) * phase;
+  }
+  // 将延长的演出时间分给整个收势。曲线从原速平滑过渡，红刃和跳字不会在峰值停住。
+  const extra = LOTUS_DURATION - AWAKEN_DURATION;
+  return lotusBloomStart + span * u - extra * u * u * (2 - u);
 }
 
 /**
@@ -51,7 +51,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   }
   c.save();
   const restore = easePhase(age, 0.38, AWAKEN_DURATION - AWAKEN_HIT);
-  const tension = reduced ? 0 : easePhase(t, 1.05, lotusRush.end) - easePhase(age, 0.165, 0.42);
+  const tension = reduced ? 0 : easePhase(t, lotusRush.end - 0.08, lotusRush.end) - easePhase(age, 0.165, 0.42);
   c.globalAlpha *= (0.76 + 0.2 * tension) * (1 - restore);
   c.fillStyle = pigment.ink;
   c.fillRect(0, 0, 400, h);

@@ -45,29 +45,38 @@ const { chromium } = require(
         painter.draw(dt);
         return { numbers: numbers.sort(), lost: f.enemies.map((p, i) => initialHP[i] - p.hp).sort() };
       }
-      const hold = frame(AWAKEN_HIT - 0.01);
-      const hit = frame(0.011);
-      // 复查阵亡与存活目标都停在同一斩痕帧，且血量和跳字不会再结算一次。
-      const still = frame(0.11);
-      const stopped = canvas.toDataURL();
-      const last = frame(0.22);
-      const frozen = stopped === canvas.toDataURL();
-      frame(0.05);
-      const released = stopped !== canvas.toDataURL();
+      // 从穿阵开始绘制，让角色姿势有上一帧的采样记录。细刀光停留 14 帧，期间不扣血、不跳字。
+      frame(1.02);
+      const dash = canvas.toDataURL();
+      const hold = frame(AWAKEN_HIT - 14 / 60 + 0.001 - f.awake.elapsed);
+      const blade = canvas.toDataURL();
+      let frozen = dash !== blade;
+      for (let i = 1; i < 14; i++) {
+        const before = frame(1 / 60);
+        frozen &&= blade === canvas.toDataURL() && !before.numbers.length && before.lost.every((n) => !n);
+      }
+      // 命中首帧就要扣血、跳字。逐帧覆盖旧定格区间，斩痕与火莲连续变化，伤害只结算一次。
+      const hit = frame(1 / 60);
+      const impact = new Set([canvas.toDataURL()]);
+      let last;
+      for (let i = 0; i < 21; i++) {
+        last = frame(1 / 60);
+        impact.add(canvas.toDataURL());
+      }
       frame(AWAKEN_DURATION - f.awake.elapsed);
       const bloom = !!f.awake?.landed;
       frame(LOTUS_DURATION - AWAKEN_DURATION);
       const after = frame(0.1);
       painter.stop();
-      return { hold, hit, still, last, frozen, released, bloom, after, casts: f.awakenings };
+      return { hold, hit, last, frozen, moving: impact.size, bloom, after, casts: f.awakenings };
     });
     assert.deepEqual(slash.hold, { numbers: [], lost: [0, 0] });
     assert.equal(slash.casts, 1);
     assert.ok(slash.hit.lost.includes(73));
     assert.deepEqual(slash.hit.numbers, slash.hit.lost);
-    assert.deepEqual(slash.still, slash.hit);
     assert.deepEqual(slash.last, slash.hit);
-    assert.ok(slash.frozen && slash.released, '顿帧期间画面必须保持，随后恢复运动');
+    assert.ok(slash.frozen, '只在穿阵后的细刀光停顿，保留目标血量');
+    assert.equal(slash.moving, 22, '从跳字到火莲展开，命中画面必须逐帧变化');
     assert.ok(slash.bloom, '火莲尚未散尽时，不能提前切回战斗');
     assert.deepEqual(slash.after.numbers, []);
     const count = await page.evaluate(() => {

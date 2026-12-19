@@ -305,18 +305,18 @@ async function main() {
     await seek(815);
     assert.ok(rise.equals(await seek(542)));
     const dash = await seek(1040);
-    const hold = await seek(1150);
+    const hold = await seek(1080);
     assert.ok(!dash.equals(hold));
     assert.ok(hold.equals(await seek(1280)));
     assert.ok(!hold.equals(await seek(1310)));
-    // 命中后 105 毫秒开始顿帧，持续约 233 毫秒。倒拖时不能把反白帧、定格帧和收刀帧混在一起。
+    // 红刃扫过后直接接火莲。倒拖时仍应还原同一帧。
     const peak = await seek(1420);
-    assert.ok(peak.equals(await seek(1640)));
-    assert.ok(!peak.equals(await seek(1680)));
+    assert.ok(!peak.equals(await seek(1460)));
+    assert.ok(!peak.equals(await seek(1640)));
     assert.ok(!(await seek(2050)).equals(await seek(2260)));
-    // 刀痕与花瓣在同一帧解冻。飞瓣先冲出再持续减速，不能牵动回场镜头或提前截掉余焰。
+    // 火莲展开后飞瓣逐渐减速，斩痕和镜头连续运动，两个时钟同时收尾。
     const [camera, petals] = await page.evaluate(() => {
-      const release = AWAKEN_HIT + 0.105 + 14 / 60;
+      const release = AWAKEN_HIT + lotusBloomStart;
       const dt = (LOTUS_DURATION - release) / 60;
       return [false, true].map((flying) => {
         const ages = Array.from({ length: 61 }, (_, i) => lotusImpactAge(release + i * dt, flying));
@@ -331,12 +331,12 @@ async function main() {
       assert.ok(Math.abs(track.start - 0.105) < 1e-8);
       assert.ok(Math.abs(track.end - 2) < 1e-8);
     }
-    assert.ok(camera.rates[0] > 0 && camera.rates[0] < 0.65);
-    assert.ok(camera.rates.every((v, i, rates) => v <= 1 && (!i || v >= rates[i - 1])));
+    assert.ok(camera.rates[0] > 0.95);
+    assert.ok(camera.rates.every((v) => v > 0.4 && v <= 1));
     assert.ok(petals.rates[0] > 2 && petals.rates.at(-1) < 0.5);
     assert.ok(petals.rates.every((v, i, rates) => v > 0 && (!i || v < rates[i - 1])));
     assert.ok(!peak.equals(await seek(1350)));
-    assert.ok(peak.equals(await seek(1460)));
+    assert.ok(peak.equals(await seek(1420)));
     assert.ok(dash.equals(await seek(1040)));
     await page.click('#clips [data-key="reel"]');
     await page.click('#hit');
@@ -428,7 +428,7 @@ async function main() {
     const flame = await seek(1550);
     assert.ok(!flame.equals(await seek(1720)));
     assert.ok(!flame.equals(await seek(1310)));
-    assert.ok((await seek(1150)).equals(await seek(1280)));
+    assert.ok((await seek(1080)).equals(await seek(1305)));
     assert.ok(flame.equals(await seek(1550)));
     assert.deepEqual(errors, []);
   } finally {

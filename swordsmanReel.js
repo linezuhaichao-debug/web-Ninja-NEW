@@ -21,7 +21,7 @@ function lotusExample(atlas, background) {
         y: floor - 50 * size,
         size,
         amount,
-        // 受击动画与斩痕共用命中时钟，顿帧期间不会自行恢复待机。
+        // 细刀光停留时保持原姿势，命中后受击动画与斩痕同步推进。
         paint(c, _silhouette, age) {
           c.save();
           c.translate(x, floor);

@@ -47,8 +47,8 @@ function lotusScatter(c, age, front) {
     const t = age - delay;
     if (t <= 0) continue;
     const a = -3.44 + ((id * 2.39996) % 4.05);
-    // 命中时沿刀痕飞溅，保留定格时的构图。解冻后各瓣从各自停下的位置分散。
-    const launch = Math.min(t, Math.max(0, lotusStop.peak - delay));
+    // 命中时沿刀痕飞溅，火莲展开时各瓣从当前的位置继续分散。
+    const launch = Math.min(t, Math.max(0, lotusBloomStart - delay));
     const radius = (front ? 335 : 211) * (0.44 + ((id * 0.763) % 0.77)) * (1 - Math.exp(-6 * launch));
     // 近景和远景有各自的射程。沿半径冲出后减速，让侧风和重力接手。
     const range = (front ? 245 : 189) * (0.63 + 0.53 * ((id * 0.75488) % 1));
