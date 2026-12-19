@@ -267,13 +267,17 @@ async function sampleJoints(data) {
                   if (!matrices.skirt(hip.x + dx, hip.y + 13) && !matrices.leg(hip.x + dx, hip.y + 13))
                     throw Error('雪樱扬扇时内衬与前褶脱开 ' + t);
               }
-            } else if (!blend && (clip === 'walk' || clip === 'run')) {
-              const { body, neck, head, offArm, obi } = world;
-              // 颈根随收颌向领内移动，衣服的领高仍取绑定姿势。肩窝必须留在领下五个单位以外。
-              const collar = rig.bones.find(b => b.name === 'neck').y;
+            } else if (['idle', 'walk', 'run'].includes(clip) && (!blend || ['idle', 'walk', 'run'].includes(blend.clip))) {
+              const { body, neck, head, offArm, obi, skirtTop } = world;
+              // 颈根随收颌移动，量肩高仍以原件领口为准。待机收扇时手臂抬高，单独检查走跑的肩窝。
+              const collar = boards[1].base.neck[2];
               const shoulder = (offArm.x - body.x) * body.s - (offArm.y - body.y) * body.c;
-              if (shoulder > collar - 5 || !matrices.body(offArm.x, offArm.y) || !matrices.offArm(offArm.x, offArm.y))
+              if (!blend && clip !== 'idle' &&
+                  (shoulder > collar - 5 || !matrices.body(offArm.x, offArm.y) || !matrices.offArm(offArm.x, offArm.y)))
                 throw Error('雪樱左肩未固定在领下 ' + clip + ' ' + t);
+              // 将下颌反投影到衣身局部空间。慢跑起步和急停期间也不能越过交领中心。
+              const chin = (head.x - body.x) * body.c + (head.y - body.y) * body.s;
+              if (chin > -0.8 || chin < -2.5) throw Error(['雪樱下颌偏出交领', clip, t, chin].join(' '));
               if (!matrices.head(head.x, head.y) || !matrices.neck(head.x, head.y))
                 throw Error('雪樱下颌脱离颈部 ' + clip + ' ' + t);
               // 颈片下缘的两侧均须落在交领实色内，单验下巴交叠会漏掉凸出衣领的三角形。
@@ -282,15 +286,22 @@ async function sampleJoints(data) {
                 if (!matrices.neck(x, y) || !matrices.body(x, y))
                   throw Error(['雪樱颈根悬在领外', clip, t, d].join(' '));
               }
-              // 整件上衣与腰封同向，裙摆可独立随风偏转。沿腰封横截面检查两层实际覆盖。
-              if (Math.abs(obi.r - body.r) > 1e-5) throw Error('雪樱上衣被腰封扭折 ' + clip + ' ' + t);
-              for (const dx of [-5, 0, 5]) {
-                const px = obi.x + dx * obi.c, py = obi.y + dx * obi.s;
-                if (!matrices.body(px, py) || !matrices.skirt(px, py))
-                  throw Error(['雪樱裙腰没有压进腰封', clip, t, dx].join(' '));
-              }
+              // 上衣可以弯腰，疾跑时刚性缝合的是腰封与裙头。沿腰封横截面检查两层实际覆盖。
+              if (Math.abs(obi.r - body.r) > 0.5 || (!blend && clip === 'run' && Math.abs(obi.r - skirtTop.r) > 1e-5))
+                throw Error('雪樱腰封与衣裙错转 ' + clip + ' ' + t);
+              // 扫过腰封中线，检查覆盖中心的连续宽度。待机时裙头偏向前腿，跑动时两侧都要盖住五个单位。
+              const overlap = dx => {
+                const x = obi.x + dx * obi.c, y = obi.y + dx * obi.s;
+                return matrices.body(x, y) && matrices.skirt(x, y);
+              };
+              let left = 0, right = 0;
+              while (left < 7 && overlap(-left - 0.5)) left += 0.5;
+              while (right < 7 && overlap(right + 0.5)) right += 0.5;
+              const standing = clip === 'idle' || blend?.clip === 'idle';
+              if (!overlap(0) || left + right < 10 || Math.min(left, right) < (standing ? 4 : 5))
+                throw Error(['雪樱裙腰没有压进腰封', clip, t, left, right].join(' '));
               // 疾跑时轮流抬膝。在腰结下方横向扫到外轮廓，前褶和任一侧内衬之间都不能透底。
-              if (clip === 'run') {
+              if (!blend && clip === 'run') {
                 const { hip } = world;
                 for (let dy = 10; dy <= 18; dy++) {
                   let outside = false;

@@ -81,7 +81,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
         let weight = 0;
         for (let n = mesh.vertices[i++]; n > 0; n--) {
           const bone = form.bones[mesh.vertices[i]].name;
-          if (mesh.uvs[uv + 1] === 0) assert.equal(bone, 'skirt');
+          if (mesh.uvs[uv + 1] === 0) assert.equal(bone, form === normal ? 'skirtTop' : 'skirt');
           weight += mesh.vertices[i + 3];
           i += 4;
         }

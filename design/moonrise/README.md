@@ -70,9 +70,9 @@
 
 [雪樱常态与觉醒对照](../../output/Moonrise-Sakura-Continuity.png)　·　[同尺度动作视频](../../output/Moonrise-Sakura-Continuity.mp4)　·　[执扇与步态对比视频](../../output/Moonrise-Sakura-Flow.mp4)　·　[同帧对照](../../output/Moonrise-Sakura-Flow.png)　·　[长裙初版记录](../../output/Moonrise-Sakura-Silk.png)　·　[雪樱实战](../../output/Moonrise-Sakura-Dance.mp4)　·　[旧衣关节修复记录](../../output/Moonrise-Sakura-Joints.png)　·　[雪樱与赤影实战对比](../../output/Moonrise-Sakura-vs-Akakage.mp4)　·　[发力表情](parts/1-cry.png)　·　[共用袖片](parts/1-hanami.png)　·　[樱扇（右下）](parts/1-awake.png)　·　[执扇手（左上）](parts/1-wrist.png)　·　[衣身与长裙（左列）](parts/1-silk.png)　·　[内褶、小腿、草履和肩袖](parts/1-zori.png)　·　[双股花风与樱瓣](sakura-dance.png)　·　[千樱乱舞提示词](千樱乱舞提示词.txt)
 
-雪樱的常态与觉醒装配见 `artwork/sakura.cjs`。慢跑与疾跑保留原来的前倾、步幅和飘带轨迹。颈根收进交领，腰封与上衣一起前倾，金穗独立摆动。慢跑时左肩落在肩窝，以原来的腕点反解肘弯，左手轻握，右手沿原轨迹执扇。疾跑时双手并指后掠。
+雪樱的常态与觉醒装配见 `artwork/sakura.cjs`。慢跑与疾跑保留原来的前倾、步幅和飘带轨迹。待机和共用待机起手的动作将颈根收回交领内，起跑时下颌随肩部前移。慢跑时左肩落在肩窝，以原来的腕点反解肘弯，左手轻握，右手沿原轨迹执扇。疾跑时双手并指后掠。
 
-`sakuraRig.js` 把整张裙面绑定在腰头和三根裙摆骨上。疾跑时裙身绕腰向后转 22°，前褶随膝抬起并盖住内衬，中褶延迟回落，后摆跟随蹬地甩开。实战和动作册用 `combatMesh.js` 绘制导出到 Spine 的同一张加权网格。
+`sakuraRig.js` 将常态的裙头 `skirtTop` 和裙身 `skirt` 分开控制。疾跑时腰封和裙头同向，前倾约 41°。交领至腰封之间的衣褶逐渐弯曲，金穗绕结扣摆动。裙身保留向后 22° 的倾角，前褶随膝抬起并盖住内衬，中褶延迟回落，后摆跟随蹬地甩开。实战和动作册用 `combatMesh.js` 绘制导出到 Spine 的同一张加权网格。
 
 雪樱从起手到收招穿同一套浅翠白樱和服，保留米白交领、靛蓝腰封、金穗、双飘带和薄底草履。左右肩袖共用同一件，前臂共用白樱袖片。两边的手掌分别压在袖口下，右手食指贴住扇钉。常态和觉醒共用马尾与樱扇，发力时换成同款发饰的开口表情。沉腰时扇尖点水，向后展身时右臂扬扇，左掌从发束与飘带之间展开。提膝送扇时前褶向膝侧铺开，落地后屈膝收扇。独立 Spine 的扇面始终完整，游戏与动作册在同一武器骨上按扇钉展开十一片扇叶。`sakuraArt.js` 绘制扇面和花风，`sakuraImpact.js` 让两股风绕过敌阵、绽开五瓣樱花，再按队友的站位分流。与赤影的对比视频前段同步起手，后段按首次扣血对齐慢放。
 
