@@ -92,6 +92,8 @@ function clanRelics(id) {
   const result = {};
   // 形态专属后景依次展开，在命中前短暂收束。余势保持原件比例。
   const relic = (name, x, y, r, delay = 0) => {
+    // 独立 Spine 中樱花盛放后随收扇回拢，让花瓣从边缘退场。
+    const blossom = name === 'blossom';
     result[name] = [
       [0, r - 45, 0, 48, 0.16, 0],
       [0.24 + delay, r - 41, -5, 55, 0.2, 0],
@@ -99,8 +101,8 @@ function clanRelics(id) {
       [1.14, r + 3, x, y, 1, 1],
       [1.27, r - 8, x * 0.89, y - 9, 0.88, 1],
       [1.36, r, x + 6, y + 2, 1.14, 1],
-      [1.64, r + 9, x + 10, y + 8, 1.21, 0.43],
-      [1.78 + delay, r + 17, x + 13, y + 14, 1.26, 0],
+      [1.64, r + 9, x + 10, y + 8, blossom ? 1.04 : 1.21, 0.43],
+      [1.78 + delay, r + 17, x + 13, y + 14, blossom ? 0.84 : 1.26, 0],
       [2, r + 17, 0, 48, 0.16, 0],
     ];
   };
@@ -159,17 +161,15 @@ function sakuraReach(bones) {
     const t = near.time;
     const f = Math.max(0, Math.min(1, (t - 0.58) / 0.25, (1.64 - t) / 0.26));
     const turn = f * f * (3 - 2 * f);
-    // 侧身时双肩在投影中靠拢，远肘从身后伸出。袖山本身已对准肩窝，无需沿用短袖的偏心补偿。
-    near.x = +(2.6 * turn).toFixed(5);
-    near.y = +(-0.9 * turn).toFixed(5);
+    // 近肩保持在袖窿里，侧身时只移动远肩，让远肘从身后伸出。
     const far = bones.offArm.translate[i];
     far.x = +(-11 * turn).toFixed(5);
     far.y = +(-1.3 * turn).toFixed(5);
-    // 手背原件沿横轴绘制，腕心到指根上扬约 13°。与竖直前臂对齐时先转 90°。
+    // 手背的 103° 安装角已经写入共用附件，动作只需在腕骨和扇钉间分配余角。
     const edge = bones.edge.rotate[i];
     const grip = bones.grip.rotate[i];
     const wrist = Math.min(31, Math.max(-21, (-edge.angle - 103) * 0.55));
-    grip.angle = +(-103 - wrist).toFixed(5);
+    grip.angle = +(-wrist).toFixed(5);
     edge.angle = +(edge.angle - grip.angle).toFixed(5);
   }
 }

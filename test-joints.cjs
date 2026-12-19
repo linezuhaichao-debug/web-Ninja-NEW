@@ -19,19 +19,16 @@ async function sampleJoints(data) {
    */
   function checkFanDancer(world, pixels, t) {
     const { hand, grip, edge, arm, offArm, offHand } = world;
-    // 执扇手的手背朝外，扇钉在食指侧。手腕处向两侧抽样，袖口需要完整盖住腕根。
+    // 执扇手的手背朝外，扇钉在食指侧。左右袖口的腕根覆盖在两套骨架上一起检查。
     const dx = edge.x - grip.x, dy = edge.y - grip.y;
     const deg = 180 / Math.PI;
-    const wrist = (grip.r - hand.r) * deg - 103;
-    const fan = (edge.r - grip.r) * deg;
-    if (dx * grip.c + dy * grip.s < 7 || dx * grip.s - dy * grip.c < 4 ||
+    // 手掌图自带 103° 预转。由腕轴的局部位置反解扇钉，并单独核对四指的实色遮挡。
+    const wrist = (grip.r - hand.r) * deg;
+    const fan = (edge.r - grip.r) * deg - 103;
+    if (Math.abs(dx * grip.c + dy * grip.s - 2.39) > 0.01 || Math.abs(dx * grip.s - dy * grip.c + 7.66) > 0.01 ||
         Math.abs(wrist) > 32 || Math.abs(fan) > 40)
       throw Error(['雪樱扇柄偏离食指', t, wrist, fan].join(' '));
-    for (const d of [-1, 0, 1]) {
-      const x = grip.x + d * hand.c, y = grip.y + d * hand.s;
-      if (!pixels.hand(x, y) || !pixels.grip(x, y)) throw Error('雪樱右腕离开金镯 ' + t);
-    }
-    for (const [upper, lower, name, end] of [[arm, hand, 'hand', 13], [offArm, offHand, 'offHand', 18]]) {
+    for (const [upper, lower, name, end] of [[arm, hand, 'hand', 13], [offArm, offHand, 'offHand', 13]]) {
       const bend = (upper.r - lower.r) * deg;
       if (bend < 0 || bend > 95) throw Error(['雪樱手肘反折', name, t, bend].join(' '));
       for (let along = 3; along <= end; along++) {
@@ -40,6 +37,14 @@ async function sampleJoints(data) {
           const y = lower.y + across * lower.s + along * lower.c;
           if (!pixels[name](x, y)) throw Error(['雪樱前臂缺失', name, t, along, across].join(' '));
         }
+      }
+    }
+    // 远腕改为独立掌骨，沿前臂继续检查五个单位，确保从袖衬到掌心全程有实色。
+    for (let d = 14; d <= 18; d++) {
+      for (const width of [-1, 0, 1]) {
+        const x = offHand.x + width * offHand.c - d * offHand.s;
+        const y = offHand.y + width * offHand.s + d * offHand.c;
+        if (!pixels.offHand(x, y) && !pixels.offGrip(x, y)) throw Error('雪樱副手掌心断开 ' + t);
       }
     }
     // 腾空时远肘要从躯干后探出，后脚尖随小腿往后绷。只验角度绝对值会把反折也判成通过。
@@ -244,20 +249,18 @@ async function sampleJoints(data) {
                 throw Error(['雪樱衣饰离开转轴', child, clip, t, blend?.clip].join(' '));
             }
             if (action === 'awaken') count += checkFanDancer(world, matrices, t);
-            else {
-              for (const [forearm, wrist] of [['hand', 'grip'], ['offHand', 'offGrip']]) {
-                const arm = world[forearm], hand = world[wrist];
-                for (const d of [-1, 0, 1]) {
-                  const px = hand.x + d * arm.c, py = hand.y + d * arm.s;
-                  if (!matrices[wrist](px, py) || !matrices[forearm](px, py))
-                    throw Error(['雪樱掌根露出袖口', wrist, clip, t, blend?.clip, d].join(' '));
-                }
+            for (const [forearm, wrist] of [['hand', 'grip'], ['offHand', 'offGrip']]) {
+              const arm = world[forearm], hand = world[wrist];
+              for (const d of [-1, 0, 1]) {
+                const px = hand.x + d * arm.c, py = hand.y + d * arm.s;
+                if (!matrices[wrist](px, py) || !matrices[forearm](px, py))
+                  throw Error(['雪樱掌根露出袖口', wrist, clip, t, blend?.clip, d].join(' '));
               }
-              if (!open) {
-                const { x, y } = world.edge;
-                if (!matrices.grip(x, y) || !matrices.edge(x, y) || visible.indexOf('grip') < visible.indexOf('edge'))
-                  throw Error('扇钉没有压在指下 ' + clip + ' ' + t);
-              }
+            }
+            if (!open) {
+              const { x, y } = world.edge;
+              if (!matrices.grip(x, y) || !matrices.edge(x, y) || visible.indexOf('grip') < visible.indexOf('edge'))
+                throw Error('扇钉没有压在指下 ' + clip + ' ' + t);
             }
           }
           if (switching) {
@@ -440,7 +443,8 @@ async function main() {
     const sakuraWrist = 1 + 2 * 60;
     // 独立前裾与腰封在常态、转场、觉醒各增加一组接缝检查。
     const sakuraSkirt = 490 + (8 + 8 + 2 * 7) * 16 * 12 + sakuraWrist;
-    assert.equal(count, 967662 + inariContacts + sakuraWrist + sakuraSkirt);
+    // 觉醒副手也拆为独立展掌，袖口到掌根新增一组接缝。
+    assert.equal(count, 967662 + inariContacts + 2 * sakuraWrist + sakuraSkirt);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

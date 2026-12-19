@@ -188,7 +188,10 @@ function sakuraScene(stage) {
     localScale: true,
   });
   if (!effect) return;
-  if (t < 1.88 && !hidden('edge')) sakuraLift(stage, frame, joint('edge', 0, -34), true);
-  if (t > 1.78 && age < 0.48) sakuraBraid(stage, joint('edge', 0, -34));
+  // 按共用扇面的中心偏移取扇顶。合扇和迎镜展开时，关节会同时应用当前透视比例。
+  const [, , , , height, , center] = boards[1].strike.edge;
+  const tip = joint('edge', 0, -(center + height / 2));
+  if (t < 1.88 && !hidden('edge')) sakuraLift(stage, frame, tip, true);
+  if (t > 1.78 && age < 0.48) sakuraBraid(stage, tip);
   if (age >= 0) sakuraReturn(stage);
 }

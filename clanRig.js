@@ -66,7 +66,8 @@ function clanRig(id, awake) {
     bind(name);
     rig.slots.push({ name, bone: name, attachment: name });
     const region = boardPiece(piece);
-    if (name.startsWith('off') || ['leg', 'foot', 'shin'].includes(name)) region.color = 'd7d7d7ff';
+    if (name.startsWith('off')) region.color = id === 1 ? 'ecececff' : 'd7d7d7ff';
+    if (['leg', 'foot', 'shin'].includes(name)) region.color = 'd7d7d7ff';
     attachments[name] = { [name]: region };
   }
   if (id === 1) clanSource.bindSakuraSilk(rig);
@@ -78,7 +79,7 @@ function clanRig(id, awake) {
   for (const slot of rig.slots) if (effects[slot.name]) slot.color = 'ffffff00';
   if (!awake) {
     attachments.grip.trail = boardPiece(hands.trail);
-    attachments.offGrip.trail = { ...boardPiece(hands.trail), color: 'd7d7d7ff' };
+    attachments.offGrip.trail = { ...boardPiece(hands.trail), color: attachments.offGrip.offGrip.color };
     attachments.offGrip.palm = boardPiece(hands.palm);
   }
   for (const [name, rows] of Object.entries(actions)) {
@@ -87,7 +88,11 @@ function clanRig(id, awake) {
     const poses = id === 1 && !awake ? rows.map(sandalStance) : rows;
     const clip = bakeStance(name, poses, parts, true);
     const { bones } = clip;
-    if (id === 1) clanSource.drapeSakuraSilk(bones, parts, name);
+    if (id === 1) {
+      // 贴身和服已经按肩窝中心定位，保留肘弯和抬肩角，不需要短袖战衣的偏心补偿。
+      for (const shift of bones.arm.translate) shift.x = shift.y = 0;
+      clanSource.drapeSakuraSilk(bones, parts, name);
+    }
     const slots = (clip.slots = {});
     const swap = (slot, key) => (slots[slot] = { attachment: [{ time: 0, name: key }] });
     // 拳心沿前臂轴延伸到握点，腕角只带动武器。双手后掠时切换为与腕口同轴的展掌。
@@ -104,11 +109,10 @@ function clanRig(id, awake) {
       }
     }
     if (id === 1 && awake) {
-      delete bones.offGrip;
       sakuraReach(bones);
       // 俯身时折扇侧向水面，投影缩短。扇钉仍跟随食指，展扇后恢复整张原画的尺寸。
-      const fan = [[0, 1], [0.16, 0.98], [0.32, 0.84], [0.42, 0.77], [0.51, 0.77],
-        [0.62, 0.9], [0.71, 1], [1.43, 1], [1.63, 0.74], [1.81, 0.93], [2, 1]];
+      const fan = [[0, 1], [0.16, 1.08], [0.32, 1], [0.42, 0.9], [0.51, 0.9],
+        [0.62, 1.16], [0.84, 1.48], [1.31, 1.48], [1.43, 1.25], [1.63, 0.84], [1.81, 0.95], [2, 1]];
       bones.edge.scale = fan.map(([time, x]) => ({ time, x, y: x }));
     }
     if (!awake) {

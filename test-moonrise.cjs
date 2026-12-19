@@ -43,11 +43,19 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     }
     assert.equal(normal.animations.run.slots.edge.attachment[0].name, null);
     if (rig)
-      for (const key of ['head', 'edge'])
+      for (const key of id === 1 ? ['head'] : ['head', 'edge'])
         assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
   }
   if (id === 1) {
-    // 两套衣服的裙腰固定，褶边由三根骨分别牵引。损坏的权重会让花纹随角色移动漂离腰封。
+    // 雪樱只换发力表情。常态和觉醒须共用衣服、马尾、手型和折扇，连轴心也要一致。
+    const parts = require('./poseData')[id];
+    for (const [key, piece] of Object.entries(parts.base)) {
+      if (key === 'head') assert.deepEqual(parts.strike.head.slice(1, 8), piece.slice(1, 8));
+      else assert.deepEqual(parts.strike[key], piece, '雪樱觉醒更换了 ' + key);
+    }
+    assert.equal(parts.base.arm[0], parts.base.offArm[0]);
+    assert.equal(parts.base.hand[0], parts.base.offHand[0]);
+    // 两套骨架的裙腰固定，褶边由三根骨分别牵引。损坏的权重会让花纹随角色移动漂离腰封。
     for (const form of [normal, rig]) {
       const mesh = form.skins[0].attachments.skirt.skirt;
       assert.equal(mesh.type, 'mesh');

@@ -225,11 +225,15 @@ function inspectParts(images, paint) {
       details.hidden = mode === 'portrait' || mode === 'reel';
       for (const link of details.querySelectorAll('.clan'))
         link.hidden =
-          role === 0 || (role >= 7 && role <= 11) || (role >= 6 && link.classList.contains('ninja'));
+          role === 0 || role === 1 || (role >= 7 && role <= 11) || (role >= 6 && link.classList.contains('ninja'));
+      for (const link of details.querySelectorAll('.sakura')) link.hidden = role !== 1;
       for (const link of ['#joints', '#paws', '#plume', '#guardian']) document.querySelector(link).hidden = role !== 8;
       skeleton.hidden = !spiritShows[role];
       legend.hidden = !this.bones;
-      document.querySelector('#source').href = 'design/moonrise/parts/' + role + '.png';
+      // 雪樱的初稿还包含绑腿和旧扇。检查共用服饰时直接打开当前的肩袖与草履。
+      const source = document.querySelector('#source');
+      source.href = 'design/moonrise/parts/' + (role === 1 ? '1-zori' : role) + '.png';
+      source.textContent = role === 1 ? '肩袖与草履 ↗' : '部件原稿 ↗';
       for (const [link, part] of [
         ['#steps', 'step'],
         ['#fire', 'fire'],
