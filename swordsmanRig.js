@@ -250,11 +250,11 @@ function bakeStance(name, rows, parts) {
       unfurl('sash', 1.36 - 0.006 * (lag[10] - 34));
       unfurl('streamer', 1.24 - 0.01 * (tail[10] - 34));
     }
-    // 前倾后远肩在侧视图中容易掉到胸口下方。慢跑时沿躯干上移并向内收，抬刀时露出袖口。
+    // 持刀时远肩随上臂一起前送、后收。躯干局部坐标中每摆 1° 横移 0.065，
+    // 纵向小幅补偿，保证后摆的刀柄从膝盖上方经过，前摆的袖山仍压在肩窝内。
     const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
-    const inset = jogging ? 1.3 + 1.15 * (1 - twist) : 0;
-    const lift = jogging ? 4.6 : 0;
-    tilt('arm', arm - lean, running ? -16 : 1.6 * twist - inset, running ? -8 : lift - 0.65 * twist);
+    if (jogging) tilt('arm', arm - lean, 2.75 * twist - 3.65 - 0.065 * arm, 7.95 - 0.65 * twist - 0.005 * arm);
+    else tilt('arm', arm - lean, running ? -16 : 1.6 * twist, running ? -8 : -0.65 * twist);
     tilt('hand', fore - arm);
     // 刀刃轨迹由手腕带动。刀柄的中轴始终穿过四指和拇指围出的孔，不能相对拳心自转。
     tilt('grip', roll - fore);

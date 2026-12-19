@@ -130,6 +130,15 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
           11: 0,
         };
         const zoom = id === 0 ? (clip === 'awaken' ? 2.29 : cast || clip === 'attack' ? 2.92 : 3.36) : 2.67;
+        // 单独看赤影慢跑时，镜头跟随角色。每步经过三格，暂停、拖动和循环都按落脚时刻定位。
+        if (id === 0 && clip === 'walk') {
+          const { speed, period } = swordsmanGait.walk;
+          const pitch = (speed * period * zoom) / 6;
+          const travel = reduced ? 0 : speed * t * zoom;
+          c.fillStyle = pigment.slate;
+          c.fillRect(0, 535, canvas.width, 2);
+          for (let x = -(travel % pitch); x < canvas.width; x += pitch) c.fillRect(x, 537, 3, 10);
+        }
         c.translate(390 - (clip === 'awaken' ? center[id] * zoom : beast ? 18 : 38), 535);
         c.scale(zoom, zoom);
         const v = !hit ? 0 : t < hit ? t / hit : 1 + (t - hit) / (duration - hit);

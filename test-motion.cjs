@@ -154,6 +154,10 @@ function inspectStride() {
     throw Error('慢跑收肘时刀尖应稍晚换向');
   return Object.entries(swordsmanGait).map(([clip, { period, speed }]) => {
     const frames = 256;
+    const swordTravel = [],
+      freeTravel = [],
+      swordAngles = [],
+      freeAngles = [];
     let drift = 0,
       mismatch = 0,
       start,
@@ -167,7 +171,7 @@ function inspectStride() {
     for (let i = 0; i < frames; i++) {
       const t = (period * i) / frames;
       boots = swords = grips = palms = 0;
-      const { leg, shin, foot, backFoot, hip, body, head, arm, hand, grip, edge, offArm, offGrip } =
+      const { leg, shin, backShin, foot, backFoot, hip, body, head, arm, hand, grip, edge, offArm, offGrip } =
         draw(ctx, clip, t);
       if (clip === 'run') {
         // 肩到腕的水平投影应始终朝后，腾空最高点仍保持低姿。
@@ -182,15 +186,27 @@ function inspectStride() {
           throw Error('慢跑时应正握刀指向斜上方 ' + i);
         if (elbow < 75 || elbow > 110 || grip.x <= hand.x)
           throw Error('慢跑时持刀侧应屈肘，前臂朝前 ' + i);
+        // 用髋部作为参照点，区分整身前移、上臂转动与拳心实际的前后摆幅。
+        swordTravel.push(edge.x - hip.x);
+        freeTravel.push(offGrip.x - hip.x);
+        swordAngles.push(arm.r);
+        freeAngles.push(offArm.r);
         if (body.r < Math.PI / 6 || body.r > Math.PI / 4) throw Error('慢跑前倾角异常 ' + i);
         // 接地前小腿先摆回接近竖直，随后才屈膝承重。避免脚掌过早缩回膝后。
         if (i === 0 && Math.abs(shin.r) > Math.PI / 12) throw Error('慢跑落脚时小腿过度后折');
         // 头骨锚点位于下颌内。整个摆臂周期中，近肩都应在它下方，避免耸肩遮住颈部。
         if (offArm.y - head.y < 5) throw Error('赤影慢跑时近肩抬得太高 ' + i);
         if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('慢跑时副手遮住刀柄 ' + i);
-        // 刀柄末端在拳心后约 9 个单位，抬刀后它是最靠近膝盖的部位。
-        const pommel = Math.hypot(edge.x - 9 * edge.c - shin.x, edge.y - 9 * edge.s - shin.y);
-        if (edge.x - shin.x < 9 || pommel < 7.5) throw Error('慢跑收刀时刀柄太靠近同侧膝盖 ' + i);
+        // 收刀时刀柄从膝盖上方经过。分别量拳心和柄尾到两膝的平面距离，防止交叉步穿膝。
+        for (const knee of [shin, backShin]) {
+          const dx = edge.x - knee.x,
+            dy = edge.y - knee.y;
+          const pommel = Math.hypot(dx - 9 * edge.c, dy - 9 * edge.s);
+          if (Math.hypot(dx, dy) < 18 || pommel < 11) throw Error('慢跑时刀柄太靠近膝盖 ' + i);
+        }
+        // 蹬地末端支撑腿应向后展开，不能只靠提跟和脚尖转动凑出步幅。
+        if (i === (frames * 6) / 16 && (hip.x - foot.x < 26 || ((shin.r - leg.r) * 180) / Math.PI > 50))
+          throw Error('慢跑后蹬不足');
       }
       if (boots !== 2 || foot.c <= 0 || backFoot.c <= 0) throw Error(clip + ' 脚尖朝向异常 ' + i);
       const [x, y] = contact(foot);
@@ -210,6 +226,14 @@ function inspectStride() {
       const other = draw(null, clip, t + period / 2);
       const mirrored = [other.backShin.x, other.backShin.y, other.backFoot.x, other.backFoot.y];
       positions.forEach((v, j) => (mismatch = Math.max(mismatch, Math.abs(v - mirrored[j]))));
+    }
+    if (clip === 'walk') {
+      /** @param {number[]} values 一个周期的拳心位置或上臂角度 @returns {number} 最大摆幅 */
+      const span = (values) => Math.max(...values) - Math.min(...values);
+      if (span(swordTravel) < 30 || Math.abs(span(swordTravel) - span(freeTravel)) > 0.5)
+        throw Error('慢跑双拳前后摆幅不足或不一致');
+      if (span(swordAngles) < Math.PI / 2 || Math.abs(span(swordAngles) - span(freeAngles)) > Math.PI / 180)
+        throw Error('慢跑上臂摆角不足或不一致');
     }
     if (double || airborne === 0 || (clip === 'walk' && airborne > frames / 4))
       throw Error(clip + ' 支撑节奏异常');
