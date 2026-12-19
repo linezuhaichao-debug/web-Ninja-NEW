@@ -13,9 +13,9 @@ function lotusFire(c, pose, t, reduced) {
   const tx = a.x + 62 * a.c - 10 * a.s;
   const ty = a.y + 62 * a.s + 10 * a.c;
   // 亮刃跟随加速后的刀腕，余焰的扩散和粒子寿命仍按真实经过的时间计算。
-  const flare = easePhase(t, 0.55, 0.64);
-  const swing = easePhase(t, 0.56, 0.79);
-  const coast = easePhase(t, 0.8, 1.16);
+  const flare = easePhase(t, 0.55, 0.68);
+  const swing = easePhase(t, 0.59, 0.8);
+  const coast = easePhase(t, 0.85, 1.16);
   const phase = reduced ? 0 : (t - 0.56) * 19;
   c.save();
   c.globalAlpha *= flare;
@@ -23,9 +23,9 @@ function lotusFire(c, pose, t, reduced) {
   c.translate(-265, -293);
   const x = tx / 0.414 + 265, y = ty / 0.513 + 293;
   const turn = Math.atan2(y - 130, x - 305);
-  const front = turn - 1.56 * easePhase(t, 0.74, 0.85);
+  const front = turn - 1.56 * easePhase(t, 0.764, 0.87);
   c.save();
-  if (t < 0.85) {
+  if (t < 0.87) {
     // 径向外侧拖长、内侧沿刀身合拢。用弯曲的前缘逐笔揭开火舌，避免扇形裁切留下直边。
     const transform = c.getTransform();
     const r = Math.hypot(x - 305, y - 130);
@@ -57,7 +57,7 @@ function lotusFire(c, pose, t, reduced) {
   if (!reduced) lotusCurrent(c, t);
   c.restore();
   if (!reduced) {
-    const hot = 1 - easePhase(t, 0.75, 0.85);
+    const hot = 1 - easePhase(t, 0.764, 0.87);
     if (hot) {
       c.save();
       c.translate(x, y);

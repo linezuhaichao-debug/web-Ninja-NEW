@@ -100,6 +100,7 @@ async function renderProof({ table, urls, layers }) {
   const sample = document.createElement('canvas');
   const reel = swordsmanReel(sample, atlas[0], false, example);
   window.reelLength = reel.duration;
+  window.assemblyLength = LOTUS_DURATION;
   // 样板单独展示全部原件。每个动作都直接截取游戏骨架，保留实际关节位置。
   const sheet = (key) =>
     Object.entries(table)
@@ -250,7 +251,8 @@ async function renderProof({ table, urls, layers }) {
         tiles(id, 31, y + 2, 81, 3, i ? pieces[id] : flames);
         box(306, y, 436, 247, slate);
         write(name(id), 353, y + 32, paper, 20);
-        draw(id, 306, y, 436, 247, 'awaken', f / 50, i ? 1.26 : 1.08, i ? 189 : 184, 209);
+        const time = i ? Math.min(f / 50, AWAKEN_DURATION) : f / 50;
+        draw(id, 306, y, 436, 247, 'awaken', time, i ? 1.26 : 1.08, i ? 189 : 184, 209);
       }
     } else {
       for (const [i, id] of [7, 10, 11].entries()) {
@@ -260,8 +262,9 @@ async function renderProof({ table, urls, layers }) {
         write(name(id) + '   ·   ' + finisher(id), x + 160, 256, paper, 19);
       }
     }
-    box(0, canvas.height - 4, (canvas.width * f) / 100, 4, gold);
-    box(Math.round(canvas.width * 0.655), canvas.height - 9, 3, 9, paper);
+    const duration = compare ? LOTUS_DURATION : AWAKEN_DURATION;
+    box(0, canvas.height - 4, (canvas.width * f) / (50 * duration), 4, gold);
+    box(Math.round(canvas.width * AWAKEN_HIT / duration), canvas.height - 9, 3, 9, paper);
     return canvas.toDataURL().split(',')[1];
   };
   return { still, red, grip };
@@ -309,6 +312,7 @@ async function film(page, kind) {
     let count = 100;
     if (single) count = Math.round(50 * (await page.evaluate((clip) => swordsmanGait[clip].period, kind)));
     if (kind === 'Akakage') count = Math.ceil(25 * (await page.evaluate(() => window.reelLength)));
+    if (kind === 'Assembly') count = Math.round(50 * (await page.evaluate(() => window.assemblyLength)));
     if (kind === 'SlowSteps') count = 52;
     if (video) count = Math.round(11.44 * 60);
     for (let f = 0; f < count; f++) {

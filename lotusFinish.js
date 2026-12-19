@@ -4,18 +4,20 @@ const lotusRush = { start: 0.93, end: 1.13 };
 
 /**
  * 刀路反白结束后，让斩痕、受击者、火星和伤害数字同时停在红刃最亮的一拍。
- * 按绝对秒数采样，跳帧或回拖也不会重复结算。斩痕消散后才加快余焰，收势仍在两秒结束。
+ * 按绝对秒数采样，跳帧或回拖也不会重复结算。镜头、受击与回场共同采样原两秒动画。
  * @param {number} t 从觉醒开始计的秒数
  * @returns {number} 命中特效的局部秒数，负数表示尚未命中
  */
 function lotusImpactAge(t) {
   const age = t - AWAKEN_HIT;
-  // 105 毫秒时刀痕仍完整，火莲刚从刃后绽开。停留等同于 60 Hz 下的八帧。
-  const peak = 0.105, pause = 8 / 60;
+  // 105 毫秒时刀痕仍完整，火莲刚从刃后绽开。停留等同于 60 Hz 下的十四帧。
+  const peak = 0.105, pause = 14 / 60;
   if (age <= peak) return age;
   if (age <= peak + pause) return peak;
-  const recover = easePhase(age, 0.3 + pause, AWAKEN_DURATION - AWAKEN_HIT);
-  return age - pause * (1 - recover);
+  // 解冻后用约 0.56 倍速展开花瓣，至余焰散尽逐渐恢复原速。
+  const span = LOTUS_DURATION - AWAKEN_HIT - peak - pause;
+  const u = Math.min(1, (age - peak - pause) / span);
+  return peak + (AWAKEN_DURATION - AWAKEN_HIT - peak) * u * (0.72 + 0.28 * u);
 }
 
 /**

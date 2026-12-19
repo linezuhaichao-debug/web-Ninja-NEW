@@ -57,7 +57,7 @@ function swordsmanReel(canvas, atlas, reduced, example) {
     ['run', '疾跑', 3 * swordsmanGait.run.period],
     ['attack', '普攻', 0.66],
     ['skill', '烈火斩', 0.82],
-    ['awaken', '红莲一闪', 2],
+    ['awaken', '红莲一闪', LOTUS_DURATION],
     ['hurt', '受击', 0.28],
     ['down', '倒地', 1.14],
   ];
@@ -76,7 +76,7 @@ function swordsmanReel(canvas, atlas, reduced, example) {
   const from = { x: 0, y: 0, size: 1, u: { id: 0 } };
   return {
     duration,
-    hit: clocks[5] + 1.31,
+    hit: clocks[5] + AWAKEN_HIT,
     draw(time) {
       const i = actions.findIndex((_, j) => time < clocks[j + 1]);
       const index = i < 0 ? actions.length - 1 : i;

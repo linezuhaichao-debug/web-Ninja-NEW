@@ -50,14 +50,16 @@ const { chromium } = require(
       // 复查阵亡与存活目标都停在同一斩痕帧，且血量和跳字不会再结算一次。
       const still = frame(0.11);
       const stopped = canvas.toDataURL();
-      const last = frame(0.12);
+      const last = frame(0.22);
       const frozen = stopped === canvas.toDataURL();
       frame(0.05);
       const released = stopped !== canvas.toDataURL();
       frame(AWAKEN_DURATION - f.awake.elapsed);
+      const bloom = !!f.awake?.landed;
+      frame(LOTUS_DURATION - AWAKEN_DURATION);
       const after = frame(0.1);
       painter.stop();
-      return { hold, hit, still, last, frozen, released, after, casts: f.awakenings };
+      return { hold, hit, still, last, frozen, released, bloom, after, casts: f.awakenings };
     });
     assert.deepEqual(slash.hold, { numbers: [], lost: [0, 0] });
     assert.equal(slash.casts, 1);
@@ -66,6 +68,7 @@ const { chromium } = require(
     assert.deepEqual(slash.still, slash.hit);
     assert.deepEqual(slash.last, slash.hit);
     assert.ok(slash.frozen && slash.released, '顿帧期间画面必须保持，随后恢复运动');
+    assert.ok(slash.bloom, '火莲尚未散尽时，不能提前切回战斗');
     assert.deepEqual(slash.after.numbers, []);
     const count = await page.evaluate(() => {
       s.cleared = stages.length;

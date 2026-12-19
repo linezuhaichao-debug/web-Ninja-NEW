@@ -264,7 +264,7 @@ async function main() {
     const lotus = page.locator('#plates canvas');
     const seek = async (ms) => {
       await page.locator('input').evaluate((bar, t) => {
-        bar.value = t / 2;
+        bar.value = t / LOTUS_DURATION;
         bar.dispatchEvent(new Event('input'));
       }, ms);
       return lotus.screenshot();
@@ -274,7 +274,7 @@ async function main() {
       const player = createPuppet(0, null, true);
       const c = Object.assign(document.createElement('canvas'), { width: 340, height: 320 }).getContext('2d');
       c.setTransform(2, 0, 0, 2, 100, 310);
-      return [0.55, 0.64, 0.71, 0.8].map((t) => {
+      return [0.55, 0.64, 0.68, 0.733, 0.8, 0.85, 0.94].map((t) => {
         const pose = player(null, 'awaken', t);
         const a = pose.edge;
         c.clearRect(-50, -155, 170, 160);
@@ -286,16 +286,21 @@ async function main() {
           if (i < 160 * 340 * 4) upper++;
           else lower++;
         }
-        return { wrist: pose.grip.y, tip: a.y + 62 * a.s + 10 * a.c, upper, lower };
+        return { t, wrist: pose.grip.y, x: a.x + 62 * a.c - 10 * a.s, tip: a.y + 62 * a.s + 10 * a.c, upper, lower };
       });
     });
     assert.equal(sweep[0].upper + sweep[0].lower, 0);
     assert.ok(sweep[1].lower > 500 && sweep[1].upper === 0);
-    assert.ok(sweep[3].upper > 1500 && sweep[3].lower > 1500);
-    for (let i = 1; i < sweep.length; i++) {
+    assert.ok(sweep[5].upper > 1500 && sweep[5].lower > 1500);
+    for (let i = 1; i <= 5; i++) {
       assert.ok(sweep[i].wrist < sweep[i - 1].wrist && sweep[i].tip < sweep[i - 1].tip);
     }
-    assert.ok(sweep[0].tip - sweep[3].tip > 100);
+    assert.ok(sweep[0].tip - sweep[5].tip > 100);
+    // 刀尖在过腰时最快，举过头顶时刹住并略微回落。
+    const speed = (a, b) => Math.hypot(b.x - a.x, b.tip - a.tip) / (b.t - a.t);
+    const whip = speed(sweep[2], sweep[3]);
+    assert.ok(whip > 3 * Math.max(speed(sweep[0], sweep[1]), speed(sweep[4], sweep[5])));
+    assert.ok(sweep[6].tip > sweep[5].tip + 5);
     const rise = await seek(609);
     await seek(815);
     assert.ok(rise.equals(await seek(609)));
@@ -304,10 +309,24 @@ async function main() {
     assert.ok(!dash.equals(hold));
     assert.ok(hold.equals(await seek(1280)));
     assert.ok(!hold.equals(await seek(1310)));
-    // 命中后 105 毫秒开始顿帧，持续约 133 毫秒。倒拖时不能把反白帧、定格帧和收刀帧混在一起。
+    // 命中后 105 毫秒开始顿帧，持续约 233 毫秒。倒拖时不能把反白帧、定格帧和收刀帧混在一起。
     const peak = await seek(1420);
-    assert.ok(peak.equals(await seek(1540)));
-    assert.ok(!peak.equals(await seek(1570)));
+    assert.ok(peak.equals(await seek(1640)));
+    assert.ok(!peak.equals(await seek(1680)));
+    assert.ok(!(await seek(2050)).equals(await seek(2260)));
+    // 解冻后先慢放花瓣，收势前平滑恢复。全程不能快进补偿停顿，也不能截掉余焰。
+    const bloom = await page.evaluate(() => {
+      const release = AWAKEN_HIT + 0.105 + 14 / 60;
+      const dt = (LOTUS_DURATION - release) / 60;
+      const ages = Array.from({ length: 61 }, (_, i) => lotusImpactAge(release + i * dt));
+      return {
+        rates: ages.slice(1).map((t, i) => (t - ages[i]) / dt),
+        end: AWAKEN_HIT + ages.at(-1),
+      };
+    });
+    assert.ok(bloom.rates[0] > 0 && bloom.rates[0] < 0.65);
+    assert.ok(bloom.rates.every((v, i, rates) => v <= 1 && (!i || v >= rates[i - 1])));
+    assert.ok(Math.abs(bloom.end - 2) < 1e-8);
     assert.ok(!peak.equals(await seek(1350)));
     assert.ok(peak.equals(await seek(1460)));
     assert.ok(dash.equals(await seek(1040)));

@@ -49,7 +49,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   let id = 0,
     mode = location.hash === '#lotus' ? 'awaken' : location.hash === '#akakage' ? 'reel' : 'compare',
     playing = !reduced,
-    progress = reduced ? 0.655 : 0,
+    progress = 0,
     rate = 1,
     frames = [];
   /** @param {string} box 选择器 @param {object} options 按键与文字 @param {Function} choose 选择回调 */
@@ -98,7 +98,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     const rig = beast ? spiritRig(id, clip) : combatRig(id, clip);
     const player = createPuppet(id, images[beast ? 'beast' : 'human'], true);
     const anim = rig.animations[clip];
-    const duration = Math.max(
+    // 赤影冲出镜头后由战场演出接管，尾段时长超出独立骨架。
+    const lotus = id === 0 && clip === 'awaken';
+    const duration = lotus ? LOTUS_DURATION : Math.max(
       ...Object.values(anim.bones).flatMap((b) => Object.values(b).map((k) => k.at(-1).time)),
     );
     const hit = anim.events?.[0].time;
@@ -116,7 +118,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       draw(t) {
         c.resetTransform();
         c.clearRect(0, 0, 780, 624);
-        if (id === 0 && clip === 'awaken')
+        if (lotus)
           return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden, example(624 / 780));
         const center = {
           0: 28,

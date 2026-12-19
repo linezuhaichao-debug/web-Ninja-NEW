@@ -687,13 +687,14 @@ function battlePainter(canvas, f) {
     // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。
     // 只改当帧的绘制坐标，保留战斗距离和姿势混合用的历史坐标。
     const boss = lotus && !reduced && actors.find((p) => p.boss && (p.u.hp || lotusHits.has(p.u)));
-    const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(f.awake.elapsed, 1.64, 1.96)) : 0;
+    const lotusTime = lotus ? AWAKEN_HIT + lotusImpactAge(f.awake.elapsed) : 0;
+    const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(lotusTime, 1.64, 1.96)) : 0;
     for (const p of actors) {
       if (p === caster) continue;
       if (lotus && f.awake.elapsed > 0.25) {
         // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。穿阵时不在原地重复绘制赤影。
         p.x -= pan;
-        if (p.u === f.awake.cast.u) p.opacity *= easePhase(f.awake.elapsed, 1.75, 1.98);
+        if (p.u === f.awake.cast.u) p.opacity *= easePhase(lotusTime, 1.75, 1.98);
         if (p.u.enemy && (p.u.hp || lotusHits.has(p.u))) {
           const event = lotusHits.get(p.u);
           targets.push({

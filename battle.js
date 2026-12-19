@@ -37,6 +37,7 @@ const SLOT_STAR = 4,
   BANNER_DURATION = 1,
   SKILL_REVEAL = 0.68,
   AWAKEN_DURATION = 2,
+  LOTUS_DURATION = 2.4,
   AWAKEN_HIT = 1.31,
   SKILL_HIT = 0.38,
   SKILL_DURATION = 0.82,
@@ -530,8 +531,9 @@ function advanceAwakening(f, elapsed) {
       castImpact(f, a.cast);
     }
   }
-  // 按 1/60 秒累加可能只到 1.9999999999999993，不能因此再暂停一帧。
-  if (a.elapsed >= AWAKEN_DURATION - 1e-9) {
+  // 红莲一闪的停刀与火莲占用独立演出时间。容忍逐帧累加的浮点误差，避免多暂停一帧。
+  const duration = lotusPlaying(f) ? LOTUS_DURATION : AWAKEN_DURATION;
+  if (a.elapsed >= duration - 1e-9) {
     f.awake = null;
     f.spin = null;
   }

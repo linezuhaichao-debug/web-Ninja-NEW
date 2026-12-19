@@ -22,6 +22,7 @@ const {
   resolveIcons,
   gainChakra,
   AWAKEN_DURATION,
+  LOTUS_DURATION,
   scrollBook,
   waveHealth,
   waveStatus,
@@ -43,7 +44,7 @@ const {
   fs.readFileSync(__dirname + '/game.js', 'utf8') +
     '\n' +
     fs.readFileSync(__dirname + '/battle.js', 'utf8') +
-    '\n({growthHints,gearUpgrade,gearStarUp,restoreGear,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,AWAKEN_DURATION,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
+    '\n({growthHints,gearUpgrade,gearStarUp,restoreGear,addGear,slotCandidates,gearGroups,equippedItem,setEquipment,initial,draw,improvement,stats,startFight,stepFight,chooseScroll,startSpin,resolveIcons,gainChakra,AWAKEN_DURATION,LOTUS_DURATION,scrollBook,waveHealth,waveStatus,settle,stageRewards,stages,petValue,matchLine,lines,itemOdds,ids,quality,qualityOdds,names,symbolOdds,wheelOdds,weighted})',
 );
 // Reminders depend on what the player can afford right now.
 {
@@ -827,6 +828,11 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   assert.ok(f.awake.landed);
   assert.equal(f.awakenings, 1);
   runFor(f, 0.7);
+  if (winningCast.id === 0) {
+    assert.ok(f.awake.landed);
+    assert.equal(f.time, inScene);
+    runFor(f, LOTUS_DURATION - AWAKEN_DURATION);
+  }
   assert.equal(f.awake, null);
   assert.equal(f.casts, 1);
   assert.equal(f.events.filter((e) => e.type === 'hit').length, f.enemies.length);
@@ -1121,8 +1127,10 @@ for (const speed of [1, 2]) {
   const stateOfArena = () => [f.time, f.sceneTime, f.activeTime, f.chakra, f.units[0].x, f.units[0].cd];
   const held = stateOfArena();
   const first = f.awake.elapsed;
-  for (let i = 1; i <= 2 * speed * 60 && f.awake; i++) {
+  assert.equal(LOTUS_DURATION, 2.4);
+  for (let i = 1; i <= LOTUS_DURATION * speed * 60 && f.awake; i++) {
     tick();
+    assert.equal(!!f.awake, first + i / (speed * 60) < LOTUS_DURATION - 1e-9);
     assert.deepEqual(stateOfArena(), held);
     if (f.awake) {
       assert.equal(f.phase, 'battle');
