@@ -1,5 +1,5 @@
 'use strict';
-// 太鼓狸由肩肘带动握槌，蛙仙从施法的掌心位置反求肘角。两套动作共用脚底约束。
+// 太鼓狸与蛙仙共用两节手臂的求解方式。先定动作要到达的拳心，再从腕肘换算回局部轨道。
 const contractMotion = (() => {
   const rad = Math.PI / 180;
   const turn = ([x, y], degrees) => {
@@ -47,11 +47,11 @@ const contractMotion = (() => {
   }
 
   /**
-   * 蛙仙施法时先固定掌心或托壶点，按肩肘标记反求两臂角度。过伸时保留实际臂长。
+   * 同一轴上的武器、拳心与腕骨各自旋转。两臂长度取自原件的肩肘标记，过伸时保留实际臂长。
    * @param {object} kit 绑定姿势与本招节拍 @param {string} side 远侧为 Far
-   * @param {string} palm 结印或张掌 @param {string|null} prop 葫芦或空
+   * @param {string} palm 握拳、结印或张掌 @param {string|null} prop 槌或葫芦
    * @param {number} bend 选取肘在内或在外的解
-   * @param {number[][]} targets 每个节拍的世界掌心、掌角和可选的独立道具角
+   * @param {number[][]} targets 每个节拍的世界拳心、掌角、可选的独立道具角和肘弯朝向
    * @returns {void} 烘焙角度连续的四段父子轨道，避免抬臂越过正上方时翻转
    */
   function reach({ tracks, parts, parents }, side, palm, prop, bend, targets) {
@@ -62,12 +62,12 @@ const contractMotion = (() => {
     const a = Math.hypot(...diff(position(parts, arm), position(parts, fore)));
     const b = Math.hypot(...diff(position(parts, palm), position(parts, fore)));
     for (const [i, pose] of tracks.body.entries()) {
-      const [x, y, hand, tool = hand] = targets[i];
+      const [x, y, hand, tool = hand, elbow = bend] = targets[i];
       const vector = diff([x,y], socket(parts, arm, pose));
       const d = Math.max(.01, Math.hypot(...vector));
       const angle = (u, v) => Math.acos(Math.max(-1, Math.min(1, (u*u + d*d - v*v)/(2*u*d)))) / rad;
       const ray = facing(vector);
-      const upper = ray + bend * angle(a,b), lower = ray - bend * angle(b,a);
+      const upper = ray + elbow * angle(a,b), lower = ray - elbow * angle(b,a);
       const emit = (key, r) => {
         const list = tracks[key] ??= [];
         const last = list.at(-1)?.[1] ?? 0;
@@ -81,56 +81,19 @@ const contractMotion = (() => {
   }
 
   /**
-   * 由鼓皮上的左右落点沿槌柄和拳背反推腕点。仅落槌帧求一次角度，其余帧在关节空间摆动。
-   * @param {object} kit 装配、躯干轨道及挂点 @param {string} side 远臂为 Far
-   * @param {number} offset 槌柄相对于手骨的固定角
-   * @returns {number[]} 命中时上臂、前臂和拳背的世界角
+   * @param {object} kit 太鼓狸的击鼓节拍 @param {boolean} far 远手落在右半鼓皮
+   * @returns {number[]} 由鼓皮和槌球半径反推击鼓时的拳心，普通技远手留在上方
    */
-  function strike({ big, parts, pins, tracks, hit }, side, offset) {
-    const arm = position(parts, 'arm' + side), elbow = position(parts, 'fore' + side);
-    const wrist = position(parts, 'hand' + side), grip = position(parts, 'stick' + side);
-    const a = Math.hypot(...diff(elbow, arm)), b = Math.hypot(...diff(wrist, elbow));
-    const hand = side ? 51 : 20;
-    const [, , , , length, , dy] = parts['stick' + side];
-    const span = dy + length * (.5 - pins.mallet[2]);
-    const compression = tracks.drum.find(row => row[0] === hit)[4];
-    const skin = [parts.drum[1] + (side ? 1 : -1) * (big ? 12 : 9),
-      parts.drum[4] * (1 - pins.skin[2]) * compression + (big ? 8 : 5)];
-    const center = diff(skin, turn([0, span], hand + offset));
-    const goal = diff(center, turn(diff(grip, wrist), hand));
-    const line = diff(goal, socket(parts, 'arm' + side, tracks.body.find(row => row[0] === hit)));
-    const distance = Math.hypot(...line), ray = facing(line);
-    if (distance <= Math.abs(a - b) || distance >= a + b) throw Error('太鼓狸手臂触不到鼓面 ' + side);
-    const angle = (u, v) => Math.acos((u*u + distance*distance - v*v) / (2*u*distance)) / rad;
-    const bend = side ? -1 : 1;
-    return [ray + bend * angle(a,b), ray - bend * angle(b,a), hand];
-  }
-
-  /**
-   * @param {object} kit 击鼓动作 @param {string} side 远臂为 Far
-   * @param {(number[]|null)[]} beats 按拍标定肩至肘、肘至腕、腕至指根的朝向，空项为鼓面接触
-   * @returns {void} 由肩带肘、由肘带腕，最后将槌杆锁定在指根。肘不在换向时反折。
-   */
-  function swing(kit, side, beats) {
-    const { tracks, parents } = kit;
-    if (beats.length !== tracks.body.length) throw Error('太鼓狸挥槌节拍不符 ' + side);
-    const arm = 'arm' + side, fore = 'fore' + side, hand = 'hand' + side, stick = 'stick' + side;
-    const offset = side ? 60 : 58;
-    parents[fore] = arm;
-    parents[hand] = fore;
-    parents[stick] = hand;
-    tracks[arm] = [];
-    tracks[fore] = [];
-    tracks[hand] = [];
-    tracks[stick] = [[0, offset]];
-    // 蓄势时肩膀随转身向后收，挥下时跟进，至命中帧回到求解用的肩点。
-    const pull = [-4,-5,-6,-6,-7,-7,-5,0,-1,-3,-5,-5,-4];
-    for (const [i, [t, pitch]] of tracks.body.entries()) {
-      const [upper, lower, grip] = beats[i] ?? strike(kit, side, offset);
-      tracks[arm].push([t, upper - pitch, side ? 0 : pull[i]]);
-      tracks[fore].push([t, lower - upper]);
-      tracks[hand].push([t, grip - lower]);
-    }
+  function strike({ big, parts, pins }, far) {
+    const [, drumX, , , h] = parts.drum;
+    const [, , , w, length, , gripY] = parts.stick;
+    const tilt = far ? 130 : 100;
+    // 取握点相对原件中心的偏移和槌头的挂点，避免换槌后仍使用旧柄长。
+    const span = gripY + length * (.5 - pins.mallet[2]);
+    const x = drumX + (far ? 1 : -1) * (big ? 12 : 9);
+    const y = h * .866 * .97 + w * .39;
+    // 落槌时从侧展转到正前，手肘落在肩与鼓面下方，避免反折回耳朵旁。
+    return [x - span * Math.sin(tilt * rad), y - span * Math.cos(tilt * rad), tilt, tilt, 1];
   }
 
   /**
@@ -145,24 +108,23 @@ const contractMotion = (() => {
     pose('body', 0, [3,-1,-1], [5,-2,-2.35], [-2,-2,.7], big ? [-11,-3,17] : [-8,-2,3],
       big ? [-13,-2,27] : [-6,-1,5], big ? [-3,2,19] : [1,2,4], big ? [9,5,7] : [6,4,-1],
       big ? [10,5,6] : [7,4,-2], [4,2,-2], [-4,-1,1], 1, 0);
-    // 下击时头部稍晚跟进，让远侧袖口始终从下颌下方伸出。
-    pose('head', -2, 2, 6, -1, -6, -10, big ? [-4,-1,4] : [-4,-3,3],
-      big ? [-11,-11,13] : [1,-6,5], big ? [-6,-9,11] : [4,-6,4], -4, -7, 2, -2);
+    pose('head', -2, 2, 6, -1, -6, -10, [-4,-3,3], [1,-6,5], [4,-6,4], -4, -7, 2, -2);
     pose('tail', 2, 7, 15, 4, -14, -8, 6, 20, 23, 9, -12, -4, 2);
     pose('drum', 0, 0, 0, 0, -1, -1, 0, [0,0,0,.97], [0,0,0,.956], [0,0,0,1.035], -1, 0, 0);
     feet(kit, '', big ? {4:24,5:43,6:38,7:22,8:12} : {});
     feet(kit, 'Far', big ? {4:-16,5:-32,6:-28,7:-9,8:-5} : {});
-    // 近手经胸前扬起，先沉肘再送腕。远手托在鼓外侧，只有觉醒才参与下击。
-    swing(kit, '', [
-      [123,-16,-49],[124,-11,-44],[129,-6,-38],[75,-56,-80],
-      [3,-111,-101],[-21,-119,-94],[104,2,-30],
-      null,[63,-3,8],[123,2,-29],[117,-21,-53],[126,-10,-43],[123,-16,-49],
+    // 蓄力时腕在外张的肘上方。鼓槌与握拳保持同一朝向，转腕时只有整只手随槌转动。
+    const high = big ? 22 : 0;
+    reach(kit, '', 'hand', 'stick', -1, [
+      [-29,62,-16],[-31,60,-19],[-34,57,-23],[-37,63,-28],
+      [-36,74+high*.60,-19],[-32,81+high,-12],[-30,68+high*.63,-6],
+      strike(kit,false),[5,big?56:51,89,89,1],[-33,59,22],[-32,70,-12],[-31,60,-19],[-29,62,-16],
     ]);
-    swing(kit, 'Far', [
-      [46,-48,-41],[52,-43,-36],[56,-37,-30],[42,-49,-45],
-      [33,-61,-56],big ? [2,-66,-60] : [36,-56,-52],big ? [18,-48,-29] : [24,-48,-40],
-      big ? null : [8,-39,-33],big ? [-37,9,24] : [3,-35,-31],
-      [17,-32,-25],[32,-52,-45],[51,-42,-33],[46,-48,-41],
+    reach(kit, 'Far', 'handFar', 'stickFar', 1, [
+      [36,62,16],[36,59,19],[38,58,23],[40,65,25],
+      [37,74+high*.60,18],[34,78+high*.80,12],[40,71+high*.43,big?57:24],
+      big ? strike(kit,true) : [42,65,29],big ? [45,69,110] : [41,64,28],
+      [40,66,48],[36,68,16],[36,60,18],[36,62,16],
     ]);
     if (!big) return;
     pose('ribbon', 2, 8, 15, 1, -21, -13, 14, 33, 28, -3, -15, 6, 2);

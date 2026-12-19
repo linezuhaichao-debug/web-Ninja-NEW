@@ -18,37 +18,24 @@ function feet({ put, link }, frog) {
 }
 
 /**
- * @param {object} kit 装配工具 @param {boolean} far 是否为远臂
- * @returns {number[]} 蛙仙前臂的掌根位置，两指合印和托壶共用同一段衣袖
+ * 以水平向右为手臂的零度，肩斜切入衣内，肘和手心是前臂的两个转点。
+ * @param {object} kit 图集装配工具 @param {boolean} far 远侧手
+ * @param {boolean} frog 蛙仙的袖子略宽，指尖需在身前会合
+ * @returns {number[]} 拳心坐标，武器和手型都装在这里
  */
-function sleeve({ link }, far) {
-  const side = far ? 'Far' : '', x = far ? 25 : -22;
-  const mid = [x + 14, 43], end = [x + 30, 43];
-  link('arm' + side, 35, [x, 43], mid, [.47, .214, .50, .86, .753]);
-  link('fore' + side, 36, mid, end, [.50, .115, .50, .888, .522]);
-  return end;
-}
-
-/**
- * 上臂和前臂分别绕肩、肘旋转。手骨起点在护腕末端，末端才是握柄的点。
- * @param {object} kit 装配工具 @param {boolean} big 觉醒使用金鼓槌
- * @param {boolean} far 远臂在头部之后，从拇指侧看握姿
- * @returns {void} 顺着原画中手腕到指根的方向对齐握柄，两只拳都伸向鼓面
- */
-function drumArm({ link, put }, big, far) {
+function sleeve({ link }, far, frog) {
   const side = far ? 'Far' : '';
-  const shoulder = far ? [13, big ? 55 : 58] : [-27, 54];
-  const elbow = [shoulder[0] + (far ? 16 : 16.5), shoulder[1]];
-  const wrist = [elbow[0] + (far ? 16 : 17.5), shoulder[1]];
-  const grip = [wrist[0] + (far ? 8.4 : 9.1), shoulder[1]];
-  link('arm' + side, 33, shoulder, elbow, [.235,.34,.867,.546,1.235]);
-  link('fore' + side, 34, elbow, wrist, [.185,.52,.905,.55,1.94]);
-  // 远侧的槌杆沿视线略有缩短。短柄先画，最后用指节包住穿过掌心的一段。
-  const length = big ? (far ? 38 : 44) : (far ? 35 : 38);
-  const handle = big ? (far ? .75 : .79) : .745;
-  put('stick' + side, big ? 40 : 39, grip, [big ? 19 : 12, length], [.496, handle]);
-  link('hand' + side, far ? 36 : 35, wrist, grip, far
-    ? [.139,.62,.595,.515,1.57] : [.147,.614,.632,.503,1.54]);
+  const [x, y] = frog ? [far ? 25 : -22, 43] : [far ? 14 : -25, 49];
+  const mid = [x + (frog ? 14 : 17), y], end = [x + (frog ? 30 : 36), y];
+  // 两张原稿都沿肩到腕由上往下画。袖边落在肘轴前一点，护腕朝掌根，避免袖口反扣。
+  if (frog) {
+    link('arm' + side, 35, [x, y], mid, [.47, .214, .50, .86, .753]);
+    link('fore' + side, 36, mid, end, [.50, .115, .50, .888, .522]);
+  } else {
+    link('arm' + side, 33, [x, y], mid, [.50, .20, .50, .83, .66]);
+    link('fore' + side, 34, mid, end, [.50, .19, .50, .872, .504]);
+  }
+  return end;
 }
 
 /**
@@ -70,10 +57,15 @@ function drummer(kit, big) {
   feet(kit, false);
   put('body', big ? 24 : 2, [-7, 43], [54, 52]);
   if (big) put('ribbon', 31, [-12, 75], [79, 38], [.874, .33]);
-  put('drum', big ? 27 : 7, [big ? 54 : 44, 0], big ? [58, 55] : [49, 47], [.5, 1]);
-  drumArm(kit, big, true);
   put('head', big ? 28 : 1, [0, 61], big ? [63, 58] : [56, 47], [.47, .78]);
-  drumArm(kit, big, false);
+  put('drum', big ? 27 : 7, [big ? 48 : 37, 0], big ? [58, 55] : [49, 47], [.5, 1]);
+  for (const far of [true, false]) {
+    const side = far ? 'Far' : '';
+    const center = sleeve(kit, far, false);
+    // 两张拳头各自含一截竖直握柄，左格在 62% 宽处，右格在 38%。两侧都按原画正向贴合。
+    put('stick' + side, big ? 40 : 39, center, big ? [20.5, 47] : [12.8, 39], [.496, big ? .79 : .745]);
+    put('hand' + side, far ? 38 : 37, center, [14.5, 18.5], [far ? .38 : .62, .52]);
+  }
 }
 
 /**
@@ -95,7 +87,7 @@ function toad(kit, big) {
   // 以额头上缘为笠沿的接触面，头顶藏在冠内。莲花与叶柄是同一件，倾身时不会漂起。
   put('hat', big ? 34 : 33, [3, big ? 86 : 84], big ? [88, 31] : [78, 29], [.5, .951], -2);
   for (const far of [true, false]) {
-    const center = sleeve(kit, far);
+    const center = sleeve(kit, far, true);
     if (!big) put(far ? 'handFar' : 'hand', 37, center, [12.2, 21.5], [.50, .844], 0, far);
     else if (far) {
       // 壶骨沿掌根滚动，红穗挂在右侧绳结上。依次绘制红穗、手掌和壶身，壶底遮住指尖。
@@ -130,7 +122,7 @@ module.exports = function contract(id, keys, sources) {
   add(drum ? 'halo-fx' : 'lotus-fx', drum ? 'halo' : 'throne');
   Object.assign(sources[keys[32]], { single: true, closeUpScale: drum ? .58 : .65 });
   if (drum) {
-    add('wrist', 'waveSleeve wrappedArm backGrip thumbGrip');
+    add('arms', 'coatSleeve bracer hold holdFar');
     add('hands', 'knuckles knucklesFar bachi sunBachi');
   } else {
     add('silk', 'leafHat lotusHat coatSleeve bracer');

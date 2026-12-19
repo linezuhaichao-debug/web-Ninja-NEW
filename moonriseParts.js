@@ -266,8 +266,8 @@ function inspectParts(images, paint) {
       for (const link of details.querySelectorAll('.sakura')) link.hidden = role !== 1;
       // 每次切换都重新指定地址，避免从稻荷狐跳到其他兽后仍打开狐灵原稿。
       const sheets = {
-        7: [['joints','后足与鼓身'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环'], ['wrist','鼓袖与侧握手'],
-          ['hands','鼓槌原件']],
+        7: [['joints','后足与鼓身'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环'], ['arms','肩袖与护腕'],
+          ['hands','双拳与鼓槌']],
         10: [['joints','蹼足与莲苞'], ['mantle','法衣与披帛'], ['lotus-fx','莲台'],
           ['silk','荷叶笠与肩袖'], ['hands','结印与托壶手'], ['flask','玉瓢与红穗']],
         8: [['joints','前肢与伸爪']],
