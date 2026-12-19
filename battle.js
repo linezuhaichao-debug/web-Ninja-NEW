@@ -1,6 +1,7 @@
 'use strict';
 const BASE_STAR_PERCENT = 20,
   LUCK_STAR_PERCENT = 30;
+const COMBO_WINDOW = 2.5;
 function reelStarPercent(f) {
   return f.scrolls.includes('luck') ? LUCK_STAR_PERCENT : BASE_STAR_PERCENT;
 }
@@ -14,7 +15,7 @@ const scrollBook = {
   echo: ['影', '回响', '分身追击两次，未学分身时每 2 次忍者技能召唤分身。'],
   chain: ['影', '瞬身', '不同忍者在 3 秒内接力施放技能，追加双倍追击。'],
   crush: ['破', '碎甲', '削韧提高 70%，破防时额外增伤 40%。'],
-  drain: ['血', '噬魂', '每 8 连击为生命比例最低者回复 12% 生命。'],
+  drain: ['血', '噬魂', '普攻每 8 连击，为生命比例最低者回复 12% 生命。'],
   focus: ['气', '聚气', '每次普攻额外获得 4 点公共查克拉。'],
   crit: ['破', '心眼', '暴击率提高 25%，暴击伤害增至 200%。'],
   pact: ['灵', '兽契', '摇中通灵兽时威力提高 50%，返还 15 点查克拉。'],
@@ -30,7 +31,7 @@ const scrollBook = {
   double: ['影', '双生', '双连时，重复头像的两次技能威力提高 35%。'],
   sun: ['禁', '红莲天火', '每次忍者技能召唤火雨，攻击全场并点燃。'],
   moon: ['禁', '镜花水月', '每次释放忍者技能，恢复 10 点公共查克拉。'],
-  star: ['禁', '百鬼夜行', '每 7 连击召唤分身，追击全场。'],
+  star: ['禁', '百鬼夜行', '普攻每 7 连击召唤分身，追击全场。'],
 };
 // Combat reel positions are formation slots. Slot 3 is the pet, unlike the collection board.
 const SLOT_STAR = 4,
@@ -257,6 +258,7 @@ function sendReinforcements(f) {
     hp = waveHealth(f.index, w),
     stage = stages[f.index];
   f.waveAwoke = false;
+  f.combo = 0;
   f.waveStart = f.time;
   f.nextSpawn = null;
   for (let slot = 0; slot < count; slot++) {
@@ -533,9 +535,6 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
   f.events.push({ type: 'hit', u, target, amount, kind, crit, school, basic });
   if (enemy) return;
   f.total += amount;
-  f.combo = f.time - f.lastHit > 2.5 ? 1 : f.combo + 1;
-  f.record = Math.max(f.record, f.combo);
-  f.lastHit = f.time;
   if (target.hp && target.broken <= f.time) {
     target.poise += (opening ? opening.force(force, kind, target) : force) * (has('crush') ? 1.7 : 1);
     if (target.poise >= target.breakMax) {
@@ -547,11 +546,23 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
     }
   }
   if (target.wave === FINAL_WAVE && target.hp <= target.max * 0.5) f.enraged = true;
-  if (f.combo % 8 === 0 && has('drain')) {
+}
+/**
+ * 全队共用普攻连击。仅在普攻实际命中时结算一次，秘卷的多目标追击不能再触发秘卷。
+ * @param {object} f 战斗状态，计时随战斗暂停。
+ * @param {object} u 出手的忍者。
+ * @param {object} target 本次命中的敌人。
+ * @returns {void}
+ */
+function countBasicHit(f, u, target) {
+  f.combo = f.time - f.lastHit > COMBO_WINDOW ? 1 : f.combo + 1;
+  f.record = Math.max(f.record, f.combo);
+  f.lastHit = f.time;
+  if (f.combo % 8 === 0 && f.scrolls.includes('drain')) {
     const low = living(f.units).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
     healParty(f, low.max * 0.12, [low]);
   }
-  if (f.combo % 7 === 0 && has('star'))
+  if (f.combo % 7 === 0 && f.scrolls.includes('star'))
     f.queue.push({ at: f.time + 0.22, u, target, kind: 'shadow', base: u.atk, all: true });
 }
 function lightning(f, u, target) {
@@ -577,6 +588,7 @@ function impact(f, u, a) {
     return;
   }
   hurt(f, u, t, u.atk, 'cut');
+  countBasicHit(f, u, t);
   gainChakra(f, BASIC_GAIN + (has('focus') ? 4 : 0));
   if (has('fire') || has('flare')) kindle(f, u, t);
   if (has('bolt') && ++f.strikes % (t.burn > f.time ? 2 : 4) === 0) lightning(f, u, t);
@@ -692,7 +704,7 @@ function stepFight(f, dt, auto = false, realDt = dt) {
   const now = f.time;
   f.activeTime += dt;
   advanceLine(f, dt);
-  if (now - f.lastHit > 2.5) f.combo = 0;
+  if (now - f.lastHit > COMBO_WINDOW) f.combo = 0;
   advanceAwakening(f, realDt);
   if (ninjaPlaying(f)) return;
   if (auto && !f.spin && f.chances) startSpin(f);

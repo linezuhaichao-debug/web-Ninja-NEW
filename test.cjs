@@ -1079,6 +1079,7 @@ console.log('26 raiders, staggered reinforcements after losses, four scroll choi
   stepFight(f, 0.11);
   assert.equal(f.phase, 'battle');
   assert.equal(f.wave, 2);
+  assert.equal(f.combo, 0);
   assert.equal(f.time, still);
   assert.equal(f.spin, spin);
   runFor(f, 4.75); // 换波后继续原转盘，末格狐火的命中由 0.38 秒顺延至 0.60 秒。

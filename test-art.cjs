@@ -290,6 +290,10 @@ async function check(browser, width, height, reducedMotion) {
       const hp = [...f.enemies, ...f.incoming].reduce((sum, e) => sum + (e.wave === wave ? e.hp : 0), 0);
       const total = waveHealth(f.index, wave);
       const bar = document.querySelector('.foeHp');
+      // 按内芯的实际像素宽度验证血量，外框和两端留白不参与计算。
+      const style = getComputedStyle(bar);
+      const track = bar.getBoundingClientRect().width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      const fill = bar.firstElementChild.getBoundingClientRect().width;
       const [left, center, right] = ['.waveInfo span', '.waveTarget', '.waveInfo small'].map((selector) =>
         document.querySelector(selector).getBoundingClientRect(),
       );
@@ -298,7 +302,7 @@ async function check(browser, width, height, reducedMotion) {
         fits: left.right < center.left && center.right < right.left,
         hp,
         total,
-        fraction: new DOMMatrix(getComputedStyle(bar.firstElementChild).transform).a,
+        fill, track,
         health: fmt(hp) + ' / ' + fmt(total),
         label: document.querySelector('.waveInfo small').textContent,
         numbers: document.querySelector('.waveTarget em').textContent,
@@ -307,7 +311,7 @@ async function check(browser, width, height, reducedMotion) {
     });
     assert.equal(data.wave, wave);
     assert.equal(data.fits, true);
-    assert.ok(Math.abs(data.fraction - data.hp / data.total) < 0.00001);
+    assert.ok(data.track > 0 && Math.abs(data.fill - data.track * data.hp / data.total) < .1);
     assert.equal(data.poise, solo);
     assert.equal(data.numbers, solo ? '' : data.health);
     const progress = Math.floor((100 * (data.total - data.hp)) / data.total);

@@ -29,6 +29,36 @@ function castSummary(id, big, lane) {
 const battleOrder = [2, 0, 1];
 
 /**
+ * 主提示与同时生效的状态分行，避免减伤、强攻等状态把来袭或破防文字挤小。
+ * @param {HTMLElement} el 战斗提示条。
+ * @param {string} title 主提示，空串时用当前状态作标题。
+ * @param {string[]} effects 同时生效的状态，按显示顺序排列。
+ * @returns {void}
+ */
+function showForecast(el, title, effects) {
+  const main = title || effects.slice(0, 2).join(' · ');
+  const extra = (title ? effects : effects.slice(2)).join('　');
+  if (el.dataset.main === main && el.dataset.extra === extra) return;
+  el.dataset.main = main;
+  el.dataset.extra = extra;
+  el.replaceChildren();
+  if (!main) return;
+  const heading = document.createElement('b');
+  const [key, detail] = main.split(' · ');
+  if (detail) {
+    const accent = document.createElement('em');
+    accent.textContent = key;
+    heading.append(accent, ' · ' + detail);
+  } else heading.textContent = key;
+  el.append(heading);
+  if (extra) {
+    const line = document.createElement('small');
+    line.textContent = extra;
+    el.append(line);
+  }
+}
+
+/**
  * @param {object} f 已建立的本局状态。@param {Function} onEnd 结算回调。
  * @returns {Function} 当前战斗的操作分发函数。
  */
@@ -42,6 +72,10 @@ function battleUI(f, onEnd) {
     last = 0,
     frame;
   const row = battleOrder;
+  /** @param {number} k 可见图标的格号，包含尚未替换的万能星。@returns {string} 头像下方的名称。 */
+  function reelName(k) {
+    return k === SLOT_STAR ? '万能星' : names[slotId(f, k)];
+  }
   /** @param {number} k 转盘格号。@param {boolean} awake 是否亮出觉醒面。@returns {string} 一格滚带。 */
   function cell(k, awake = false) {
     if (k === SLOT_STAR) return '<div class="slotFace joker">' + piece('symbol.star') + '<b class="srOnly">万能星</b></div>';
@@ -52,7 +86,7 @@ function battleUI(f, onEnd) {
   function ally(u) {
     const portrait = battlePortrait(u.id);
     return `<div class="raidAlly" style="order:${row.indexOf(u.slot)}"><div class="headCoin">${portrait}</div>
-      <span class="srOnly">${names[u.id]}</span><div class="vital"><i></i></div></div>`;
+      <span>${names[u.id]}</span><div class="vital"><i></i></div></div>`;
   }
   root.innerHTML = `<section class="raid" data-stage="${f.index}" style="--scene-y:${f.index * 20}%">
  <div class="duel"><canvas aria-label="三忍连携战场"></canvas>
@@ -81,16 +115,18 @@ function battleUI(f, onEnd) {
  </div>
  <div class="orders">
    <div class="raidTeam">${f.units.map(ally).join('')}</div>
-   ${btn('scrolls',piece('road.energy')+'<span class="srOnly">秘卷 <b>0</b></span>', 'bookKey')}
-   <div class="manaRow"><span class="srOnly">查克拉</span><div class="manaGauge"><i></i></div><b class="srOnly"></b></div>
+   ${btn('scrolls','<span>'+piece('skill.scroll')+'秘卷 <b>0</b></span>', 'bookKey')}
+   <div class="manaRow"><span>查克拉</span><div class="manaGauge"><i></i></div><b></b></div>
    <div class="reelBox" aria-label="战斗转盘">
-     <div class="slotLane">${row.map((k) => '<div class="slotWindow"><div class="reelMask"><div class="reelTape">' + cell(k) + '</div></div><div class="skillFace" hidden></div></div>').join('')}
+     <div class="slotLane">${row.map((k) => `<div class="slotWindow">
+       <div class="reelMask"><div class="reelTape">${cell(k)}</div></div>
+       <span class="reelName" aria-hidden="true">${reelName(k)}</span>
+       <div class="skillFace" hidden></div></div>`).join('')}
        <div class="awakeStrip" hidden></div>
      </div>
    </div>
    <div class="slotMessage"></div>
-   <div class="keyStand"></div>
-   ${btn('battleSpin', '<strong>转动</strong><span><b></b></span>', 'spinKey')}
+   ${btn('battleSpin', '<strong>转动</strong><span>次数 <b></b></span>', 'spinKey')}
  </div>
  <div class="decision" hidden></div></section>`;
   const wrap = root.firstElementChild,
@@ -101,6 +137,7 @@ function battleUI(f, onEnd) {
   const windows = [...wrap.querySelectorAll('.slotWindow')].map((el) => ({
     el,
     tape: el.querySelector('.reelTape'),
+    label: el.querySelector('.reelName'),
     face: el.lastElementChild,
   }));
   const strip = find('.awakeStrip');
@@ -150,11 +187,13 @@ function battleUI(f, onEnd) {
   function resetFaces() {
     strip.style.transform = '';
     strip.hidden = true;
-    for (const [i, { el, face, tape }] of windows.entries()) {
+    for (const [i, { el, face, tape, label }] of windows.entries()) {
+      const key = f.result?.raw[i] ?? row[i];
       if (tape.children.length > 1) {
-        tape.innerHTML = cell(f.result?.raw[i] ?? row[i]);
+        tape.innerHTML = cell(key);
         tape.style.transform = '';
       }
+      set(label, reelName(key));
       el.style.transform = '';
       el.classList.remove('litReel', 'spent');
       face.hidden = true;
@@ -169,7 +208,8 @@ function battleUI(f, onEnd) {
       resetFaces();
       lastSpin = r;
       sound(2);
-      windows.forEach(({ el, tape, face }, i) => {
+      windows.forEach(({ el, tape, face, label }, i) => {
+        label.textContent = '';
         const run = Array.from({ length: 7 + i * 3 }, (_, n) => cell((n * 3 + i + f.spins) % 5));
         tape.innerHTML = cell(f.result?.raw[i] ?? row[i]) + run.join('') + cell(r.raw[i]);
         el.classList.remove('stopped');
@@ -189,13 +229,14 @@ function battleUI(f, onEnd) {
       }
     }
     if (r) {
-      windows.forEach(({ el, tape, face }, i) => {
+      windows.forEach(({ el, tape, face, label }, i) => {
         const progress = rolling ? clamp01(elapsed / reelStops[i]) : 1;
         if (progress < 1) {
           const v = reduced ? 0 : 1 - (1 - progress) ** 1.65;
           tape.style.transform = 'translateY(' + -100 * v * (tape.children.length - 1) + '%)';
         } else if (!el.classList.contains('stopped')) {
           tape.innerHTML = cell(r.raw[i], r.triple);
+          label.textContent = reelName(r.raw[i]);
           tape.style.transform = 'none';
           el.classList.add('stopped');
           sound(0);
@@ -203,6 +244,7 @@ function battleUI(f, onEnd) {
         if (!rolling && !r.triple) {
           const t = (elapsed - reelStops[2]) / SKILL_REVEAL;
           flip(el, face, clamp01((t - 0.18 - i * 0.09) / 0.48));
+          if (!face.hidden && r.raw[i] === SLOT_STAR) set(label, reelName(r.icons[i]));
         }
         el.classList.toggle('litReel', !!r.index && (r.triple || r.slot === i));
         el.classList.toggle('spent', !r.triple && r.slot > i);
@@ -226,7 +268,7 @@ function battleUI(f, onEnd) {
     ready = f.chances;
     const full = !f.outro && f.activeTime < f.fullUntil;
     wrap.classList.toggle('fullChakra', full);
-    bar(mana, full ? 1 : f.chakra / CHAKRA_MAX);
+    mana.style.transform = 'scaleX(' + (full ? 1 : clamp01(f.chakra / CHAKRA_MAX)) + ')';
     set(
       counter,
       full ? '100 / 100' : (Number.isInteger(f.chakra) ? f.chakra : f.chakra.toFixed(1)) + ' / 100',
@@ -234,7 +276,6 @@ function battleUI(f, onEnd) {
     set(bank, '×' + f.chances);
     const state = rolling ? '转动中' : !r ? '转动' : r.triple ? '觉醒中' : r.index ? '施放中' : '结印中';
     set(title, f.transition ? '待 战' : state);
-    title.classList.toggle('srOnly', !f.transition && !rolling);
     let msg = f.chances ? '点击转动 · 三个相同头像触发觉醒' : '普攻击中积攒查克拉 · 满条获得一次转动';
     if (full && !r) msg = '查克拉已满 · 转动次数 +1';
     if (!r && f.scrolls.includes('fortune'))
@@ -255,7 +296,7 @@ function battleUI(f, onEnd) {
           : '结印完成';
     }
     if (f.transition) msg = '敌人进场后自动继续';
-    // 屏幕上用金色指针标记出招顺序，读屏保留完整的顺序与增益说明。
+    // 文字提示与三格上方的出招指针同步。
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
     for (const u of f.units) {
       const el = vitals[u.slot];
@@ -263,8 +304,13 @@ function battleUI(f, onEnd) {
       el.closest('.raidAlly').classList.toggle('downed', !u.hp);
     }
   }
+  /**
+   * @param {HTMLElement} el 生命或韧性条的内芯。
+   * @param {number} n 剩余比例，按轨道内部宽度计算，不缩放圆角和外框。
+   * @returns {void}
+   */
   function bar(el, n) {
-    el.style.transform = 'scaleX(' + clamp01(n) + ')';
+    el.style.width = clamp01(n) * 100 + '%';
   }
   function set(el, v) {
     if (el.textContent !== String(v)) el.textContent = v;
@@ -348,14 +394,14 @@ function battleUI(f, onEnd) {
     else if (foes.some((e) => e.frozenUntil > f.time)) alert = '冰封';
     else if (opening) alert = opening.cue;
     else alert = '';
-    if (f.enraged) alert += '　狂暴';
-    if (f.guard > f.time) alert += '　减伤';
-    if (f.buff > f.time) alert += '　强攻';
-    if (foes.some((e) => e.weakUntil > f.time)) alert += '　蝶毒';
-    alert = alert.trim();
-    set(hud['.forecast'], hp && f.phase === 'battle' ? alert : '');
+    const effects = [];
+    if (f.enraged) effects.push('狂暴');
+    if (f.guard > f.time) effects.push('减伤');
+    if (f.buff > f.time) effects.push('强攻');
+    if (foes.some((e) => e.weakUntil > f.time)) effects.push('蝶毒');
+    const visible = hp && f.phase === 'battle';
+    showForecast(hud['.forecast'], visible ? alert : '', visible ? effects : []);
     hud['.forecast'].classList.toggle('heavy', !!windup?.boss && !!windup.action.all && !!hp && f.phase === 'battle');
-    hud['.forecast'].classList.toggle('extended', alert.length > 6);
     hud['.forecast'].classList.toggle('warn', !!windup && f.phase === 'battle');
     hud['.comboCount'].hidden = f.combo < 2;
     const digits = hud['.comboCount b'];

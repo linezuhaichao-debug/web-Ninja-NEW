@@ -426,10 +426,20 @@ for (const scroll of ['shade', 'echo', 'chain', 'star']) {
     f.lastCast = f.time - 1;
   }
   if (scroll === 'star') {
+    // 追击落地前禁用其他忍者的自动普攻，只观察这一次分身命中。
+    for (const unit of f.units) unit.cd = 20;
     f.combo = 6;
     f.lastHit = f.time;
   }
   castImpact(f, { id: hero.id, u: hero, target: boss, slot: 0, power: 1 });
+  if (scroll === 'star') {
+    assert.equal(f.combo, 6);
+    assert.equal(f.queue.length, 0);
+    hero.action = { target: boss, basic: 'close' };
+    impact(f, hero, hero.action);
+    hero.action = null;
+    assert.equal(f.combo, 7);
+  }
   assert.ok(
     f.queue.some((q) => q.kind === (scroll === 'chain' ? 'link' : 'shadow')),
     scroll,
@@ -437,5 +447,29 @@ for (const scroll of ['shade', 'echo', 'chain', 'star']) {
   assert.ok(boss.broken <= f.time, scroll);
   for (let frame = 0; frame < 20; frame++) stepFight(f, 1 / 60);
   assert.ok(boss.broken > f.time, scroll);
+  if (scroll === 'star') assert.equal(f.combo, 7);
+}
+// 追加伤害保留总伤害和削韧，但不能续连或在 7、8 的倍数重复触发秘卷。
+{
+  const { f, hero, boss } = encounter(0);
+  f.scrolls.push('star', 'drain');
+  hero.action = { target: boss, basic: 'close' };
+  hero.hp = 1;
+  for (let i = 0; i < 7; i++) impact(f, hero, hero.action);
+  const total = f.total;
+  f.time = 2;
+  for (const kind of ['bolt', 'storm', 'link', 'burn', 'flame', 'shadow', 'ult', 'pet', 'awakening'])
+    hurt(f, hero, boss, 1, kind);
+  assert.ok(f.total > total);
+  assert.deepEqual([f.combo, f.record, f.lastHit, f.queue.length, hero.hp], [7, 7, 0, 1, 1]);
+  impact(f, hero, hero.action);
+  const healed = hero.hp;
+  assert.ok(healed > 1);
+  f.time = 4;
+  hurt(f, hero, boss, 1, 'burn');
+  assert.equal(hero.hp, healed);
+  f.time = 4.51;
+  impact(f, hero, hero.action);
+  assert.deepEqual([f.combo, f.record], [1, 8]);
 }
 console.log('Boss tells, counter scrolls, interruptions and recovery windows passed');

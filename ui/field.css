@@ -50,7 +50,13 @@
   padding: 0; background: none; pointer-events: none;
 }
 .raid .duel canvas { z-index: 1; }
-#app .raidHead { z-index: 2; }
+#app .raidHead {
+  z-index: 2;
+  /* 头像右缘再留一段空隙，目标名、血条和韧性条共用同一条起线。 */
+  --portrait-x: 4.4%;
+  --portrait-size: 5.59rem;
+  --meter-x: calc(var(--portrait-x) + var(--portrait-size) + .46rem);
+}
 #app .raidTools {
   display: grid; align-items: center; justify-content: space-evenly;
   grid-template-columns: 13% 30% 16.5% 13% 14%; position: absolute; width: 100%;
@@ -71,7 +77,7 @@
 #app .raidTools .engaged b { color: #ffda51; font-size: max(12px,1.62rem); filter: drop-shadow(0 0 .3rem #ffb21c); }
 #app .waveInfo {
   position: absolute; left: 11%; right: 7%; top: 4.5rem; height: 2.64rem;
-  display: flex; align-items: center; justify-content: space-between; padding-left: 9%;
+  display: flex; align-items: center; justify-content: space-between; padding-left: calc(var(--meter-x) - 11%);
   background: linear-gradient(90deg,#0b1935eb,#0b1935bd 29%,transparent 68%); border-radius: .7rem;
   text-shadow: var(--outline); white-space: nowrap;
 }
@@ -83,21 +89,22 @@
 #app .raidHead:has(.foeHp:is(:hover,:focus)) .waveInfo { background: #0b1935bd; padding-right: .45rem; }
 #app .raidHead:has(.foeHp:is(:hover,:focus)) .waveInfo :is(em,small) { opacity: 1; }
 .raid .foeHp, .raid .poise {
-  position: absolute; left: 14.07%; width: 79.35%; top: 7.03rem; height: 1.74rem;
-  background: url(../assets/ui/bar.enemy.track.webp) center/100% 100% no-repeat;
+  position: absolute; left: var(--meter-x); right: 6.6%; top: 7.03rem; height: 1.74rem; padding: .22rem;
+  border-image: url(../assets/ui/bar.enemy.track.webp) 15 21 fill / .55rem .77rem;
 }
 .raid .foeHp { pointer-events: auto; }
-.raid .poise { top: 8.76rem; height: .75rem; }
-.raid :is(.foeHp,.poise,.vital,.manaGauge) > i {
-  display: block; width: 100%; height: 100%; transform-origin: left;
-  background: url(../assets/ui/bar.enemy.hp.webp) center/100% 100% no-repeat;
+.raid .poise { top: 8.9rem; height: .75rem; padding: .1rem; border-image-width: .24rem .34rem; }
+/* 固定九宫格金边。内芯只取原图中段的高光，由实际剩余宽度生成圆头，残血也不压扁端帽。 */
+.raid :is(.foeHp,.poise,.vital) > i {
+  display: block; height: 100%; border-radius: 99px;
+  background: url(../assets/ui/bar.enemy.hp.webp) center/115% 133.33% no-repeat;
 }
 .raid .poise > i { background-image: url(../assets/ui/bar.enemy.guard.webp); }
 .raid :is(.enemyCoin,.headCoin,.memberArt,.ruleFace) {
   display: grid; place-items: center; aspect-ratio: 1;
   background: url(../assets/ui/hud.avatar.webp) center/contain no-repeat;
 }
-.raid .enemyCoin { position: absolute; left: 4.4%; top: 4.38rem; width: 5.59rem; }
+.raid .enemyCoin { position: absolute; left: var(--portrait-x); top: 4.38rem; width: var(--portrait-size); }
 #app .raid :is(.enemyCoin,.headCoin,.memberArt,.ruleFace) .uiFace {
   position: static; width: 82%; height: 82%; object-fit: cover; border-radius: 50%; translate: 0 -2%;
 }
@@ -118,22 +125,29 @@
 .raid .comboCount b .uiPic + .uiPic { margin-left: -1.3rem; }
 .raid .comboCount > .uiPic { height: 65%; margin-left: -.8rem; max-width: 54%; }
 #app .raid .forecast {
-  position: absolute; top: 46%; right: .7%; translate: 0 -50%; width: 55%; min-height: 6rem;
-  display: grid; place-items: center; padding: .65rem 2rem; text-align: center;
-  background: url(../assets/ui/fx.warning.webp) center/100% 100% no-repeat;
-  font: 700 max(15px,2.84rem)/1.12 var(--writing); text-shadow: var(--outline); color: var(--paper);
+  position: absolute; top: 41%; right: .7%; translate: 0 -50%; width: 55%; aspect-ratio: 624/216;
+  display: grid; place-items: center; background: url(../assets/ui/fx.warning.webp) center/contain no-repeat;
+  white-space: nowrap; text-shadow: 0 .13rem .06rem #730a00; color: var(--paper);
 }
-#app .raid .forecast::before { content: none; }
-#app .raid .forecast.warn::before { content: "!"; position: absolute; left: 10%; color: #ffdf51; font: italic 900 3.9rem/1 var(--numbers); }
-#app .raid .forecast.warn { padding-left: 4.5rem; }
-#app .raid .forecast.extended { font-size: max(14px,1.72rem); }
+#app .raid .forecast b {
+  transform: rotate(-5deg) skewX(-8deg); font: 700 3.18rem/1 var(--brush);
+  paint-order: stroke fill; -webkit-text-stroke: .24rem var(--wine);
+}
+#app .raid .forecast b:has(em) { font-size: 2.52rem; word-spacing: -.28em; }
+#app .raid .forecast em { font-style: normal; color: #ffdf51; }
+#app .raid .forecast.warn b::before {
+  content: "!"; color: #ffdf51; font: italic 900 1.2em/.8 var(--numbers); margin-right: .2rem;
+}
+#app .raid .forecast small {
+  position: absolute; bottom: 93%; color: var(--paper); text-shadow: var(--outline);
+  font: 700 max(12px,1.55rem)/1 var(--writing); paint-order: stroke fill; -webkit-text-stroke: .35rem var(--ink);
+}
 #app .raid .forecast:empty, .raid:has(.awakeStrip:not([hidden])) :is(.forecast,.comboCount) { visibility: hidden; }
 .raid .castCue {
   position: absolute; top: 9.8rem; left: 1.5%; width: 42%; padding: .25rem .52rem;
   text-align: center; font-size: var(--caption); background: linear-gradient(90deg,transparent,#0b1935e8 12% 88%,transparent);
 }
 .raid .castCue b { display: block; color: #ffdf78; font: 700 max(14px,1.92rem)/1 var(--writing); }
-.raid .raidHead:has(.castCue:not([hidden])) .forecast { top: 35%; }
 .raid .awakeStrip {
   top: calc(var(--upper) + var(--fieldH) * .365); left: 50%; width: 108%; height: min(11.5rem,calc(var(--fieldH) * .25));
   rotate: -5deg; background: #8f2323 url(../assets/ui/fx.cast.speed.webp) center/cover;
@@ -146,7 +160,8 @@
   font: 700 2.46rem/1 var(--writing); paint-order: stroke; -webkit-text-stroke: .48rem var(--ink);
 }
 .raid .awakeStrip strong { font-size: 3.12rem; color: #ffd641; }
-.raid.betweenWaves .raidHead > :not(.raidTools), .raid.betweenWaves .comboCount { visibility: hidden; }
+.raid.betweenWaves .raidHead > :not(.raidTools),
+.raid:has(.waveIntro:not([hidden])) :is(.comboCount,.forecast) { visibility: hidden; }
 .raid.lotus .orders { filter: brightness(.39) saturate(.72); }
 .raid.lotus .raidHead > :not(.raidTools,.castCue,.forecast) { opacity: .64; }
 @container (aspect-ratio > 18/35) {
@@ -168,4 +183,3 @@
 .raid:has(.draft,.emptyBook) :is(.raidHead > :not(.raidTools),.waveIntro,.awakeStrip,.comboCount) { visibility: hidden; }
 .raid .forecast.heavy { filter: drop-shadow(0 .22rem .2rem #730a00); }
 .raid .castCue b { text-decoration: underline var(--move); text-underline-offset: .1em; }
-.raid .forecast.warn { rotate: -4deg; }

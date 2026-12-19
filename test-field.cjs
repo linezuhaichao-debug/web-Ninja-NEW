@@ -417,11 +417,34 @@ async function checkBattlePages(page, offline) {
         if (!image.naturalWidth || !image.naturalHeight) throw Error('Empty scenery');
       }
     }, offline);
-    console.log(offline ? '离线版' : '网页版', await page.locator('.raidTools h2').innerText(), 'background and floor passed');
+    await page.locator('.raid').evaluate(raid => {
+      // 以实机最终边界为准，防止血条用负边距藏进头像，以及秘卷名称退回读屏专用文字。
+      for (const portrait of raid.querySelectorAll('.enemyCoin,.headCoin')) {
+        const track = portrait.parentElement.querySelector('.foeHp,.vital');
+        if (track.getBoundingClientRect().left <= portrait.getBoundingClientRect().right)
+          throw Error('头像遮住生命条');
+        if (!parseFloat(getComputedStyle(track.firstElementChild).borderTopRightRadius))
+          throw Error('生命条内芯缺少圆头');
+      }
+      for (const selector of ['.bookKey span', '.manaRow b', '.slotMessage', '.reelName']) {
+        const el = raid.querySelector(selector);
+        if (!el.textContent.trim() || el.clientHeight < 12 || el.scrollWidth > el.clientWidth + 1)
+          throw Error('战斗操作区文字缺失或被裁切 ' + selector);
+      }
+    });
+    console.log(offline ? '离线版' : '网页版', await page.locator('.raidTools h2').innerText(), 'background, floor and meters passed');
     await click('pause');
     assert.equal(await page.locator('#teamView .memberRow:visible').count(), 4);
+    await click('inspect:rules');
+    await page.locator('#rulesView').evaluate(panel => {
+      const header = panel.querySelector('li > b').getBoundingClientRect();
+      const last = panel.querySelector('li:nth-child(3)').getBoundingClientRect();
+      if (Math.abs(header.height - header.width * 196 / 1776) > 1 || last.bottom > panel.getBoundingClientRect().bottom + 1)
+        throw Error('说明标题变形或三连图解超出首屏');
+      const tabs = document.querySelector('.inspectTabs');
+      if (tabs.scrollWidth > tabs.clientWidth + 1) throw Error('暂停页签横向溢出');
+    });
     if (i === 0) {
-      await click('inspect:rules');
       assert.equal(await page.locator('#rulesView .ruleList li:visible').count(), 12);
       assert.match(await page.locator('#rulesView').innerText(), /普攻打单体[\s\S]*通灵兽选敌人最多的一行/);
       assert.match(await page.locator('#rulesView').innerText(), /崩山锤[\s\S]*削韧翻倍/);

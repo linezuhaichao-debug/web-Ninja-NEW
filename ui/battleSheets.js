@@ -74,7 +74,7 @@ function memberRow(f, id, u) {
     10: '，治疗全队',
     11: '，获得 55 点查克拉',
   };
-  const meter = u ? `<div class="vital"><i style="transform:scaleX(${u.hp / u.max})"></i></div>
+  const meter = u ? `<div class="vital"><i style="width:${clamp01(u.hp / u.max) * 100}%"></i></div>
     <span>${u.hp ? fmt(u.hp) : '倒下'} / ${fmt(u.max)}</span>` : '<span>—</span>';
   return `<li class="memberRow"><details>
     <summary>
@@ -117,7 +117,7 @@ function battleRules(f) {
     ['三连觉醒', '三个相同头像触发<strong>觉醒</strong>，对全体敌人施放强化技能。'],
     [
       '普攻蓄力',
-      `命中 +${BASIC_GAIN + (f.scrolls.includes('focus') ? 4 : 0)} 查克拉，满 ${CHAKRA_MAX} 点转一次。`,
+      `命中 +${BASIC_GAIN + (f.scrolls.includes('focus') ? 4 : 0)} 查克拉，满 ${CHAKRA_MAX} 点转一次。只计全队普攻连击，超过 ${COMBO_WINDOW} 秒未命中或换波时断连。`,
     ],
     ['选敌顺序', '双方优先攻击同路对手。该路无人时选对手最多的一路，人数相同选最近的目标。'],
     ['攻击范围', '普攻打单体，攻击技能打一行。通灵兽选敌人最多的一行。攻击觉醒造成双倍技能伤害。雪樱和蛙仙治疗全队，觉醒时追加自身攻击或威力 1 倍的全体伤害。'],
@@ -125,11 +125,11 @@ function battleRules(f) {
     ['本波血量', '红条含援军生命，点按查看血量和守关进度。击倒小怪后援军陆续进场，击退一波自动回血。'],
     ['秘卷三选一', `前 ${FINAL_WAVE - 1} 波结束后各选一卷。第 ${FORBIDDEN_WAVE} 波结束后可选禁术。`],
     ['万能星', '复制最左边的头像，三颗星由中路忍者觉醒。'],
-    [names[stageInfo.boss] + ' · ' + bossTraits[stageInfo.boss].move, bossTraits[stageInfo.boss].hint],
+    [names[stageInfo.boss] + '·' + bossTraits[stageInfo.boss].move, bossTraits[stageInfo.boss].hint],
     ['每格概率', `万能星 ${starRate}%，四种头像各 ${(100 - starRate) / 4}%。`],
   ];
   return `<ol class="ruleList">${rules
-    .map(([name, text], i) => `<li><b>${name}</b><p>${text}</p>
+    .map(([name, text], i) => `<li><b class="${name.length > 5 ? 'long' : ''}">${name}</b><p>${text}</p>
       ${demo[i] ? '<div class="ruleDemo">' + demo[i] + '</div>' : ''}</li>`)
     .join('')}</ol>
     <div class="raidStats">本局转动 ${f.spins} 次　觉醒 ${f.awakenings} 次</div>`;
