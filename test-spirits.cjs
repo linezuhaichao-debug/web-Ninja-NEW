@@ -16,7 +16,7 @@ async function check(browser, width, height, reduced) {
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || 'NinjaWars.html')).href);
   await page.evaluate(async (reduced) => {
-    const texture = inariSweep.image;
+    const texture = inariFire.image;
     await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), texture.decode()]);
     if (texture.naturalWidth !== 1254 || texture.naturalHeight !== 1254 ||
         (location.pathname.endsWith('NinjaWars.html') && !texture.src.startsWith('data:image/webp')))
@@ -129,10 +129,10 @@ async function check(browser, width, height, reduced) {
           .filter((slot) => !!slot.attachment)
           .map((slot) => rig.skins[0].attachments[slot.name][slot.name].path),
       );
-      if (id === 8 && !big) {
-        // 普通技的地印、卷焰、弧光与斜向受击四件都要出现在实战中。
-        if (regions.size !== 4) throw Error('普通狐火图集分层缺失');
-      } else if (regions.size) throw Error('普通狐火混入其他招式');
+      if (id === 8) {
+        // 两招使用同一套绘制素材，各自都要显示地印、卷焰、弧光和斜向受击。
+        if (regions.size !== 4) throw Error((big ? '九尾流火' : '普通狐火') + '图集分层缺失');
+      } else if (regions.size) throw Error('狐火混入其他通灵兽招式');
       for (const key of expected) if (!keys.has(key)) throw Error('Missing visible attachment ' + key);
       for (const key of keys) if (!expected.has(key)) throw Error('Wrong visible attachment ' + key);
       return poses.size;

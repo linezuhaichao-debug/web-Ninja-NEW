@@ -49,7 +49,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   await Promise.all([
     clanRealms.decode(),
     emberRain.image.decode(),
-    inariSweep.image.decode(),
+    inariFire.image.decode(),
     inariShow.gate.decode(),
     lotusInk.image.decode(),
     lotusEdge.image.decode(),

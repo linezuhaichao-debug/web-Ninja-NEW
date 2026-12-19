@@ -126,6 +126,7 @@ async function pack() {
       'output/Moonrise-Inari-Foxfire.png',
       'output/Moonrise-Inari-Foxfire.gif',
       'output/Moonrise-Inari-Blaze.png',
+      'output/Moonrise-Inari-Blaze.gif',
       'output/Moonrise-Inari.mp4',
       'artwork/inari.cjs',
       'artwork/joints.cjs',

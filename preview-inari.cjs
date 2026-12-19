@@ -14,7 +14,7 @@ const output = (ext, suffix = '') => path.join(__dirname, 'output', 'Moonrise-In
  */
 async function prepare(sources) {
   const [beast, human, bridge] = await Promise.all(sources.map(async (src, i) => {
-    const img = i === 3 ? inariShow.gate : i === 4 ? inariSweep.image : new Image();
+    const img = i === 3 ? inariShow.gate : i === 4 ? inariFire.image : new Image();
     img.src = src;
     await img.decode();
     return img;
@@ -103,16 +103,16 @@ async function prepare(sources) {
     pair.fillText(i ? '九尾流火' : '狐火', x + 82, 34);
   });
   window.inariStance = stance.toDataURL().split(',')[1];
-  return { lead, durations: clips.map(({ duration }) => duration) };
+  return { lead, awakeHit: clips[1].hit, durations: clips.map(({ duration }) => duration) };
 }
 
 /**
  * 原速连播后以半速回看两招。直接逐帧采样，录制速度和显示器刷新率均不影响实际时长。
  * @param {object} page 动作册页面
- * @param {object} timeline 入场时间和技能、觉醒各自的时长
- * @returns {Promise<void>} 写出无声 60 fps 对照样片和仅含普通技的半速战场动图
+ * @param {object} timeline 入场时间、两招各自的时长和觉醒命中时间
+ * @returns {Promise<void>} 写出无声 60 fps 对照样片和两招各自的慢放动图
  */
-async function film(page, { lead, durations }) {
+async function film(page, { lead, durations, awakeHit }) {
   const encoder = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '60',
     '-i', 'pipe:0', '-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16', '-pix_fmt', 'yuv420p',
     '-movflags', '+faststart', output('mp4')], { windowsHide: true, stdio: ['pipe', 'ignore', 'inherit'] });
@@ -131,14 +131,28 @@ async function film(page, { lead, durations }) {
   }
   if ((await done)[0]) throw Error('稻荷狐样片编码失败');
 
-  // 只取第一段左侧战场，保留 16 帧停顿中的 12 帧，循环时不带入下一段觉醒画面。
-  const frames = Math.ceil(lead * 60) + Math.ceil(durations[0] * 60) + 12;
-  const filter = 'crop=696:440:16:132,scale=556:-2:flags=lanczos,setpts=2*PTS,fps=25,split[a][b];' +
+  // 原速段每招后保留 16 帧停顿，动图循环时跳过末尾 4 帧，避免带入下一段。
+  const intro = Math.ceil(lead * 60);
+  const skillFrames = intro + Math.ceil(durations[0] * 60) + 16;
+  const awakeFrames = intro + Math.ceil(durations[1] * 60) + 16;
+  await replay('-Foxfire', 0, skillFrames - 4, '696:440:16:132', 2);
+  // 从焰阵点燃前开始，覆盖命中、火根熄灭、九束焰尾分叉和余烬燃尽。
+  const start = intro + Math.floor((awakeHit - .45) * 60);
+  await replay('-Blaze', skillFrames + start, awakeFrames - start - 4, '696:556:16:70', 3);
+}
+
+/**
+ * @param {string} suffix 文件名后缀 @param {number} start 原速片段起始帧
+ * @param {number} length 帧数 @param {string} crop 战场取景框 @param {number} slow 慢放倍数
+ * @returns {Promise<void>} 从同一份 60 fps 录像提取左侧场景，逐招写出循环动图
+ */
+async function replay(suffix, start, length, crop, slow) {
+  const filter = 'crop=' + crop + ',scale=556:-2:flags=lanczos,setpts=' + slow + '*PTS,fps=25,split[a][b];' +
     '[a]palettegen=reserve_transparent=0[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle';
-  const gif = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-t', String(frames / 60), '-i', output('mp4'),
-    '-filter_complex', filter, '-loop', '0', output('gif', '-Foxfire')],
-  { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] });
-  if ((await once(gif, 'close'))[0]) throw Error('狐火动图编码失败');
+  const gif = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(start / 60), '-t', String(length / 60),
+    '-i', output('mp4'), '-filter_complex', filter, '-loop', '0', output('gif', suffix)],
+    { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] });
+  if ((await once(gif, 'close'))[0]) throw Error('稻荷狐动图编码失败 ' + suffix);
 }
 
 /** @returns {Promise<void>} 输出站姿和命中对照图，附加 --video 同时输出动作样片。 */

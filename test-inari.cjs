@@ -123,36 +123,6 @@ function checkSweep(reduced) {
     return rear + c.canvas.toDataURL();
   };
   if (draw(targets) !== draw(targets.slice(1, 2))) throw Error('火浪不应随敌人数或站位改变');
-  // 分开检查轮廓覆盖和不透明像素，整片变淡的残影也能被检测出来。
-  // 只统计行特效，避免把敌人胸前独立的受击火花算进来。
-  /** @param {number} age 命中后秒数 @returns {{area:number,solid:number}} 可见与实心像素数 */
-  const remains = age => {
-    c.clearRect(0, 0, 400, 320);
-    const now = { ...frame, foes: targets, age, t: hit + age };
-    inariSweep.behind(c, now);
-    inariShow.row(c, now);
-    const pixels = c.getImageData(150, 140, 250, 140).data;
-    let area = 0, solid = 0;
-    for (let i = 3; i < pixels.length; i += 4) {
-      if (pixels[i] > 24) area++;
-      if (pixels[i] > 170) solid++;
-    }
-    return { area, solid };
-  };
-  const full = remains(0).area;
-  if (!reduced) {
-    const curl = remains(.09);
-    if (curl.area >= full / 2 || curl.solid < curl.area / 3)
-      throw Error('焰尾应收细并保留亮芯，不能整片变成半透明');
-  }
-  const ash = remains(.16);
-  if (lit(150, 251, 250, 24) || ash.area > full * .05)
-    throw Error('火根未熄灭或脚边还残留整片火浪');
-  if (reduced ? ash.area : !ash.solid) throw Error('消散时只应在普通模式保留零星余烬');
-  const rewind = c.canvas.toDataURL();
-  if (remains(.31).area) throw Error('狐火收尾后仍有残影');
-  remains(.16);
-  if (c.canvas.toDataURL() !== rewind) throw Error('回拨后余烬位置不一致');
   c.clearRect(0, 0, 400, 320);
   // 将所有挂点放在施法者一侧，单独检查前景，防止再次引入飞向敌阵的抛物线。
   for (const t of [.26, .34, hit, hit + .05])
@@ -165,6 +135,62 @@ function checkSweep(reduced) {
   if (lit(0, 0, 400, 320)) throw Error('受击火花提前出现或未按时消失');
   contact(0);
   if (!lit(275, 214, 8, 8) || lit(0, 244, 400, 76)) throw Error('受击火花应贴在胸口，不能重播地面火浪');
+}
+
+/**
+ * @param {boolean} reduced 减动时仍显示范围，提前收净并省去飞散火星
+ * @returns {void} 只采样两招的前后景，排除受击、狐灵和夜景对残影检测的干扰
+ */
+function checkDissipation(reduced) {
+  const c = Object.assign(document.createElement('canvas'), { width: 400, height: 320 })
+    .getContext('2d', { willReadFrequently: true });
+  /** @param {number} x 横坐标 @param {number} y 纵坐标 @param {number} w 宽 @param {number} h 高
+   * @returns {{area:number,solid:number}} 同时统计可见和实心像素，识别整片变淡的残影
+   */
+  function coverage(x = 0, y = 0, w = 400, h = 320) {
+    const pixels = c.getImageData(x, y, w, h).data;
+    let area = 0, solid = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 24) area++;
+      if (pixels[i] > 170) solid++;
+    }
+    return { area, solid };
+  }
+
+  for (const big of [false, true]) {
+    const name = big ? '九尾流火' : '狐火';
+    /** @param {number} age 命中后秒数 @returns {{area:number,solid:number}} 当前特效的覆盖与亮芯面积 */
+    const sample = age => {
+      c.clearRect(0, 0, 400, 320);
+      const frame = { age, rowY: 260, h: 320, preview: true, reduced };
+      if (big) {
+        inariBlaze(c, frame, false);
+        // 地纹只在后景，先查阵心再叠加可能经过阵心的前景余烬。
+        if (age >= .18 && coverage(248, 242, 72, 42).area) throw Error('阵心仍有地纹');
+        inariBlaze(c, frame, true);
+      } else {
+        inariSweep.behind(c, frame);
+        inariSweep.row(c, frame);
+        if (age >= .16 && coverage(150, 251, 250, 24).area) throw Error('脚边残留火浪');
+      }
+      return coverage();
+    };
+
+    const full = sample(0).area;
+    if (!reduced) {
+      const tips = sample(big ? .18 : .09);
+      if (!tips.area || tips.area >= full / 2 || tips.solid < tips.area / 3)
+        throw Error(name + '焰尾应收细并保留亮芯');
+    }
+    const late = big ? .31 : .16;
+    const ash = sample(late);
+    if (ash.area > full * .05 || (reduced ? ash.area : !ash.solid))
+      throw Error(name + '收尾应只剩余烬，减动模式应已熄灭');
+    const rewind = c.canvas.toDataURL();
+    if (sample(big ? .51 : .31).area) throw Error(name + '收尾后仍有残影');
+    sample(late);
+    if (c.canvas.toDataURL() !== rewind) throw Error(name + '回拨后余烬位置不一致');
+  }
 }
 
 /**
@@ -226,13 +252,14 @@ async function checkPreview(browser, width, height, reduce) {
   await page.evaluate(checkTargets);
   // file 协议下先确认动作册按原路径加载成功，再用同一文件的内嵌副本做像素级对照。
   const texture = new URL('assets/inari-foxfire.webp', page.url());
-  assert.equal(await page.evaluate(() => inariSweep.image.currentSrc), texture.href);
+  assert.equal(await page.evaluate(() => inariFire.image.currentSrc), texture.href);
   await page.evaluate(async src => {
-    inariSweep.image.src = src;
-    await inariSweep.image.decode();
+    inariFire.image.src = src;
+    await inariFire.image.decode();
   }, 'data:image/webp;base64,' + fs.readFileSync(texture).toString('base64'));
   await page.evaluate(checkSweep, reduce);
   await page.evaluate(checkBlaze, reduce);
+  await page.evaluate(checkDissipation, reduce);
   // 操作下方的部件按钮会引起页面滚动，统一回到页首，消除亚像素合成位置差异。
   const still = async () => {
     await page.evaluate(() => scrollTo(0, 0));
@@ -279,7 +306,7 @@ async function main() {
   try {
     await checkPreview(browser, 390, 844, false);
     await checkPreview(browser, 360, 640, true);
-    console.log('稻荷狐双骨架、画外入场、整行狐火与余烬消散、全场焰阵与单点受击、转火与增援、离线逐帧和拆件状态通过');
+    console.log('稻荷狐双骨架、画外入场、整行狐火与余烬消散、全场焰阵分层消散与单点受击、转火与增援、离线逐帧和拆件状态通过');
   } finally {
     await browser.close();
   }

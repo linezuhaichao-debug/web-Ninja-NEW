@@ -152,11 +152,11 @@ const inariShow = (() => {
    * @param {CanvasRenderingContext2D} c 战场画布
    * @param {number} x 胸口横坐标 @param {number} y 胸口纵坐标 @param {number} size 受击者比例
    * @param {number} age 受击后秒数 @param {boolean} big 觉醒标记 @param {boolean} reduced 减动模式
-   * @returns {void} 普通技在胸前擦出斜向火花，觉醒保留独立的放射星芒。
+   * @returns {void} 两招共用斜向火花，觉醒加长亮芯。只在图集未就绪时使用星芒。
    */
   function contact(c, x, y, size, age, big, reduced) {
-    if (big || !inariSweep.image.naturalWidth) foxFire.contact(c, x, y, size, age, big, reduced);
-    else inariSweep.hit(c, x, y, size, age, reduced);
+    if (!inariFire.image.naturalWidth) foxFire.contact(c, x, y, size, age, big, reduced);
+    else inariFire.hit(c, x, y, size, age, reduced, big);
   }
   return { gate, lead, arrive, place, back, row: inariSweep.row, under, over, contact };
 })();
