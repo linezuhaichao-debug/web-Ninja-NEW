@@ -1,0 +1,49 @@
+/* 可滚动的纸面说明和记录。 */
+dialog{padding:0;border:2px solid var(--ink);border-radius:13px;box-shadow:0 0 0 2px var(--gold),0 12px 40px #10132880;max-height:calc(100dvh - 32px);color:var(--ink);background:var(--paper);font:14px/1.55 var(--base);overflow:hidden}
+dialog::backdrop{background:#070b21a6}
+dialog[open]{display:flex;flex-direction:column}
+dialog>header{display:flex;flex:none;align-items:center;justify-content:space-between;gap:12px;padding:3px 5px 4px 17px;border-bottom:2px solid var(--gold)}
+dialog h2{font-size:26px;line-height:1.3}
+dialog>header button{font-size:25px}
+#popup{width:min(380px,calc(100vw - 26px))}
+#paper,.document{overscroll-behavior:contain;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--slate) transparent}
+#paper{padding:16px 18px 19px}
+#paper h3{font-size:16px;margin:16px 0 6px;padding-left:8px;line-height:1.2;border-left:4px solid var(--wine)}
+#paper h3:first-child{margin-top:0}
+#paper .row{gap:5px;padding:5px 0}
+#paper .row b{color:var(--ink)}
+#paper .muted{color:#51433c;font-size:14px;margin:7px 0 11px}
+#paper .actions,#paper .fill{margin-top:12px}
+#paper .link.fill{min-height:44px;margin:7px 0 -5px}
+#paper .focus{background:#f6dfab;padding:8px 10px;border-radius:5px;gap:7px;justify-content:space-between}
+#paper .focus h2{margin-right:auto;font-size:23px}
+#paper .focus .pic{width:27px}
+.columns,.speed{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.columns>div{background:#f5dbac70;border-top:1px solid #bda47b;padding:9px 7px}
+.columns b,.columns p{display:flex;gap:4px;margin-bottom:3px}.columns p{padding-left:3px}
+#paper .mine,#paper .mine b{color:var(--wine);font-weight:800}
+#paper .rank,.milestone,.listBtn,.resultRow{min-height:41px;border-bottom:1px solid #d5b67985}
+#paper .rank.mine{background:#ffca474d}
+.listBtn{width:100%;justify-content:space-between;min-height:47px}
+.listBtn b{margin-right:auto}.listBtn span:not(.badge){color:var(--slate)}
+.portraits{display:flex;gap:8px;justify-content:space-evenly;padding:8px 0}
+.portraits div{display:grid;justify-items:center;gap:3px;font-size:13px;font-weight:bold}
+.portraits .pic{width:clamp(50px,15vw,63px);border:2px solid var(--ink);box-shadow:0 0 0 1px var(--gold);border-radius:10px}
+.meter{display:block;height:10px;border-radius:7px;overflow:hidden;background:#454866;margin:4px 0 8px}
+.meter i{display:block;height:100%;background:#117b77}
+.meter.red i{background:var(--red)}
+.milestone>span{display:flex;align-items:center;gap:5px}
+.finish{text-align:center;background:var(--camp);color:var(--paper);padding:12px 6px;margin:0 0 8px;border-radius:7px}
+.finish strong,.finish span{display:block}.finish strong{font-size:24px;color:var(--gold)}
+.resultRow b{margin-right:auto}
+.logs li{list-style:none;padding:8px 0;border-bottom:1px solid #c6aa78}
+.logs time{font-weight:700;color:var(--wine);margin-right:9px}
+.speed{grid-template-columns:repeat(4,1fr);margin:14px 0 4px}
+.speed button{font:800 16px var(--base)}
+#toast{position:fixed;bottom:24%;left:50%;transform:translateX(-50%);z-index:80;background:#101328f0;color:var(--paper);padding:9px 17px;border:1px solid var(--gold);border-radius:8px;font-weight:bold;max-width:95vw;white-space:nowrap;pointer-events:none;box-shadow:0 3px 12px #1013283a}
+#guide{width:min(875px,calc(100vw - 24px));height:min(895px,94dvh)}
+#popup>#toast{position:absolute;left:50%;top:57px;bottom:auto}
+#phone>#toast{position:absolute;left:50%;bottom:205px}
+@media(max-height:735px){#phone>#toast{bottom:174px}}
+@media(min-width:800px){#popup{margin:auto;left:calc(-1 * (min(365px,41vw) + clamp(26px,5vw,85px)))}#toast{left:calc(50% - (min(365px,41vw) + clamp(26px,5vw,85px)) / 2)}}
+@media(max-width:370px){#paper{padding:13px 11px 14px}#paper .focus h2{font-size:21px}.columns>div{padding:6px}.actions .gold,.actions .jade{font-size:19px}}

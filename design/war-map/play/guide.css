@@ -1,0 +1,28 @@
+/* 规则手册与试玩内阅读视图使用同一份文字。 */
+.document{padding:clamp(18px,4vw,42px);background:#fffbf1;color:#151c36;font:15px/1.8 'Microsoft YaHei','PingFang SC',sans-serif;scroll-behavior:smooth}
+.document h1,.document h2{font-family:Moon,'STKaiti','KaiTi',serif;font-weight:400;line-height:1.3;margin:0}
+.document h1{font-size:clamp(28px,5vw,42px)}
+.document h1+p{font-weight:bold;color:#981d38}
+.document h2{border-top:2px solid #212947;padding-top:16px;margin:26px 0 12px;font-size:clamp(22px,3vw,29px)}
+.document p{margin:10px 0}
+.document ol,.document ul{padding-inline-start:1.4em}
+.document li{margin:6px 0}
+.document strong,.document a{color:#981d38}
+.document table{width:100%;font:14px/1.55 'Microsoft YaHei','PingFang SC',sans-serif;border-collapse:collapse;margin:13px 0}
+.document th,.document td{padding:8px 10px;border:1px solid #d8cfba;text-align:left;overflow-wrap:anywhere}
+.document th{background:#252c4e;color:#fff2cf}
+.document tbody tr:nth-child(even){background:#f6ecd7}
+.document .toc{display:flex;gap:8px 12px;flex-wrap:wrap;padding:10px 0;font-weight:bold}
+.document .toc a{text-decoration:none;color:#174c76;font-size:14px;display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid #b0bcd1}
+.document .tableArea{overflow-x:auto}
+.document :target{color:#981d38}
+.preview{margin:18px 0;break-inside:avoid}
+.preview>div{overflow:auto}
+.preview img{display:block;width:100%;height:auto}
+.preview.full img{width:1250px}
+.preview figcaption{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;margin-top:6px}
+.preview button{background:none;color:#174c76;border:1px solid #174c76;border-radius:4px;font:inherit;min-height:44px;flex:none;padding:0 10px;cursor:pointer}
+@media print{.preview.full img{width:100%}.preview button{display:none}.preview>div{overflow:visible}.document th{background:#ece7d7!important}}
+@media(prefers-reduced-motion:reduce){.document{scroll-behavior:auto}}
+@media(max-width:555px){.document{padding:16px;font-size:14px}.document th,.document td{padding:6px}.document table{min-width:320px}}
+@media print{body{background:white!important}.toc,.manualTools{display:none!important}.document{color:#101328;font-size:11pt;max-width:100%;padding:0}.document h2{break-after:avoid;font-size:17pt}.document tr,.document li{break-inside:avoid}.document th{color:#101328;text-decoration:underline}.document .tableArea{overflow:visible} @page{size:A4;margin:18mm}}

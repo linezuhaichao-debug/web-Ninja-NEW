@@ -1,0 +1,84 @@
+/* 地形和交互标记分层。相同坐标用于连线、城楼及选择框。 */
+#field{position:relative;flex:1;isolation:isolate;container:field / size;overflow:hidden;min-height:0;background-color:var(--paper);background-size:100% 100%;background-repeat:no-repeat}
+.land{background-image:var(--world)}.parchment{background-image:var(--old)}
+.seven{background-image:var(--seven)}.five{background-image:var(--five)}
+#paths,#towns,#march,#tools{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#field button{pointer-events:auto}
+#paths path{vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round}
+.road{stroke:#3e2a28;stroke-width:4.4px}.pave{stroke:#ffecae;stroke-width:2.4px}
+.land .road{stroke:#283042;stroke-width:5.4px}
+.land .pave{stroke:#fce3ab;stroke-width:3.2px}
+.route{stroke:var(--gold);stroke-width:4px;filter:drop-shadow(0 0 1px var(--ink))}
+.tunnel{stroke:#57287e;stroke-width:6px}.thread{stroke:#efd1ff;stroke-width:2.6px;stroke-dasharray:6 6}
+.secret{position:absolute;translate:-50% -50%;background:#57287e;border:1px solid var(--paper);color:var(--paper);padding:4px 2px;writing-mode:vertical-rl;font-size:12px;line-height:1;letter-spacing:2px;border-radius:3px;top:25%}
+.mapTool,.signal{position:absolute;top:2px;padding:0 11px;color:var(--paper);font-size:13px;filter:drop-shadow(0 2px 0 #10132877)}
+.mapTool:before,.signal:before{position:absolute;content:'';z-index:-1;inset:6px 0;background:#151f3bf0;border-radius:6px;border:1px solid #ffe59f}
+.left{left:7px}.right{right:7px}
+#towns button{touch-action:manipulation}
+.place,.point,.camp{position:absolute;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;gap:0;padding:0}
+.place{--size:clamp(30px,9.4cqh,62px);--tag:clamp(21px,4.65cqh,28px)}
+.place.home{--size:clamp(33px,10.5cqh,70px)}
+.place.keep{--size:clamp(32px,10.2cqh,67px)}
+.piece{height:var(--size);position:relative;aspect-ratio:1;display:block;filter:drop-shadow(0 1px 0 #11132baa)}
+.castle{background:var(--castles) no-repeat;display:block;width:100%;height:100%;background-position:var(--px) var(--py);background-size:var(--bw) var(--bh);filter:drop-shadow(0 -1px 0 #fff2cfc2)}
+.home .piece{aspect-ratio:1.18}.keep .piece{aspect-ratio:.90}.gate .piece{aspect-ratio:1.1}
+.home{--bw:274.28%;--bh:215.58%;--px:3.85%;--py:4%}
+.keep{--bw:408.5%;--bh:247.9%;--px:54.8%;--py:12.9%}
+.gate{--bw:371.9%;--bh:269.5%;--px:96.4%;--py:17.2%}
+.home.f1{--py:94%}.keep.f1{--py:94%}.gate.f1{--py:94%}
+.standard{position:absolute;right:-2px;bottom:5%;display:grid;place-items:center;color:var(--paper);background:var(--camp);border:1.5px solid var(--paper);width:17px;height:19px;border-radius:3px;box-shadow:1px 1px var(--ink);font-size:12px;line-height:1}
+.f1 .standard{border-radius:50%}
+.placeName{display:flex;align-items:center;justify-content:center;gap:3px;min-width:49px;line-height:1;background:var(--paper);color:var(--ink);height:var(--tag);padding:0 9px;font:normal clamp(16px,4.5cqw,21px)/1 var(--kai);filter:drop-shadow(0 1px 0 #10132888);clip-path:polygon(0 25%,8% 12%,3% 6%,97% 0,93% 14%,100% 21%,96% 41%,100% 57%,94% 74%,99% 85%,83% 94%,5% 100%,7% 87%,0 91%,5% 69%,0 53%,6% 37%)}
+.live .placeName{background:var(--ink);color:var(--paper)}
+.placeName b{background:var(--gold);font:800 clamp(12px,3.45cqw,15px)/1 var(--base);padding:2px 3px;color:var(--ink);border-radius:2px}
+.place.selected{z-index:2}
+.seal{position:absolute;top:3%;left:-12px;background:var(--wine);color:var(--paper);border:1px solid var(--paper);font:bold 12px/17px var(--base);width:20px;box-shadow:0 1px var(--ink);border-radius:3px;transform:rotate(-7deg)}
+.seal.signed{color:var(--ink);background:var(--jade)}
+.place.selected .placeName{background:var(--gold);color:var(--ink)}
+.place.selected .placeName b{color:var(--gold);background:var(--ink)}
+.place.selected .piece:before{content:'';position:absolute;z-index:-1;left:50%;bottom:-2%;width:145%;height:55%;transform:translateX(-50%);border:3px solid var(--gold);border-radius:50%;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--paper);background:#ffa02cb0}
+.parchment .castle{display:none}
+.parchment .piece{width:calc(var(--size)*.88);border-bottom:4px solid var(--ink);background:linear-gradient(to right,transparent 43%,#64311b 44% 55%,transparent 56%)}
+.parchment .piece:after{content:'';position:absolute;inset:3% -3% auto;height:3px;background:var(--gold);border-radius:6px;border:1px solid var(--ink)}
+.parchment .standard{inset:8% 10% 0;height:86%;width:80%;padding:0 0 2px;font:normal clamp(20px,5.5cqw,26px)/1 var(--kai);border-radius:1px;background:var(--tile);border:2px solid var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
+/* 镇采用地面建筑上方的可点名牌，双方人数总在同一行。 */
+.point{min-width:clamp(73px,22cqw,101px);--camp:var(--night);color:var(--paper);filter:drop-shadow(0 2px 0 #101328aa)}
+.point.selected{z-index:2}
+/* 名牌上方的建筑屋顶也响应点选，避开相邻镇和顶部军令。 */
+.point:after{content:'';position:absolute;width:92%;height:8cqh;bottom:70%}
+.seven .point[data-a="town:0"]:after{height:4cqh}
+.flagname{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;border:1.5px solid var(--ink);border-radius:6px;box-shadow:inset 0 0 0 1px #fff2cf88;padding:3px 6px;background:var(--camp);font:normal clamp(16px,4.75cqw,22px)/1.15 var(--kai)}
+.point.f0{--camp:#104d85}.point.f1{--camp:#981d38}
+.flagname .badge{font-family:var(--base);font-size:12px;width:17px;height:19px}
+.point.selected .flagname{background:var(--gold);color:var(--ink);border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--paper)}
+.point.selected:before{position:absolute;content:'';bottom:calc(100% + 2px);width:0;border:7px solid transparent;border-top:9px solid var(--gold);filter:drop-shadow(0 2px 0 var(--ink))}
+.tug{width:91%;height:5px;background:var(--ink);border:1px solid var(--ink);position:relative}
+.tug:after{position:absolute;content:'';left:50%;top:-1px;height:5px;width:1px;background:#fff9db}
+.tug i{display:block;position:absolute;top:0;bottom:0;background:var(--bright)}
+.troopCount{display:flex;align-items:center;justify-content:space-evenly;gap:6px;min-width:78%;height:18px;border-radius:0 0 6px 6px;font-weight:800;font-size:13px;background:var(--ink)}
+.troopCount span:first-child{color:var(--sky)}.troopCount span:last-child{color:#ff987b}.troopCount .pic{width:18px}
+.mark{position:absolute;right:-9px;top:-10px;display:grid;place-items:center;background:var(--wine);color:var(--paper);font-size:12px;width:21px;height:21px;border:1px solid var(--gold);border-radius:50%}
+.camp{color:var(--paper);font-size:12px;z-index:2;min-width:64px;isolation:isolate;text-shadow:0 1px var(--ink)}
+.camp:before{content:'';position:absolute;inset:9px 0;z-index:-1;background:var(--camp);border:2px solid var(--paper);outline:1px solid var(--ink);border-radius:5px 5px 9px 9px}
+.walk,.ghost{stroke-width:2.5px;stroke-dasharray:6 6;stroke:var(--tile);filter:drop-shadow(0 1px 0 #10132877);opacity:.83}
+.walk.self,.ghost{stroke:var(--gold);stroke-width:4px;filter:drop-shadow(0 1px 1px var(--ink));opacity:1}
+.walk{animation:travel .9s linear infinite}
+.marcher{width:20px;height:20px;background:var(--camp);border:1.5px solid var(--paper);font-size:12px;font-weight:800;color:var(--paper);text-align:center;position:absolute;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;box-shadow:0 1px 2px var(--ink)}
+.marcher.own{width:31px;height:31px;border:2px solid var(--gold);box-shadow:0 0 0 2px var(--ink);z-index:3;overflow:hidden}
+.marcher .pic{width:100%;vertical-align:top}
+.signal{color:var(--gold);left:50%;translate:-50% 0;top:-1px;z-index:3}
+.fog:before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#e3f3ff99,transparent 60%,#b6dcffad);pointer-events:none}
+@keyframes travel{to{stroke-dashoffset:-24px}}
+@container field (max-width:345px){
+ .placeName{font-size:15px;padding-inline:6px;gap:2px}
+ .flagname{font-size:15px;padding:2px 5px}
+ .camp.f0{left:12%!important}.camp.f1{left:88%!important}
+}
+@container field (max-height:450px){
+ .placeName{padding-inline:7px;font-size:16px}
+ .standard{right:-5px;width:15px;height:17px}
+ .camp.f0{top:7%!important}.camp.f1{top:93%!important}
+ .flagname{font-size:16px;padding-block:2px}
+ .mapTool,.signal{top:0;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){*,*:after,*:before{animation:none!important;transition:none!important}}
