@@ -12,6 +12,17 @@ const maple = (() => {
     const speed = easePhase(a, z ? -.46 : -.255, .19);
     const high = z ? z + 92 * k : 52 * k;
     const near = front ? z + 3 : -z * .72;
+    // 觉醒的主剪口沿三路对角线合拢，中心穿过阵地。尾端随风口一起向外抽走。
+    if (z && !front) {
+      for (const side of [-1, 1]) {
+        const end = easePhase(a, -.203 + side * .02, .002 + side * .02);
+        const start = easePhase(a, .026 + side * .025, .247);
+        const reach = z + 43 * k;
+        const arc = [[-115, -22 + side * reach], [17, -31 - 46 * side], [111, -21 - side * reach]];
+        clanStroke(c, arc, start, end, 16 * k, red, .64 * (1 - start));
+        clanStroke(c, arc, start, end, 7 * k, gold, .91 * (1 - start));
+      }
+    }
     for (const sign of [1, -1]) {
       const t = a - (sign === 1 ? 0 : .049);
       const open = easePhase(t, z ? -.34 : -.21, -.025);
@@ -53,7 +64,21 @@ const maple = (() => {
    * @param {CanvasRenderingContext2D} c 画布 @param {object} f 当前动作
    * @param {Function} pin 双腕刃尖挂点 @returns {void} 先由长尾引风，再于双镰交错时划出近身刀光
    */
-  function cast(c, { big, age, size, reduced, hidden }, pin) {
+  function cast(c, { big, age, size, reduced, hidden, trails }, pin) {
+    if (big && !hidden?.has('pose_avatar')) {
+      const eye = pin('eye'), fang = pin('fang');
+      glint(c, eye.x, eye.y, size * 14, red, -.13, easePhase(age,-.39,-.1) * (1-easePhase(age,.01,.18)));
+      if (!reduced) {
+        // 残影消散时叶片顺着兽灵的鬃尖抛出，最后一片离开后才撤掉背景。
+        for (let i = 0; i < 13; i++) {
+          const u = (age + .103 - .017 * i) / .385;
+          if (u < 0 || u > 1) continue;
+          const d = (i % 3 + 2) * 5 * size * (1 - .43 * u);
+          draw(c, 'leaf', fang.x - size * (57 + i * 9 - 55 * u), fang.y + size * ((i % 5 - 2) * 15 - 39 * u),
+            d, d * Math.cos(8 * u + i), i + 4 * u, Math.sin(u * Math.PI));
+        }
+      }
+    }
     for (const [i, key] of ['point', 'other'].entries()) {
       if (hidden?.has((big ? 'pose_' : '') + (i ? 'bladeFar' : 'blade'))) continue;
       const t = age - .038 * i;
@@ -61,13 +86,20 @@ const maple = (() => {
       if (!glow) continue;
       const { x, y } = pin(key);
       glint(c, x, y, size * (i ? 9 : 14), i ? paper : gold, -.58, glow);
-      if (reduced) continue;
-      const dir = i ? -1 : 1;
-      const p = easePhase(t, -.24, .13);
-      clanStroke(c, [[x - 39 * size, y - dir * 24 * size], [x + size * 21, y - dir * 13], [x + size * 6, y + dir * 11]],
-        Math.max(0, 2 * p - 1), Math.min(1, 2 * p), 5 * size, i ? red : gold, glow);
+      if (!trails) continue;
+      const [ax, ay] = trails[0][key], [mx, my] = trails[1][key];
+      const path = [[ax, ay], [2 * mx - .5 * (x + ax), 2 * my - .5 * (y + ay)], [x, y]];
+      const width = Math.min(10 * size, Math.hypot(ax - x, ay - y) * .29);
+      clanStroke(c, path, 0, 1, width, i ? red : gold, glow);
     }
   }
-  return { tint: gold, particle: 'leaf', size: 1.12, floor: 210, clear: 133,
-    props: ['leaf', 'leafLow'], arc: 14, ease: 1.2, area, cast };
+  /** @param {CanvasRenderingContext2D} c 受击中心 @param {number} v,q 强度与进度 @returns {void} 一道上挑，一道反切 */
+  function impact(c, v, q) {
+    for (const s of [-1, 1]) {
+      clanStroke(c, [[-17, 19 * s], [2, -5 * s], [20, -14 * s]], q * .82, 1, 7 * v, s > 0 ? gold : red);
+    }
+    glint(c, 0, 0, 14 * v, paper);
+  }
+  return { tint: gold, impact, marks: 2, trails: ['point', 'other'], particle: 'leaf', size: 1.07, floor: 191, clear: 191, low: 122, spirit: .819, line: .555, origin: 107,
+    props: ['avatar'], entry: [[.603, .953], [1.308, 1.7]], arc: 16, ease: 1.23, area, cast };
 })();

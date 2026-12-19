@@ -62,39 +62,6 @@ const contractMotion = (() => {
   }
 
   /**
-   * @param {object} kit 雪狛前脚支点与独立冰珠
-   * @returns {void} 前掌抬起带出冰珠。觉醒向上纵跃，双掌着地的一拍引出冰峰
-   */
-  function snow(kit) {
-    const { big, pose, parents, pins, swaps, tracks } = kit;
-    parents.orb = 'root';
-    pins.gem = ['orb', .50, .5];
-    pins.horn = ['head', .76, .12];
-    pose('body', 0, [3, -1, -1], [6, -3, -3], [-5, -1, 6],
-      big ? [-12, 3, 26] : [-8, 1, 8], [6, 5, -3], [5, 4, -3], [0, 1, 1], [-2, -1, 0], [1, 0, -1], 0);
-    pose('head', 0, 3, 6, -8, -12, 3, -1, -7, -2, 3, 0);
-    pose('tail', 0, -8, -19, -14, 15, 29, 24, 4, -12, 1, 0);
-    pose('charm', 0, -9, 3, 21, 28, -26, -29, 6, 12, -6, 0);
-    pose('orb', 0, [14, 0, 2], [44, -3, 7], [84, -10, 13], [147, -4, 17, 1.15],
-      [210, 0, -9, .78], [225, 1, -7, .85], [268, 1, 4], [301, -1, 2], [345, 0, -1], 360);
-    plant(kit, 'hand', { 3: -29, 4: -62 });
-    plant(kit, 'handFar', big ? { 3: -8, 4: -34 } : []);
-    plant(kit, 'leg', big ? { 4: 39 } : []);
-    plant(kit, 'legFar', big ? { 4: 18 } : []);
-    swaps.hand = ['air', 'hand', big ? .61 : .325, big ? 1.209 : .549];
-    if (big) {
-      swaps.handFar = ['air', 'handFar', .72, 1.199];
-      // 冰冠从背毛伸出，与躯干一起伏低。两束错峰断开。
-      for (const [i, key] of ['crystal', 'crystalFar'].entries()) {
-        const d = i * .095;
-        tracks[key] = [[0, 0, 0, 0, .17, 0], [.24 + d, 16, 0, 0, .17, 0],
-          [.80 + d, 5, 0, 0, .81, 1], [1.18, -5, 0, 0, 1.1, 1], [1.31, 0],
-          [1.53 + d, -3, 0, 0, .91, .95], [1.77 + d, -19, 0, 0, .2, 0], [2, 0, 0, 0, .17, 0]];
-      }
-    }
-  }
-
-  /**
    * @param {object} kit 荷叶笠、药葫芦和两种不同的手势
    * @returns {void} 结印时指尖靠拢。觉醒时先举瓶，再翻腕倾倒，水流随瓶口反转而收尽
    */
@@ -125,39 +92,6 @@ const contractMotion = (() => {
   }
 
   /**
-   * @param {object} kit 低伏、蹬地、挥刃、收爪的局部轨道
-   * @returns {void} 前镰先挑、远镰后切。尾端和围巾跟随重心折返，卷轴贴住背线
-   */
-  function wind(kit) {
-    const { big, pose, parents, pins, tracks } = kit;
-    Object.assign(parents, { blade: 'hand', bladeFar: 'handFar' });
-    Object.assign(pins, { point: ['blade', .98, .12], other: ['bladeFar', .98, .12] });
-    pose('body', 0, [3, -2, -1], [7, -5, -4], [-3, -2, 4], big ? [-12, 4, 29] : [-7, 2, 10],
-      [4, big ? 18 : 12, big ? 16 : 9], [5, big ? 20 : 13, big ? 15 : 9], [-2, 5, 8],
-      [5, 2, -2], [-2, -1, -1], 0);
-    pose('head', 0, -1, 3, -4, -8, -5, -4, 6, 2, -2, 0);
-    pose('scarf', 0, -6, -18, -2, 24, 9, 4, 18, 37, 5, 0);
-    pose('scroll', 0, -3, -6, 3, 11, 4, -3, -5, 8, 3, 0);
-    pose('tail', 0, -5, -21, -27, -14, -42, -50, -12, 17, 9, 0);
-    plant(kit, 'leg', { 3: 20, 4: 62, 5: 79, 6: 67, 7: 27 });
-    plant(kit, 'legFar', { 4: 24, 5: 43, 6: 42, 7: 8 });
-    plant(kit, 'hand', { 3: -19, 4: -65, 5: -25, 6: -13, 7: -8 });
-    plant(kit, 'handFar', { 3: -5, 4: -23, 5: -64, 6: -60, 7: -27 });
-    pose('blade', 0, -3, -17, -19, -3, 47, 59, 23, 4, -5, 0);
-    pose('bladeFar', 0, -7, -12, -17, 1, -12, -6, 14, -7, 0, 0);
-    if (big) {
-      for (const [i, name] of ['leaf', 'leafLow'].entries()) {
-        // 两片引风枫叶环绕阵眼漂浮，脱离躯干后继续前飞。
-        parents[name] = 'root';
-        const d = i ? -1 : 1;
-        tracks[name] = [[0, 0, 0, 0, .2, 0], [.57, -70, -54, -23 * d, .2, 0],
-          [.97, 40, -16, -19 * d, .8, .85], [1.31, 132, 0, 0, 1, 1],
-          [1.54, 230, 19, 18 * d, .5, .5], [1.76, 315, 32, 23 * d, .1, 0], [2, 0, 0, 0, .2, 0]];
-      }
-    }
-  }
-
-  /**
    * @param {Function} write 写入当前通灵兽的关节与挂点
    * @returns {Function} 供 spiritRig 和离线导出调用的 (big, parts) 动作工厂
    */
@@ -178,6 +112,6 @@ const contractMotion = (() => {
       return kit;
     };
   }
-  return { 7: motion(drum), 9: motion(snow), 10: motion(rain), 11: motion(wind) };
+  return { 7: motion(drum), 10: motion(rain) };
 })();
 if (typeof module !== 'undefined') module.exports = contractMotion;

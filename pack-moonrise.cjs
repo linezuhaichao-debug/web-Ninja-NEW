@@ -131,6 +131,7 @@ async function pack() {
       'output/Moonrise-Inari.mp4',
       'artwork/inari.cjs',
       'artwork/contracts.cjs',
+      'artwork/hunt.cjs',
       'artwork/elements.cjs',
       'artwork/joints.cjs',
       'output/Moonrise-Lineup.png',
@@ -230,7 +231,10 @@ async function pack() {
     // 每个单兽包附带两种构图的场景原画，保留独立文件，避免把战场背景绑到躯干。
     for (const [id, name] of [[7, 'Taiko'], [9, 'Komainu'], [10, 'Kaeru'], [11, 'Kamaitachi']]) {
       console.log(archive(stage, name + '-', [
-        ...spiritFiles(id), 'design/moonrise/parts/' + id + '-contract.png',
+        ...spiritFiles(id),
+        ...fs.readdirSync(path.join(stage, 'design/moonrise/parts'))
+          .filter(file => file.startsWith(id + '-') && file.endsWith('.png'))
+          .map(file => 'design/moonrise/parts/' + file),
         'design/moonrise/spirit-realms/' + name.toLowerCase() + '.png',
         'design/moonrise/spirit-realms/' + name.toLowerCase() + '-wide.png',
         'output/Moonrise-Contracts.png',

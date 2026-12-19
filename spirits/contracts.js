@@ -9,16 +9,17 @@ const contractShows = (() => {
    */
   function present(style) {
     return {
-      lead,
+      lead, trails: style.trails,
       /** @param {object} f 负时刻帧 @returns {object} 画外位移、腾空至回稳的采样秒数与隐藏的觉醒法器 */
       arrive({ t, x, size, big, reduced, hidden }) {
         const u = clamp01((t + lead) / lead);
         const jump = Math.min(1, u / .75);
         const settle = easePhase(u, .75, 1);
-        const dx = -(x / size + 122) * (1 - jump) ** style.ease;
+        const dx = -(x / size + 166) * (1 - jump) ** style.ease;
         const dy = reduced ? 0 : -4 * Math.min(style.arc, big ? 26 : 36) * jump * (1 - jump);
         const fly = reduced ? .9 + .1 * jump : jump;
-        const sample = big ? 1.045 + .635 * fly + .32 * settle : .485 + .49 * fly + .305 * settle;
+        const [launch, land] = style.entry?.[Number(big)] || (big ? [1.045, 1.68] : [.485, .975]);
+        const sample = launch + (land - launch) * fly + ((big ? 2 : 1.28) - land) * settle;
         const mask = new Set(hidden);
         if (big) for (const name of style.props) mask.add('pose_' + name);
         return { dx, dy, sample, hidden: mask };
@@ -26,11 +27,11 @@ const contractShows = (() => {
       /** @param {object} f 战场高度和缩放 @returns {object} 固定落脚处和当前体型 */
       place({ preview, bones, big, h, unit }) {
         // 上方留出招式栏，下方让出上路角色的头顶。短屏按最高的帽尖、祭鼓或尾端缩小。
-        const y = preview ? style.floor : .514 * h;
-        const peak = style.clear - (big ? 0 : 14);
-        const natural = style.size * (preview ? 1.18 : unit) * (big ? .97 : 1);
-        const size = preview ? natural : Math.min(natural, (y - h * .26) / peak);
-        return { x: bones ? 188 : 124, y, size };
+        const y = preview ? style.floor : (style.line ?? .514) * h;
+        const peak = big ? style.clear : (style.low ?? style.clear - 14);
+        const natural = (big ? style.spirit ?? style.size * .97 : style.size) * (preview ? 1.18 : unit);
+        const size = preview ? Math.min(natural, y / peak) : Math.min(natural, (y - h * .26) / peak);
+        return { x: bones ? big && style.spirit ? 136 : 188 : preview ? style.origin ?? 124 : 122, y, size };
       },
       /** @param {CanvasRenderingContext2D} c 战场 @param {object} f 出招帧 @returns {void} 先于双方站位合成的场景与范围 */
       back(c, f) {

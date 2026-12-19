@@ -4,6 +4,7 @@ const spiritArt = typeof module === 'undefined' ? { boards, boardPiece, jointTra
 // 每只采用新模板的通灵兽只登记一次，浏览器和离线导出读取同一个动作工厂。
 const spiritTemplates = {
   ...(typeof module === 'undefined' ? contractMotion : require('./spirits/contractMotion')),
+  ...(typeof module === 'undefined' ? huntMotion : require('./spirits/huntMotion')),
   8: typeof module === 'undefined' ? inariMotion : require('./spirits/inariMotion'),
 };
 const spiritRegions = {};

@@ -15,7 +15,7 @@ function sheetPieces(image, name, single = false) {
   const effects = name.endsWith('-fx');
   const visited = new Uint8Array(w * h),
     queue = new Uint32Array(w * h);
-  const columns = single || name.endsWith('.svg') ? 1 : /-(face|hands|flight|paws|arms|legs|wrist|silk|zori)$/.test(name) ? 2 : 3;
+  const columns = single || name.endsWith('.svg') ? 1 : /-(face|hands|flight|paws|arms|legs|wrist|silk|zori|mantle)$/.test(name) ? 2 : 3;
   const items = Array.from({ length: columns ** 2 }, () => []);
   // 主色块用半透明阈值识别，忽略孤立的压缩杂点。连通块只参与测量，不参与作画。
   for (let i = 0; i < w * h; i++) {

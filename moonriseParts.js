@@ -149,10 +149,9 @@ function inspectParts(images, paint) {
         }[key]) ||
         (id === 7 && { hand: '近侧握槌手', handFar: '远侧握槌手', leg: '近侧后足', legFar: '远侧后足' }[key]) ||
         (id === 10 && { hand: '结印左手', handFar: '结印右手', leg: '左蹼足', legFar: '右蹼足' }[key]) ||
-        ((id === 9 || id === 11) && {
-          hand: '近侧前爪', handFar: '远侧前爪', leg: '近侧后爪', legFar: '远侧后爪',
-        }[key]) ||
-        (id === 8 && {
+        ([8, 9, 11].includes(id) && {
+          avatar: id === 9 ? '狛神' : '风鼬', claw: '狛神近掌', clawFar: '狛神远掌',
+          crystal: '霜甲', crystalFar: '背部冰冠',
           arm: '近侧前肢', armFar: '远侧前肢', hand: '近侧前爪', handFar: '远侧前爪',
           neck: '胸毛与结绳', leg: '近侧大腿', legFar: '远侧大腿', calf: '近侧小腿', calfFar: '远侧小腿',
           heel: '近侧后爪', heelFar: '远侧后爪',
@@ -241,7 +240,21 @@ function inspectParts(images, paint) {
         link.hidden =
           role === 0 || role === 1 || (role >= 7 && role <= 11) || (role >= 6 && link.classList.contains('ninja'));
       for (const link of details.querySelectorAll('.sakura')) link.hidden = role !== 1;
-      for (const link of ['#joints', '#paws', '#plume', '#guardian']) document.querySelector(link).hidden = role !== 8;
+      // 每次切换都重新指定地址，避免从稻荷狐跳到其他兽后仍打开狐灵原稿。
+      const sheets = {
+        8: [['joints','前肢与伸爪'], ['paws','后腿承重'], ['plume','长尾'], ['guardian','狐灵']],
+        9: [['joints','四肢与腾空爪'], ['mantle','冰甲与巨爪'], ['avatar-fx','狛神']],
+        11: [['joints','四肢与腕镰'], ['mantle','长镰与披帛'], ['avatar-fx','风鼬']],
+      };
+      for (const [i, selector] of ['#joints', '#paws', '#plume', '#guardian'].entries()) {
+        const link = document.querySelector(selector);
+        const sheet = sheets[role]?.[i];
+        link.hidden = !sheet;
+        if (sheet) {
+          link.href = 'design/moonrise/parts/' + role + '-' + sheet[0] + '.png';
+          link.textContent = sheet[1] + ' ↗';
+        }
+      }
       skeleton.hidden = !spiritShows[role];
       legend.hidden = !this.bones;
       // 雪樱的初稿还包含绑腿和旧扇。检查共用服饰时直接打开当前的肩袖与草履。

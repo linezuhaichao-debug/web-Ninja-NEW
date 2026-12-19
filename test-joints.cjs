@@ -83,8 +83,7 @@ async function sampleJoints(data) {
   for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     const beast = id >= 7 && id <= 11;
     // 从左到右按脚底投影采样。两足的太鼓狸和蛙仙只检查后腿，前臂参与施法。
-    const feetOrder = id === 8 ? ['heel', 'heelFar', 'handFar', 'hand']
-      : id === 9 || id === 11 ? ['leg', 'legFar', 'handFar', 'hand'] : ['leg', 'legFar'];
+    const feetOrder = [8, 9, 11].includes(id) ? ['heel', 'heelFar', 'handFar', 'hand'] : ['leg', 'legFar'];
     const { width, pixels } = pages[Number(beast)];
     const render = createPuppet(id, null, true);
     for (const action of id===12 ? ['idle'] : !beast && id>=6 ? ['skill'] : ['skill', 'awaken']) {
@@ -492,8 +491,8 @@ async function main() {
     // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
     // 独立附件需要至少 12 个重叠实像素。雪樱的右腕独立成骨，另检查从肘到腕的连续截面。
-    // 依次是太鼓狸、稻荷狐、雪狛、蛙仙和镰鼬。祭鼓、莲台和枫叶挂于根骨，与身体分离。
-    const petContacts = petFrames * (8 + 17 + 7 + 7 + 10) + awakeFrames * (8 + 23 + 9 + 7 + 10);
+    // 依次是太鼓狸、稻荷狐、雪狛、蛙仙和镰鼬。祭鼓、莲台和兽灵挂于根骨，与身体分离。
+    const petContacts = petFrames * (8 + 17 + 13 + 7 + 16) + awakeFrames * (8 + 23 + 15 + 7 + 16);
     const sakuraWrist = 1 + 2 * 60;
     // 独立前裾与腰封在常态、转场、觉醒各增加一组接缝检查。
     const sakuraSkirt = 490 + (8 + 8 + 2 * 7) * 16 * 12 + sakuraWrist;

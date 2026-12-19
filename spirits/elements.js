@@ -80,8 +80,11 @@ const contractArt = (() => {
         draw(c, style.particle, r * Math.cos(a), r * Math.sin(a), d, d, a + q * 2);
       }
     }
-    glint(c, 0, 0, 32 * v, style.tint, -.57);
-    glint(c, 0, 0, 14 * v, gold, .28);
+    if (style.impact) style.impact(c, v, reduced ? .25 : q);
+    else {
+      glint(c, 0, 0, 32 * v, style.tint, -.57);
+      glint(c, 0, 0, 14 * v, gold, .28);
+    }
     c.restore();
   }
 
@@ -118,10 +121,11 @@ const contractArt = (() => {
     c.arc(0, 0, r + 2, 0, fullTurn);
     c.fillStyle = ink + 'b2';
     c.fill();
-    ring(c, r, turn, style.tint, 7);
+    const marks = style.marks ?? 3;
+    ring(c, r, turn, style.tint, 7, marks);
     ring(c, r - 5, -turn, paper, 2.6, 2);
-    for (let i = 0; i < 3; i++) {
-      c.rotate(fullTurn / 3);
+    for (let i = 0; i < marks; i++) {
+      c.rotate(fullTurn / marks);
       draw(c, style.particle, 0, r, 16, 32, 0, .9);
     }
     c.restore();

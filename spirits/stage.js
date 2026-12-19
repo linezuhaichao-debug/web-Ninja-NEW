@@ -59,6 +59,17 @@ function spiritStage(c, player, input) {
       if (!bones) show.under?.(c, frame);
       // 召唤印留在落点，身体沿入场弧线平移，脚掌和尾巴使用骨架本身的腾跃与着陆姿势。
       if (entry) c.translate(entry.dx, entry.dy);
+      // 播放器复用同一份世界矩阵。先按当前时钟回采两次刃尖，复制坐标，再求最终显示姿势。
+      // 倒拖、暂停和倍速都得到同一条刀路，入场、骨骼检查与减动模式无需额外采样。
+      if (!entry && !reduced && !bones && show.trails && frame.age > -.46 && frame.age < .24) {
+        frame.trails = [.115, .0575].map(lag => {
+          const earlier = player(null, clip, Math.max(0, t - lag));
+          return Object.fromEntries(show.trails.map(key => {
+            const p = earlier[name(key)];
+            return [key, [x + size * p.x, y + size * p.y]];
+          }));
+        });
+      }
       const world = player(c, clip, entry ? entry.sample : t, blend, entry ? entry.hidden : hidden);
       if (bones) bones(c, world);
       c.restore();

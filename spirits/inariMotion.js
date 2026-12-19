@@ -88,53 +88,8 @@ function inariStride(tracks, parts, big) {
     [[.90, 2, 2, 1], [-33, -2], [40, -3]],
     [[.97, 1, 1, -.85]], [[1.09, -1, -.6, .4]], [[1.21, 0, 0, 0]], [[1.28, 0, 0, 0]],
   ];
-  tracks.body = poses.map(row => row[0]);
-  const rad = Math.PI / 180;
-  const turn = ([x, y], angle) => {
-    const a = angle * rad;
-    return [x * Math.cos(a) + y * Math.sin(a), y * Math.cos(a) - x * Math.sin(a)];
-  };
-  const diff = (a, b) => [a[0] - b[0], a[1] - b[1]];
-  const direction = ([x, y]) => Math.atan2(-x, -y) / rad;
-  const at = key => parts[key].slice(1, 3);
-  const origin = at('body');
-  for (const [i, side] of ['', 'Far'].entries()) {
-    const [arm, hand, leg, calf, heel] = ['arm', 'hand', 'leg', 'calf', 'heel'].map(n => n + side);
-    const chain = [arm, hand, leg, calf, heel];
-    for (const name of chain) tracks[name] = [];
-    const humerus = diff(at(hand), at(arm));
-    const thigh = diff(at(calf), at(leg)), shin = diff(at(heel), at(calf));
-    const a = Math.hypot(...thigh), b = Math.hypot(...shin);
-    for (const pose of poses) {
-      const [time, pitch, dx, dy] = pose[0], front = pose[1 + i], rear = pose[3 + i];
-      // 静止时直接使用绑定姿势，避免反三角函数的浮点误差写入循环首尾。
-      if (!front && !rear && !pitch && !dx && !dy) {
-        for (const name of chain) tracks[name].push([time, 0]);
-        continue;
-      }
-      // 把刚性躯干上的关节换到世界坐标，脚掌接地期间固定肘端和跗关节。
-      const world = key => {
-        const [x, y] = turn(diff(at(key), origin), pitch);
-        return [x + origin[0] + dx, y + origin[1] + dy];
-      };
-      // 肩胛随胸廓滑动。肘点由支撑爪决定，离地后由肩发力带动前臂。
-      const toElbow = diff(at(hand), world(arm));
-      const upper = (front ? front[0] : direction(toElbow)) - direction(humerus);
-      const slide = front ? [0, 0] : turn(diff(toElbow, turn(humerus, upper)), -pitch);
-      tracks[arm].push([time, upper - pitch, ...slide]);
-      tracks[hand].push([time, (front?.[1] || 0) - upper]);
-
-      // 髋、膝、跗用余弦定理反解膝角，始终选膝在前、跗在后的那一支。
-      const toHock = diff(at(heel), world(leg));
-      const span = Math.max(.001, Math.hypot(...toHock));
-      const bend = (x, y) => Math.acos(Math.max(-1, Math.min(1, (span * span + x * x - y * y) / (2 * span * x)))) / rad;
-      const thighTurn = (rear ? rear[0] : direction(toHock) - bend(a, b)) - direction(thigh);
-      const calfTurn = (rear ? rear[1] : direction(toHock) + bend(b, a)) - direction(shin);
-      tracks[leg].push([time, thighTurn - pitch]);
-      tracks[calf].push([time, calfTurn - thighTurn]);
-      tracks[heel].push([time, (rear?.[2] || 0) - calfTurn]);
-    }
-  }
+  const solve = typeof module === 'undefined' ? solvePaws : require('./paws');
+  solve(tracks, parts, poses);
 }
 
 /** @returns {object} 狐火，低伏、摇铃、扬爪送火、压爪收势。铃与披帛在躯干制动后继续摆动。 */

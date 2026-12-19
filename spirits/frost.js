@@ -65,6 +65,26 @@ const frost = (() => {
    * @param {Function} pin 当前实际骨骼位置 @returns {void} 冰角和冰珠相继蓄光，触地时绽开六道晶棱
    */
   function cast(c, { age, big, size, reduced, hidden }, pin) {
+    if (big && !reduced) {
+      // 同一冰面上两道掌压波沿各自的着力点展开，第一道已经裂开时另一掌才触地。
+      for (const side of ['Far', '']) {
+        if (hidden?.has('pose_claw' + side)) continue;
+        const u = (age + (side ? .055 : .016)) / .345;
+        if (u < 0 || u >= 1) continue;
+        const p = pin('slam' + side);
+        c.save();
+        c.translate(p.x, p.y);
+        c.scale(size, size);
+        c.globalAlpha *= 1 - easePhase(u, .23, 1);
+        for (let i = -2; i <= 2; i++) {
+          const x = i * (7 + u * 28), y = u * (11 + 6 * (i % 2));
+          clanStroke(c, [[0,0],[.66*x,-12],[x,y]], u * .8, 1, 6 * (1 - u), sky);
+          const d = (14 - 2 * Math.abs(i)) * (1 - u * .69);
+          draw(c, 'ice', x, y - 29 * Math.sin(Math.PI * u), d, d * 1.6, u * 5 + i);
+        }
+        c.restore();
+      }
+    }
     const gem = pin('gem'), horn = pin('horn');
     const v = easePhase(age, big ? -.75 : -.39, -.16) * (1 - easePhase(age, -.03, .24));
     if (!v) return;
@@ -87,6 +107,14 @@ const frost = (() => {
     }
     c.restore();
   }
-  return { tint: sky, particle: 'ice', size: 1.06, floor: 213, clear: 144,
-    props: ['crystal', 'crystalFar'], arc: 34, ease: 1.42, area, cast };
+  /** @param {CanvasRenderingContext2D} c 受击中心 @param {number} v,q 强度与进度 @returns {void} 放射六角小冰棱 */
+  function impact(c, v, q) {
+    for (let i = 0; i < 6; i++) {
+      c.rotate(fullTurn / 6);
+      draw(c, 'ice', 0, -6 - 10 * q, 9 * v, 18 * v, 0);
+    }
+    glint(c, 0, 0, 14 * v, paper, -.46);
+  }
+  return { tint: sky, impact, marks: 6, particle: 'ice', size: 1.01, floor: 198, clear: 201, low: 135, spirit: .797, line: .567, origin: 106,
+    props: ['avatar', 'claw', 'clawFar', 'crystalFar'], entry: [[.51, .94], [1.18, 1.665]], arc: 36, ease: 1.64, area, cast };
 })();

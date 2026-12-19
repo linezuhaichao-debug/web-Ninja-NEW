@@ -26,28 +26,6 @@ function drummer({ put, link }, big) {
 }
 
 /**
- * 雪狛的脚掌沿地面先后错开。蓝色远肢只用轻微透视缩放，保持前后掌厚度。
- * @param {object} kit 附件装配工具
- * @param {boolean} big 狛神裂冰在肩背装一对向后斜出的冰冠
- * @returns {void} 前臂以肩为轴，冰珠在爪前有自己的浮沉轨道
- */
-function guardian({ put }, big) {
-  put('tail', 4, [-26, 36], [51, 57], [.79, .78], 10);
-  put('legFar', 6, [-7.5, 31], [32, 40], [.59, .225]);
-  put('handFar', 5, [11, 31], [27, 39], [.34, .205]);
-  if (big) {
-    put('crystalFar', 10, [-18, 42], [21, 58], [.5, .86], -54);
-    put('crystal', 10, [-6, 43], [24, 66], [.5, .88], -28);
-  }
-  put('body', 2, [0, 39], [78, 50]);
-  put('leg', 6, [-32, 32], [34, 42], [.6, .238]);
-  put('hand', 5, [34, 32], [30, 41], [.34, .22]);
-  put('head', big ? 3 : 1, [28, 54], [64, 61], [.39, .70], -5);
-  put('charm', 8, [23, 35], [10, 15], [.5, .12]);
-  put('orb', 7, [66, 20], [24, 24]);
-}
-
-/**
  * 荷叶笠挂在头骨上。结印手型与倾葫芦的手型分别装配，瓶颈挂点跟随握拳的手。
  * @param {object} kit 附件装配工具
  * @param {boolean} big 仙瓢回春改用正握、开掌和莲台
@@ -72,56 +50,22 @@ function toad({ put, link }, big) {
 }
 
 /**
- * 镰鼬把两副腕镰分别锁在远近臂的金环上，前爪不交叉；卷轴和围巾先后回弹。
- * @param {object} kit 附件装配工具
- * @param {boolean} big 双镰蓄势时的两片引风枫叶
- * @returns {void} 沿低伏的背线排出刀尾和前后脚的间距
- */
-function weasel({ put }, big) {
-  if (big) {
-    put('leaf', 10, [47, 68], [23, 21]);
-    put('leafLow', 10, [68, 32], [17, 16]);
-  }
-  put('tail', 4, [-27, 35], [59, 71], [.8, .90], -6);
-  put('legFar', 6, [-12, 26], [23, 34], [.48, .235]);
-  put('scarf', 7, [24, 43], [66, 35], [.86, .52], 14);
-  const arm = far => {
-    const suffix = far ? 'Far' : '';
-    const at = put('hand' + suffix, 5, [far ? 5 : 25, 26], [42, 34], [.24, .235]);
-    put('blade' + suffix, 8, at(.48, .62), [36, 16], [.135, .33], far ? 3 : -10);
-  };
-  arm(true);
-  put('body', 2, [0, 31], [74, 38], [.50, .5], -4);
-  put('leg', 6, [-30, 27], [26, 36], [.48, .25]);
-  put('scroll', 9, [-7, 44], [25, 24], [.43, .53], -10);
-  arm(false);
-  put('head', big ? 3 : 1, [31, 43], [52, 41], [.39, .69]);
-}
-
-/**
  * @param {number} id 契约兽编号
  * @param {string[]} keys 原画九格的名称索引，10 是独立特效件
  * @param {object} sources 合图和散件的共用登记表
  * @returns {object} 按实际遮挡排好的常态和觉醒装配表
  */
 module.exports = function contract(id, keys, sources) {
-  const prop = { 9: ['crystal', 4], 10: ['lotus', 7], 11: ['leaf', 2] }[id];
+  if (id === 9 || id === 11) return require('./hunt.cjs')(id, keys, sources);
+  const prop = id === 10 && ['lotus', 7];
   if (prop) {
     keys[10] = 'strike' + id + '_' + prop[0];
     sources[keys[10]] = { sheet: 'contract-fx', group: 'beasts', cell: prop[1] };
   }
   const build = big => {
     const kit = assembly(keys);
-    ({ 7: drummer, 9: guardian, 10: toad, 11: weasel })[id](kit, big);
+    ({ 7: drummer, 10: toad })[id](kit, big);
     return kit.parts;
   };
-  const result = { base: build(false), strike: build(true) };
-  if (id === 9) {
-    // 腾空爪形仍围绕肩头旋转。以踏地前臂的方向为零度，沿飞跃轨道前伸。
-    const air = assembly(keys);
-    air.put('hand', 9, [0, 0], [43, 32], [.20, .73], 102);
-    air.put('handFar', 9, [0, 0], [42, 31], [.20, .73], 102);
-    result.air = air.parts;
-  }
-  return result;
+  return { base: build(false), strike: build(true) };
 };
