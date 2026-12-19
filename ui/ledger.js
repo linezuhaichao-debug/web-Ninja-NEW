@@ -46,11 +46,11 @@ function rewardTotals(record) {
   return [...totals.values()];
 }
 
-/** @param {object} reward 一条线及其抽取明细。@returns {string} 兼容没有 picks 的旧记录。 */
-function linePrizes({ line, group, picks, id, tag }) {
-  const title = lineNames[line] + ' · ' + groups[group];
-  if (!picks) return `<div class="oldPrize">${title} · ${qualityIcon(id)}${names[id]} ${tag}</div>`;
-  return `<section class="prizeLine"><h3>${title} ×${picks.length}</h3>
+/** @param {object} reward 每条中奖线的奖励。@returns {string} 标题只显示类别与抽取数量，旧记录每条线一件。 */
+function linePrizes({ group, picks, id, tag }) {
+  const title = `<h3>${groups[group]} <b>×${picks?.length ?? 1}</b></h3>`;
+  if (!picks) return `<section class="prizeLine">${title}<div class="oldPrize">${qualityIcon(id)}${names[id]} ${tag}</div></section>`;
+  return `<section class="prizeLine">${title}
     <div class="prizeGrid">${picks
       .map(
         ({ id, first }) =>

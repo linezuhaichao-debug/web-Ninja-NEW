@@ -1,7 +1,6 @@
 /* 13 系列的背景是去除转盘符号、顶栏和导航图标的净台，避免与卷轴标题重叠。 */
 #app.moon .veil:has(.suppliesSheet) {
   background:
-    linear-gradient(#080e27a0,#080e27a0),
     url(../assets/ui/pool.cord.webp) 4.7rem calc(var(--upper) + .63rem)/3.07rem auto,
     url(../assets/ui/pool.icon.webp) 3.85rem calc(var(--upper) + 5.96rem)/3.33rem auto,
     url(../assets/ui/pool.plate.webp) 2.81rem calc(var(--upper) + 4.19rem)/5.44rem auto,

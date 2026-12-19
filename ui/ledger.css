@@ -1,7 +1,7 @@
 .wonSpinSheet .paperTrack { bottom: 7.48rem; }
 :is(.wonSpinSheet .settlement,.entryList).scrollPaper { scrollbar-width: none; }
 
-/* 开奖时仍是当前召集柜。缩短底架，让出标题上方的天空，导航与余额不蒙黑。 */
+/* 开奖时缩短召集柜底架，让出标题上方的天空。整个背景由通用弹窗蒙层覆盖。 */
 #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) :is(main,nav) { --dockHeight: 8.74rem; }
 #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .shrine {
   --shelf: calc(var(--liveH) * .218 - var(--dockHeight));
@@ -12,13 +12,9 @@
   #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .shrine { --cabHeight: 43.26rem; }
 }
 #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .summonCast { display: none; }
-#app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .machine { filter: brightness(.8); }
 #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .ratePlate { width: 85%; height: 3.69rem; }
 #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .controls .cost { display: none; }
 #app.moon:has(.wonSpinSheet,.missSpinSheet,.historySheet) .controls .rates { top: 48%; }
-#app.moon #overlay .veil:has(.wonSpinSheet,.missSpinSheet,.historySheet) {
-  background: linear-gradient(transparent 0 calc(var(--upper) + 6.3rem),#0d163235 0 calc(var(--upper) + var(--liveH) * .782), #16193050 0 calc(100% - var(--lower) - 8.74rem), transparent 0);
-}
 #overlay .historySheet, #overlay .wonSpinSheet, #overlay .missSpinSheet {
   --frame: url(../assets/ui/art.ledger.webp);
   --cutTop: 30%; --cutBottom: 14%; --rimTop: 13.9rem; --rimBottom: 6.5rem;
@@ -53,7 +49,6 @@
   display: inline-block; width: 6.7rem; margin: 0 .45rem; vertical-align: -.38rem;
   font: 700 7.22rem/.95 var(--numbers); color: #cf2419; paint-order: stroke fill;
   -webkit-text-stroke: .31rem #fff9e9; text-shadow: 0 -1px 0 #fff9e9;
-  background: url(../assets/ui/art.redpaint.webp) center bottom/100% 30% no-repeat;
 }
 .ledgerMoon { position: absolute; top: .69rem; left: 50%; translate: -50% 0; width: 3.2rem; height: auto; }
 .missSpinSheet .ledgerMoon { top: 1.41rem; width: 2.89rem; }
@@ -99,7 +94,8 @@
 }
 .prizeLine { margin: 0 0 .3rem; }
 .prizeGrid { min-height: calc(50cqh - 4.88rem); align-items: center; }
-.prizeLine h3 { margin-bottom: .21rem; }
+.prizeLine h3 { margin-bottom: .21rem; font-size: max(16px,2.12rem); }
+.prizeLine h3 b { margin-left: .3rem; color: var(--gold); font: 700 max(16px,2.2rem)/1 var(--numbers); }
 .recent {
   position: absolute; top: 11.19rem; left: 50%; translate: -50% 0;
   width: 31rem; background-size: 16.07rem auto,100% auto; line-height: 2.8rem;

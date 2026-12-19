@@ -229,10 +229,23 @@ async function checkUI(browser, width, height) {
   await tap('record:55');
   assert.equal(await page.locator('.prizePick').count(), 80);
   assert.equal(await page.locator('.mini .marks path').count(), 16);
+  assert.deepEqual(await page.locator('.prizeLine h3').allTextContents(), Array(8).fill('忍者 ×10'));
+  assert.equal(await page.locator('.sheetHeading b').evaluate(el => getComputedStyle(el).backgroundImage), 'none');
+  assert.ok(await page.locator('.prizeLine h3 b').first().evaluate(el =>
+    getComputedStyle(el).color !== getComputedStyle(el.parentElement).color));
   await page.locator('.prizePick').last().scrollIntoViewIfNeeded();
   await tap('close');
   assert.ok(Math.abs((await page.locator('.entryList').evaluate((el) => el.scrollTop)) - offset) < 2);
   assert.deepEqual(await data(), saved);
+  await tap('close');
+  // 复现下横、两条竖线和斜线同时命中的单倍转盘。每条线单独展示，方向留给九宫格。
+  await page.evaluate(() => {
+    const board = [1, 1, 2, 1, 1, 0, 1, 1, 1];
+    const rewards = [2, 3, 4, 6].map(line => ({ line, group: 1, picks: [{ id: 9, first: false }] }));
+    showResult({ board, rewards, multiple: 1 });
+  });
+  assert.deepEqual(await page.locator('.prizeLine h3').allTextContents(), Array(4).fill('通灵兽 ×1'));
+  assert.equal(await page.locator('.sheetHeading b').textContent(), '4');
   await tap('close');
   await page.evaluate(() => {
     // 固定无三连盘面，验证实际扣券与空盘窗口。

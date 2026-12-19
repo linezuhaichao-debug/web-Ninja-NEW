@@ -101,7 +101,12 @@ body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag
 /* 纸面上下留边按原图固定，长内容只滚动中段。战斗弹窗继续走原来的 panel。 */
 #overlay .veil {
   grid-template: minmax(0,1fr) / minmax(0,1fr);
-  background: #080e27a0; backdrop-filter: none;
+  background: none; backdrop-filter: none;
+}
+/* 蒙层位于场景底图之上、弹窗内容之下。选人时保留的出战卷轴已 inert，避免重复压暗。 */
+#overlay .veil:has(> .sheet:not([inert]))::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: #080e27a0; pointer-events: none;
 }
 #overlay .sheet {
   all: unset; box-sizing: border-box; display: flex; flex-direction: column;

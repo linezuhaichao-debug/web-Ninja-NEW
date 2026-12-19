@@ -93,7 +93,6 @@ function render() {
   header();
   $('main').innerHTML = page === 2 ? home() : page === 4 ? battlePage() : collection();
 }
-const lineNames = ['上横', '中横', '下横', '左竖', '中竖', '右竖', '左上斜线', '右上斜线'];
 const sample = [1, 2, 0, 0, 3, 1, 2, 0, 2];
 // 战斗转盘仍从这里读取工坊版万能星。
 const star = panels.badge(WILD, 'wild');

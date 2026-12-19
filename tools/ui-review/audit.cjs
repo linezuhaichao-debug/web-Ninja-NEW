@@ -14,6 +14,17 @@ module.exports = function auditScene(id) {
     '.partyMembers', '.partyLoot', '.scoutInfo', '.pickState', '.topStats', '.moreStats', '.recapKeys',
   ].join(',');
   const errors = [];
+  // 以设置弹窗的蒙黑为基准。调整阵容时，底层出战卷轴不能再叠加一层。
+  if (root.matches('.sheet')) {
+    const veils = [...document.querySelectorAll('#overlay .veil')];
+    const masks = veils.map(el => getComputedStyle(el, '::before')).filter(style => style.content !== 'none');
+    const active = root.closest('.veil');
+    if (masks.length !== 1 || masks[0].backgroundColor !== 'rgba(8, 14, 39, 0.627)' ||
+        masks[0].pointerEvents !== 'none' || getComputedStyle(active, '::before').content === 'none' ||
+        Math.abs(parseFloat(masks[0].width) - active.clientWidth) > 1 ||
+        Math.abs(parseFloat(masks[0].height) - active.clientHeight) > 1)
+      errors.push('弹窗蒙黑重叠、缺失或与游戏设置不一致');
+  }
   for (const el of root.querySelectorAll('button,.scrollPaper,' + content)) {
     const r = el.getBoundingClientRect();
     if (!r.width || !r.height) continue;

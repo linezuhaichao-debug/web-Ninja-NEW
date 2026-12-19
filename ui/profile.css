@@ -24,8 +24,11 @@
   font: 700 2.55rem/1 var(--writing); color: white; text-shadow: var(--outline);
 }
 #app .paperTabs button[aria-pressed="true"] {
-  background-image: url(../assets/ui/tab.four.active.webp); color: var(--textInk); text-shadow: none;
+  color: var(--textInk); text-shadow: none;
   filter: drop-shadow(0 0 .5rem var(--gold));
+}
+#app .heroPage .paperTabs button[aria-pressed="true"] {
+  background: url(../assets/ui/mini.sun.webp) center/100% 5.45rem no-repeat;
 }
 #app .paperTabs .growthDot { top: .2rem; right: .05rem; }
 .heroStats { display: grid; gap: .47rem; }
