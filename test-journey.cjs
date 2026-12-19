@@ -32,8 +32,9 @@ async function checkJourney(browser, width, height) {
   await tap('wallet:0', 'nav:4');
   assert.equal(await page.locator('.roadCard:disabled').count(), 5);
   await tap('stage:0', 'scout');
-  assert.equal(await page.locator('.partyLoot > div').count(), 5);
-  assert.equal(await page.locator('.partyLoot .firstDrop').count(), 2);
+  assert.equal(await page.locator('.partyLoot > div').count(), 4);
+  assert.equal(await page.locator('.partyLoot .firstDrop').count(), 1);
+  assert.deepEqual(await page.locator('.partyLoot > div > span:not(.itemFrame)').allTextContents(), ['铜钱', '卷轴', '强化石', '抽卡券']);
   assert.match(await page.locator('.scoutInfo').innerText(), /崩山锤/);
   await tap('swap:0');
   assert.equal(await button('replace:3').isDisabled(), true);
@@ -66,9 +67,10 @@ async function checkJourney(browser, width, height) {
     endRaid(fight);
   }, won);
   await finish(true);
-  assert.equal(await page.locator('.stageLoot > div').count(), 5);
+  assert.equal(await page.locator('.stageLoot > div').count(), 4);
+  assert.doesNotMatch(await page.locator('.stageLoot').innerText(), /红玉/);
   assert.deepEqual(await page.evaluate(() => [s.tickets, s.scrolls, s.gold, s.rubies, s.cleared, s.stones]),
-    [36, 15, 13400, 780, 1, 3]);
+    [36, 15, 13400, 680, 1, 3]);
   await tap('nextRaid', 'scout');
   assert.match(await page.locator('.scoutInfo').innerText(), /月牙挑/);
   assert.ok(await page.locator('.scoutInfo').evaluate(el => el.scrollHeight <= el.clientHeight + 1));
@@ -77,7 +79,7 @@ async function checkJourney(browser, width, height) {
   await finish(true);
   assert.equal(await page.locator('.stageLoot > div').count(), 3);
   assert.deepEqual(await page.evaluate(() => [s.tickets, s.gold, s.rubies, s.cleared, s.stones, s.scrolls]),
-    [36, 14000, 780, 1, 6, 18]);
+    [36, 14000, 680, 1, 6, 18]);
   assert.equal(await page.locator('.stageLoot .firstDrop').count(), 0);
   await tap('nextRaid');
   assert.equal(await page.evaluate(() => stage), 0);

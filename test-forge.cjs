@@ -68,15 +68,20 @@ async function check(browser, width, height) {
     await capture(name);
     await tap('close');
   }
-  assert.deepEqual(await state(), [1, 2, 6, 14000, 36, 780]);
-  await tap('nav:3', 'bag:1');
-  await capture('stock');
-  await tap('bag:0', 'select:16');
+  assert.deepEqual(await state(), [1, 2, 6, 14000, 36, 680]);
+  await tap('nav:3', 'select:16', 'forgeTab:1');
   for (const id of [17, 18]) await tap('upgrade:1', 'consume:' + id);
   await tap('close');
-  await capture('bag');
   await tap('select:16');
+  assert.equal(await button('forgeTab:0').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.forgeCosts .quantity').count(), 2);
+  assert.equal(await button('upgrade:1').count(), 0);
   await capture('train');
+  await tap('forgeTab:1');
+  assert.equal(await page.locator('.forgeCosts .quantity').count(), 1);
+  assert.match(await page.locator('.forgeCosts').innerText(), /闲置同名忍具/);
+  assert.equal(await button('upgrade:0').count(), 0);
+  await capture('rank');
   await tap('upgrade:1');
   await capture('confirm');
   assert.equal(await page.locator('.sacrifice').count(), 2);
@@ -84,16 +89,20 @@ async function check(browser, width, height) {
   await tap('material:20');
   assert.ok(await page.locator('.lossWarning').isVisible());
   await tap('close');
-  assert.deepEqual(await state(), [3, 2, 6, 14000, 36, 780]);
+  assert.equal(await button('forgeTab:1').getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await state(), [3, 2, 6, 14000, 36, 680]);
   for (const id of [19, 20]) await tap('upgrade:1', 'consume:' + id);
   assert.ok(await button('upgrade:1').isDisabled());
-  await tap('upgrade:0');
+  assert.equal(await page.locator('.trainStat strong').count(), 0);
+  await tap('forgeTab:0', 'upgrade:0');
   await page.reload();
-  assert.deepEqual(await state(), [5, 3, 4, 13600, 36, 780]);
+  await tap('nav:3');
+  await capture('bag');
+  assert.deepEqual(await state(), [5, 3, 4, 13600, 36, 680]);
   assert.deepEqual(await page.evaluate(() => [s.equips[16].owner, s.equips[21].owner, gearValue(s, 16)]), [0, 1, 112]);
   assert.deepEqual(errors, []);
   await page.close();
-  if (shots.bag) await preview(browser, [shots.bag, shots.train, shots.confirm, shots.stock, shots.first, shots.repeat]);
+  if (shots.bag) await preview(browser, [shots.train, shots.rank, shots.confirm, shots.bag, shots.first, shots.repeat]);
   console.log(width, height, '旧档鸣雷刀、首通复刷、同名消耗与满星强化通过');
 }
 

@@ -39,7 +39,7 @@ function wallet(i) {
   const amount = [s.gold, s.rubies, s.tickets][i];
   const desc = [
     '用于升级、进阶和强化。<br>通关可获得铜钱。',
-    '首次通关和每日补给可获得红玉。',
+    '每日补给可获得红玉。',
     '首通、每日补给和任务可得抽卡券。',
   ][i];
   const controls =

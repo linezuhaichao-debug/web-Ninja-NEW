@@ -389,7 +389,7 @@ assert.equal(base.cleared, 1);
 const lost = fight(base, 5);
 assert.equal(lost.over, '败北');
 assert.equal(settle(base, lost), undefined);
-assert.deepEqual([base.gold, base.rubies, base.stones, base.scrolls, base.tickets], [14000, 780, 6, 18, 36]);
+assert.deepEqual([base.gold, base.rubies, base.stones, base.scrolls, base.tickets], [14000, 680, 6, 18, 36]);
 assert.equal(base.cleared, 1);
 const all = initial();
 for (const hero of Object.values(all.roster)) hero.lv = 12;
@@ -401,13 +401,13 @@ for (const i of stages.keys()) {
   const replay = stageRewards(all, i);
   assert.equal(replay.rubies, 0);
   assert.equal(replay.tickets, 0);
-  assert.deepEqual({ ...preview }, { gold: 600 + i * 200, scrolls: 3 + i, stones: 3 + i, tickets: 6, rubies: 100 });
+  assert.deepEqual({ ...preview }, { gold: 600 + i * 200, scrolls: 3 + i, stones: 3 + i, tickets: 6, rubies: 0 });
   assert.deepEqual({ ...replay }, { ...preview, tickets: 0, rubies: 0 });
   assert.deepEqual({ ...settle(all, fight(all, i)) }, { first: false, ...replay });
   console.log('Stage ' + (i + 1) + ' cleared in ' + Math.round(f.time) + ' seconds with level 12 starters');
 }
 assert.equal(all.cleared, 6);
-assert.deepEqual([all.tickets, all.rubies, all.gold, all.scrolls, all.stones], [66, 1280, 26000, 78, 66]);
+assert.deepEqual([all.tickets, all.rubies, all.gold, all.scrolls, all.stones], [66, 680, 26000, 78, 66]);
 
 // One board, one winning ninja line, five independent choices.
 const many = initial();

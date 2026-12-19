@@ -194,7 +194,7 @@ function closeModal() {
   if (modal === 'replay') return historyList(historyOffset);
   if (modal === 'swap') return showFormation(stage);
   if (modal === 'transfer') return openSlot(activeSlot);
-  if (modal === 'consume') return showGear(inspectedGear);
+  if (modal === 'consume') return showGear(inspectedGear, true);
   if (modal === 'detail' || modal === 'gear') $('#toast').classList.remove('show');
   if (modal === 'gear') {
     inspectedGear = null;
@@ -337,7 +337,7 @@ document.addEventListener('click', (ev) => {
       wallet(i);
       break;
     case 'buy':
-      if (s.rubies < 100) return toast('红玉不足，首通或每日补给可得');
+      if (s.rubies < 100) return toast('红玉不足，每日补给可得');
       s.rubies -= 100;
       s.tickets++;
       save();
@@ -383,6 +383,11 @@ document.addEventListener('click', (ev) => {
       break;
     case 'shelf':
       turnShelf(b, i);
+      break;
+    case 'forgeTab':
+      if (modal !== 'gear' || b.getAttribute('aria-pressed') === 'true') return;
+      showGear(inspectedGear, i === 1);
+      $('.forgeTabs [aria-pressed="true"]').focus({ preventScroll: true });
       break;
     case 'upgrade': {
       if (modal === 'gear') return i === 1 ? chooseMaterial() : trainGear();

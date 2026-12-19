@@ -152,6 +152,7 @@ async function exerciseBag(browser, width, height) {
     await tap('select:19');
     await tap('upgrade:0');
     assert.equal(await page.evaluate(() => s.equips[21].lv), 1);
+    await tap('forgeTab:1');
     await tap('upgrade:1');
     await tap('consume:21');
     await tap('close');

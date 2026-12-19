@@ -78,7 +78,7 @@ function confirmTransfer(id) {
 }
 
 /**
- * @param {number} id 忍具实例键。@param {boolean} full 两种进度都已满。
+ * @param {number} id 忍具实例键。@param {boolean} full 当前页签已达到上限。
  * @param {boolean} [confirm] 升星确认时显示变化前后的星级。
  * @returns {string} 养成总览及确认页共用属性预览，与穿戴后实际加成同源。
  */
@@ -96,31 +96,43 @@ function gearPreview(id, full, confirm = false) {
       ${full ? '' : piece('trim.gain') + '<strong>' + gearValue(s, id, 1) + '</strong>'}</div>`;
 }
 
-/** @param {number} id 忍具实例键。@returns {void} 两条养成路径独立报价，任一满级后仍可操作另一条。 */
-function showGear(id) {
+/**
+ * @param {number} id 忍具实例键。@param {boolean} [rank] true 为升星，首次打开默认进入强化。
+ * @returns {void} 页签只切换预览和材料。提交、取消选材后保持在原页签。
+ */
+function showGear(id, rank = false) {
   inspectedGear = id;
   const { kind, lv, star } = s.equips[id];
-  const level = gearUpgrade(s, id);
-  const rank = gearStarUp(s, id);
-  const materials = level.full
-    ? `<strong>强化 +${lv} / ${maxGearLevel}</strong>`
-    : `<div>${qualityIcon(stoneId)}强化石 ${quantity(level.material, level.have, level.cost)}</div>
-       <div>${piece('money.coin')}铜钱 ${quantity('铜钱', s.gold, level.gold)}</div>`;
-  const spare = rank.full
-    ? `<strong>星级 ${star} / ${maxGearStars}</strong>`
-    : `<div>${qualityIcon(kind)}同名忍具 ${quantity(rank.material, rank.have, rank.cost)}</div>`;
+  const quotes = [gearUpgrade(s, id), gearStarUp(s, id)];
+  const active = Number(rank);
+  const u = quotes[active];
+  const tabs = quotes.map((quote, i) => `<button data-do="forgeTab:${i}" aria-pressed="${i === active}">
+    ${i ? piece('symbol.star') : itemImage(stoneId)}${quote.title}${growthDot(!quote.missing, '可' + quote.title)}
+  </button>`).join('');
+  const target = rank ? '升至 ' + (star + 1) + ' 星' : '强化至 +' + (lv + 1);
   openSheet(
     'gear',
     '忍具养成',
-    `${gearPreview(id, level.full && rank.full)}
-     <div class="forgeRow"><div class="forgeCosts">${materials}</div>
-       ${uiButton('upgrade:0', level.full ? level.missing : level.title + growthDot(!level.missing, '可强化'), 'smallGold', level.full)}
-     </div>
-     <div class="forgeRow"><div class="forgeCosts">${spare}</div>
-       ${uiButton('upgrade:1', rank.full ? rank.missing : rank.title + growthDot(!rank.missing, '可升星'), 'smallJade', rank.full)}
-     </div>`,
+    `<div class="forgeTabs" role="group" aria-label="养成方式">${tabs}</div>
+     ${gearPreview(id, u.full)}
+     <div class="forgeCosts">${forgeCosts(kind, u, rank)}</div>
+     ${uiButton('upgrade:' + active, u.full ? u.missing : target, 'primary', u.full)}`,
     'train',
   );
+}
+
+/**
+ * @param {number} kind 图鉴编号。@param {object} u 当前操作的报价。@param {boolean} rank 是否为升星。
+ * @returns {string} 仅展示本页实际消耗，满级后用上限说明替代费用。
+ */
+function forgeCosts(kind, u, rank) {
+  if (u.full) {
+    const cap = rank ? maxGearStars + ' 星' : '+' + maxGearLevel;
+    return `<strong>${piece('trim.laurel')}${u.title}上限 ${cap}${piece('trim.laurel')}</strong>`;
+  }
+  const material = `<div>${qualityIcon(rank ? kind : stoneId)}${u.material}${quantity(u.material, u.have, u.cost)}</div>`;
+  if (rank) return material;
+  return material + `<div>${piece('money.coin')}铜钱${quantity('铜钱', s.gold, u.gold)}</div>`;
 }
 
 /**
@@ -136,7 +148,7 @@ function trainGear(material) {
   }
   save();
   refreshDetail();
-  showGear(inspectedGear);
+  showGear(inspectedGear, rank);
   sound(1);
   const item = s.equips[inspectedGear];
   toast(rank ? '升星成功 ' + item.star + ' 星' : '强化成功 +' + item.lv);

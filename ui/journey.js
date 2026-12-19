@@ -23,7 +23,7 @@ function battlePage() {
 
 /**
  * @param {object} rewards 开战前的预览或已结算的实发奖励。
- * @returns {string} 常规材料靠前，仅给首次通关发放的抽卡券、红玉加角标。
+ * @returns {string} 常规材料靠前，仅给首次通关发放的抽卡券加角标。
  */
 function stageLoot(rewards) {
   const rows = [
@@ -31,7 +31,6 @@ function stageLoot(rewards) {
     [scrollId, '卷轴', rewards.scrolls],
     [stoneId, '强化石', rewards.stones],
     ['money.ticket', '抽卡券', rewards.tickets, true],
-    ['money.ruby', '红玉', rewards.rubies, true],
   ];
   return rows.filter(([, , amount]) => amount > 0)
     .map(([image, label, amount, first]) => `<div>

@@ -430,15 +430,15 @@ const tasks = [
   ['夜行百里', '累计获胜 10 次', (s) => s.wins, 10, 10],
   ['决战天守', '通关全部关卡', (s) => s.cleared, 6, 20],
 ];
-/** @param {object} s 存档。@param {number} index 从零开始的关卡序号。@returns {object} 每胜发放三种养成资源，首通另加券和红玉。 */
+/** @param {object} s 存档。@param {number} index 从零开始的关卡序号。@returns {object} 每胜发放三种养成资源，首通额外发放抽卡券。 */
 function stageRewards(s, index) {
   const first = s.cleared === index;
   return {
     tickets: first ? 6 : 0,
+    rubies: 0,
     stones: 3 + index,
     scrolls: 3 + index,
     gold: 600 + 200 * index,
-    rubies: first ? 100 : 0,
   };
 }
 function settle(s, f) {
