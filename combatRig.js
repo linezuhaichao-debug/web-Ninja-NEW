@@ -265,10 +265,7 @@ function bindPuppet(data, atlas, realtime) {
         k = bones[b.name],
         m = (world[b.name] ??= {});
       const baked = solved || b.name.startsWith('pose_');
-      // 扇骨是末端骨。纵向保留扇长，横向独立取样，允许慢跑时侧持，混合到出招时转回正面。
-      const weapon = solved && b.name === 'edge';
-      let scale = k?.scale ? at(k.scale, t, weapon ? 'y' : 'x', baked) : 1;
-      let across = weapon && k?.scale ? at(k.scale, t, 'x', baked) : 1;
+      let scale = k?.scale ? at(k.scale, t, 'x', baked) : 1;
       let angle = at(k?.rotate, t, 'angle', baked),
         x = b.x + at(k?.translate, t, 'x', baked),
         y = -b.y - at(k?.translate, t, 'y', baked);
@@ -277,8 +274,7 @@ function bindPuppet(data, atlas, realtime) {
           sample = blend.clip === 'idle' ? blend.t % prev.duration : seconds(blend.clip, blend.t),
           weight = blend.weight;
         if (old?.scale || (solved && k?.scale)) {
-          const before = old?.scale ? at(old.scale, sample, weapon ? 'y' : 'x', baked) : 1;
-          if (weapon) across += ((old?.scale ? at(old.scale, sample, 'x', baked) : 1) - across) * weight;
+          const before = old?.scale ? at(old.scale, sample, 'x', baked) : 1;
           scale += (before - scale) * weight;
         }
         const diff = at(old?.rotate, sample, 'angle', baked) - angle;
@@ -293,8 +289,7 @@ function bindPuppet(data, atlas, realtime) {
       m.c = Math.cos(r);
       m.s = Math.sin(r);
       m.r = r;
-      if (weapon) m.aspect = scale > 0 ? across / scale : 1;
-      // 其余骨骼等比缩放。绑定姿势的比例同时影响附件和后续子骨的偏移。
+      // 项目骨架使用等比缩放。绑定姿势的比例同时影响附件和后续子骨的偏移。
       m.size = (p?.size ?? 1) * (b.scaleX ?? 1) * scale;
     }
     const layers = data.animations[clip].slots;
@@ -338,7 +333,7 @@ function bindPuppet(data, atlas, realtime) {
         continue;
       }
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
-      if (m.size !== 1 || m.aspect !== undefined) ctx.scale(m.size * (m.aspect ?? 1), m.size);
+      if (m.size !== 1) ctx.scale(m.size, m.size);
       if (paintEdge && name === 'edge') {
         paintEdge(ctx, atlas, boardFrames[region.path], region);
         ctx.restore();

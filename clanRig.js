@@ -72,7 +72,7 @@ function clanRig(id, awake) {
     if (['leg', 'foot', 'shin'].includes(name)) region.color = 'd7d7d7ff';
     attachments[name] = { [name]: region };
   }
-  if (id === 1) clanSource.bindSakuraSilk(rig);
+  if (id === 1) clanSource.bindSakuraSilk(rig, awake);
   const rest = combatMoves(id);
   const home = awake && id === 1 ? [...rest.idle[0], 24, 5.3, 0, -36, 12.6, 49] : rest.idle[0];
   const actions = awake ? { awaken: [home, ...clanFlight[id], [2, ...home.slice(1)]] } : rest;
@@ -90,6 +90,7 @@ function clanRig(id, awake) {
     const poses = id === 1 && !awake ? rows.map(sandalStance) : rows;
     const clip = bakeStance(name, poses, parts, true);
     const { bones } = clip;
+    for (const key of bones.offGrip.rotate) key.angle = 0;
     if (id === 1) {
       // 贴身和服已经按肩窝中心定位，保留肘弯和抬肩角，不需要短袖战衣的偏心补偿。
       for (const shift of bones.arm.translate) shift.x = shift.y = 0;
@@ -101,14 +102,7 @@ function clanRig(id, awake) {
     // 拳心沿前臂轴延伸到握点，腕角只带动武器。双手后掠时切换为与腕口同轴的展掌。
     bones.edge = bones.grip;
     bones.grip = { rotate: bones.edge.rotate.map(({ time }) => ({ time, angle: 0 })) };
-    for (const key of bones.offGrip.rotate) key.angle = 0;
     if (id === 1 && !awake && !running) {
-      if (name === 'walk') {
-        // 向前摆臂时稍露扇面，经过腰结时侧过扇骨，为对侧前臂留空。
-        bones.edge.scale = bones.arm.rotate.map(({ time, angle }) => ({
-          time, x: +(0.75 + (angle - 33) * 0.004).toFixed(5), y: 1,
-        }));
-      }
       // 手先带动扇钉，余角由折扇绕钉转动。压扇时也只允许扇柄在指腹之间活动。
       for (const [i, edge] of bones.edge.rotate.entries()) {
         const delta = -edge.angle - 103;
