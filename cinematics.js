@@ -441,7 +441,7 @@ function inkEffects(c) {
   const flame = new Path2D(
     'M0 0 Q-21 -2 -15 -29 Q-10 -21 -8 -21 C-11 -37 4 -39 1 -60 Q18 -42 9 -26 L17 -34 Q24 -4 0 0Z',
   );
-  function ignite(x, y, scale, lean, fox) {
+  function ignite(x, y, scale, lean) {
     c.save();
     c.translate(x, y);
     c.rotate(lean);
@@ -449,7 +449,7 @@ function inkEffects(c) {
     c.lineWidth = 2;
     c.strokeStyle = wine;
     c.stroke(flame);
-    for (const fill of fox ? [wine, red, paper] : [red, gold, paper]) {
+    for (const fill of [red, gold, paper]) {
       c.fillStyle = fill;
       c.fill(flame);
       c.scale(0.63, 0.68);
@@ -460,6 +460,7 @@ function inkEffects(c) {
   // never by a second scan for nearby enemies after the hit.
   function castHit(id, x, y, size, t, big, reduced) {
     if (id === 0 && !big) return emberContact(c, x, y, size, t, reduced);
+    if (id >= 7 && spiritShows[id]?.contact) return spiritShows[id].contact(c, x, y, size, t, big, reduced);
     const p = clamp01(t / (big ? 0.48 : 0.37));
     if (p >= 1) return;
     const pal = inkPalette[styleFor[id]];
@@ -469,13 +470,12 @@ function inkEffects(c) {
     c.globalAlpha *= 1 - easePhase(p, 0.42, 1);
     c.translate(x, y);
     c.scale(r, r);
-    if (id === 0 || id === 8) {
+    if (id === 0) {
       // Flame rises from the struck target after the cut.
-      const fox = id === 8;
       const rise = reduced ? 0 : p * 17;
-      ignite(-14, 28 - rise, 0.56 * k, fox ? -0.36 : 0.35, fox);
-      ignite(13, 26 - rise, 0.65 * k, 0.48, fox);
-      ignite(-3, 31 - rise, 1.02 * k, fox ? 0 : 0.42, fox);
+      ignite(-14, 28 - rise, 0.56 * k, 0.35);
+      ignite(13, 26 - rise, 0.65 * k, 0.48);
+      ignite(-3, 31 - rise, 1.02 * k, 0.42);
     } else if (id === 1 || id === 3) {
       flower(0, 0, 29 * k, reduced ? 0 : p * 0.52, pal, id === 3);
     } else if (id === 2) {
@@ -525,7 +525,7 @@ function inkEffects(c) {
       if (big) {
         for (let i = 0; i < 3; i++) {
           c.rotate(fullTurn / 3);
-          ignite(0, -radius, 0.43 * k, 1.13, false);
+          ignite(0, -radius, 0.43 * k, 1.13);
         }
       }
     } else if (id === 11) {

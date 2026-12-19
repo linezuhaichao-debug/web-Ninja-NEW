@@ -11,7 +11,6 @@ const beasts = new Map([7, 8, 9, 10, 11].map((id) => [id, createPuppet(id, spiri
  */
 function spiritTrails(c, fx, reduced) {
   const { ink, paper, red, wine, jade, gold, sky, slate } = pigment;
-  const foxFire = new Path2D('M-37 2 Q-21 5 -13 -5 L-23 -11 Q8 -16 11 -4 Q18 11 -7 11 L-3 7 Q-21 14 -37 2Z');
   const drop = new Path2D('M0 -17 Q-13 -2 -5 5 Q0 10 5 4 Q10 -1 0 -17Z');
   function mark(path, fill, edge) {
     c.fillStyle = fill;
@@ -23,33 +22,6 @@ function spiritTrails(c, fx, reduced) {
   function attack(id, p, x, y, scale, q) {
     const tx = p.x,
       ty = p.y - p.size * 53;
-    if (id === 8) {
-      // Foxfire leaves the open tail fan and curls down into the enemy rank.
-      const sx = x - 25 * scale,
-        sy = y - 68 * scale,
-        arc = (42 + 17 * p.u.lane) * scale;
-      const bx = sx + (tx - sx) * q,
-        by = sy + (ty - sy) * q - arc * Math.sin(q * Math.PI);
-      c.save();
-      c.translate(bx, by);
-      c.rotate(Math.atan2(ty - sy - arc * Math.PI * Math.cos(q * Math.PI), tx - sx));
-      c.scale(scale, scale);
-      mark(foxFire, wine, ink);
-      fx.shape(
-        [
-          [-22, 4],
-          [-6, -4],
-          [-11, -8],
-          [4, -7],
-          [10, 2],
-          [3, 8],
-        ],
-        red,
-      );
-      fx.oval(2, 1, 6, 4, paper);
-      c.restore();
-      return;
-    }
     if (id === 9) {
       const ax = x + 46 * scale,
         ay = y - 3;
@@ -127,8 +99,7 @@ function spiritPainter(c, fx, reduced) {
   const { ink } = pigment;
   return function drawCast(cast, t, h, foes, allies, focus) {
     const { id, super: big } = cast;
-    const hit = big ? AWAKEN_HIT : SKILL_HIT,
-      end = big ? AWAKEN_DURATION : SKILL_DURATION;
+    const { hit, duration: end } = big ? { hit: AWAKEN_HIT, duration: AWAKEN_DURATION } : skillTiming(id);
     const v = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
     if (v <= 0 || v >= 2 || !spiritAtlas.naturalWidth) return;
     const unit = Math.min(1, h / 485) * (big ? 1.06 : 0.9);
@@ -147,11 +118,9 @@ function spiritPainter(c, fx, reduced) {
     if (!reduced && big && id !== 7) {
       const near = Math.min(275, (target?.x ?? 270) - [46, 73, 48, 62, 40][id - 7] * unit);
       x += (near - x) * advance;
-      floor += (ground - perch) * advance * (id === 8 ? 0.25 : id === 10 ? 0.4 : 1);
+      floor += (ground - perch) * advance * (id === 10 ? 0.4 : 1);
       // 跃起高度来自骨架。此处只负责追踪敌人。太鼓固定在召唤点，狸单独起跳。
-      y =
-        floor -
-        unit * ([0, 6, 8, 10, 4][id - 7] * Math.sin(Math.PI * advance) + (id === 8 ? 28 * advance : 0));
+      y = floor - unit * [0, 0, 8, 10, 4][id - 7] * Math.sin(Math.PI * advance);
       if (id === 11) x += exit * 180;
     }
     c.save();

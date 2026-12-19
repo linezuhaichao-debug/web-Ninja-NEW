@@ -364,6 +364,7 @@ function battleUI(f, onEnd) {
     if (!cue.hidden) {
       const id = slotId(f, r.icons[r.slot]);
       cue.classList.toggle('highRain', id === 0 && !r.triple && r.lane === 0);
+      cue.classList.toggle('foxCall', id === 8 && r.triple);
       set(cue.firstElementChild, r.triple ? finisher(id) : slotSkill(id));
       const order = id === 0 && !r.triple ? ' · ' + moveOrder(r) : '';
       set(cue.lastElementChild, castSummary(id, r.triple, r.lane) + order);

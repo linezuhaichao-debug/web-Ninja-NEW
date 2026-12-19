@@ -154,7 +154,9 @@
 
 ## 开发
 
-通灵兽的常态骨架和动作分别见 `spiritRig.js` 和 `spiritMoves.js`，觉醒关节与曲线见 `summonMotion.js`。战场与动作册共用 `spiritBattle.js` 绘制弹道。更换原稿后运行 `node export-moonrise.cjs`、`node export-rigs.cjs`、`node export-signs.cjs`、`node bundle.cjs`。用 `node test-motion.cjs` 检查连续帧和慢放控制，用 `node test-moonrise.cjs` 检查导出数据及首领弱点，用 `node test-spirits.cjs index.html` 检查五兽出招、命中、暂停和减少动态效果。
+新通灵兽以[稻荷狐模板](design/moonrise/通灵兽模板.md)为例。[动作册](Moonrise.html#inari)可对照技能和觉醒、拖帧和显示骨骼。[样片](output/Moonrise-Inari.mp4)包含原速和半速回看。装配、动作和战场特效分别见 `artwork/inari.cjs`、`spirits/inariMotion.js` 和 `spirits/inariShow.js`。其余四只沿用 `spiritMoves.js`、`summonMotion.js` 和 `spiritBattle.js`。
+
+更换原稿后运行 `node export-moonrise.cjs`、`node export-rigs.cjs`、`node export-signs.cjs`、`node bundle.cjs`。用 `node test-motion.cjs` 检查连续帧和慢放控制，用 `node test-moonrise.cjs` 检查导出数据及首领弱点，用 `node test-spirits.cjs index.html` 检查五兽出招、命中、暂停和减少动态效果。用 `node test-inari.cjs` 检查双骨架、挂点、转火和动作册。
 
 rig.js 为 11 个角色生成 Spine 3.8 格式的加权网格、骨骼及 idle、focus 动作。motion.js 使用项目自带的 Canvas 播放器，只实现本游戏用到的轨道和网格。浏览器开启「减少动态效果」时立绘静止显示。
 

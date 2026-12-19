@@ -29,6 +29,10 @@ for (const id of roles) {
     keys.push(key);
   });
   for (let i = 0; i < 9; i++) keys.push('strike' + id + '_fx' + i);
+  if (id === 8) {
+    actors[id] = require('./inari.cjs')(keys, sources);
+    continue;
+  }
   const pose = animal ? spirit(id, keys) : human(id, keys, sources);
   for (const [name, part] of Object.entries(pose.strike)) {
     if (sources[part[0]]) continue;
@@ -62,7 +66,7 @@ async function originals(page, folder) {
       async ({ src, table, sheet, colors }) => {
         const image = Object.assign(new Image(), { src });
         await image.decode();
-        const items = sheetPieces(image, sheet);
+        const items = sheetPieces(image, sheet, table[0][1].single);
         window.materials ??= {};
         return table.map(([key, { cell }]) => {
           const canvas = key === 'strike0_arc' ? lotusCrescentFrame(colors) : items[cell];

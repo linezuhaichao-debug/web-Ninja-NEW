@@ -3,12 +3,14 @@
  * 逐件检查动作册正在使用的真实纹理。隐藏只作用在当前预览的绘制阶段。
  * @param {object} images 战斗图集
  * @param {Function} paint 以当前时间重绘
- * @returns {{hidden:Set, select:Function}} 隐藏的插槽与切换角色、动作的入口
+ * @returns {{hidden:Set, open:boolean, bones:boolean, select:Function}} 拆件面板状态和切换动作的入口
  */
 function inspectParts(images, paint) {
   const details = document.querySelector('#parts');
   const list = document.querySelector('#pieces');
   const hidden = new Set();
+  const skeleton = document.querySelector('#skeleton');
+  const legend = document.querySelector('#boneKey');
   const labels = {
     blossom: '樱印',
     ridge: '岩柱',
@@ -66,6 +68,10 @@ function inspectParts(images, paint) {
     flare: '狐火',
     spark: '火种',
     wing: '蝶翼',
+    guardian: '狐灵',
+    ribbon: '披帛',
+    heel: '后爪',
+    heelFar: '远侧后爪',
   };
   let id = 0,
     mode = 'compare';
@@ -127,6 +133,10 @@ function inspectParts(images, paint) {
         h * s,
       );
       const specific =
+        (id === 8 && {
+          arm: '近侧前肢', armFar: '远侧前肢', hand: path.endsWith('_pad') ? '亮掌' : '前爪',
+          handFar: '远侧前爪', neck: '胸毛与结绳', leg: '近侧后腿',
+        }[key]) ||
         id === 0 &&
         {
           foot: '前靴',
@@ -189,8 +199,19 @@ function inspectParts(images, paint) {
     paint();
   };
   document.querySelector('#bg').onclick = () => details.classList.toggle('lightParts');
+  skeleton.onclick = () => {
+    const on = skeleton.getAttribute('aria-pressed') !== 'true';
+    skeleton.setAttribute('aria-pressed', String(on));
+    skeleton.textContent = on ? '隐藏骨骼' : '显示骨骼';
+    legend.hidden = !on;
+    paint();
+  };
   return {
     hidden,
+    get open() { return details.open; },
+    get bones() {
+      return details.open && !skeleton.hidden && skeleton.getAttribute('aria-pressed') === 'true';
+    },
     /** @param {number} role 战斗编号 @param {string} clip 当前选择的动作 */
     select(role, clip) {
       id = role;
@@ -199,6 +220,9 @@ function inspectParts(images, paint) {
       for (const link of details.querySelectorAll('.clan'))
         link.hidden =
           role === 0 || (role >= 7 && role <= 11) || (role >= 6 && link.classList.contains('ninja'));
+      for (const link of ['#joints', '#plume', '#guardian']) document.querySelector(link).hidden = role !== 8;
+      skeleton.hidden = !spiritShows[role];
+      legend.hidden = !this.bones;
       document.querySelector('#source').href = 'design/moonrise/parts/' + role + '.png';
       for (const [link, part] of [
         ['#steps', 'step'],

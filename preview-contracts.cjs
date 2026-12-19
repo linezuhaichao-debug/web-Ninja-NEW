@@ -55,7 +55,9 @@ function compare(roster) {
       const [x, w, , bg, fg] = columns[index];
       rect(x, y, w, row - 5, bg);
       const cx = x + w / 2;
-      ctx.drawImage(source, cx - 185, y - 46, 370, 296);
+      // 稻荷狐按完整战场取景，九尾和上路契印都需要保留画布上沿。
+      if (spiritShows[id]) ctx.drawImage(source, cx - 140, y, 280, 224);
+      else ctx.drawImage(source, cx - 185, y - 46, 370, 296);
       title(label, cx, y + 247, 24, fg);
     };
     draw(0, get('#plates canvas'), get('h2').textContent);

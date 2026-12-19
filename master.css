@@ -395,6 +395,10 @@ body:not([data-page="2"]) #app .book { top:9.5%; bottom:15.5%; }
 #app .raid .forecast.heavy::before { display:none; }
 #app .raid .castCue:not([hidden]) { top:110%; }
 #app .raidHead:has(.castCue:not([hidden])) .forecast { top:167%; }
+/* 九尾展开时把敌情与招名并排，空出狐灵眼睛和行进路径。 */
+#app .raidHead:has(.castCue.foxCall:not([hidden])) .forecast {
+  top:110%; max-width:47%;
+}
 /* 上路悬刀时，把预警留在技能名下方，给右侧的金环和红绸让出空间。 */
 #app .raidHead:has(.castCue.highRain:not([hidden])) .forecast {
   left:1.4rem; right:auto; top:calc(110% + max(28px, 3.15rem)); max-width:51%;

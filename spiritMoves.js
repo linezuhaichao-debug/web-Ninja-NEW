@@ -1,11 +1,11 @@
 'use strict';
 /**
- * @param {number} id 7 太鼓狸、8 稻荷狐、9 雪狛、10 蛙仙、11 镰鼬
+ * @param {number} id 7 太鼓狸、9 雪狛、10 蛙仙、11 镰鼬
  * @param {object} rig 已装配的战斗骨架
  * @returns {void} 写入常态关节的旋转、位移和唯一命中事件。觉醒由 boardRig 装配。
  */
 function spiritMoves(id, rig) {
-  // 每行动作依次为蓄力与释放角。狸槌交替，狐尾扇开，狛犬压爪，蛙仙结印，镰鼬反手切风。
+  // 每行动作依次为蓄力与释放角。狸槌交替，狛犬压爪，蛙仙结印，镰鼬反手切风。
   const styles = {
     7: {
       head: [6, -4],
@@ -15,15 +15,6 @@ function spiritMoves(id, rig) {
       stickFar: [13, 35],
       drum: [-3, 6],
       tail: [7, -12],
-    },
-    8: {
-      head: [-6, 9],
-      hand: [-19, 17],
-      bell: [-16, 23],
-      tail: [-14, 13],
-      tail1: [-7, 2],
-      tail2: [3, -10],
-      handFar: [15, -26],
     },
     9: {
       head: [-10, 12],

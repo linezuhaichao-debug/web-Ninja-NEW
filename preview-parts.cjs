@@ -90,7 +90,7 @@ async function renderProof({ table, urls, layers }) {
     box(0, y, 88, 146, night);
     write(name(id), 44, y + 80, paper, 20);
     box(90, y, 864, 146, i % 2 ? mist : paper);
-    if ((id > 0 && id <= 6) || id === 12 || id === 23) {
+    if (spiritTemplates[id] || (id > 0 && id <= 6) || id === 12 || id === 23) {
       // 第二行放备用手型和独立觉醒件，饰物、表情与常态共用的纹理只列一遍。
       const regions = new Set(Object.values(boards[id]).flatMap(parts => Object.values(parts).map(([path]) => path)));
       tiles(id, 90, y + 4, 69, 12, Array.from(regions, path => window.materials[path]));
@@ -99,7 +99,8 @@ async function renderProof({ table, urls, layers }) {
     box(1165, y, 285, 146, night);
     draw(id, 957, y, 205, 146, id >= 7 && id <= 11 ? 'skill' : 'idle', 0, 0.99, 101, 133);
     const hit = id === 0 ? LOTUS_HIT : id === 12 ? .29 : bossTraits[id] ? 1.18 : AWAKEN_HIT;
-    draw(id, 1165, y, 285, 146, id === 12 ? 'attack' : bossTraits[id] ? 'skill' : 'awaken', hit, id === 0 ? 0.8 : 0.91, id === 12 ? 92 : 126, 131);
+    const scale = id === 8 ? .74 : id === 0 ? .8 : .91;
+    draw(id, 1165, y, 285, 146, id === 12 ? 'attack' : bossTraits[id] ? 'skill' : 'awaken', hit, scale, id === 12 || id === 8 ? 92 : 126, 131);
   }
   const still = canvas.toDataURL().split(',')[1];
   const sample = document.createElement('canvas');

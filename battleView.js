@@ -378,9 +378,8 @@ function battlePainter(canvas, f) {
     const { id, u } = cast;
     const allies = actors.filter((p) => !p.u.enemy && p.u.hp);
     // 前摇只向选中行发射。命中后沿用已结算的名单，避免把刚入场的增援画成受击者。
-    const foes = actors.filter(({ u: foe }) => foe.enemy && (cast.targets
-      ? cast.targets.includes(foe)
-      : foe.hp && (big || foe.lane === cast.target?.lane)));
+    if (spiritShows[id]) return; // 分层演出已按同一施法记录在战场合成。
+    const foes = castFoes(cast, actors);
     const focus = foes.find((p) => p.u === cast.target) || foes[0];
     if (cast.slot === 3) {
       spirit(cast, t, height, foes, allies, focus);
@@ -703,6 +702,16 @@ function battlePainter(canvas, f) {
       ctx.restore();
     }
     const awake = !cinematic && awakeningTime() < AWAKEN_DURATION && f.awake;
+    // 非三连按技能依次出手，三连独占觉醒时钟。只取当前转盘的这一只兽，不扫描受击事件重放。
+    const summon = !cinematic && fx.find((e) => e.type === 'summon' && spiritShows[e.id] &&
+      (!f.outro || e.cast.hitOffset != null));
+    const cast = awake ? awake.cast : summon?.cast;
+    const scene = cast && spiritShows[cast.id] && spiritAtlas.naturalWidth && spiritStage(ctx, beasts.get(cast.id), {
+      id: cast.id, big: cast.super, t: awake ? awakeningTime() : effectTime(summon), h: height, reduced,
+      rowY: !cast.super && cast.target ? spot(cast.target).y : null,
+      foes: castFoes(cast, actors), allies: actors.filter((p) => !p.u.enemy && p.u.hp),
+    });
+    if (scene) scene.back();
     const targets = [];
     // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。
     // 只改当帧的绘制坐标，保留战斗距离和姿势混合用的历史坐标。
@@ -711,10 +720,11 @@ function battlePainter(canvas, f) {
     const sceneTime = red ? AWAKEN_HIT + lotusImpactAge(f.awake.elapsed) : cinematic ? f.awake.elapsed : 0;
     const pan = boss ? Math.max(0, boss.x - 246) * (1 - easePhase(sceneTime, 1.64, 1.96)) : 0;
     // 按脚底深度插入整行火阵，让前一层未命中的敌人自然遮住后方火浪。
-    let pendingLine = area;
+    const rowY = area?.y ?? scene?.rowY;
+    let pendingLine = area ? () => vfx.rainLine(area, rainAge, reduced) : scene?.rowY != null && scene.row;
     for (const p of actors) {
-      if (pendingLine && p.y > area.y + 0.04 * height) {
-        vfx.rainLine(area, rainAge, reduced);
+      if (pendingLine && p.y > rowY + 0.04 * height) {
+        pendingLine();
         pendingLine = null;
       }
       if (cinematic && f.awake.elapsed > 0.25) {
@@ -737,7 +747,7 @@ function battlePainter(canvas, f) {
       }
       fighter(p);
     }
-    if (pendingLine) vfx.rainLine(area, rainAge, reduced);
+    if (pendingLine) pendingLine();
     if (f.transition) {
       ctx.restore();
       return;
@@ -748,7 +758,8 @@ function battlePainter(canvas, f) {
       const action = p.u.action;
       vfx.meleeSweep(p, f.time + recovery(action) - action.hit, reduced);
     }
-    if (awake) showMove(awake.cast, awakeningTime(), actors);
+    if (scene) scene.front();
+    else if (awake) showMove(awake.cast, awakeningTime(), actors);
     for (const e of fx) if (!e.amount) effect(e, actors);
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();

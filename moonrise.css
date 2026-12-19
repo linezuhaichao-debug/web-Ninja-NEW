@@ -124,7 +124,8 @@ figure:last-child:after {
 figure.solo {
   background: var(--mist);
 }
-figure.reel:after {
+figure.reel:after,
+figure.summon:after {
   display: none;
 }
 figcaption {

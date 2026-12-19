@@ -1,6 +1,10 @@
 'use strict';
 // 按每个契约兽自己的轮廓建立父子关系。铃、槌、刀和葫芦随各自的系结点移动。
-const spiritArt = typeof module === 'undefined' ? { boards, boardPiece, addStrike } : require('./boardRig');
+const spiritArt = typeof module === 'undefined' ? { boards, boardPiece, addStrike, jointTracks } : require('./boardRig');
+// 每只采用新模板的通灵兽只登记一次，浏览器和离线导出读取同一个动作工厂。
+const spiritTemplates = {
+  8: typeof module === 'undefined' ? inariMotion : require('./spirits/inariMotion'),
+};
 const spiritRegions = {};
 for (const id of [7, 8, 9, 10, 11])
   for (const parts of Object.values(spiritArt.boards[id]))
@@ -11,6 +15,7 @@ for (const id of [7, 8, 9, 10, 11])
  * @returns {object} 独立的 Spine 3.8 骨架，普通招式和觉醒仅共享纹理
  */
 function spiritRig(id, clip = 'skill') {
+  if (clip !== 'skill' && clip !== 'awaken') throw Error('通灵兽没有此动作 ' + clip);
   const parts = spiritArt.boards[id].base;
   const attachments = {};
   const rig = {
@@ -21,11 +26,11 @@ function spiritRig(id, clip = 'skill') {
     events: { hit: {} },
     animations: {},
   };
+  if (spiritTemplates[id]) return assembleSpirit(id, clip, rig);
   if (clip === 'awaken') {
     rig.animations.awaken = { events: [{ time: 1.31, name: 'hit' }] };
     return spiritArt.addStrike(id, rig);
   }
-  if (clip !== 'skill') throw Error('通灵兽没有此动作 ' + clip);
   const follow = {
     hat: 'head',
     stick: 'hand',
@@ -51,6 +56,63 @@ function spiritRig(id, clip = 'skill') {
   }
   const moves = typeof module === 'undefined' ? spiritMoves : require('./spiritMoves');
   moves(id, rig);
+  return rig;
+}
+/**
+ * 从同一套动作描述构建一份可独立导入的 Spine 3.8 文件。先排父骨，再按原画顺序叠插槽。
+ * @param {number} id 契约兽编号
+ * @param {'skill'|'awaken'} clip 本次出招
+ * @param {object} rig 空骨架，含 root、default 皮肤和 hit 事件定义
+ * @returns {object} 烘焙后的关节、特效透明度、挂点和唯一命中事件
+ */
+function assembleSpirit(id, clip, rig) {
+  const big = clip === 'awaken';
+  const parts = spiritArt.boards[id][big ? 'strike' : 'base'];
+  const { parents, tracks, pins, bounds, hit } = spiritTemplates[id](big);
+  Object.assign(rig.skeleton, bounds);
+  const anim = rig.animations[clip] = { bones: {}, slots: {}, events: [{ time: hit, name: 'hit' }] };
+  const key = (name) => big && name !== 'root' ? 'pose_' + name : name;
+  const mounted = new Set(['root']);
+  const pending = new Set();
+  /** @param {string} name 原画部件名 @returns {void} 绑定轴心换算成相对父骨的局部坐标 */
+  function mount(name) {
+    if (mounted.has(name)) return;
+    if (pending.has(name)) throw Error(id + ' ' + clip + ' 父骨循环 ' + name);
+    if (!parts[name] || !tracks[name]?.length) throw Error(id + ' ' + clip + ' 缺少部件或轨道 ' + name);
+    pending.add(name);
+    const parent = parents[name] || 'body';
+    mount(parent);
+    pending.delete(name);
+    const [, x, y] = parts[name];
+    const [, px, py] = parts[parent] || ['', 0, 0];
+    const bone = key(name);
+    rig.bones.push({ name: bone, parent: key(parent), x: x - px, y: y - py });
+    const { bones, color } = spiritArt.jointTracks(tracks[name]);
+    anim.bones[bone] = bones;
+    if (color) anim.slots[bone] = { color };
+    mounted.add(name);
+  }
+  for (const [name, part] of Object.entries(parts)) {
+    mount(name);
+    const bone = key(name);
+    const region = spiritArt.boardPiece(part);
+    if (name.endsWith('Far')) region.color = 'ccccccff';
+    rig.slots.push({ name: bone, bone, attachment: bone });
+    rig.skins[0].attachments[bone] = { [bone]: region };
+  }
+  // 特效挂点按原件左上角为 (0,0)、右下角为 (1,1) 标定，换轴或镜像后仍跟随附件。
+  for (const [name, [parent, u, v]] of Object.entries(pins)) {
+    if (mounted.has(name) || !parts[parent] || ![u, v].every(k => k >= 0 && k <= 1))
+      throw Error(id + ' ' + clip + ' 挂点无效 ' + name);
+    const { width, height, x, y, rotation, scaleX } = spiritArt.boardPiece(parts[parent]);
+    const a = rotation * Math.PI / 180;
+    const dx = (u - 0.5) * width * scaleX, dy = (0.5 - v) * height;
+    rig.bones.push({
+      name: key(name), parent: key(parent),
+      x: +(x + dx * Math.cos(a) - dy * Math.sin(a)).toFixed(4),
+      y: +(y + dy * Math.cos(a) + dx * Math.sin(a)).toFixed(4),
+    });
+  }
   return rig;
 }
 if (typeof module !== 'undefined') module.exports = { spiritRig, spiritRegions };

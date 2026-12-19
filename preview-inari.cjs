@@ -1,0 +1,127 @@
+'use strict';
+const fs = require('node:fs');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { spawn } = require('node:child_process');
+const { once } = require('node:events');
+const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }));
+const output = (ext) => path.join(__dirname, 'output', 'Moonrise-Inari.' + ext);
+
+/**
+ * 在离线动作册中构建双画面取样器。左边按战场分层绘制，右边使用同一秒的骨骼检查模式。
+ * @param {string[]} sources 通灵兽、敌兵、木桥和鸟居的内嵌图源，允许 file 协议读回画布
+ * @returns {Promise<number[]>} 两段动画各自的时长，单位秒
+ */
+async function prepare(sources) {
+  const [beast, human, bridge] = await Promise.all(sources.map(async (src, i) => {
+    const img = i === 3 ? inariShow.gate : new Image();
+    img.src = src;
+    await img.decode();
+    return img;
+  }));
+  const { ink, gold, paper, slate, sky, jade } = pigment;
+  const make = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
+  const panel = make(1440, 720), c = panel.getContext('2d');
+  const clips = ['skill', 'awaken'].map((clip, i) => {
+    const rig = spiritRig(8, clip);
+    const { duration, hit } = i ? { duration: AWAKEN_DURATION, hit: AWAKEN_HIT } : skillTiming(8);
+    const views = [false, true].map((bones) => {
+      const layer = make(780, 624);
+      const draw = previewSpirit(layer.getContext('2d'), {
+        id: 8, clip, rig, images: { human, beast, bridge }, player: createPuppet(8, beast, true),
+        inspector: { bones, open: bones, hidden: new Set() }, reduced: false,
+      });
+      return { layer, draw };
+    });
+    return { views, duration, hit, rig };
+  });
+  const label = (s, x, y, size, color, align = 'left') => {
+    c.font = 'bold ' + size + 'px "Microsoft YaHei",sans-serif';
+    c.fillStyle = color;
+    c.textAlign = align;
+    c.fillText(s, x, y);
+  };
+  /** @param {number} i 招式序号 @param {number} t 秒数 @param {number} rate 速率 @returns {void} */
+  function draw(i, t, rate) {
+    const { views, duration, hit, rig } = clips[i];
+    c.fillStyle = ink;
+    c.fillRect(0, 0, 1440, 720);
+    label('稻荷狐   /   ' + (i ? '九尾流火' : '狐火'), 24, 49, 30, paper);
+    label(i ? '觉醒    ·    敌方全体' : '技能    ·    敌方一行', 710, 46, 22, gold, 'right');
+    label('骨骼拆解', 740, 49, 28, paper);
+    label(rig.bones.length + ' 根骨骼    /    ' + rig.slots.length + ' 个插槽', 1416, 46, 22, gold, 'right');
+    for (const [j, { draw, layer }] of views.entries()) {
+      draw(t);
+      const x = 16 + j * 712;
+      c.fillStyle = slate;
+      c.fillRect(x, 70, 696, 557);
+      c.drawImage(layer, x, 70, 696, 557);
+    }
+    c.fillStyle = slate;
+    c.fillRect(16, 641, 1408, 4);
+    c.fillStyle = sky;
+    c.fillRect(16, 641, 1408 * t / duration, 4);
+    c.fillStyle = gold;
+    c.fillRect(14 + 1408 * hit / duration, 634, 4, 18);
+    label(rate + '×', 24, 688, 23, sky);
+    label(t.toFixed(3) + '   /   ' + duration.toFixed(2) + ' 秒', 125, 688, 22, paper);
+    label('命中   ' + hit.toFixed(2) + ' 秒', 710, 688, 22, gold, 'right');
+    label('●  关节', 1160, 688, 22, jade);
+    label('◆  特效挂点', 1416, 688, 22, gold, 'right');
+  }
+  window.inariFrame = ([i, t, rate]) => {
+    draw(i, t, rate);
+    return panel.toDataURL('image/jpeg', .96).split(',')[1];
+  };
+  const sheet = make(1440, 1440);
+  clips.forEach(({ hit }, i) => {
+    draw(i, hit, 1);
+    sheet.getContext('2d').drawImage(panel, 0, 720 * i);
+  });
+  window.inariSheet = sheet.toDataURL().split(',')[1];
+  return clips.map(({ duration }) => duration);
+}
+
+/**
+ * 原速连播后以半速回看两招。直接逐帧采样，录制速度和显示器刷新率均不影响实际时长。
+ * @param {object} page 动作册页面
+ * @param {number[]} durations 技能和觉醒各自的时长
+ * @returns {Promise<void>} 写出 60 fps MP4，无声
+ */
+async function film(page, durations) {
+  const encoder = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '60',
+    '-i', 'pipe:0', '-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16', '-pix_fmt', 'yuv420p',
+    '-movflags', '+faststart', output('mp4')], { windowsHide: true, stdio: ['pipe', 'ignore', 'inherit'] });
+  const done = once(encoder, 'close');
+  try {
+    for (const rate of [1, .5]) {
+      for (const [i, end] of durations.entries()) {
+        for (let f = 0; f < Math.ceil(60 * end / rate) + 16; f++) {
+          const data = await page.evaluate(args => window.inariFrame(args), [i, Math.min(end, f * rate / 60), rate]);
+          if (!encoder.stdin.write(Buffer.from(data, 'base64'))) await once(encoder.stdin, 'drain');
+        }
+      }
+    }
+  } finally {
+    encoder.stdin.end();
+  }
+  if ((await done)[0]) throw Error('稻荷狐样片编码失败');
+}
+
+/** @returns {Promise<void>} 输出命中对照图，附加 --video 同时输出动作样片。 */
+async function main() {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    const page = await browser.newPage({ offline: true, reducedMotion: 'reduce' });
+    await page.goto(pathToFileURL(path.resolve(__dirname, 'Moonrise.html')).href + '#inari');
+    await page.waitForSelector('#plates canvas');
+    const urls = ['beasts.png', 'duel.png', 'pass.png', 'inari-gate.webp'].map(name =>
+      'data:image/' + name.split('.')[1] + ';base64,' + fs.readFileSync(path.join(__dirname, 'assets', name), 'base64'));
+    const durations = await page.evaluate(prepare, urls);
+    fs.writeFileSync(output('png'), Buffer.from(await page.evaluate(() => window.inariSheet), 'base64'));
+    if (process.argv.includes('--video')) await film(page, durations);
+  } finally {
+    await browser.close();
+  }
+}
+main();

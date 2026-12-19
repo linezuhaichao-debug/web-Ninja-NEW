@@ -291,7 +291,9 @@ async function main() {
     // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
     // 每个实测接触都需要至少 12 个重叠实像素，含各人形的膝踝、领口和双腕。
-    assert.equal(count, 968121);
+    // 稻荷狐的两段动作增加四处肘膝、胸颈和披帛六个连接，技能和觉醒均含末帧。
+    const inariContacts = (1 + Math.ceil(0.82 * 60) + 121) * 6;
+    assert.equal(count, 968121 + inariContacts);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

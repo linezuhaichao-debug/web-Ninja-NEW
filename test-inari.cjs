@@ -1,0 +1,115 @@
+'use strict';
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }));
+const { spiritRig } = require('./spiritRig');
+
+/**
+ * 重新装配两份骨架，核对独立动画、层级、挂点与导出文件。每根尾尖只能跟随自己的尾巴。
+ * @param {boolean} big 是否觉醒
+ * @returns {void} 缺件、漏轨或多次命中时抛出断言错误
+ */
+function checkRig(big) {
+  const clip = big ? 'awaken' : 'skill';
+  const rig = spiritRig(8, clip);
+  const exported = require('./spine/' + (big ? 'awaken' : 'combat') + '-8.json');
+  assert.deepEqual(JSON.parse(JSON.stringify(rig)), exported);
+  const name = key => big ? 'pose_' + key : key;
+  const parents = new Map(rig.bones.map(b => [b.name, b.parent]));
+  assert.equal(parents.size, big ? 38 : 23);
+  assert.equal(rig.slots.length, big ? 24 : 17);
+  assert.deepEqual(Object.keys(rig.animations), [clip]);
+  const anim = rig.animations[clip];
+  assert.deepEqual(anim.events, [{ time: big ? 1.31 : .38, name: 'hit' }]);
+  assert.equal(Math.max(...Object.values(anim.bones).flatMap(b => Object.values(b).map(k => k.at(-1).time))), big ? 2 : .82);
+  const chains = { hand: 'arm', handFar: 'armFar', heel: 'leg', heelFar: 'legFar',
+    head: 'neck', bell: 'neck', palm: 'hand', chime: 'bell' };
+  if (big) Object.assign(chains, { eye: 'guardian', fang: 'guardian' });
+  for (let i = 0; i < (big ? 9 : 3); i++) chains['tip' + i] = 'tail' + (i || '');
+  for (const [child, parent] of Object.entries(chains)) assert.equal(parents.get(name(child)), name(parent));
+}
+
+/** @returns {void} 运行在浏览器中。转火以新行预演，命中后不把新补位的敌人当成原来的目标。 */
+function checkTargets() {
+  const a = { enemy: true, lane: 1, hp: 10 }, b = { ...a, lane: 0 }, extra = { ...b };
+  const actors = [a, b, { ...a, hp: 0 }, { ...b, enemy: false }].map(u => ({ u }));
+  const cast = { target: a };
+  const check = (...wanted) => {
+    const seen = castFoes(cast, actors);
+    if (wanted.length !== seen.length || seen.some(({ u }, i) => u !== wanted[i])) throw Error('流火目标不符');
+  };
+  check(a);
+  cast.target = b;
+  check(b);
+  cast.super = true;
+  check(a, b);
+  cast.targets = [a, b];
+  b.hp = 0;
+  actors.push({ u: extra });
+  check(a, b);
+  cast.targets = [];
+  check();
+}
+
+/**
+ * @param {object} browser 本地浏览器
+ * @param {number} width CSS 像素宽度
+ * @param {number} height CSS 像素高度
+ * @param {boolean} reduce 灰度、减少动态效果
+ * @returns {Promise<void>} 离线进入动作册，检查定位、逐帧、骨骼开关及拆件复原
+ */
+async function checkPreview(browser, width, height, reduce) {
+  const page = await browser.newPage({ viewport: { width, height }, offline: true,
+    reducedMotion: reduce ? 'reduce' : 'no-preference' });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href + '#inari');
+  await page.waitForSelector('#plates canvas');
+  if (reduce) await page.addStyleTag({ content: 'html{filter:grayscale(1)}' });
+  await page.click('#hit');
+  assert.equal(await page.textContent('h2'), '稻荷狐');
+  assert.equal(await page.locator('#plates canvas').count(), 2);
+  assert.match(await page.textContent('#info'), /0\.38.+1\.31/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.evaluate(checkTargets);
+  // 操作下方的部件按钮会引起页面滚动，统一回到页首，消除亚像素合成位置差异。
+  const still = async () => {
+    await page.evaluate(() => scrollTo(0, 0));
+    return page.locator('#plates').screenshot();
+  };
+  const hit = await still();
+  await page.click('#forward');
+  assert.equal(await page.textContent('#time'), '1.327 秒');
+  await page.click('#back');
+  assert.ok(hit.equals(await still()), '返回命中帧时应还原两套姿势与火道');
+  await page.click('#parts summary');
+  await page.click('#skeleton');
+  assert.equal(await page.getAttribute('#skeleton', 'aria-pressed'), 'true');
+  const bones = await still();
+  assert.ok(!bones.equals(hit));
+  // 两个按钮都在手机视口下方，直接触发点击，以免逐次自动滚动改变栅格化位置。
+  await page.dispatchEvent('[data-slot="pose_guardian"]', 'click');
+  assert.ok(!bones.equals(await still()), '狐灵插槽应可独立关闭');
+  await page.dispatchEvent('#restore', 'click');
+  assert.ok(bones.equals(await still()));
+  await page.click('[data-key="7"]');
+  assert.ok(await page.isHidden('#skeleton'));
+  assert.deepEqual(errors, []);
+  await page.close();
+}
+
+/** @returns {Promise<void>} 两种尺寸共用同一套真实贴图和独立骨架。 */
+async function main() {
+  checkRig(false);
+  checkRig(true);
+  const browser = await chromium.launch({ channel: 'chrome', args: ['--disable-accelerated-2d-canvas'] });
+  try {
+    await checkPreview(browser, 390, 844, false);
+    await checkPreview(browser, 360, 640, true);
+    console.log('稻荷狐双骨架、特效挂点、转火与增援、离线逐帧和拆件状态通过');
+  } finally {
+    await browser.close();
+  }
+}
+main();

@@ -50,6 +50,8 @@ const html = index
   )
   .replace(/<script src="([\w/-]+\.js)"><\/script>/g, (_, file) => {
     let code = read(file);
+    if (file === 'spirits/inariShow.js')
+      code = code.replace('assets/inari-gate.webp', 'data:image/webp;base64,' + encode('assets/inari-gate.webp'));
     if (file === 'motion.js' || file === 'battleView.js' || file === 'spiritBattle.js')
       code = code.replace(/assets\/[\w-]+\.png/g, (image) => 'data:image/png;base64,' + encode(image));
     if (file === 'clanScene.js' || file === 'lotusArt.js' || file === 'emberRain.js')

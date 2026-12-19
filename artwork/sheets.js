@@ -3,9 +3,10 @@
  * 逐个读取原本就分离的透明件，仅测量矩形留白。
  * @param {HTMLImageElement} image 单件矢量稿、四格表情、手型或九格 RGBA 原稿
  * @param {string} name 文件名，报错时定位到原件。法术允许不相连的火星和飞沫
+ * @param {boolean} single 独立整张 PNG 使用单格，与矢量件共用边界检查
  * @returns {HTMLCanvasElement[]} 从左至右、从上至下的完整部件，保留边缘抗锯齿
  */
-function sheetPieces(image, name) {
+function sheetPieces(image, name, single = false) {
   const { width: w, height: h } = image;
   const make = (width, height) => Object.assign(document.createElement('canvas'), { width, height });
   const context = make(w, h).getContext('2d');
@@ -14,7 +15,7 @@ function sheetPieces(image, name) {
   const effects = name.endsWith('-fx');
   const visited = new Uint8Array(w * h),
     queue = new Uint32Array(w * h);
-  const columns = name.endsWith('.svg') ? 1 : /-(face|hands|flight)$/.test(name) ? 2 : 3;
+  const columns = single || name.endsWith('.svg') ? 1 : /-(face|hands|flight)$/.test(name) ? 2 : 3;
   const items = Array.from({ length: columns ** 2 }, () => []);
   // 主色块用半透明阈值识别，忽略孤立的压缩杂点。连通块只参与测量，不参与作画。
   for (let i = 0; i < w * h; i++) {

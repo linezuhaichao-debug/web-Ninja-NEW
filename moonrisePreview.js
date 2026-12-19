@@ -11,7 +11,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     4: '举刃落雷，觉醒时空中蓄电，俯身突刺。',
     5: '金扇引镜，觉醒时身后三镜展开，沉身出掌，三束金光扫过敌阵。',
     7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
-    8: '摇铃引狐火，觉醒形态以九尾蓄力，分束展开。',
+    8: '狐火随铃声落满一行。觉醒时九尾展开，狐灵扑向全体敌人。展开下方的部件检查可查看骨骼。',
     9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
     10: '蛤蟆仙人合掌结印，觉醒时跃起倾倒药葫芦，水浪伤敌并治疗全队。',
     11: '屈身亮出双镰，觉醒时贴地穿行，枫叶卷成风刃。',
@@ -54,8 +54,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     lotusMoon.decode(),
   ]);
   const example = lotusExample(images.human, images.bridge);
+  await inariShow.gate.decode();
   const inspector = inspectParts(images, paint);
-  let id = 0,
+  let id = location.hash === '#inari' ? 8 : 0,
     mode = location.hash === '#lotus' ? 'awaken' : location.hash === '#akakage' ? 'reel' : 'compare',
     playing = !reduced,
     progress = 0,
@@ -118,6 +119,11 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     canvas.width = 780;
     canvas.height = 624;
     const c = canvas.getContext('2d');
+    if (spiritShows[id] && cast) {
+      fig.classList.add('summon');
+      const draw = previewSpirit(c, { id, clip, rig, images, player, inspector, reduced });
+      return { duration, hit, draw };
+    }
     const fx = inkEffects(c);
     // 动作册没有敌我站位，使用固定的落点，保证拖动和反复播放时轨迹一致。
     const trails = beast && cast && spiritTrails(c, fx, reduced);
@@ -209,6 +215,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       '.png';
     if (id > 0 && id < 6) get('#board').href = 'design/moonrise/five-forms.png';
     if (id === 0) get('#board').href = 'design/moonrise/akakage.png';
+    if (id === 8) get('#board').href = 'output/Moonrise-Inari.png';
     get('#json').href = 'spine/' + (mode === 'portrait' ? '' : 'combat-') + id + '.json';
     get('#json').textContent = mode === 'portrait' ? '立绘 JSON ↗' : beast ? '技能 JSON ↗' : '常态 JSON ↗';
     get('#json').hidden = mode === 'awaken';

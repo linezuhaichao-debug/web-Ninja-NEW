@@ -71,6 +71,45 @@ async function unpack(page, stage, atlas) {
   return list.length;
 }
 
+/**
+ * @param {string} stage 已校验的临时目录
+ * @param {string} label 导出文件名中的角色前缀，空字符串表示全员
+ * @param {string[]} entries 包内相对路径，默认为整个目录
+ * @returns {string} 生成的 ZIP 路径。压缩成功后才替换上次的可用包。
+ */
+function archive(stage, label, entries = ['.']) {
+  const output = path.join(__dirname, 'output', 'Moonrise-' + label + 'Spine-3.8.zip');
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  const zip = stage + '.zip';
+  try {
+    if (process.platform === 'win32') execFileSync('tar.exe', ['-a', '-cf', zip, '--options', 'zip:hdrcharset=UTF-8', ...entries], { cwd: stage });
+    else execFileSync('zip', ['-qr', zip, ...entries], { cwd: stage });
+    fs.copyFileSync(zip, output);
+  } finally {
+    if (fs.existsSync(zip)) fs.unlinkSync(zip);
+  }
+  return output;
+}
+
+/**
+ * @param {number} id 通灵兽编号
+ * @returns {string[]} 两份骨架及其实际引用的去重散件。编辑器可直接按 skeleton.images 找图。
+ */
+function spiritFiles(id) {
+  const rigs = ['combat', 'awaken'].map(clip => 'spine/' + clip + '-' + id + '.json');
+  const files = new Set(rigs);
+  for (const file of rigs) {
+    const rig = JSON.parse(read(file));
+    for (const skin of rig.skins)
+      for (const slot of Object.values(skin.attachments))
+        for (const item of Object.values(slot)) {
+          files.add(path.posix.join('spine', rig.skeleton.images, item.path + '.png'));
+          files.add('originals/' + item.path + '.png');
+        }
+  }
+  return [...files];
+}
+
 /** @returns {Promise<void>} 收齐预览、设计图、图集、散件和骨骼，检查全部附件引用后生成 ZIP。 */
 async function pack() {
   const tmp = path.resolve(os.tmpdir());
@@ -82,6 +121,10 @@ async function pack() {
     for (const name of [
       'Moonrise.html',
       'output/Moonrise-Contracts.png',
+      'output/Moonrise-Inari.png',
+      'output/Moonrise-Inari.mp4',
+      'artwork/inari.cjs',
+      'artwork/joints.cjs',
       'output/Moonrise-Lineup.png',
       'output/Moonrise-Parts.png',
       'output/Moonrise-Five.png',
@@ -101,6 +144,7 @@ async function pack() {
       'assets/lotus-edge.webp',
       'assets/lotus-ink.webp',
       'assets/ember-rain.webp',
+      'assets/inari-gate.webp',
       'spine',
       ...[
         'guard.png',
@@ -119,6 +163,9 @@ async function pack() {
         'README.md',
         '绘图提示词.txt',
         '通灵兽提示词.txt',
+        '九尾流火提示词.txt',
+        '通灵兽模板.md',
+        'inari-gate.png',
       ].map((n) => 'design/moonrise/' + n),
       ...sheets.map((s) => 'assets/' + (s === 'combat' ? 'duel' : s) + '.png'),
     ])
@@ -142,14 +189,8 @@ async function pack() {
             );
     }
     assert.equal(fs.readdirSync(path.join(stage, 'portraits')).length, 11);
-    const output = path.join(__dirname, 'output', 'Moonrise-Spine-3.8.zip');
-    fs.mkdirSync(path.dirname(output), { recursive: true });
-    const zip = stage + '.zip';
-    if (process.platform === 'win32') execFileSync('tar.exe', ['-a', '-cf', zip, '--options', 'zip:hdrcharset=UTF-8', '.'], { cwd: stage });
-    else execFileSync('zip', ['-qr', zip, '.'], { cwd: stage });
-    fs.copyFileSync(zip, output);
-    fs.unlinkSync(zip);
-    console.log(output);
+    console.log(archive(stage, 'Inari-', [...spiritFiles(8), 'output/Moonrise-Inari.png']));
+    console.log(archive(stage, ''));
   } finally {
     if (path.dirname(path.resolve(stage)) === tmp && path.basename(stage).startsWith('moonrise-'))
       fs.rmSync(stage, { recursive: true, force: true });

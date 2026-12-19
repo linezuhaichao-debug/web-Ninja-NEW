@@ -20,45 +20,6 @@ function drummer({ put, link }, big) {
     link(name + suffix, 6, a, fist, [0.32, 0.27, 0.75, 0.8, 0.9]);
   }
 }
-/** @param {object} kit 关节装配工具 @param {boolean} big 九尾展开时，三组从同一条尾根向外错开 */
-function fox({ put }, big) {
-  if (big) {
-    put('arc', 11, [19, 32], [127, 59]);
-    put('flare', 12, [64, 91], [32, 41]);
-    put('spark', 12, [-70, 107], [24, 31]);
-  }
-  const b = big ? [1, 61] : [7, 32];
-  const [x, y] = b;
-  // 每条尾巴均有从根部至尾尖的轮廓。最上层尾巴最后绘制，尾根埋在披风里。
-  const tails = big
-    ? [
-        [6, 24, 52, 77],
-        [4, 50, 68, 74],
-        [5, 47, 76, 72],
-        [4, 11, 75, 73],
-        [5, 9, 80, 68],
-        [4, -22, 71, 70],
-        [5, -26, 69, 65],
-        [4, -57, 63, 65],
-        [5, -61, 57, 60],
-      ]
-    : [
-        [4, 20, 55, 59],
-        [5, 0, 59, 48],
-        [4, -50, 50, 49],
-      ];
-  tails.forEach(([cell, r, w, h], i) => {
-    const origin = cell === 6 ? [0.27, 0.78] : cell === 4 ? [0.77, 0.79] : [0.8, 0.71];
-    put(i ? 'tail' + i : 'tail', cell, [x - 14 + (i % 3) * 2, y - 4], [w, h], origin, r);
-  });
-  put('legFar', 8, [x - 8, y - 9], [19, 32], [0.5, 0.3], big ? 72 : -7);
-  put('handFar', 7, [x + 15, y - 5], [17, 35], [0.5, 0.25], big ? -96 : 6);
-  put('leg', 8, [x - 15, y - 10], [23, 32], [0.5, 0.3], big ? 53 : 16);
-  put('body', 2, b, [58, 42], [], big ? -24 : 0);
-  put('hand', 7, [x + 10, y - 3], [17, 36], [0.51, 0.24], big ? -113 : -62);
-  put('head', big ? 3 : 1, [x + 11, y + 15], [58, 62], [0.45, 0.84], big ? -8 : 0);
-  put('bell', 9, [x + 19, y + 7], [23, 19], [0.5, 0.15], big ? 18 : 0);
-}
 /** @param {object} kit 关节装配工具 @param {boolean} big 狛犬的前爪在觉醒落地时越过冰棱 */
 function guardian({ put }, big) {
   const b = big ? [-8, 57] : [0, 46],
@@ -134,7 +95,7 @@ function weasel({ put }, big) {
 module.exports = function spirit(id, keys) {
   const build = (big) => {
     const kit = assembly(keys);
-    [drummer, fox, guardian, toad, weasel][id - 7](kit, big);
+    ({ 7: drummer, 9: guardian, 10: toad, 11: weasel })[id](kit, big);
     return kit.parts;
   };
   return { base: build(false), strike: build(true) };
