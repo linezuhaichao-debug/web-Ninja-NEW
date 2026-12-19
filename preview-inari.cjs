@@ -79,6 +79,10 @@ async function prepare(sources) {
     sheet.getContext('2d').drawImage(panel, 0, 720 * i);
   });
   window.inariSheet = sheet.toDataURL().split(',')[1];
+  // 单独保留普通技命中瞬间的战场原尺寸，让行范围与每个敌人的受击位置可以直接对照。
+  const sweep = make(780, 394);
+  sweep.getContext('2d').drawImage(clips[0].views[0].layer, 0, -166);
+  window.inariSweepFrame = sweep.toDataURL().split(',')[1];
   // 取动作册的原始画幅，按桥面位置对齐两招起手。保持游戏中的透视和缩放，方便比对四爪。
   const stance = make(872, 372), pair = stance.getContext('2d');
   pair.fillStyle = ink;
@@ -134,6 +138,7 @@ async function main() {
       'data:image/' + name.split('.')[1] + ';base64,' + fs.readFileSync(path.join(__dirname, 'assets', name), 'base64'));
     const durations = await page.evaluate(prepare, urls);
     fs.writeFileSync(output('png'), Buffer.from(await page.evaluate(() => window.inariSheet), 'base64'));
+    fs.writeFileSync(output('png', '-Foxfire'), Buffer.from(await page.evaluate(() => window.inariSweepFrame), 'base64'));
     fs.writeFileSync(output('png', '-Stance'), Buffer.from(await page.evaluate(() => window.inariStance), 'base64'));
     if (process.argv.includes('--video')) await film(page, durations);
   } finally {

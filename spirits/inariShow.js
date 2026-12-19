@@ -1,5 +1,5 @@
 'use strict';
-// 角色本体、狐灵和第一簇铃火均在 Spine 中。战场只补召唤印、从挂点伸向目标的流火与受击。
+// 角色本体、狐灵和第一簇铃火均在 Spine 中。战场叠加召唤印、单行火浪、觉醒分流和受击。
 const inariShow = (() => {
   const gate = Object.assign(new Image(), { src: 'assets/inari-gate.webp' });
   const { wisp, glint, seal, stream } = foxFire;
@@ -46,38 +46,6 @@ const inariShow = (() => {
   }
 
   /**
-   * @param {CanvasRenderingContext2D} c 画布
-   * @param {object} f 单行的脚底位置和相对命中时刻
-   * @returns {void} 狐火三点连成一条火道，整行只画一次，前排角色自然遮挡后排火焰
-   */
-  function row(c, { t, age, rowY, size, reduced }) {
-    const q = easePhase(t, .09, .25) * (1 - easePhase(age, .23, .42));
-    if (q <= 0) return;
-    c.save();
-    c.globalAlpha *= q;
-    c.translate(289, rowY);
-    c.scale(1, size);
-    c.save();
-    c.scale(1, .145);
-    seal(c, 93, reduced ? 0 : t * 3, 3, false);
-    c.restore();
-    if (age >= 0) {
-      const u = reduced ? 1 : easePhase(age, 0, .095);
-      for (const side of [-1, 1]) {
-        c.save();
-        c.scale(side, 1);
-        stream(c, { x: -9, y: 1 }, { x: 104, y: -14 }, -11, 2 + 7 * u, 0, .4 + u * .6);
-        for (let i = 0; i < 3; i++) {
-          const k = reduced ? .46 : .49 + .47 * Math.sin((age * 12 - i * .62) + 1.3);
-          wisp(c, 15 + i * 31, -4, k * (.55 + u * .45), .5 + i * .11);
-        }
-        c.restore();
-      }
-    }
-    c.restore();
-  }
-
-  /**
    * @param {CanvasRenderingContext2D} c 以召唤点为原点的局部画布
    * @param {object} f 当前动作与时钟
    * @returns {void} 角色下方的墨影和脚下随落地回弹的契印
@@ -99,7 +67,7 @@ const inariShow = (() => {
    * @param {CanvasRenderingContext2D} c 战场画布
    * @param {object} f 时钟、落点与战斗层提供的目标
    * @param {Function} pin 骨骼挂点名到战场坐标的映射
-   * @returns {void} 扇尾依次点亮，普通技能三道狐火投向同一行，觉醒从狐灵口中分岔
+   * @returns {void} 扇尾依次点亮，普通技在掌尖闪光，只有觉醒会从狐灵口中分岔
    */
   function over(c, f, pin) {
     const { t, big, hit, age, size, rowY, foes, reduced, hidden } = f;
@@ -120,26 +88,24 @@ const inariShow = (() => {
       wisp(c, tip.x, tip.y, a * size * (.38 + .1 * Math.sin(t * 23 + i)), angle);
       glint(c, tip.x, tip.y, .52 * a, angle);
     }
-    if (big && !hidden?.has('pose_guardian')) {
-      const eye = pin('eye');
-      glint(c, eye.x, eye.y, 1.36 * (1 - Math.abs(t - 1.121) / .091), 1.48);
+    if (!big) {
+      // 普通技能只在抬爪时点火。整行的火浪在 row 层独立绘制，不从爪尖连线到目标。
+      if (rowY == null || hidden?.has('hand') || t <= .195 || age >= 0) return;
+      const palm = pin('palm');
+      const light = easePhase(t, .195, .24) * (1 - easePhase(t, .255, hit));
+      glint(c, palm.x, palm.y, size * light, -.41);
+      return;
     }
-    const start = big ? 1.16 : .195;
-    if (t < start || age >= .23) return;
-    const from = pin(big ? 'fang' : 'palm');
+    if (hidden?.has('pose_guardian')) return;
+    const eye = pin('eye');
+    glint(c, eye.x, eye.y, 1.36 * (1 - Math.abs(t - 1.121) / .091), 1.48);
+    if (t < 1.16 || age >= .23) return;
+    const from = pin('fang');
     const fade = easePhase(age, 0, .23);
     c.globalAlpha *= 1 - fade;
-    if (big) {
-      if (hidden?.has('pose_guardian')) return;
-      for (const p of foes) {
-        const dest = { x: p.x, y: p.y - 55 * p.size };
-        stream(c, from, dest, -26 + 9 * p.u.lane, 9 * size, fade, easePhase(t, start, hit));
-      }
-    } else if (rowY != null) {
-      for (const i of [-1, 0, 1]) {
-        const dest = { x: 290 + 68 * i, y: rowY - 6 };
-        stream(c, from, dest, (37 + 21 * i) * size, i ? 5 : 9, fade, easePhase(t, start + .022 * i, hit));
-      }
+    for (const p of foes) {
+      const dest = { x: p.x, y: p.y - 55 * p.size };
+      stream(c, from, dest, -26 + 9 * p.u.lane, 9 * size, fade, easePhase(t, 1.16, hit));
     }
   }
 
@@ -147,14 +113,15 @@ const inariShow = (() => {
    * @param {CanvasRenderingContext2D} c 战场画布
    * @param {number} x 目标横坐标 @param {number} y 胸口纵坐标 @param {number} size 体型
    * @param {number} age 实际受击后秒数 @param {boolean} big 是否觉醒 @param {boolean} reduced 减少动态
-   * @returns {void} 仅消费一次受击事件。亮芯先灭，三瓣卷焰随后化成余烬。
+   * @returns {void} 普通技只闪一次受击星。觉醒保留三瓣卷焰和余烬。
    */
   function contact(c, x, y, size, age, big, reduced) {
-    const q = clamp01(age / (big ? .48 : .32));
+    if (!big) return inariSweep.contact(c, x, y, size, age, reduced);
+    const q = clamp01(age / .48);
     if (q >= 1) return;
     c.save();
     c.translate(x, y);
-    const s = Math.max(.78, size) * (big ? 1.17 : .8);
+    const s = Math.max(.78, size) * 1.17;
     c.scale(s, s);
     c.globalAlpha *= 1 - easePhase(q, .34, 1);
     const rise = reduced ? 0 : q * 21;
@@ -164,7 +131,7 @@ const inariShow = (() => {
     }
     wisp(c, -1, 22 - rise, 1.45 * bloom, -.14);
     if (!reduced) {
-      for (let i = 0; i < (big ? 12 : 6); i++) {
+      for (let i = 0; i < 12; i++) {
         const d = (24 + i % 3 * 12) * (1 - (1 - q) ** 3);
         c.save();
         c.rotate(i * 2.4);
@@ -180,5 +147,5 @@ const inariShow = (() => {
     }
     c.restore();
   }
-  return { gate, place, back, row, under, over, contact };
+  return { gate, place, back, row: inariSweep.row, under, over, contact };
 })();

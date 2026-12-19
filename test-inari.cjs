@@ -99,6 +99,39 @@ function checkTargets() {
 }
 
 /**
+ * @param {boolean} reduced 减动模式同样要有完整行范围和单点反馈
+ * @returns {void} 独立采样战场特效层，检查火浪覆盖、掌尖位置与受击边界
+ */
+function checkSweep(reduced) {
+  const c = Object.assign(document.createElement('canvas'), { width: 400, height: 320 })
+    .getContext('2d', { willReadFrequently: true });
+  const lit = (x, y, w, h) => c.getImageData(x, y, w, h).data.some((v, i) => i % 4 === 3 && v > 24);
+  const targets = [214, 279, 354].map(x => ({ x, y: 260, size: .76, u: { lane: 1 } }));
+  const hit = skillTiming(8).hit;
+  const frame = { big: false, hit, t: hit, age: 0, rowY: 260, h: 320, size: 1, preview: true, reduced };
+  const draw = foes => {
+    c.clearRect(0, 0, 400, 320);
+    inariShow.row(c, { ...frame, foes });
+    for (const x of [194, 278, 372])
+      if (!lit(x, 246, 8, 17)) throw Error('狐火未覆盖整行 ' + x);
+    return c.canvas.toDataURL();
+  };
+  if (draw(targets) !== draw(targets.slice(1, 2))) throw Error('火浪不应随敌人数或站位改变');
+  c.clearRect(0, 0, 400, 320);
+  // 将所有挂点放在施法者一侧，单独检查前景，防止再次引入飞向敌阵的抛物线。
+  for (const t of [.26, .34, hit, hit + .05])
+    inariShow.over(c, { ...frame, foes: targets, t, age: t - hit }, () => ({ x: 100, y: 130 }));
+  if (lit(185, 0, 215, 320)) throw Error('狐火普通技出现对敌弹道');
+  c.clearRect(0, 0, 400, 320);
+  const contact = age => inariShow.contact(c, 279, 218, .76, age, false, reduced);
+  contact(-.01);
+  contact(.25);
+  if (lit(0, 0, 400, 320)) throw Error('受击星提前出现或未按时消失');
+  contact(0);
+  if (!lit(275, 214, 8, 8) || lit(0, 244, 400, 76)) throw Error('受击星应贴在胸口，不能重播地面火浪');
+}
+
+/**
  * @param {object} browser 本地浏览器
  * @param {number} width CSS 像素宽度
  * @param {number} height CSS 像素高度
@@ -120,6 +153,7 @@ async function checkPreview(browser, width, height, reduce) {
   assert.match(await page.textContent('#info'), /0\.38.+1\.31/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.evaluate(checkTargets);
+  await page.evaluate(checkSweep, reduce);
   // 操作下方的部件按钮会引起页面滚动，统一回到页首，消除亚像素合成位置差异。
   const still = async () => {
     await page.evaluate(() => scrollTo(0, 0));
@@ -166,7 +200,7 @@ async function main() {
   try {
     await checkPreview(browser, 390, 844, false);
     await checkPreview(browser, 360, 640, true);
-    console.log('稻荷狐双骨架、特效挂点、转火与增援、离线逐帧和拆件状态通过');
+    console.log('稻荷狐双骨架、整行狐火与单点受击、转火与增援、离线逐帧和拆件状态通过');
   } finally {
     await browser.close();
   }
