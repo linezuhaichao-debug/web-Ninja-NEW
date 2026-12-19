@@ -45,6 +45,7 @@
 }
 #app .suppliesSheet .blueKey { font-size: 1.85rem; height: 5rem; }
 #app .suppliesSheet .blueKey img { width: 1.93rem; }
+#app .suppliesSheet .blueKey .growthDot { top: -.12rem; }
 #app .suppliesSheet .sunKey { --skin: url(../assets/ui/art.summoncta.webp); flex: 1.71; height: 6.04rem; font-size: 2.7rem; }
 #app .suppliesSheet .sunKey img { width: 3.37rem; height: auto; }
 #overlay [data-modal="tasks"] {

@@ -33,10 +33,11 @@ body[data-page="1"] .catalog h1 { font-size: 3.1rem; }
   background: url(../assets/ui/trim.tag.webp) center/100% 100% no-repeat;
   width: 6.2rem; line-height: 2.94rem; text-shadow: var(--outline); font-family: var(--writing);
 }
-#app .rosterCard .growthDot { top: 3.5%; right: auto; left: 1%; }
+/* 右上留给出战旗，忍者和通灵兽的提示都贴左上切角。 */
+#app .rosterCard .growthDot { inset: .42rem auto auto .36rem; }
 /* 图鉴不铺名签。等级避开左上红点，八颗星直接叠在肖像下沿，保持两类卡片同宽。 */
 .rosterCard .cardLevel {
-  position: absolute; z-index: 3; left: 10%; top: 9%;
+  position: absolute; z-index: 3; left: calc(var(--dotSize) + .77rem); top: 9%;
   font: 700 max(14px,2.18rem)/1 var(--numbers); color: var(--paper);
   -webkit-text-stroke: .35rem var(--ink); paint-order: stroke fill; text-shadow: 0 .18rem var(--ink);
 }

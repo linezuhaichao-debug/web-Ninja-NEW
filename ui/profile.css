@@ -30,7 +30,6 @@
 #app .heroPage .paperTabs button[aria-pressed="true"] {
   background: url(../assets/ui/mini.sun.webp) center/100% 5.45rem no-repeat;
 }
-#app .paperTabs .growthDot { top: .2rem; right: .05rem; }
 .heroStats { display: grid; gap: .47rem; }
 .heroStats > div, .mountedStats, .spiritValue {
   display: flex; align-items: center; gap: 1.2rem; font: 700 2.34rem/1 var(--writing);
@@ -160,6 +159,8 @@
   flex: 1; min-width: 0; background: url(../assets/ui/mount.paper.webp) center/100% 100%;
 }
 .mountSlot.filled { container-type: size; }
+/* 空槽与已装备槽都以外层纸框为准，内层忍具缩放时不挤压强化等级。 */
+#app .mountSlot .growthDot { top: .35rem; right: .65rem; }
 .mountSlot .gearSquare {
   --size: min(94cqw,calc(100cqh - 3rem));
   position: absolute; top: 2%; width: var(--size);
@@ -171,5 +172,3 @@
   background: url(../assets/ui/mount.nameLong.webp) center/100% 100% no-repeat;
 }
 .mountSlot:not(.filled) strong { width: 80%; background-image: url(../assets/ui/mount.name.webp); }
-#app .mountSlot .growthDot { top: .84rem; right: .9rem; width: 2.6rem; }
-#app .mountSlot.filled .growthDot { top: 36%; right: .52rem; }

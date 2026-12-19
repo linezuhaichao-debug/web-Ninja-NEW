@@ -26,8 +26,8 @@ function moonNav(indicators) {
     .map(
       (title, i) =>
         `<button data-do="nav:${i}" class="${i === page ? 'chosen' : ''}" aria-label="${title}">
-      <span class="tabArt">${piece(icons[i])}</span><span class="tabTitle">${title}</span>
-      ${growthDot(indicators[i], i === 3 ? '忍具可强化或升星' : '可培养')}</button>`,
+      <span class="tabArt">${piece(icons[i])}${growthDot(indicators[i], i === 3 ? '忍具可强化或升星' : '可培养')}</span>
+      <span class="tabTitle">${title}</span></button>`,
     )
     .join('');
 }

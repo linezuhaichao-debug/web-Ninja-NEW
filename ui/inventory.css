@@ -11,7 +11,6 @@
 .stockFilters button:first-child { gap: 1.65rem; padding-right: 1.45rem; }
 .stockFilters button[aria-pressed="true"] { background-image: url(../assets/ui/trim.tabGold.webp); }
 .stockFilters .uiPic { width: 2.81rem; height: 2.81rem; }
-#app .stockFilters .growthDot { top: .13rem; right: .4rem; }
 
 /* 宽屏窗口仍保持竖屏构图。向上收拢檐牌，并把省下的间距均分给两层货架。 */
 .stock { --lift: clamp(0rem,calc((71.11rem - 100cqh) * .2),1.42rem); }
@@ -47,6 +46,7 @@
   flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding-top: calc(var(--size) * .036);
 }
 #app .stockTile {
+  --dotY: calc(var(--size) * -.03);
   display: block; position: relative; flex: none; width: var(--size); height: calc(var(--size) * 1.27);
   padding: 0; background: none; color: #fff9e9; border-radius: 1rem;
 }
@@ -58,7 +58,9 @@
   position: absolute; inset: auto 0 0; line-height: 1; height: 28%; display: grid; place-items: center;
   font: 700 max(14px,min(1.78rem,calc(var(--size) * .174)))/1 var(--writing); white-space: nowrap;
 }
-#app .stockTile .growthDot { right: -.04rem; top: 36%; z-index: 1; }
+/* 红点藏在货架为头像预留的上沿内，强化等级在两排货架上始终对齐。 */
+#app .stockTile .growthDot { top: var(--dotY); right: 0; }
+.stockTile .levelTag { top: calc(var(--dotY) + var(--dotSize) + .15rem); }
 
 /* 多页时让出翻页热区。货架自身的高度与位置不随页数变化。 */
 .shelves:has(.paged) .rack { --headroom: max(40px,3.62rem); }

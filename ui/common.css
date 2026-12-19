@@ -20,6 +20,7 @@
   --paperLine: #ab7c4e;
   --caption: max(12px, 1.42rem);
   --plain: max(14px, 1.6rem);
+  --dotSize: max(13px,1.65rem);
   --outline: 0 .12rem .12rem var(--ink), 0 0 .25rem var(--ink);
 }
 body:not([data-page="4"]) { padding: 0; }
@@ -58,10 +59,14 @@ body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag
 .quantity { color: #17141b; font: 700 max(14px,1.72rem)/1.1 var(--numbers); white-space: nowrap; }
 .quantity b { color: var(--enough); }
 .quantity b.lacking { color: var(--lack); text-decoration: underline; }
+/* 红点默认贴在按钮右上切角内。显式重置四边，隔离旧导航的 left 定位。 */
 :is(#app.moon,.sheet) .growthDot {
-  width: max(13px,1.65rem); height: auto; aspect-ratio: 1;
+  inset: .16rem .26rem auto auto;
+  width: var(--dotSize); height: var(--dotSize);
   background: url(../assets/ui/mount.dot.webp) center/contain no-repeat; border: 0; box-shadow: none;
 }
+/* 长圆按钮的端帽比切角按钮更圆，沿弧线向内收。 */
+#app .primary > .growthDot { top: .34rem; right: .82rem; }
 .scrollPaper {
   min-height: 0; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y;
   scrollbar-width: thin; scrollbar-color: var(--paperLine) transparent;
@@ -96,7 +101,6 @@ body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag
   display: flex; gap: .45rem; width: 100%; align-items: center; justify-content: center;
 }
 #app .twinKeys .uiButton { min-width: 0; flex: 1; }
-#app .twinKeys .growthDot { right: .5rem; }
 
 /* 纸面上下留边按原图固定，长内容只滚动中段。战斗弹窗继续走原来的 panel。 */
 #overlay .veil {

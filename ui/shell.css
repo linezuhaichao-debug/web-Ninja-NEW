@@ -82,7 +82,8 @@ body #app.moon nav {
 }
 #app.moon nav [data-do="nav:1"] .tabTitle { width: 7.11rem; }
 #app.moon nav .chosen .tabTitle { font-size: max(17px,2.29rem); color: #fff586; box-shadow: 0 0 0 .15rem #fff28a,0 0 .7rem #ffdf1d; }
-#app.moon nav .growthDot { top: 6%; left: auto; right: .26rem; }
+/* 红点跟随图标选中、按压和安全区位移，不受底栏留白影响。 */
+#app.moon nav .growthDot { top: 5%; right: 2%; }
 @container (aspect-ratio > 18/35) {
   body #app.moon nav { --iconY: 6rem; --labelY: 2.22rem; }
 }
