@@ -94,7 +94,7 @@ async function sampleJoints(data) {
         const duration = Math.max(
           ...Object.values(anim.bones).flatMap((t) => Object.values(t).map((keys) => keys.at(-1).time)),
         );
-        // 赤影跑停混合时刀与展掌一起换。两套可见列表独立计算，避免少绘刀后错认后面的插槽。
+        // 赤影跑停混合时刀、展掌与层序一起换。按预期的遮挡关系独立构造慢跑插槽。
         const switching = id === 0 && action === 'skill';
         const armed = rig.slots
           .filter((s) => {
@@ -104,6 +104,20 @@ async function sampleJoints(data) {
           })
           .map((s) => s.name);
         const empty = armed.filter((key) => key !== 'edge');
+        const jog = switching && [
+          ...armed.slice(0, armed.indexOf('arm')),
+          'offArm',
+          'offHand',
+          'offGrip',
+          'body',
+          'neck',
+          'belt',
+          'head',
+          'arm',
+          'hand',
+          'edge',
+          'grip',
+        ];
         // 红巾和上衣共用一张图。颈部须盖住后领的暗面，头部再盖住颈部上缘。
         if (
           switching &&
@@ -124,13 +138,22 @@ async function sampleJoints(data) {
         function check(t, blend) {
           index = 0;
           bottom = -Infinity;
-          const running = switching && (blend?.weight > 0.5 ? blend.clip : clip) === 'run';
-          visible = running ? empty : armed;
+          const pose = blend?.weight > 0.5 ? blend.clip : clip;
+          const running = switching && pose === 'run';
+          visible = running ? empty : switching && pose === 'walk' ? jog : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
           if (switching) {
             // 在衣身局部坐标沿领口取左、中、右三点，再取前襟上的一点。混合中也不能露底或盖住前襟。
             const { x, y, c, s } = world.body;
+            // 慢跑和其他动作交接时，镜头侧的袖山必须一直盖住上衣的深色肩窝。
+            if (blend?.clip === 'walk' || clip === 'walk') {
+              const sleeve = matrices[pose === 'walk' ? 'arm' : 'offArm'];
+              for (const u of [-10, -8, -6]) {
+                if (!sleeve(x + u * c + 19 * s, y + u * s - 19 * c))
+                  throw Error(['袖山离开肩窝', blend?.clip, clip, t, u].join(' '));
+              }
+            }
             for (const [u, v, covered] of [
               [-2, 29, true],
               [1, 29, true],

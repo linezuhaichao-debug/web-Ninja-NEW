@@ -54,11 +54,23 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       assert.equal(normal.skins[0].attachments[key].trail.path, 'c0_trail');
     }
     for (const [key, clip] of Object.entries(normal.animations)) {
+      // 慢跑时刀臂移到镜头侧，下一段需显式恢复绑定层序。
+      assert.equal(clip.drawOrder.length, 1);
+      assert.equal(clip.drawOrder[0].time, 0);
+      assert.equal(!!clip.drawOrder[0].offsets, key === 'walk');
       if (key === 'run') continue;
       const hand = ['attack', 'skill', 'down'].includes(key) ? 'thrust' : 'grip';
       assert.deepEqual(clip.slots.grip.attachment, [{ time: 0, name: hand }]);
-      for (const name of ['edge', 'offGrip', 'arm', 'hand'])
+      for (const name of ['edge', 'arm', 'hand'])
         assert.deepEqual(clip.slots[name].attachment, [{ time: 0, name }]);
+      for (const name of ['offArm', 'offHand', 'offGrip']) {
+        const pose = key === 'walk' ? 'far' : name;
+        assert.deepEqual(clip.slots[name].attachment, [{ time: 0, name: pose }]);
+        assert.equal(
+          normal.skins[0].attachments[name][pose].path,
+          normal.skins[0].attachments[name][name].path,
+        );
+      }
       assert.deepEqual(clip.bones.offGrip.translate[0], { time: 0, x: 0, y: 0 });
     }
     for (const key of ['head', 'sash', 'lock', 'edge']) {

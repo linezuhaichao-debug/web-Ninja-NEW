@@ -137,20 +137,22 @@ function inspectStride() {
   )
     throw Error('赤影的头部、后发与觉醒比例不一致');
   /**
-   * @param {number} phase 慢跑周期中的位置，0 为持刀侧落脚，0.5 为对侧落脚
+   * @param {number} phase 慢跑周期中的位置，0 为远脚落地，0.5 为持刀侧落脚
    * @returns {object} 肘、拳心的横坐标，拳心相对髋部的高度和刀刃的顺时针角度
    */
   function swordPose(phase) {
     const { hand, edge, hip } = draw(null, 'walk', phase * swordsmanGait.walk.period);
-    return { elbow: hand.x, fist: edge.x, height: hip.y - edge.y, angle: edge.r };
+    return { elbow: hand.x - hip.x, fist: edge.x - hip.x, height: hip.y - edge.y, angle: edge.r };
   }
   // 分开量肘和拳心，避免只转刀或随身体起伏也能通过摆臂检查。
-  const back = swordPose(0),
-    front = swordPose(0.5),
-    recovery = swordPose(0.625);
-  if (front.elbow - back.elbow < 7 || front.fist - back.fist < 10 || front.height - back.height < 6)
+  const back = swordPose(0.5),
+    front = swordPose(0),
+    beforeLanding = swordPose(0.875);
+  if (back.elbow > -6 || Math.abs(back.fist) > 4 || back.angle <= 0)
+    throw Error('慢跑收刀时肘尖应在髋后，拳心靠近腰带，刀尖稍沉');
+  if (front.elbow - back.elbow < 7 || front.fist - back.fist < 16 || front.height - back.height < 3)
     throw Error('慢跑时持刀臂没有随对侧腿向前上方摆出');
-  if (recovery.elbow >= front.elbow || recovery.angle >= front.angle)
+  if (front.elbow >= beforeLanding.elbow || front.angle >= beforeLanding.angle || front.angle > -Math.PI / 6)
     throw Error('慢跑收肘时刀尖应稍晚换向');
   return Object.entries(swordsmanGait).map(([clip, { period, speed }]) => {
     const frames = 256;
@@ -182,10 +184,9 @@ function inspectStride() {
         // 世界角顺时针为正。肘内角取肩到肘、肘到腕两段方向差的补角。
         const lift = (-edge.r * 180) / Math.PI;
         const elbow = 180 - ((arm.r - hand.r) * 180) / Math.PI;
-        if (swords !== 1 || grips !== 1 || palms || lift < 35 || lift > 56)
-          throw Error('慢跑时应正握刀指向斜上方 ' + i);
-        if (elbow < 75 || elbow > 110 || grip.x <= hand.x)
-          throw Error('慢跑时持刀侧应屈肘，前臂朝前 ' + i);
+        if (swords !== 1 || grips !== 1 || palms || lift < -15 || lift > 42)
+          throw Error('慢跑正握刀的俯仰角异常 ' + i);
+        if (elbow < 65 || elbow > 100 || grip.x <= hand.x) throw Error('慢跑时持刀侧应屈肘，前臂朝前 ' + i);
         // 用髋部作为参照点，区分整身前移、上臂转动与拳心实际的前后摆幅。
         swordTravel.push(edge.x - hip.x);
         freeTravel.push(offGrip.x - hip.x);
@@ -195,14 +196,15 @@ function inspectStride() {
         // 接地前小腿先摆回接近竖直，随后才屈膝承重。避免脚掌过早缩回膝后。
         if (i === 0 && Math.abs(shin.r) > Math.PI / 12) throw Error('慢跑落脚时小腿过度后折');
         // 头骨锚点位于下颌内。整个摆臂周期中，近肩都应在它下方，避免耸肩遮住颈部。
-        if (offArm.y - head.y < 5) throw Error('赤影慢跑时近肩抬得太高 ' + i);
-        if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('慢跑时副手遮住刀柄 ' + i);
+        if (arm.y - head.y < 5) throw Error('赤影慢跑时近肩抬得太高 ' + i);
+        if (i === frames / 2 && (offGrip.x - edge.x < 24 || edge.y - offGrip.y < 8))
+          throw Error('收刀时副手应向前摆到胸前');
         // 收刀时刀柄从膝盖上方经过。分别量拳心和柄尾到两膝的平面距离，防止交叉步穿膝。
         for (const knee of [shin, backShin]) {
           const dx = edge.x - knee.x,
             dy = edge.y - knee.y;
           const pommel = Math.hypot(dx - 9 * edge.c, dy - 9 * edge.s);
-          if (Math.hypot(dx, dy) < 18 || pommel < 11) throw Error('慢跑时刀柄太靠近膝盖 ' + i);
+          if (Math.hypot(dx, dy) < 13 || pommel < 13) throw Error('慢跑时刀柄太靠近膝盖 ' + i);
         }
         // 蹬地末端支撑腿应向后展开，不能只靠提跟和脚尖转动凑出步幅。
         if (i === (frames * 6) / 16 && (hip.x - foot.x < 26 || ((shin.r - leg.r) * 180) / Math.PI > 50))
@@ -230,10 +232,12 @@ function inspectStride() {
     if (clip === 'walk') {
       /** @param {number[]} values 一个周期的拳心位置或上臂角度 @returns {number} 最大摆幅 */
       const span = (values) => Math.max(...values) - Math.min(...values);
-      if (span(swordTravel) < 30 || Math.abs(span(swordTravel) - span(freeTravel)) > 0.5)
-        throw Error('慢跑双拳前后摆幅不足或不一致');
-      if (span(swordAngles) < Math.PI / 2 || Math.abs(span(swordAngles) - span(freeAngles)) > Math.PI / 180)
-        throw Error('慢跑上臂摆角不足或不一致');
+      const travel = span(swordTravel),
+        arc = (span(swordAngles) * 180) / Math.PI;
+      if (travel < 18 || travel > 24 || Math.abs(travel - span(freeTravel)) > 0.5)
+        throw Error('慢跑双拳前后摆幅超出范围或不一致');
+      if (arc < 50 || arc > 65 || Math.abs(span(swordAngles) - span(freeAngles)) > Math.PI / 180)
+        throw Error('慢跑上臂摆角超出范围或不一致');
     }
     if (double || airborne === 0 || (clip === 'walk' && airborne > frames / 4))
       throw Error(clip + ' 支撑节奏异常');
