@@ -104,6 +104,12 @@ async function sampleJoints(data) {
           })
           .map((s) => s.name);
         const empty = armed.filter((key) => key !== 'edge');
+        // 红巾和上衣共用一张图。颈部须盖住后领的暗面，头部再盖住颈部上缘。
+        if (
+          switching &&
+          !(armed.indexOf('body') < armed.indexOf('neck') && armed.indexOf('neck') < armed.indexOf('head'))
+        )
+          throw Error('赤影的领口、颈部与下颌遮挡顺序异常');
         const joints = [];
         for (const b of rig.bones) {
           if (!armed.includes(b.name)) continue;
@@ -122,6 +128,21 @@ async function sampleJoints(data) {
           visible = running ? empty : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
+          if (switching) {
+            // 在衣身局部坐标沿领口取左、中、右三点，再取前襟上的一点。混合中也不能露底或盖住前襟。
+            const { x, y, c, s } = world.body;
+            for (const [u, v, covered] of [
+              [-2, 29, true],
+              [1, 29, true],
+              [4.5, 29, true],
+              [1, 26, false],
+            ]) {
+              const px = x + u * c + v * s,
+                py = y + u * s - v * c;
+              if (!matrices.body(px, py) || matrices.neck(px, py) !== covered)
+                throw Error(['颈根偏离领口', blend?.clip, clip, t, u, v].join(' '));
+            }
+          }
           if (running) {
             unarmed++;
             for (const key of ['grip', 'offGrip']) {

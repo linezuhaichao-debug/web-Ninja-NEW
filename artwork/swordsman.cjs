@@ -75,9 +75,9 @@ module.exports = function swordsman(id, sources) {
     const sword = big ? thrust(true) : wrap;
     parts.edge = sword.edge;
     parts.grip = sword.grip;
-    // 颈部在红巾背后，关节落在下颌内。非慢跑动作收回领口，保留原有头部位置。
-    if (!big) put('neck', 36, [0, 27.5], [9.6, 9.6], [0.5, 0.24]);
     put('body', 2, [0, 0], [26.5, 33.4], [0.5, 0.91]);
+    // 颈根固定在领口。下缘贴着红巾内侧的弧线，盖住后领，留出前襟。头部另在上方转动。
+    if (!big) put('neck', 36, [0, 27.5], [11.4, 9.6], [0.39, 0.925]);
     put('belt', 3, [0, 1], [34, 22.6], [0.5, 0.265]);
     put('head', big ? 19 : 1, [1.6, big ? 27.5 : 0], [34.6, 31.4], big ? [0.51, 0.875] : [0.515, 0.865]);
     put('offArm', 4, [-7.9, 20.4], sleeve, [0.5, 0.21]);

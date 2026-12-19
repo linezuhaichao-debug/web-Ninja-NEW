@@ -811,7 +811,7 @@ c0_thrust
 c0_neck
   rotate: false
   xy: 2342, 1719
-  size: 46, 48
-  orig: 46, 48
+  size: 57, 48
+  orig: 57, 48
   offset: 0, 0
   index: -1

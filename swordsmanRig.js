@@ -230,13 +230,15 @@ function bakeStance(name, rows, parts) {
       if (dx !== undefined) (track.translate ??= []).push({ time, x: n(dx), y: n(dy) });
     };
     tilt('hip', 0, x, y - 43);
-    tilt('belt', 0.34 * (lean - 14));
+    // 远侧腿根前移时，近肩前送、腰带随骨盆反向转动。共用同一相位，避免腰带在交叉步时停住。
+    const turn = jogging ? spread : 0;
+    tilt('belt', 0.34 * (lean - 14) + 1.1 * turn);
     tilt('body', lean);
-    // 颈部沿躯干轴伸出。头、马尾共用位移，落地时颈部略伸，减轻视线起伏。
-    // 其他动作在首尾写回零位，外部播放器直接换轨也会回到原来的领口高度。
-    if (parts.neck && (jogging || time === 0 || time === duration))
-      tilt('neck', 0, jogging ? 0.45 : 0, jogging ? 6.9 + 0.12 * (47 - y) : 0);
-    tilt('head', gaze - lean);
+    // 颈根留在领口内，只让下颌沿颈轴小幅缓冲落地。疾跑收紧下巴，停步或出刀时复原头部偏移。
+    if (jogging) tilt('head', gaze - lean, -1.65, 4.6 + 0.16 * (48 - y));
+    else if (running) tilt('head', gaze - lean, -1.35, 3);
+    else if (parts.neck && (time === 0 || time === duration)) tilt('head', gaze - lean, 0, 0);
+    else tilt('head', gaze - lean);
     const lag = pose(time - 0.065),
       tail = pose(time - 0.118);
     tilt('lock', lag[4] - gaze + 0.49 * (lag[10] - 7) + 0.27 * (lean - lag[3]));
@@ -248,21 +250,22 @@ function bakeStance(name, rows, parts) {
       unfurl('sash', 1.36 - 0.006 * (lag[10] - 34));
       unfurl('streamer', 1.24 - 0.01 * (tail[10] - 34));
     }
-    // 持刀慢跑时远肩随上臂前送，收肘时向身体中线收回最多 2.3 个单位。
+    // 前倾后远肩在侧视图中容易掉到胸口下方。慢跑时沿躯干上移并向内收，抬刀时露出袖口。
     const twist = Math.sin(((free - arm - 80) * Math.PI) / 180);
-    const inset = jogging ? 1.15 * (1 - twist) : 0;
-    tilt('arm', arm - lean, running ? -16 : 1.6 * twist - inset, running ? -8 : -0.65 * twist);
+    const inset = jogging ? 1.3 + 1.15 * (1 - twist) : 0;
+    const lift = jogging ? 4.6 : 0;
+    tilt('arm', arm - lean, running ? -16 : 1.6 * twist - inset, running ? -8 : lift - 0.65 * twist);
     tilt('hand', fore - arm);
     // 刀刃轨迹由手腕带动。刀柄的中轴始终穿过四指和拇指围出的孔，不能相对拳心自转。
     tilt('grip', roll - fore);
     // 袖山中心在肩轴下方，随手臂角度补偿相同距离，让前后摆时袖山始终盖住衣身开口。
     const sleeve = ((free - lean) * Math.PI) / 180;
-    // 慢跑时近肩向后下方放松，屈肘向前时袖山也不顶住耳朵。
+    // 近肩与胯反向摆，向前时稍沉，后摆时抬回袖窿上缘。
     tilt(
       'offArm',
       free - lean,
-      1.9 * Math.sin(sleeve) - (jogging ? 1.4 : 0),
-      1.9 * (Math.cos(sleeve) - 1) - (jogging ? 2.5 : 0),
+      1.9 * Math.sin(sleeve) + (jogging ? 0.5 + 0.22 * turn : 0),
+      1.9 * (Math.cos(sleeve) - 1) - (jogging ? 1 + 0.12 * turn : 0),
     );
     tilt('offHand', wrist - free);
     if (parts.palm) tilt('palm', 0.27 * (lag[9] - wrist) - 3);

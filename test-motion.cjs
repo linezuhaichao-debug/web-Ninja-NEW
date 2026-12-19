@@ -183,6 +183,8 @@ function inspectStride() {
         if (elbow < 75 || elbow > 110 || grip.x <= hand.x)
           throw Error('慢跑时持刀侧应屈肘，前臂朝前 ' + i);
         if (body.r < Math.PI / 6 || body.r > Math.PI / 4) throw Error('慢跑前倾角异常 ' + i);
+        // 接地前小腿先摆回接近竖直，随后才屈膝承重。避免脚掌过早缩回膝后。
+        if (i === 0 && Math.abs(shin.r) > Math.PI / 12) throw Error('慢跑落脚时小腿过度后折');
         // 头骨锚点位于下颌内。整个摆臂周期中，近肩都应在它下方，避免耸肩遮住颈部。
         if (offArm.y - head.y < 5) throw Error('赤影慢跑时近肩抬得太高 ' + i);
         if (Math.hypot(edge.x - offGrip.x, edge.y - offGrip.y) < 11) throw Error('慢跑时副手遮住刀柄 ' + i);
