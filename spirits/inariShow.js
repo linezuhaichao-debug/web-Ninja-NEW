@@ -1,9 +1,33 @@
 'use strict';
-// 角色本体、狐灵和第一簇铃火均在 Spine 中。战场叠加召唤印、单行火浪、觉醒分流和受击。
+// 角色本体、狐灵和第一簇铃火均在 Spine 中。战场叠加召唤印、单行火浪、全场焰阵和受击。
 const inariShow = (() => {
   const gate = Object.assign(new Image(), { src: 'assets/inari-gate.webp' });
-  const { wisp, glint, seal, stream } = foxFire;
-  const { ink, gold, paper, wine, red } = pigment;
+  const { wisp, glint, seal, contact } = foxFire;
+  const { ink, paper } = pigment;
+  const lead = .42;
+
+  /**
+   * @param {object} f 负秒数表示揭晓后的入场段，x 是落点，size 是战场缩放
+   * @returns {object} 相对落点的局部位移、关节采样秒数和本帧隐藏的附件
+   * 前爪先探、收腕落地、再用后腿卸力。只采样关节，不触发动画中的命中和特效。
+   */
+  function arrive({ t, x, size, big, reduced, hidden }) {
+    const p = clamp01((t + lead) / lead);
+    const jump = Math.min(1, p / .72);
+    const land = easePhase(p, .72, 1);
+    const dx = -(x / size + 115) * (1 - jump) ** 1.44;
+    const dy = reduced ? 0 : -31 * Math.sin(jump * Math.PI);
+    // 减动时直接从伸腕着地段起步，去掉高抛，仍保留画外到落点的方向。
+    const flight = reduced ? .8 + .2 * jump : jump;
+    const sample = big ? 1.305 + .305 * flight + .39 * land : .292 + .304 * flight + .224 * land;
+    const mask = new Set(hidden);
+    if (big) {
+      // 额外六尾和狐灵要等到真正的觉醒蓄势时才展开。
+      for (const key of ['guardian', 'tail', 'tail2', 'tail3', 'tail5', 'tail6', 'tail8'])
+        mask.add('pose_' + key);
+    }
+    return { dx, dy, sample, hidden: mask };
+  }
 
   /** @param {object} f 本帧时钟、战场高度与缩放 @returns {object} 召唤点、脚底和等比缩放 */
   function place({ h, big, unit, preview, bones, t, reduced }) {
@@ -19,7 +43,7 @@ const inariShow = (() => {
   /**
    * @param {CanvasRenderingContext2D} c 画布
    * @param {object} f 本帧的召唤位置和时钟
-   * @returns {void} 仅压暗场景，战斗角色、预警和跳字在其上方
+   * @returns {void} 绘制夜景、月轮与敌方焰阵后沿，保留角色及预警层
    */
   function back(c, { h, big, t, age, reduced, preview, x, y, size, inspect }) {
     const q = easePhase(t, 0, big ? .42 : .15) * (1 - easePhase(age, .08, big ? .51 : .29));
@@ -33,6 +57,7 @@ const inariShow = (() => {
       c.fillRect(-12, -12, 424, h + 24);
       c.restore();
     }
+    if (big) inariBlaze(c, { h, age, preview, reduced }, false);
     c.globalAlpha *= q;
     if (!big && !preview && !reduced) {
       c.fillStyle = ink + '54';
@@ -52,6 +77,11 @@ const inariShow = (() => {
    */
   function under(c, { t, big, reduced, age }) {
     c.save();
+    if (t < 0) {
+      const open = easePhase(t, -lead, -.12);
+      c.globalAlpha *= open;
+      if (!reduced) c.scale(.54 + .46 * open, .54 + .46 * open);
+    }
     const lift = big && !reduced ? easePhase(t, .38, .85) - easePhase(t, 1.36, 1.6) : 0;
     c.scale(1, .19);
     c.beginPath();
@@ -60,6 +90,16 @@ const inariShow = (() => {
     c.fill();
     c.globalAlpha *= .87 * (1 - easePhase(age, .1, .44));
     seal(c, big ? 68 : 65, reduced ? 0 : -t * 2.2, big ? 9 : 3, false);
+    if (!reduced && t > -.13 && t < 0) {
+      // 落爪时一道亮缘从印内向外散开，到蓄力首帧前退净。
+      const q = (t + .13) / .13;
+      c.globalAlpha *= Math.sin(q * Math.PI);
+      c.beginPath();
+      c.arc(0, 0, 48 + 36 * q, 0, fullTurn);
+      c.lineWidth = 3 * (1 - q) + .8;
+      c.strokeStyle = paper;
+      c.stroke();
+    }
     c.restore();
   }
 
@@ -67,15 +107,16 @@ const inariShow = (() => {
    * @param {CanvasRenderingContext2D} c 战场画布
    * @param {object} f 时钟、落点与战斗层提供的目标
    * @param {Function} pin 骨骼挂点名到战场坐标的映射
-   * @returns {void} 扇尾依次点亮，普通技在掌尖闪光，只有觉醒会从狐灵口中分岔
+   * @returns {void} 扇尾依次点亮，普通技在掌尖闪光，觉醒在敌阵前缘卷起火环
    */
   function over(c, f, pin) {
-    const { t, big, hit, age, size, rowY, foes, reduced, hidden } = f;
+    const { t, big, hit, age, size, rowY, reduced, hidden } = f;
     const bell = pin('chime');
     const flick = big ? .49 : .18;
     if (!hidden?.has(big ? 'pose_bell' : 'bell')) {
       glint(c, bell.x, bell.y, size * (1 - Math.abs(t - flick) / .12), reduced ? 0 : t * 3);
     }
+    if (big) inariBlaze(c, f, true);
     if (reduced) return;
     const count = big ? 9 : 3;
     for (let i = 0; i < count; i++) {
@@ -99,53 +140,9 @@ const inariShow = (() => {
     if (hidden?.has('pose_guardian')) return;
     const eye = pin('eye');
     glint(c, eye.x, eye.y, 1.36 * (1 - Math.abs(t - 1.121) / .091), 1.48);
-    if (t < 1.16 || age >= .23) return;
-    const from = pin('fang');
-    const fade = easePhase(age, 0, .23);
-    c.globalAlpha *= 1 - fade;
-    for (const p of foes) {
-      const dest = { x: p.x, y: p.y - 55 * p.size };
-      stream(c, from, dest, -26 + 9 * p.u.lane, 9 * size, fade, easePhase(t, 1.16, hit));
-    }
+    const fang = pin('fang');
+    const light = easePhase(age, -.15, -.025) * (1 - easePhase(age, 0, .105));
+    glint(c, fang.x, fang.y, light * size * 1.35, .22);
   }
-
-  /**
-   * @param {CanvasRenderingContext2D} c 战场画布
-   * @param {number} x 目标横坐标 @param {number} y 胸口纵坐标 @param {number} size 体型
-   * @param {number} age 实际受击后秒数 @param {boolean} big 是否觉醒 @param {boolean} reduced 减少动态
-   * @returns {void} 普通技只闪一次受击星。觉醒保留三瓣卷焰和余烬。
-   */
-  function contact(c, x, y, size, age, big, reduced) {
-    if (!big) return inariSweep.contact(c, x, y, size, age, reduced);
-    const q = clamp01(age / .48);
-    if (q >= 1) return;
-    c.save();
-    c.translate(x, y);
-    const s = Math.max(.78, size) * 1.17;
-    c.scale(s, s);
-    c.globalAlpha *= 1 - easePhase(q, .34, 1);
-    const rise = reduced ? 0 : q * 21;
-    const bloom = reduced ? 1 : .66 + .55 * easePhase(q, 0, .23);
-    for (const side of [-1, 1]) {
-      wisp(c, 5 * side, 18 - rise, bloom, side * .72);
-    }
-    wisp(c, -1, 22 - rise, 1.45 * bloom, -.14);
-    if (!reduced) {
-      for (let i = 0; i < 12; i++) {
-        const d = (24 + i % 3 * 12) * (1 - (1 - q) ** 3);
-        c.save();
-        c.rotate(i * 2.4);
-        c.fillStyle = [wine, red, gold, paper][i % 4];
-        c.beginPath();
-        c.moveTo(d, -2);
-        c.lineTo(d + 15 * (1 - q), 0);
-        c.lineTo(d - 6, 2);
-        c.fill();
-        c.restore();
-      }
-      glint(c, 0, 0, Math.max(0, 2.8 * (1 - age / .1)), .81);
-    }
-    c.restore();
-  }
-  return { gate, place, back, row: inariSweep.row, under, over, contact };
+  return { gate, lead, arrive, place, back, row: inariSweep.row, under, over, contact };
 })();

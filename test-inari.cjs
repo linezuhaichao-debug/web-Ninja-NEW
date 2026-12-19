@@ -132,6 +132,41 @@ function checkSweep(reduced) {
 }
 
 /**
+ * @param {boolean} reduced 减动时省去高抛和旋转，保留敌方三路的范围
+ * @returns {void} 对比空场和不同编队的实际合成，校验范围特效不依赖目标坐标
+ */
+function checkBlaze(reduced) {
+  const c = Object.assign(document.createElement('canvas'), { width: 400, height: 320 })
+    .getContext('2d', { willReadFrequently: true });
+  const hit = awakeningTiming(8).hit;
+  const foes = [236, 265, 301].map((y, lane) => ({ x: 215 + 68 * lane, y, size: .76, u: { lane } }));
+  const pin = () => ({ x: 80, y: 62 });
+  const sample = (age, targets) => {
+    const frame = { h: 320, t: hit + age, hit, age, x: 124, y: 206, size: .94,
+      big: true, preview: true, inspect: true, foes: targets, reduced };
+    c.clearRect(0, 0, 400, 320);
+    inariShow.back(c, frame);
+    inariShow.over(c, frame, pin);
+    return c.canvas.toDataURL();
+  };
+  for (const age of [-.12, 0, .08]) {
+    if (sample(age, []) !== sample(age, foes)) throw Error('觉醒出现逐人连线或重复铺设范围');
+  }
+  sample(0, foes);
+  for (const { y } of foes) {
+    const visible = c.getImageData(268, y - 2, 28, 4).data.some((v, i) => i % 4 === 3 && v > 90);
+    if (!visible) throw Error('焰阵未覆盖目标行 ' + y);
+  }
+  // 入场不提前显示狐灵或额外六尾，不借用腾跃段的伤害事件。
+  for (const big of [false, true]) {
+    const shot = t => inariShow.arrive({ t, x: 124, size: 1, big, reduced });
+    if (shot(-inariShow.lead).dx >= -200 || shot(0).dx !== 0 || shot(0).sample !== (big ? 2 : .82))
+      throw Error('入场与原起手衔接失败');
+    if (big && !shot(-.2).hidden.has('pose_guardian')) throw Error('入场提前召出狐灵');
+  }
+}
+
+/**
  * @param {object} browser 本地浏览器
  * @param {number} width CSS 像素宽度
  * @param {number} height CSS 像素高度
@@ -154,6 +189,7 @@ async function checkPreview(browser, width, height, reduce) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.evaluate(checkTargets);
   await page.evaluate(checkSweep, reduce);
+  await page.evaluate(checkBlaze, reduce);
   // 操作下方的部件按钮会引起页面滚动，统一回到页首，消除亚像素合成位置差异。
   const still = async () => {
     await page.evaluate(() => scrollTo(0, 0));
@@ -200,7 +236,7 @@ async function main() {
   try {
     await checkPreview(browser, 390, 844, false);
     await checkPreview(browser, 360, 640, true);
-    console.log('稻荷狐双骨架、整行狐火与单点受击、转火与增援、离线逐帧和拆件状态通过');
+    console.log('稻荷狐双骨架、画外入场、整行狐火、全场焰阵与单点受击、转火与增援、离线逐帧和拆件状态通过');
   } finally {
     await browser.close();
   }

@@ -11,7 +11,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     4: '举刃落雷。觉醒时三声鼓响，抬剑接雷，沉肩俯冲。剑尖贯穿敌阵，回雷随后落下。',
     5: '金扇引镜。觉醒时三面镜子依次映出敌人，镜光折回掌心，推掌时镜面碎裂，金光横扫敌阵。',
     7: '单槌敲响太鼓，觉醒时跃起合击，火浪绕身。',
-    8: '铃响后，狐火贴地横扫一行，受击的敌人身上闪出火星。觉醒时九尾展开，狐灵扑向全体敌人。展开下方的部件检查可查看骨骼。',
+    8: '稻荷狐从左侧跃入，落爪后出招。狐火贴地横扫一行，九尾流火在敌方三路同时引燃焰阵。展开下方的部件检查可查看骨骼。',
     9: '狛犬前爪按住冰珠，觉醒时跃起挥爪砸地，冰棱破土。',
     10: '蛤蟆仙人合掌结印，觉醒时跃起倾倒药葫芦，水浪伤敌并治疗全队。',
     11: '屈身亮出双镰，觉醒时贴地穿行，枫叶卷成风刃。',
@@ -123,7 +123,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     if (spiritShows[id] && cast) {
       fig.classList.add('summon');
       const draw = previewSpirit(c, { id, clip, rig, images, player, inspector, reduced });
-      return { duration, hit, draw };
+      return { duration, hit, draw, lead: spiritShows[id].lead || 0 };
     }
     const fx = inkEffects(c);
     // 动作册没有敌我站位，使用固定的落点，保证拖动和反复播放时轨迹一致。
@@ -234,7 +234,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
       btn.disabled = btn.hidden = unavailable;
       btn.setAttribute('aria-pressed', String([String(id), mode].includes(btn.dataset.key)));
     }
-    const { duration, hit } = frames.at(-1);
+    const { duration, hit, lead = 0 } = frames.at(-1);
     get('#info').textContent =
       mode === 'reel'
         ? '赤影连播　／　命中帧定位红莲一闪'
@@ -242,23 +242,29 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
           ? '命中对齐　' + frames[0].hit + ' 秒 ／ ' + hit + ' 秒'
           : duration.toFixed(2) + ' 秒' + (hit ? '　命中 ' + hit + ' 秒' : '');
     get('#hit').disabled = !hit;
-    progress = playing ? 0 : mode === 'reel' ? 1 / duration : hit ? hit / duration : 0.5;
+    if (lead) get('#info').textContent += '　入场 ' + lead + ' 秒';
+    progress = playing ? 0 : mode === 'reel' ? 1 / duration : hit ? (hit + lead) / (duration + lead) : .5;
     paint();
   }
-  /** 对照模式分别映射蓄力和收势，使两套真实轨道在同一拍命中。 */
+  /** @returns {number} 进度条含入场。出招时钟以落定为零，保留原命中秒数。 */
+  function span() {
+    const ref = frames.at(-1);
+    return ref.duration + (ref.lead || 0);
+  }
+  /** 对照模式先同步入场，再分别映射蓄力和收势，使两套真实轨道在同一拍命中。 */
   function paint() {
     const ref = frames.at(-1);
-    const t = progress * ref.duration;
+    const t = progress * span() - (ref.lead || 0);
     for (const frame of frames) {
       const local =
-        frame === ref
+        frame === ref || t <= 0
           ? t
           : t <= ref.hit
             ? (frame.hit * t) / ref.hit
             : frame.hit + ((frame.duration - frame.hit) * (t - ref.hit)) / (ref.duration - ref.hit);
       frame.draw(local);
     }
-    get('#time').textContent = t.toFixed(3) + ' 秒';
+    get('#time').textContent = (t < -.0005 ? '入场 ' + (-t).toFixed(3) : Math.max(0, t).toFixed(3)) + ' 秒';
     get('input').value = progress * 1000;
     get('#toggle').textContent = playing ? '暂停' : '播放';
   }
@@ -273,14 +279,14 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   ]) {
     get(selector).onclick = () => {
       playing = false;
-      progress = clamp01(progress + delta / (60 * frames.at(-1).duration));
+      progress = clamp01(progress + delta / (60 * span()));
       paint();
     };
   }
   get('#hit').onclick = () => {
     playing = false;
     const f = frames.at(-1);
-    progress = f.hit / f.duration;
+    progress = (f.hit + (f.lead || 0)) / span();
     paint();
   };
   get('#speed').onclick = () => {
@@ -296,7 +302,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   let last = performance.now();
   function tick(now) {
     if (playing) {
-      progress = (progress + (Math.min(64, now - last) * 0.001 * rate) / frames.at(-1).duration) % 1;
+      progress = (progress + (Math.min(64, now - last) * 0.001 * rate) / span()) % 1;
       paint();
     }
     last = now;

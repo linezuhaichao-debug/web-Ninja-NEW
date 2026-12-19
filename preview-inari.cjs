@@ -10,7 +10,7 @@ const output = (ext, suffix = '') => path.join(__dirname, 'output', 'Moonrise-In
 /**
  * 在离线动作册中构建双画面取样器。左边按战场分层绘制，右边使用同一秒的骨骼检查模式。
  * @param {string[]} sources 通灵兽、敌兵、木桥和鸟居的内嵌图源，允许 file 协议读回画布
- * @returns {Promise<number[]>} 两段动画各自的时长，单位秒
+ * @returns {Promise<object>} 共同入场时间和各段出招时间，单位秒
  */
 async function prepare(sources) {
   const [beast, human, bridge] = await Promise.all(sources.map(async (src, i) => {
@@ -35,6 +35,7 @@ async function prepare(sources) {
     });
     return { views, duration, hit, rig };
   });
+  const lead = inariShow.lead;
   const label = (s, x, y, size, color, align = 'left') => {
     c.font = 'bold ' + size + 'px "Microsoft YaHei",sans-serif';
     c.fillStyle = color;
@@ -60,11 +61,14 @@ async function prepare(sources) {
     c.fillStyle = slate;
     c.fillRect(16, 641, 1408, 4);
     c.fillStyle = sky;
-    c.fillRect(16, 641, 1408 * t / duration, 4);
+    const position = s => 1408 * (s + lead) / (duration + lead);
+    c.fillRect(16, 641, position(t), 4);
+    c.fillStyle = paper;
+    c.fillRect(15 + position(0), 636, 2, 14);
     c.fillStyle = gold;
-    c.fillRect(14 + 1408 * hit / duration, 634, 4, 18);
+    c.fillRect(14 + position(hit), 634, 4, 18);
     label(rate + '×', 24, 688, 23, sky);
-    label(t.toFixed(3) + '   /   ' + duration.toFixed(2) + ' 秒', 125, 688, 22, paper);
+    label(t < 0 ? '入场　' + (-t).toFixed(3) + ' 秒' : t.toFixed(3) + '   /   ' + duration.toFixed(2) + ' 秒', 125, 688, 22, paper);
     label('命中   ' + hit.toFixed(2) + ' 秒', 710, 688, 22, gold, 'right');
     label('●  关节', 1160, 688, 22, jade);
     label('◆  特效挂点', 1416, 688, 22, gold, 'right');
@@ -79,6 +83,7 @@ async function prepare(sources) {
     sheet.getContext('2d').drawImage(panel, 0, 720 * i);
   });
   window.inariSheet = sheet.toDataURL().split(',')[1];
+  window.inariBlazeFrame = clips[1].views[0].layer.toDataURL().split(',')[1];
   // 单独保留普通技命中瞬间的战场原尺寸，让行范围与每个敌人的受击位置可以直接对照。
   const sweep = make(780, 394);
   sweep.getContext('2d').drawImage(clips[0].views[0].layer, 0, -166);
@@ -98,16 +103,16 @@ async function prepare(sources) {
     pair.fillText(i ? '九尾流火' : '狐火', x + 82, 34);
   });
   window.inariStance = stance.toDataURL().split(',')[1];
-  return clips.map(({ duration }) => duration);
+  return { lead, durations: clips.map(({ duration }) => duration) };
 }
 
 /**
  * 原速连播后以半速回看两招。直接逐帧采样，录制速度和显示器刷新率均不影响实际时长。
  * @param {object} page 动作册页面
- * @param {number[]} durations 技能和觉醒各自的时长
+ * @param {object} timeline 入场时间和技能、觉醒各自的时长
  * @returns {Promise<void>} 写出 60 fps MP4，无声
  */
-async function film(page, durations) {
+async function film(page, { lead, durations }) {
   const encoder = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', '60',
     '-i', 'pipe:0', '-an', '-c:v', 'libx264', '-preset', 'fast', '-crf', '16', '-pix_fmt', 'yuv420p',
     '-movflags', '+faststart', output('mp4')], { windowsHide: true, stdio: ['pipe', 'ignore', 'inherit'] });
@@ -115,7 +120,7 @@ async function film(page, durations) {
   try {
     for (const rate of [1, .5]) {
       for (const [i, end] of durations.entries()) {
-        for (let f = 0; f < Math.ceil(60 * end / rate) + 16; f++) {
+        for (let f = -Math.ceil(lead * 60 / rate); f < Math.ceil(60 * end / rate) + 16; f++) {
           const data = await page.evaluate(args => window.inariFrame(args), [i, Math.min(end, f * rate / 60), rate]);
           if (!encoder.stdin.write(Buffer.from(data, 'base64'))) await once(encoder.stdin, 'drain');
         }
@@ -136,11 +141,12 @@ async function main() {
     await page.waitForSelector('#plates canvas');
     const urls = ['beasts.png', 'duel.png', 'pass.png', 'inari-gate.webp'].map(name =>
       'data:image/' + name.split('.')[1] + ';base64,' + fs.readFileSync(path.join(__dirname, 'assets', name), 'base64'));
-    const durations = await page.evaluate(prepare, urls);
+    const timeline = await page.evaluate(prepare, urls);
     fs.writeFileSync(output('png'), Buffer.from(await page.evaluate(() => window.inariSheet), 'base64'));
+    fs.writeFileSync(output('png', '-Blaze'), Buffer.from(await page.evaluate(() => window.inariBlazeFrame), 'base64'));
     fs.writeFileSync(output('png', '-Foxfire'), Buffer.from(await page.evaluate(() => window.inariSweepFrame), 'base64'));
     fs.writeFileSync(output('png', '-Stance'), Buffer.from(await page.evaluate(() => window.inariStance), 'base64'));
-    if (process.argv.includes('--video')) await film(page, durations);
+    if (process.argv.includes('--video')) await film(page, timeline);
   } finally {
     await browser.close();
   }

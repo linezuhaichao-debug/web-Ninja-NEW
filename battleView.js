@@ -717,11 +717,15 @@ function battlePainter(canvas, f) {
     const summon = !cinematic && fx.find((e) => e.type === 'summon' && spiritShows[e.id] &&
       (!f.outro || e.cast.hitOffset != null));
     const cast = awake ? awake.cast : summon?.cast;
-    const scene = cast && spiritShows[cast.id] && spiritAtlas.naturalWidth && spiritStage(ctx, beasts.get(cast.id), {
-      id: cast.id, big: cast.super, t: awake ? awakeningTime() : effectTime(summon), h: height, reduced,
-      rowY: !cast.super && cast.target ? spot(cast.target).y : null,
-      foes: castFoes(cast, actors), allies: actors.filter((p) => !p.u.enemy && p.u.hp),
-    });
+    const entry = !cast && !cinematic && spiritArrival(f);
+    const scene = spiritAtlas.naturalWidth && (entry
+      ? spiritStage(ctx, beasts.get(entry.id), { ...entry, h: height, reduced })
+      : cast && spiritShows[cast.id] && spiritStage(ctx, beasts.get(cast.id), {
+          id: cast.id, big: cast.super, t: awake ? awakeningTime() : effectTime(summon), h: height, reduced,
+          stay: !cast.super && f.spin?.icons[f.spin.index] === 3 && !f.outro,
+          rowY: !cast.super && cast.target ? spot(cast.target).y : null,
+          foes: castFoes(cast, actors), allies: actors.filter((p) => !p.u.enemy && p.u.hp),
+        }));
     if (scene) scene.back();
     const targets = [];
     // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。

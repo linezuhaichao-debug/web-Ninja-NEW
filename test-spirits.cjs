@@ -43,7 +43,20 @@ async function check(browser, width, height, reduced) {
       }
       return draw.call(this, img, ...args);
     };
+    // 记录同一战斗时钟下的真实入场和逐人受击。暂停重画不能制造新的命中。
+    const arrivals = [], impacts = [];
+    const fox = spiritShows[8], { arrive, contact } = fox;
+    fox.arrive = frame => {
+      const pose = arrive(frame);
+      arrivals.push(frame.x + frame.size * pose.dx);
+      return pose;
+    };
+    fox.contact = (c, x, y, size, age, big, reduced) => {
+      if (age === 0) impacts.push([x, y]);
+      contact(c, x, y, size, age, big, reduced);
+    };
     window.testCast = (id, big) => {
+      arrivals.length = impacts.length = 0;
       keys.clear();
       poses.clear();
       current = id;
@@ -88,6 +101,13 @@ async function check(browser, width, height, reduced) {
       if (f.casts) throw Error('Early impact');
       run(7);
       if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');
+      if (id === 8) {
+        if (arrivals.length < 15 || arrivals[0] > -70 || arrivals.at(-1) < 120 ||
+            arrivals.some((x, i) => i && x < arrivals[i - 1] - .01))
+          throw Error('稻荷狐未从场外跃至召唤印');
+        if (impacts.length !== casting.targets.length || !impacts.length)
+          throw Error('受击次数与本次结算人数不符');
+      }
       if (id === 9 && f.enemies.filter((e) => e.frozenUntil > f.time).length !== (big ? 2 : 1))
         throw Error('雪狛冰封范围不符');
       if (id === 10 && !f.units.some((u) => u.hp === u.max)) throw Error('Missing healing');

@@ -11,7 +11,6 @@ const inariSweep = (() => {
   const stroke = new Path2D('M0 -10 Q62 1 144 -9 Q75 6 0 -10Z M104 -3 Q192 -5 215 -24 Q197 3 104 -3Z');
   const flick = new Path2D('M0 0 C-10 -11 -18 2 -34 -7 C-22 6 -6 -5 0 0Z');
   const spark = new Path2D('M-11 0 Q-1 -2 3 0 Q-3 2 -11 0Z');
-  const flash = new Path2D('M-31 5 L-6 -1 L-17 -10 L-4 -5 L-6 -22 L2 -6 L20 -18 L7 -3 L29 -5 L7 2 L15 11 L3 5 L5 20 L-2 6 L-18 16 L-8 3Z');
   const embers = [gold, amber, paper];
   const flame = [[wine, edge], [red, scarlet], [gold, blaze], [paper, core]];
 
@@ -87,41 +86,5 @@ const inariSweep = (() => {
     }
     c.restore();
   }
-
-  /**
-   * @param {CanvasRenderingContext2D} c 战场画布
-   * @param {number} x 受击者胸口横坐标 @param {number} y 受击者胸口纵坐标
-   * @param {number} size 受击者画面比例 @param {number} age 本次受击后的秒数
-   * @param {boolean} reduced 减动时固定星芒，略去飞散火星
-   * @returns {void} 一次短促的纸白受击星，不生成弹道或第二道火浪
-   */
-  function contact(c, x, y, size, age, reduced) {
-    if (age < 0 || age >= .21) return;
-    const p = age / .21;
-    const scale = Math.max(.58, Math.min(1, size)) * (reduced ? .76 : .89 - .35 * p);
-    c.save();
-    c.translate(x, y);
-    c.scale(scale, scale);
-    c.globalAlpha *= 1 - easePhase(p, .23, 1);
-    c.lineJoin = 'round';
-    c.lineWidth = 2.4;
-    c.strokeStyle = wine;
-    c.stroke(flash);
-    c.fillStyle = gold;
-    c.fill(flash);
-    if (!reduced) {
-      for (const a of [-.91, -.32, .43, 2.84]) {
-        c.save();
-        c.rotate(a);
-        c.translate(19 + 34 * p, 0);
-        c.fill(spark);
-        c.restore();
-      }
-    }
-    c.scale(.74, .76);
-    c.fillStyle = paper;
-    c.fill(flash);
-    c.restore();
-  }
-  return { row, contact };
+  return { row };
 })();
