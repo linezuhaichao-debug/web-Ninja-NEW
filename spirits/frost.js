@@ -87,6 +87,6 @@ const frost = (() => {
     }
     c.restore();
   }
-  return { tint: sky, particle: 'ice', land: 4, size: 1.06, floor: 213, clear: 144,
+  return { tint: sky, particle: 'ice', size: 1.06, floor: 213, clear: 144,
     props: ['crystal', 'crystalFar'], arc: 34, ease: 1.42, area, cast };
 })();

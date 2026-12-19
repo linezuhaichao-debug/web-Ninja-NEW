@@ -1,4 +1,5 @@
 'use strict';
+const contractRealms = createContractRealms('assets/contract-vistas.webp');
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 /** 独立审片页。只读图集与骨架，不启动战斗或读取玩家存档。 */
 (async function preview() {
@@ -50,6 +51,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     clanRealms.decode(),
     emberRain.image.decode(),
     contractArt.image.decode(),
+    contractRealms.image.decode(),
     inariFire.image.decode(),
     inariShow.gate.decode(),
     lotusInk.image.decode(),

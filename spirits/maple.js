@@ -68,6 +68,6 @@ const maple = (() => {
         Math.max(0, 2 * p - 1), Math.min(1, 2 * p), 5 * size, i ? red : gold, glow);
     }
   }
-  return { tint: gold, particle: 'leaf', land: 5, size: 1.12, floor: 210, clear: 133,
+  return { tint: gold, particle: 'leaf', size: 1.12, floor: 210, clear: 133,
     props: ['leaf', 'leafLow'], arc: 14, ease: 1.2, area, cast };
 })();

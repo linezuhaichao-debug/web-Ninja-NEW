@@ -40,13 +40,12 @@ const contractShows = (() => {
           const fade = easePhase(t, -.38, big ? .36 : .21) * (1 - easePhase(age, .15, .55));
           if (big) {
             c.globalAlpha *= preview ? 1 : fade;
-            clanLandscape(c, style.land, t, h, reduced);
-            c.fillStyle = pigment.ink + '70';
+            contractRealms.paint(c, f);
           } else {
             c.globalAlpha *= reduced || preview ? 0 : fade;
             c.fillStyle = pigment.ink + '48';
+            c.fillRect(-10, -10, 420, h + 20);
           }
-          c.fillRect(-10, -10, 420, h + 20);
           c.restore();
         }
         // 契印在角色之前画，避开上路队友跑动时扬起的头发。

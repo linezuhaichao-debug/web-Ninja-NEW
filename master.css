@@ -395,9 +395,9 @@ body:not([data-page="2"]) #app .book { top:9.5%; bottom:15.5%; }
 #app .raid .forecast.heavy::before { display:none; }
 #app .raid .castCue:not([hidden]) { top:110%; }
 #app .raidHead:has(.castCue:not([hidden])) .forecast { top:167%; }
-/* 九尾展开时把敌情与招名并排，空出狐灵眼睛和行进路径。 */
-#app .raidHead:has(.castCue.foxCall:not([hidden])) .forecast {
-  top:110%; max-width:47%;
+/* 通灵兽觉醒时敌情与招名并排，避开狐灵和场景主物。最长的仙瓢回春提示也要留出间隙。 */
+#app .raidHead:has(.castCue.pairedCue:not([hidden])) .forecast {
+  top:110%; max-width:42%;
 }
 /* 上路悬刀时，把预警留在技能名下方，给右侧的金环和红绸让出空间。 */
 #app .raidHead:has(.castCue.highRain:not([hidden])) .forecast {

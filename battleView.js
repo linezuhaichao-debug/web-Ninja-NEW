@@ -1,4 +1,5 @@
 'use strict';
+const contractRealms = createContractRealms('assets/contract-realms.webp');
 const battleAtlas = new Image();
 battleAtlas.src = 'assets/duel.png';
 const puppets = new Map(combatIds.map((id) => [id, createPuppet(id, battleAtlas)]));

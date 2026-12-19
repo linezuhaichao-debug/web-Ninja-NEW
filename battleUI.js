@@ -364,7 +364,8 @@ function battleUI(f, onEnd) {
     if (!cue.hidden) {
       const id = slotId(f, r.icons[r.slot]);
       cue.classList.toggle('highRain', id === 0 && !r.triple && r.lane === 0);
-      cue.classList.toggle('foxCall', id === 8 && r.triple);
+      // 雪岭石狛的眼睛位于招名高度，敌情仍放在下一行。其他兽的主景需要留出右侧中段。
+      cue.classList.toggle('pairedCue', r.icons[r.slot] === 3 && r.triple && id !== 9);
       set(cue.firstElementChild, r.triple ? finisher(id) : slotSkill(id));
       const order = id === 0 && !r.triple ? ' · ' + moveOrder(r) : '';
       set(cue.lastElementChild, castSummary(id, r.triple, r.lane) + order);

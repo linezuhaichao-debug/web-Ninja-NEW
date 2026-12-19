@@ -52,7 +52,7 @@ const html = index
     let code = read(file);
     if (file === 'motion.js' || file === 'battleView.js' || file === 'spiritBattle.js')
       code = code.replace(/assets\/[\w-]+\.png/g, (image) => 'data:image/png;base64,' + encode(image));
-    if (['sakuraArt.js', 'clanScene.js', 'lotusArt.js', 'emberRain.js', 'spirits/inariShow.js', 'spirits/inariFire.js', 'spirits/elements.js'].includes(file))
+    if (['sakuraArt.js', 'clanScene.js', 'lotusArt.js', 'emberRain.js', 'spirits/inariShow.js', 'spirits/inariFire.js', 'spirits/elements.js', 'battleView.js'].includes(file))
       code = code.replace(/assets\/(?:lotus|ember|clan|sakura|inari|contract)-[a-z]+\.webp/g, (image) => 'data:image/webp;base64,' + encode(image));
     return '<script>\n' + code + '\n</script>';
   });

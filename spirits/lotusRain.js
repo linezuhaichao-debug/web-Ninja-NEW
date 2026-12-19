@@ -133,6 +133,6 @@ const lotusRain = (() => {
       }
     }
   }
-  return { tint: jade, particle: 'wave', land: 1, size: .99, floor: 193, clear: 158,
+  return { tint: jade, particle: 'wave', size: .99, floor: 193, clear: 158,
     props: ['lotus'], arc: 46, ease: 1.26, charge, area, cast };
 })();

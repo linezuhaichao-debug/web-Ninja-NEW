@@ -17,7 +17,12 @@ async function check(browser, width, height, reduced) {
   await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || 'NinjaWars.html')).href);
   await page.evaluate(async (reduced) => {
     const texture = inariFire.image;
-    await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), texture.decode(), contractArt.image.decode()]);
+    const scenery = contractRealms.image;
+    await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), texture.decode(),
+      contractArt.image.decode(), scenery.decode(), inariShow.gate.decode()]);
+    if (scenery.naturalWidth !== 3072 || scenery.naturalHeight !== 1152 ||
+        (location.pathname.endsWith('NinjaWars.html') && !scenery.src.startsWith('data:image/webp')))
+      throw Error('四兽觉醒场景尺寸或离线引用不符');
     if (contractArt.image.naturalWidth !== 1152 || contractArt.image.naturalHeight !== 1152 ||
         (location.pathname.endsWith('NinjaWars.html') && !contractArt.image.src.startsWith('data:image/webp')))
       throw Error('四兽元素图集尺寸或离线引用不符');
@@ -33,12 +38,23 @@ async function check(browser, width, height, reduced) {
     const keys = new Set(),
       poses = new Set();
     const regions = new Set();
+    const views = new Set();
     let current;
     const pieces = new Map(
       Object.entries(spiritRegions).map(([key, p]) => [[p.x, p.y, p.w, p.h].join(','), key]),
     );
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...args) {
       if (img === texture) regions.add(args.slice(0, 2).join(','));
+      // 检查实际绘制，防止加载了四兽原画却继续从忍者图集取景。
+      if (img === clanRealms) throw Error(current + ' 意外使用忍者背景');
+      if (img === inariShow.gate) views.add('gate');
+      if (img === scenery) {
+        const [x, y, w, h] = args;
+        const column = Math.floor(x / 768);
+        if (x < 768 * column + 1 || x + w > 768 * (column + 1) - 1 || y < 1 || y + h > 1151)
+          throw Error(current + ' 取景越过原画边界');
+        views.add(column);
+      }
       if (img === spiritAtlas) {
         const [sx, sy, w, h] = args;
         const key = pieces.get([sx, sy, w, h].join(','));
@@ -70,6 +86,7 @@ async function check(browser, width, height, reduced) {
       arrivals.length = impacts.length = 0;
       keys.clear();
       regions.clear();
+      views.clear();
       poses.clear();
       current = id;
       s = initial();
@@ -123,6 +140,9 @@ async function check(browser, width, height, reduced) {
       if (f.casts) throw Error('Early impact');
       run(7);
       if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');
+      const backdrop = { 7: 0, 8: 'gate', 9: 1, 10: 2, 11: 3 };
+      if (big ? views.size !== 1 || !views.has(backdrop[id]) : views.size !== 0)
+        throw Error(id + ' 普通技或觉醒背景不符 ' + Array.from(views));
       if (arrivals.length < 15 || arrivals[0] > -70 || arrivals.at(-1) < 120 ||
           arrivals.some((x, i) => i && x < arrivals[i - 1] - .01))
         throw Error(id + ' 未从场外跃至召唤印');
@@ -164,7 +184,7 @@ async function check(browser, width, height, reduced) {
       ' × ' +
       height +
       (reduced ? ' grayscale, reduced motion' : ' full motion') +
-      ' passed 5 spirits, both casts, cues, pause, single impact and atlas keys',
+      ' passed 5 spirits, both casts, unique scenery, cues, pause, single impact and atlas keys',
   );
   await page.close();
 }

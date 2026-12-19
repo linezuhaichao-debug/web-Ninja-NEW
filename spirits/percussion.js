@@ -95,6 +95,6 @@ const percussion = (() => {
     }
     c.restore();
   }
-  return { tint: amber, particle: 'flame', land: 2, size: 1.03, floor: 212, clear: 150,
+  return { tint: amber, particle: 'flame', size: 1.03, floor: 212, clear: 150,
     props: ['echoL', 'echoR', 'echo'], arc: 26, ease: 1.52, area, cast, charge };
 })();

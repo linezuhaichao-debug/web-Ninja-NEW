@@ -28,7 +28,7 @@ function previewSpirit(c, { id, clip, rig, images, player, inspector, reduced })
     c.save();
     c.scale(1.95, 1.95);
     c.imageSmoothingQuality = 'high';
-    if ((!big || id !== 8) && !inspector.open) {
+    if (!big && !inspector.open) {
       // 与赤影演示取同一侧木桥，木板前沿对齐演示敌人脚下。
       const { width: w, height: h } = images.bridge;
       c.drawImage(images.bridge, .505 * w, .276 * h, .495 * w, .344 * h, 0, 0, 400, 320);

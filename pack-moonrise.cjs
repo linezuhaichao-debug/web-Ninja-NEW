@@ -165,6 +165,8 @@ async function pack() {
       'assets/lotus-ink.webp',
       'assets/ember-rain.webp',
       'assets/contract-elements.webp',
+      'assets/contract-realms.webp',
+      'assets/contract-vistas.webp',
       'assets/inari-gate.webp',
       'assets/inari-foxfire.webp',
       'spine',
@@ -173,6 +175,8 @@ async function pack() {
         'akakage.png',
         'five-forms.png',
         'five-realms.png',
+        'spirit-realms',
+        'four-realms.png',
         'realms',
         '五人动作提示词.txt',
         '千樱乱舞提示词.txt',
@@ -223,10 +227,12 @@ async function pack() {
       ...spiritFiles(8), 'design/moonrise/inari.png', 'output/Moonrise-Inari.png',
       'output/Moonrise-Inari-Stance.png', 'output/Moonrise-Inari-Foxfire.png', 'output/Moonrise-Inari-Blaze.png',
     ]));
-    // 只取骨架实际引用的散件。演示用的战场、范围和逐人特效保留在完整包。
+    // 每个单兽包附带两种构图的场景原画，保留独立文件，避免把战场背景绑到躯干。
     for (const [id, name] of [[7, 'Taiko'], [9, 'Komainu'], [10, 'Kaeru'], [11, 'Kamaitachi']]) {
       console.log(archive(stage, name + '-', [
         ...spiritFiles(id), 'design/moonrise/parts/' + id + '-contract.png',
+        'design/moonrise/spirit-realms/' + name.toLowerCase() + '.png',
+        'design/moonrise/spirit-realms/' + name.toLowerCase() + '-wide.png',
         'output/Moonrise-Contracts.png',
       ]));
     }

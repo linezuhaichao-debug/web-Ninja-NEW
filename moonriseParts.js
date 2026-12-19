@@ -250,6 +250,10 @@ function inspectParts(images, paint) {
       const part = role === 1 ? '1-zori' : contract ? role + '-contract' : role;
       source.href = 'design/moonrise/parts/' + part + '.png';
       document.querySelector('#elements').hidden = !contract;
+      const scenery = document.querySelector('#scenery');
+      scenery.hidden = !contract && role !== 8;
+      if (!scenery.hidden) scenery.href = role === 8 ? 'design/moonrise/inari-gate.png'
+        : 'design/moonrise/spirit-realms/' + contractRealms.views[role].name + '.png';
       source.textContent = role === 1 ? '肩袖与草履 ↗' : '部件原稿 ↗';
       for (const [link, part] of [
         ['#steps', 'step'],

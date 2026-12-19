@@ -154,7 +154,7 @@
 
 ## 开发
 
-新通灵兽以[稻荷狐模板](design/moonrise/通灵兽模板.md)为例。[动作册](Moonrise.html#inari)可对照技能和觉醒、拖帧和显示骨骼。[样片](output/Moonrise-Inari.mp4)包含原速和半速回看。装配、动作和战场特效分别见 `artwork/inari.cjs`、`spirits/inariMotion.js` 和 `spirits/inariShow.js`。[四兽同步样片](output/Moonrise-Contracts.mp4)以 1 倍速依次播放普通技和觉醒。其余四只的装配、动作和演出入口分别见 `artwork/contracts.cjs`、`spirits/contractMotion.js` 与 `spirits/contracts.js`。
+新通灵兽以[稻荷狐模板](design/moonrise/通灵兽模板.md)为例。[动作册](Moonrise.html#inari)可对照技能和觉醒、拖帧和显示骨骼。[样片](output/Moonrise-Inari.mp4)包含原速和半速回看。装配、动作和战场特效分别见 `artwork/inari.cjs`、`spirits/inariMotion.js` 和 `spirits/inariShow.js`。[四兽同步样片](output/Moonrise-Contracts.mp4)以 1 倍速依次播放普通技和觉醒。[专属场景](design/moonrise/four-realms.png)在战斗中使用竖版，动作册使用同一场景的横版扩图。更新原画后先运行 `node artwork/realms.cjs --spirits`。其余四只的装配、动作和演出入口分别见 `artwork/contracts.cjs`、`spirits/contractMotion.js` 与 `spirits/contracts.js`。
 
 更换原稿后运行 `node export-moonrise.cjs`、`node export-rigs.cjs`、`node export-signs.cjs`、`node bundle.cjs`。用 `node test-motion.cjs` 检查连续帧和慢放控制，用 `node test-moonrise.cjs` 检查导出数据及首领弱点，用 `node test-spirits.cjs index.html` 检查五兽出招、命中、暂停和减少动态效果。用 `node test-inari.cjs` 检查双骨架、挂点、转火和动作册。
 

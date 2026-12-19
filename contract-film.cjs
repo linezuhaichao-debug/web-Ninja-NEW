@@ -11,7 +11,7 @@ const { spawn } = require('node:child_process');
  */
 async function prepare(urls) {
   const [beast, human, bridge] = await Promise.all(urls.map(async (src, i) => {
-    const img = i === 3 ? clanRealms : i === 4 ? contractArt.image : new Image();
+    const img = i === 3 ? contractRealms.image : i === 4 ? contractArt.image : new Image();
     img.src = src;
     await img.decode();
     return img;
@@ -68,7 +68,7 @@ async function prepare(urls) {
  * @returns {Promise<void>} 逐帧采样，不依赖录制机帧率。每招结束后停留 12 帧供对照
  */
 module.exports = async function film(page) {
-  const sources = ['beasts.png', 'duel.png', 'pass.png', 'clan-realms.webp', 'contract-elements.webp'].map(file => {
+  const sources = ['beasts.png', 'duel.png', 'pass.png', 'contract-vistas.webp', 'contract-elements.webp'].map(file => {
     const mime = file.endsWith('webp') ? 'webp' : 'png';
     return 'data:image/' + mime + ';base64,' + fs.readFileSync(path.join(__dirname, 'assets', file), 'base64');
   });
