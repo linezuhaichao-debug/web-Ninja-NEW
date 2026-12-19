@@ -41,6 +41,7 @@ async function renderProof({ table, urls }) {
     c.fillText(s, x, y);
   };
   const name = (id) => (id === 12 ? '面具兵' : names[id]);
+  const example = lotusExample(atlas[0], atlas[3]);
   const rigs = {},
     pieces = {};
   for (const id of ids) {
@@ -70,7 +71,7 @@ async function renderProof({ table, urls }) {
     c.clip();
     if (id === 0 && clip === 'awaken') {
       c.translate(x, y);
-      lotusScene(c, rigs[id], t, w, h, false);
+      lotusScene(c, rigs[id], t, w, h, false, undefined, example(h / w, t));
       c.restore();
       return;
     }
@@ -96,7 +97,7 @@ async function renderProof({ table, urls }) {
   }
   const still = canvas.toDataURL().split(',')[1];
   const sample = document.createElement('canvas');
-  const reel = swordsmanReel(sample, atlas[0], false);
+  const reel = swordsmanReel(sample, atlas[0], false, example);
   window.reelLength = reel.duration;
   // 样板单独展示全部原件。每个动作都直接截取游戏骨架，保留实际关节位置。
   const sheet = (key) =>
@@ -113,7 +114,7 @@ async function renderProof({ table, urls }) {
   box(12, 75, 584, 397, mist);
   draw(0, 12, 75, 584, 397, 'idle', 0, 3.25, 258, 360);
   box(608, 75, 820, 397, slate);
-  draw(0, 608, 75, 820, 397, 'awaken', 1.04);
+  draw(0, 608, 75, 820, 397, 'awaken', 0.81);
   for (const [i, [title, clip, t]] of [
     ['疾跑', 'run', 0.195],
     ['普攻', 'attack', 0.29],
@@ -323,7 +324,7 @@ async function main() {
     await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href);
     await page.waitForSelector('#plates canvas');
     await originals(page, dest('Parts'));
-    const urls = ['duel', 'beasts', 'signs'].map(
+    const urls = ['duel', 'beasts', 'signs', 'pass'].map(
       (file) =>
         'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'assets', file + '.png'), 'base64'),
     );

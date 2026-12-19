@@ -1,13 +1,56 @@
 'use strict';
 /**
+ * 用独立的第一关试算生成两个面具兵和伤害样本。只在打开动作册时算一次，拖动进度不触发战斗事件。
+ * @param {HTMLImageElement} atlas 人形图集 @param {HTMLImageElement} background 木桥原画
+ * @returns {Function} 按逻辑高度和时间返回可重复采样的试演场地
+ */
+function lotusExample(atlas, background) {
+  const sample = startFight(initial(), 0, () => 0.75);
+  const u = sample.units.find((p) => p.id === 0);
+  castImpact(sample, { u, slot: u.slot, id: 0, super: true });
+  const hits = sample.events.filter((e) => e.kind === 'awakening');
+  const guard = createPuppet(12, atlas, true);
+  return (height, t) => {
+    const h = 400 * height,
+      size = Math.min(1.14, h / 246);
+    const targets = hits.map(({ amount, target }, i) => {
+      const x = 167 + 106 * i,
+        floor = h * (0.73 + 0.17 * i);
+      return {
+        x,
+        y: floor - 50 * size,
+        size,
+        amount,
+        paint(c) {
+          c.save();
+          c.translate(x, floor);
+          c.scale(-size, size);
+          c.fillStyle = pigment.ink + '99';
+          c.beginPath();
+          c.ellipse(0, 0, 35, 5, 0, 0, Math.PI * 2);
+          c.fill();
+          const age = t - AWAKEN_HIT;
+          if (age < 0) guard(c, 'idle', 0.28 + 0.5 * i);
+          else if (!target.hp) guard(c, 'down', Math.min(0.75, age));
+          else guard(c, age < 0.28 ? 'hurt' : 'idle', age);
+          c.restore();
+        },
+      };
+    });
+    return { background, targets };
+  };
+}
+
+/**
  * 使用实战播放器串联赤影样板，关节时间与战斗相同。用等距刻度表现地面，
  * 走跑时按步幅反向移动，方便在固定相机下看清支撑脚有没有滑动。
  * @param {HTMLCanvasElement} canvas 展示画布
  * @param {HTMLImageElement} atlas 人形图集
  * @param {boolean} reduced 保留动作，减少背景位移和换装烟云
+ * @param {Function} example 审片时的敌阵和伤害样本
  * @returns {object} 总时长、觉醒命中时刻、按绝对秒数定位的绘制方法
  */
-function swordsmanReel(canvas, atlas, reduced) {
+function swordsmanReel(canvas, atlas, reduced, example) {
   const actions = [
     ['idle', '待机', 2.08],
     ['walk', '慢跑', 2 * swordsmanGait.walk.period],
@@ -59,7 +102,7 @@ function swordsmanReel(canvas, atlas, reduced) {
       for (let n = Math.floor(distance / 16) - 15; n < distance / 16 + 15; n++)
         c.fillRect(355 + (16 * n - distance) * z, 440, 2, n % 4 === 0 ? 13 : 6);
       if (name === 'awaken') {
-        lotusScene(c, draw, t, 780, 461, reduced);
+        lotusScene(c, draw, t, 780, 461, reduced, undefined, example(461 / 780, t));
       } else {
         c.save();
         c.translate(355, 438);

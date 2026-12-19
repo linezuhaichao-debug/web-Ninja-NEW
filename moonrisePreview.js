@@ -4,7 +4,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
 (async function preview() {
   const get = (selector) => document.querySelector(selector);
   const notes = {
-    0: '烈火斩贴地横扫。红莲一闪定住战场，赤影腾空探掌，回旋火刃一斩破阵。',
+    0: '烈火斩贴地横扫。红莲一闪腾空探掌，穿过敌阵，停刀后斩痕齐发。',
     1: '小扇回春，觉醒时踏风送出双环樱雨。',
     2: '横架守阵，觉醒时高举重兵砸出岩壁。',
     3: '短镰施毒，觉醒时压低重心，蝶翼掠地。',
@@ -36,7 +36,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const images = {};
   await Promise.all(
-    Object.entries({ ...portraitSheets, human: 'assets/duel.png', beast: 'assets/beasts.png' }).map(
+    Object.entries({ ...portraitSheets, human: 'assets/duel.png', beast: 'assets/beasts.png', bridge: 'assets/pass.png' }).map(
       async ([key, src]) => {
         images[key] = Object.assign(new Image(), { src });
         await images[key].decode();
@@ -44,6 +44,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     ),
   );
   await signatureSheet.decode();
+  const example = lotusExample(images.human, images.bridge);
   const inspector = inspectParts(images, paint);
   let id = 0,
     mode = location.hash === '#lotus' ? 'awaken' : location.hash === '#akakage' ? 'reel' : 'compare',
@@ -87,7 +88,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     if (clip === 'reel') {
       label.remove();
       fig.classList.add('reel');
-      return swordsmanReel(canvas, images.human, reduced);
+      return swordsmanReel(canvas, images.human, reduced, example);
     }
     if (clip === 'portrait') {
       const rig = portraitRig(id);
@@ -116,7 +117,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
         c.resetTransform();
         c.clearRect(0, 0, 780, 624);
         if (id === 0 && clip === 'awaken')
-          return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden);
+          return lotusScene(c, player, t, 780, 624, reduced, inspector.hidden, example(624 / 780, t));
         const center = {
           0: 28,
           1: 4,

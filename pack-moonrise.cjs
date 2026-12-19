@@ -94,6 +94,7 @@ async function pack() {
       'output/Moonrise-Akakage-Gait.mp4',
       ...scripts,
       'assets/OFL.txt',
+      'assets/pass.png',
       'spine',
       ...[
         'guard.png',

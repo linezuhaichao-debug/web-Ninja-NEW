@@ -259,7 +259,7 @@ async function main() {
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'Moonrise.html')).href);
     await page.waitForSelector('#plates canvas');
-    // 独立演出的镜头和粒子都应可倒放、跳帧。直接定位和回拖到探掌姿势须逐像素一致。
+    // 独立演出的镜头和粒子都应可倒放、跳帧。穿阵后保持同一画面到命中，回拖到冲刺时须逐像素一致。
     await page.click('#clips [data-key="awaken"]');
     const lotus = page.locator('#plates canvas');
     const seek = async (ms) => {
@@ -269,9 +269,12 @@ async function main() {
       }, ms);
       return lotus.screenshot();
     };
-    const palm = await seek(1040);
-    assert.ok(!palm.equals(await seek(1310)));
-    assert.ok(palm.equals(await seek(1040)));
+    const dash = await seek(1040);
+    const hold = await seek(1150);
+    assert.ok(!dash.equals(hold));
+    assert.ok(hold.equals(await seek(1280)));
+    assert.ok(!hold.equals(await seek(1310)));
+    assert.ok(dash.equals(await seek(1040)));
     await page.click('#clips [data-key="reel"]');
     await page.click('#hit');
     assert.equal(await page.textContent('#time'), '8.190 秒');

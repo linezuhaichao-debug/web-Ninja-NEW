@@ -48,7 +48,7 @@
 
 用浏览器打开完整解压后的 index.html，或单独打开已内嵌资源的 NinjaWars.html。手机文件预览器可能禁止网页脚本，遇到这种情况请通过浏览器打开网页。进度保存在当前浏览器的本地存储中。继续旧存档时请使用相同的浏览器和原来的 index.html 路径。移动路径、切换单文件版或清理浏览器数据可能导致原进度不可见。
 
-赤影的分件与关节在 `artwork/swordsman.cjs`，常态姿势和膝部解算在 `swordsmanMoves.js` 和 `swordsmanRig.js`。觉醒使用独立的 `lotusRig.js`，取景与火刃分别见 `lotusScene.js`、`lotusFire.js`。其他八名人形沿用原有装配与动作。修改后运行 `node export-combat.cjs`、`node bundle.cjs`，用 `node test-art.cjs` 检查脚底落点。
+赤影的分件与关节在 `artwork/swordsman.cjs`，常态姿势和膝部解算在 `swordsmanMoves.js` 和 `swordsmanRig.js`。觉醒使用独立的 `lotusRig.js`，取景、火刃和暗场穿阵分别见 `lotusScene.js`、`lotusFire.js`、`lotusFinish.js`。其他八名人形沿用原有装配与动作。修改后运行 `node export-combat.cjs`、`node bundle.cjs`，用 `node test-art.cjs` 检查脚底落点。
 
 ## 全局美术规范
 

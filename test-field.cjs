@@ -13,6 +13,44 @@ const { chromium } = require(
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.join(__dirname, 'NinjaWars.html')).href);
+    // 一个敌人阵亡、一个存活。记录真实战斗画布上的数字，单次扣血和跳字必须在同一帧出现。
+    const slash = await page.evaluate(async () => {
+      await battleAtlas.decode();
+      const f = startFight(initial(), 0, () => 0.75);
+      const u = f.units.find((p) => p.id === 0);
+      const canvas = document.createElement('canvas');
+      canvas.width = 400;
+      canvas.height = 650;
+      const painter = battlePainter(canvas, f);
+      const ctx = canvas.getContext('2d');
+      let numbers;
+      const fill = ctx.fillText.bind(ctx);
+      ctx.fillText = (str, ...args) => {
+        if (/^\d+$/.test(str)) numbers.push(Number(str));
+        fill(str, ...args);
+      };
+      f.enemies[0].hp = 73;
+      const initialHP = f.enemies.map((p) => p.hp);
+      f.awake = { cast: { id: 0, slot: u.slot, u, super: true }, elapsed: 0, landed: false };
+      /** @param {number} dt 真实秒数 @returns {object} 当帧数字和各目标累计失血量 */
+      function frame(dt) {
+        numbers = [];
+        stepFight(f, dt);
+        painter.draw(dt);
+        return { numbers: numbers.sort(), lost: f.enemies.map((p, i) => initialHP[i] - p.hp).sort() };
+      }
+      const hold = frame(AWAKEN_HIT - 0.01);
+      const hit = frame(0.011);
+      frame(AWAKEN_DURATION - AWAKEN_HIT);
+      const after = frame(0.1);
+      painter.stop();
+      return { hold, hit, after, casts: f.awakenings };
+    });
+    assert.deepEqual(slash.hold, { numbers: [], lost: [0, 0] });
+    assert.equal(slash.casts, 1);
+    assert.ok(slash.hit.lost.includes(73));
+    assert.deepEqual(slash.hit.numbers, slash.hit.lost);
+    assert.deepEqual(slash.after.numbers, []);
     const count = await page.evaluate(() => {
       s.cleared = stages.length;
       return stages.length;
