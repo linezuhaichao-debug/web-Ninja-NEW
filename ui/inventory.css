@@ -58,7 +58,7 @@
   position: absolute; inset: auto 0 0; line-height: 1; height: 28%; display: grid; place-items: center;
   font: 700 max(14px,min(1.78rem,calc(var(--size) * .174)))/1 var(--writing); white-space: nowrap;
 }
-#app .stockTile .growthDot { right: -.04rem; top: 36%; }
+#app .stockTile .growthDot { right: -.04rem; top: 36%; z-index: 1; }
 
 /* 多页时让出翻页热区。货架自身的高度与位置不随页数变化。 */
 .shelves:has(.paged) .rack { --headroom: max(40px,3.62rem); }
@@ -70,44 +70,7 @@
 .shelfArrow img { width: 2rem; height: 2rem; }
 .shelfArrow:first-of-type img { transform: scaleX(-1); }
 
-/* 02R 六个示例忍具取试装稿的专属底色。其他四件沿用同一组深色底衬。 */
-.gearSquare {
-  --tile: #9362c1;
-  display: grid; place-items: center; width: 100%; aspect-ratio: 1; position: relative;
-}
-.gearSquare[data-kind="13"], .gearSquare[data-kind="17"] { --tile: #d85248; }
-.gearSquare[data-kind="14"], .gearSquare[data-kind="21"] { --tile: #f9bc46; }
-.gearSquare[data-kind="15"], .gearSquare[data-kind="20"] { --tile: #7355b5; }
-.gearSquare[data-kind="16"], .gearSquare[data-kind="19"] { --tile: #3281c1; }
-.gearSquare[data-kind="18"] { --tile: #8a59b6; }
-.gearSquare::before, .gearSquare::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
-.gearSquare::before {
-  inset: 5% 4.3%; border-radius: 10%;
-  --wash: color-mix(in srgb,var(--tile) 68%,transparent);
-  background: linear-gradient(var(--wash),var(--wash)),url(../assets/ui/fx.cast.speed.webp) center/cover,var(--tile);
-}
-.gearSquare::after { background: url(../assets/ui/trim.fine.webp) center/contain no-repeat; }
-.gearSquare > .uiGear { position: absolute; width: 84%; height: 84%; filter: drop-shadow(0 .15rem .1rem #1c0b1894); }
 .stockTile .gearSquare { position: absolute; top: 0; }
-.gearSquare :is(.coinFace,.copies,.levelTag,.starBar) { position: absolute; z-index: 1; }
-.gearSquare .coinFace { width: 39%; top: -3.5%; left: -4.5%; }
-.gearSquare .levelTag, .gearSquare .copies {
-  color: var(--gold); font: 700 calc(var(--size,8rem) * .21)/1 var(--numbers);
-  -webkit-text-stroke: .17rem var(--ink); paint-order: stroke fill; text-shadow: 0 .06rem var(--ink);
-}
-.gearSquare .levelTag { top: 10.5%; right: 9%; }
-.gearSquare .starBar {
-  width: min(7.67rem,78%); height: calc(var(--size) * .146);
-  bottom: 13.6%; gap: 0; filter: drop-shadow(0 .06rem .04rem #1c0b18ad);
-}
-.gearSquare .starBar .unlit { opacity: 1; }
-.gearSquare .copies {
-  right: 6%; bottom: 8%; color: white; font-size: max(12px,calc(var(--size,8rem) * .15));
-  background: #101328d4; border-radius: .55rem; padding: .16rem .24rem;
-}
-.stockTile:has(.copies:not(.many)) .starBar { left: 8%; bottom: 9.3%; width: 51%; height: calc(var(--size) * .11); }
-
-.gearSquare .copies.many { top: 8%; bottom: auto; left: 5%; right: auto; font-size: var(--caption); }
 
 /* 06L 屋檐、立柱和底梁固定，长列表只在纸面内滚动。 */
 .materialPage::before {

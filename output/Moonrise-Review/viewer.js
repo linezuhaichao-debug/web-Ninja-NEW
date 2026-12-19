@@ -13,7 +13,7 @@ const groups = { '01': '召集与收藏', '03L': '角色养成', '05L': '忍具�
 const notes = {
   '01': '九格、倍率和扣券数均可操作。红点根据当前存档亮起。',
   '02C': '手册试装与游戏的通灵兽名单不同。实机沿用稻荷狐、雪狛、蛙仙、镰鼬和太鼓狸。',
-  '02R': '三件装备与三件闲置忍具分层展示。星级对应游戏内的真实品质，更多忍具可横滑翻页。',
+  '02R': '框色和亮星表示品质，右上角显示强化等级。装备中和闲置两层可分别横滑翻页。',
   '04L': '手册称为白焰，实机沿用稻荷狐的名字、技能和出战状态。',
   '04C': '阶级、威力及所需材料来自游戏的进阶公式。',
   '04R': '手册用炎虎演示未获得状态，实机展示存档中尚未获得的太鼓狸。',
@@ -79,14 +79,19 @@ function render() {
   const file = width + '/' + current;
   const reference = '../../design/ui-review/10-match/Proof/' + file + '.png';
   const urls = { reference, before: 'before/' + file + '.webp', after: 'game/' + file + '.webp' };
-  if (current === '13L' || current === '13C') {
+  /** @param {string} href 本地截图路径。@param {string} label 当前画面的补充对照说明。@returns {void} */
+  const addLink = (href, label) => {
     const extra = document.createElement('a');
-    extra.href = 'game/' + file + '-extra.jpg';
+    extra.href = href;
     extra.target = '_blank';
     extra.rel = 'noopener';
-    extra.textContent = current === '13L' ? '查看玩法图解 ↗' : '查看领取后红点 ↗';
+    extra.textContent = label + ' ↗';
     $('#note').append(' ', extra);
-  }
+  };
+  if (current === '13L' || current === '13C')
+    addLink('game/' + file + '-extra.jpg', current === '13L' ? '查看玩法图解' : '查看领取后红点');
+  if (['02R', '05C', '13L', '17C'].includes(current))
+    addLink('../Moonrise-Quality.jpg', '对照三处品质框');
   for (const [key, url] of Object.entries(urls)) {
     $('#' + key + ' img').src = url;
     $('#' + key + ' a').href = url;

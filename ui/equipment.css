@@ -142,15 +142,9 @@
 #app .sacrifice[aria-pressed="true"] { background: url(../assets/ui/trim.choice.webp) center/100% 100%; }
 .sacrifice + .sacrifice { margin-top: .39rem; }
 .sacrifice strong { font-size: var(--plain); white-space: nowrap; }
-.materialIcon {
-  position: relative; width: 4.67rem; height: 4.67rem; display: grid; place-items: center;
-  background: url(../assets/ui/trim.material.webp) center/contain no-repeat;
-}
-.materialIcon img { width: 82%; height: 82%; position: absolute; }
-.materialIcon b {
-  position: absolute; right: 0; bottom: .31rem; background: #251633e8; color: #ffeb8d;
-  font-size: var(--caption); padding: 0 .32rem; border-radius: .44rem;
-}
+.sacrifice .itemFrame { width: 4.9rem; }
+.forgeCosts .itemFrame { width: 3.05rem; }
+
 .sacrifice .checkMark { height: 3.53rem; background: url(../assets/ui/trim.empty.webp) center/contain no-repeat; }
 .sacrifice[aria-pressed="true"] .checkMark { background-image: url(../assets/ui/trim.picked.webp); }
 .payment { gap: .6rem; font-size: 1.77rem; }

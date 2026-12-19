@@ -62,6 +62,8 @@
 
 运行 `node test-inventory.cjs` 或 `node test-inventory.cjs NinjaWars.html`，在 583 × 924、360 × 640 和 390 × 844 下检查双层货架、独立翻页、强化后的定位和碎片滚动。背包对照图两侧使用相同的临时存档，含三件已穿戴忍具和六件闲置忍具。
 
+[忍具奖池、装配和背包对照](output/Moonrise-Quality.jpg)中的框色和亮星都取自图鉴品质，白、绿、蓝、紫、橙依次点亮一至五星。背包右上角的加号数字表示强化等级。运行 `node test-quality.cjs` 或 `node test-quality.cjs NinjaWars.html` 可在四种尺寸下逐件核对十件忍具，加 `--preview` 更新对照图。
+
 工坊版的空柜体与战斗页的头像框来自 `assets/workbench.png`，美术定稿保存在 `assets/master.png`。战斗页保留 `assets/badges.png` 的透明图标，肖像使用 `assets/faces.png`。秘卷图标由 `master.js` 绘制，交互样式见 `master.css`。
 
 场景使用 `assets/pass.png` 补出原画中角色遮住的区域。战场按战斗时钟采样骨骼，`actors03.js` 只在战斗贴图尚未加载时备用。执行 `node preview-workshop.cjs` 重录双屏图和手机尺寸的单页预览，同时在 629 × 916 下对照[四位数红玉](output/Workshop-Wallet.png)和[按下设置](output/Workshop-Gear-Pressed.png)，检查齿轮外的天际和资源栏有无变化。

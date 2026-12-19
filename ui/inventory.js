@@ -1,15 +1,6 @@
 'use strict';
 
 /**
- * 三处使用同一张图标底板，按图鉴编号匹配 02R 的底色和速度线。
- * @param {number} kind 忍具图鉴编号，与背包实例键独立。
- * @param {string} [badges] 当前页面的角标与星级。@returns {string} 方形忍具图。
- */
-function gearIcon(kind, badges = '') {
-  return `<span class="gearSquare" data-kind="${kind}">${itemImage(kind)}${badges}</span>`;
-}
-
-/**
  * @param {{id:number,count:number}} stack 已穿戴的单件或同级闲置堆。
  * @returns {string} 五颗星表示五档品质。强化值单独显示，详情页保留完整的十二级进度。
  */
@@ -23,9 +14,9 @@ function bagTile({ id, count }) {
       : count > 1
         ? `<span class="copies${count >= 100 ? ' many' : ''}" title="共 ${count} 件">×${resourceAmount(count)}</span>`
         : '';
-  const marks = `${extra}<b class="levelTag">+${lv}</b>${starBar(quality[kind] + 1, qualityNames.length)}`;
+  const marks = `${extra}<b class="levelTag">+${lv}</b>`;
   return `<button data-do="select:${id}" class="stockTile" aria-label="${label}" title="${label}">
-    ${gearIcon(kind, marks)}<strong>${names[kind]}</strong>${gearDot(id)}
+    ${qualityIcon(kind, { stars: true, badges: marks })}<strong>${names[kind]}</strong>${gearDot(id)}
   </button>`;
 }
 

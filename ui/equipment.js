@@ -21,8 +21,8 @@ function candidateRow({ id, count }, current, bonus) {
   const ready = owner == null && hints.fillable[activeSlot].has(selected);
   const wornBy = owner == null ? '' : names[owner] + '穿戴';
   return `<div class="slotChoice">
-    <button class="checkItem" data-do="copy:${id}" aria-label="查看${label} ${wornBy}">
-      ${gearIcon(kind, count > 1 ? `<span class="copies">×${resourceAmount(count)}</span>` : '')}
+    <button class="checkItem" data-do="copy:${id}" aria-label="查看${label}，${qualityNames[quality[kind]]}色品质 ${wornBy}">
+      ${qualityIcon(kind, { stars: true, badges: count > 1 ? `<span class="copies">×${resourceAmount(count)}</span>` : '' })}
     </button>
     <div class="choiceTitle" title="${wornBy}">${names[kind]}<b>+${lv}</b></div>
     <span class="choiceValue" title="${wornBy} ${gearSlots[activeSlot].stat} +${value}">
@@ -101,7 +101,7 @@ function showGear(id) {
   inspectedGear = id;
   const u = gearUpgrade(s, id);
   const { kind, lv } = s.equips[id];
-  const material = kind === 12 ? piece('mount.steel') : itemImage(kind);
+  const material = qualityIcon(kind);
   const expenses = u.full
     ? ''
     : `<div class="forgeCosts">
@@ -129,7 +129,7 @@ function chooseMaterial() {
     .map(({ id, count }) => {
       const { kind, lv } = s.equips[id];
       return `<button class="sacrifice" data-do="material:${id}" aria-pressed="${id === first}">
-      <span class="materialIcon">${kind === 12 ? piece('mount.steel') : itemImage(kind)}<b>+${lv}</b></span>
+      ${qualityIcon(kind)}
       <strong>${names[kind]} <b>+${lv}</b></strong><b>×${resourceAmount(count)}</b><span class="checkMark"></span>
     </button>`;
     })

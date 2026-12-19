@@ -49,12 +49,12 @@ function rewardTotals(record) {
 /** @param {object} reward 一条线及其抽取明细。@returns {string} 兼容没有 picks 的旧记录。 */
 function linePrizes({ line, group, picks, id, tag }) {
   const title = lineNames[line] + ' · ' + groups[group];
-  if (!picks) return `<div class="oldPrize">${title} · ${itemImage(id)}${names[id]} ${tag}</div>`;
+  if (!picks) return `<div class="oldPrize">${title} · ${qualityIcon(id)}${names[id]} ${tag}</div>`;
   return `<section class="prizeLine"><h3>${title} ×${picks.length}</h3>
     <div class="prizeGrid">${picks
       .map(
         ({ id, first }) =>
-          `<div class="prizePick q${quality[id]}"><span class="prizeArt">${itemImage(id)}</span>
+          `<div class="prizePick"><span class="prizeArt">${qualityIcon(id)}</span>
        <b>${names[id]}</b><small class="${first ? 'firstPick' : ''}">${group === 2 ? '入库 +1' : first ? '新获得' : '碎片 +1'}</small></div>`,
       )
       .join('')}</div></section>`;
@@ -102,7 +102,7 @@ function historyCard(record, i) {
         const badge = id >= 12 ? '' : first ? '<em>新</em>' : piece('art.stamp', 'shardSeal');
         const caption = totals.length === 1 ? `<span>${label}<br></span>` : '';
         return `<span title="${label}" aria-label="${label} ×${count}">
-          <i class="prizeArt">${itemImage(id)}${badge}</i>${caption}×${count}</span>`;
+          <i class="prizeArt">${qualityIcon(id)}${badge}</i>${caption}×${count}</span>`;
       },
     )
     .join('');
@@ -160,12 +160,12 @@ function drawGuide() {
 function prizePools(perLine) {
   return ids.map((items, i) => {
     const cards = items.map((id, j) => `<div>
-      <span data-tier="${quality[id]}">${itemImage(id)}</span>${names[id]}<b>${itemOdds[i][j]}%</b>
+      ${qualityIcon(id, { stars: true })}<span>${names[id]}</span><b>${itemOdds[i][j]}%</b>
     </div>`).join('');
     return `<section class="prizePool">
       <h3>${groups[i]}奖池</h3>
       <div class="poolRate">${symbolArt(i)}指定单线命中率 <b>${(perLine[i] * 100).toFixed(3)}%</b></div>
-      <div class="itemChances">${cards}</div>
+      <div class="itemChances${i === 2 ? ' gearChances' : ''}">${cards}</div>
       <div class="poolTip">${i === 2 ? '忍具逐件入库' : '重复' + groups[i] + '转为专属碎片 ×1'}</div>
     </section>`;
   }).join('');
@@ -200,7 +200,7 @@ function pool() {
         <div class="hitChances"><div>至少命中一线<b>${(hit * 100).toFixed(2)}%</b></div>
           <div>未中<b>${((1 - hit) * 100).toFixed(2)}%</b></div></div>
         <h3>奖池品质概率</h3><div class="rarityList">${qualityNames
-          .map((name, i) => `<div><span data-tier="${i}">${name}</span>${qualityOdds[i]}%</div>`)
+          .map((name, i) => `<div><span class="q${i}">${name}</span>${qualityOdds[i]}%</div>`)
           .join('')}</div>
       </section>
       ${drawGuide()}
