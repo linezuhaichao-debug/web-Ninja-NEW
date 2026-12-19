@@ -24,10 +24,10 @@ async function check(browser, width, height) {
   assert.equal(await page.locator('button .printPiece').count(), 0);
   assert.equal(await page.locator('.pendant svg').count(), 2);
   assert.equal(await page.locator('.settings .cog img').count(), 1);
-  assert.equal(await page.evaluate(async () => {
-    await actors03.src.decode();
-    return actors03.src.naturalWidth;
-  }), 1254);
+  assert.deepEqual(await page.evaluate(async () => {
+    await battleAtlas.decode();
+    return [battleAtlas.naturalWidth, battleAtlas.naturalHeight];
+  }), [3072, 3072]);
   // Long balances, overlapping controls, or a sprite stylesheet missing in the bundle.
   const layout = await page.evaluate(async () => {
     const missing = [];

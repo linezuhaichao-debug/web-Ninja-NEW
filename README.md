@@ -78,7 +78,7 @@
 
 工坊版的空柜体与战斗页的头像框来自 `assets/workbench.png`，美术定稿保存在 `assets/master.png`。战斗页保留 `assets/badges.png` 的透明图标，肖像使用 `assets/faces.png`。秘卷图标由 `master.js` 绘制，交互样式见 `master.css`。
 
-场景使用 `assets/pass.png` 补出原画中角色遮住的区域。战场按战斗时钟采样骨骼，`actors03.js` 只在战斗贴图尚未加载时备用。执行 `node preview-workshop.cjs` 重录双屏图和手机尺寸的单页预览，同时在 629 × 916 下对照[四位数红玉](output/Workshop-Wallet.png)和[按下设置](output/Workshop-Gear-Pressed.png)，检查齿轮外的天际和资源栏有无变化。
+场景使用 `assets/pass.png` 补出原画中角色遮住的区域。战场和动作册共用 `assets/duel.png` 与 `combatRig.js`。图集未就绪时留在布阵页，避免进入战斗后切换角色模型。执行 `node preview-workshop.cjs` 重录双屏图和手机尺寸的单页预览，同时在 629 × 916 下对照[四位数红玉](output/Workshop-Wallet.png)和[按下设置](output/Workshop-Gear-Pressed.png)，检查齿轮外的天际和资源栏有无变化。
 
 
 

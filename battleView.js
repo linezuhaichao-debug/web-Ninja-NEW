@@ -254,21 +254,21 @@ function battlePainter(canvas, f) {
       opacity: u.hp ? 1 : 1 - easePhase(death, DOWN_HOLD, DOWN_DURATION),
     };
   }
+  /**
+   * @param {number} id 角色编号，常态和觉醒共用动作册的骨架入口
+   * @param {number} x 脚底横坐标 @param {number} y 脚底纵坐标
+   * @param {number} sz 带朝向的横向比例 @param {number} sy 纵向比例
+   * @param {string} clip 动作名 @param {number} t 战场采样相位
+   * @param {number} opacity 不透明度 @param {object} [blend] 前一动作的混合姿势
+   * @returns {object} 武器骨在战场中的位置与朝向，供刀光和飞扇使用
+   */
   function puppet(id, x, y, sz, sy, clip, t, opacity, blend) {
-    if (!battleAtlas.naturalWidth && !actors03.src.naturalWidth) return;
     ctx.save();
     ctx.globalAlpha *= opacity;
     ctx.translate(x, y);
     ctx.scale(sz, sy);
-    const big = f.wave === FINAL_WAVE && stages[f.index].boss === 6;
-    const live = !battleAtlas.naturalWidth && actors03.draw(ctx, id, clip, t, blend, big ? id === 1 ? 0.688 : 0.641 : 0.492);
-    if (!live && !battleAtlas.naturalWidth) {
-      ctx.restore();
-      return;
-    }
-    const edge = live || puppets.get(id)(ctx, clip, t, blend, undefined, reduced).edge;
+    const { edge } = puppets.get(id)(ctx, clip, t, blend, undefined, reduced);
     ctx.restore();
-    if (live) return { x:x+edge.x*sz, y:y+edge.y*sy, tx:x+edge.tx*sz, ty:y+edge.ty*sy, c:edge.c,s:edge.s };
     return { x: x + edge.x * sz, y: y + edge.y * sy, c: edge.c, s: edge.s };
   }
   function transition(p) {
@@ -342,7 +342,7 @@ function battlePainter(canvas, f) {
         );
       }
     }
-    p.hand = puppet(u.id, x, y, size * side, size, clip, t, 1, p.blend) || { x, y: y - 50 * size };
+    p.hand = puppet(u.id, x, y, size * side, size, clip, t, 1, p.blend);
     if (clip === 'attack' && a.basic === 'fan' && !a.done) {
       const target = spot(a.target);
       clanFan(ctx,battleAtlas,u.id,p.hand,{x:target.x,y:target.y-52*target.size},f.time-a.hit);
@@ -507,11 +507,7 @@ function battlePainter(canvas, f) {
         );
       ctx.globalAlpha = 1 - t / 0.36;
       const melee = e.basic === 'close' || e.basic === 'distant';
-      if (e.basic==='close' && !e.contact) {
-        const hand=actors.find(p=>p.u===e.u)?.hand;
-        if(hand?.tx!=null && !e.u.enemy) e.contact={x:hand.tx,y:hand.ty};
-      }
-      if (t < 0.1 && !e.contact) {
+      if (t < 0.1) {
         ctx.save();
         ctx.translate(x, cy);
         ctx.rotate(e.angle);
@@ -542,9 +538,8 @@ function battlePainter(canvas, f) {
         stroke(pts, pigment.slate, 8);
         stroke(pts, pigment.paper, 2.5);
       }
-      ctx.translate(e.contact?.x ?? x, e.contact?.y ?? cy);
-      if (e.contact) vfx.inkSpark(t, reduced);
-      else if (melee) vfx.meleeImpact(e.school, size, t, e.basic === 'distant', reduced);
+      ctx.translate(x, cy);
+      if (melee) vfx.meleeImpact(e.school, size, t, e.basic === 'distant', reduced);
       ctx.rotate(e.angle);
       const r = (e.kind === 'cut' || e.kind === 'enemy' ? 31 : strong ? 72 : 49) * Math.min(1, 0.45 + t * 11);
       if (e.kind === 'flame') {

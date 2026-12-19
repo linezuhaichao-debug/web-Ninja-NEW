@@ -481,6 +481,12 @@ document.addEventListener('click', (ev) => {
       showFormation(stage);
       break;
     case 'start':
+      // 启动页通常已等到图集就绪。加载失败时留在布阵页重试，避免空场计时或换回旧角色。
+      if (!battleAtlas.naturalWidth) {
+        if (battleAtlas.complete) battleAtlas.src = battleAtlas.src;
+        toast('正在加载战斗角色，请稍后再试');
+        return;
+      }
       $('#app').classList.remove('moon');
       modal = 'fight';
       raidAction = battleUI(startFight(s, stage), endRaid);

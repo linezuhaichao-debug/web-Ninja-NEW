@@ -55,7 +55,7 @@ async function captureSettings(page) {
 
 async function bossFrame(page) {
   await page.evaluate(async () => {
-    await Promise.all([actors03.src.decode(),battleAtlas.decode(),spiritAtlas.decode(),document.fonts.ready]);
+    await Promise.all([battleAtlas.decode(),spiritAtlas.decode(),document.fonts.ready]);
     window.requestAnimationFrame = cb => { window.stepUI=cb; return 1; };
     s.sound=false;
     // Seed only this disposable encounter. Boss AI, damage, reels and artwork

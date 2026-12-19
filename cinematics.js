@@ -187,40 +187,10 @@ function inkEffects(c) {
     if (t < -0.09 || t >= 0.145) return;
     bladeInk(p, 'attack', easePhase(t, 0.045, 0.145), reduced);
   }
-  // The near sword in the panel is longer than the generic rig. Draw the
-  // glint at its actual point of contact, then leave it there as the arm recoils.
-  function inkSpark(t,reduced) {
-    if(t>=.24) return;
-    c.save();
-    c.globalAlpha *= 1-easePhase(t,.07,.24);
-    const radius=(reduced ? 38 : 72)*(1+.15*easePhase(t,0,.12));
-    for(const [size,color] of [[1,pigment.gold],[.83,pigment.paper],[.66,'#fff']]){
-      c.beginPath();
-      for(let i=0;i<28;i++){
-        const a=2*Math.PI*i/28-.14;
-        const r=radius*size*(i%2 ? .14 : [.88,.24,.51,.26,.77,.28,1][(i/2)%7]);
-        c.lineTo(r*Math.cos(a)*.62,r*Math.sin(a));
-      }
-      c.closePath();c.fillStyle=color;c.fill();
-    }
-    c.restore();
-  }
   function bladeInk(p, clip, fade, reduced) {
     const id = p.u.id;
     const [begin, end] = bladeWindows[clip];
     if (p.t <= begin || fade >= 1) return;
-    if (p.hand?.tx!=null) {
-      const {x,y,tx,ty}=p.hand;
-      c.save();
-      c.translate(tx,ty);
-      c.rotate(Math.atan2(ty-y,tx-x));
-      c.globalAlpha*=(1-fade)*.92;
-      const n=Math.hypot(tx-x,ty-y);
-      shape([[2,0],[-n*.38,-3],[-n,0],[-n*.4,4]],pigment.gold);
-      shape([[2,0],[-n*.4,-1],[-n,0],[-n*.38,2]],pigment.paper);
-      c.restore();
-      return;
-    }
     const track = bladePath(id, clip);
     const finish = Math.round(clamp01((p.t - begin) / (end - begin)) * (track.length - 1));
     const start = Math.round(finish * fade);
@@ -524,7 +494,6 @@ function inkEffects(c) {
     seal,
     crescent,
     meleeSweep,
-    inkSpark,
     meleeImpact,
     flower,
     bolt,
