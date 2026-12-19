@@ -88,6 +88,15 @@ async function check(browser, width, height, reduced) {
       run(big ? 160 : 111);
       const casting = big ? f.awake?.cast : f.pending;
       if (casting?.id !== id || f.casts || !keys.size) throw Error('Wrong cast before contact ' + id);
+      if (!big && id === 8) {
+        // 从本格的收势时刻反推起手，校验伤害、Spine 事件和下一格的排期。
+        const { hit, duration } = skillTiming(id);
+        const clip = spiritRig(id).animations.skill;
+        if (duration !== 1.28 || hit !== .60 || clip.events[0].time !== hit ||
+            clip.bones.body.translate.at(-1).time !== duration ||
+            Math.abs(f.spin.next - casting.impactAt - (duration - hit)) > 1e-6)
+          throw Error('狐火的骨骼和战斗时间不一致');
+      }
       const cue = document.querySelector('.castCue');
       const alert = document.querySelector('.forecast');
       if (
@@ -104,7 +113,8 @@ async function check(browser, width, height, reduced) {
       if (f.time !== held || poses.size !== poseCount || f.casts) throw Error('Cast advanced while paused');
       raidAction('resume');
       run(1);
-      run(big ? 35 : 10);
+      // 普通技有各自的蓄力时长，暂停回来先走到距本次命中约两帧处。
+      run(big ? 35 : Math.floor((casting.impactAt - f.activeTime) * 60) - 2);
       if (f.casts) throw Error('Early impact');
       run(7);
       if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');

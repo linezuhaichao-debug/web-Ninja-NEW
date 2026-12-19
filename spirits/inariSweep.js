@@ -35,11 +35,22 @@ const inariSweep = (() => {
   const crest = stroke([-97, -15, -46, -42, -26, -6, 67, -6], 21, 27);
 
   /**
+   * @param {number} age 相对普通技命中的实际秒数
+   * @returns {number} 单行卷焰与弧光共用的图集动画时间，命中仍对齐零点
+   * 点火后由慢转快，伸爪定势的 0.10 秒内保留亮芯，再让火舌收尖。逐人受击仍在原时钟上闪现。
+   */
+  function fireTime(age) {
+    if (age < 0) return age * 2 / 3;
+    return age < .10 ? age * .35 : .035 + (age - .10) * .65;
+  }
+
+  /**
    * @param {CanvasRenderingContext2D} c 战斗角色绘制之前的画布
    * @param {object} frame 含命中时差、所选行脚底和显示比例
    * @returns {void} 顺着爪击方向依次点燃。断开脚下火根后，余焰沿各自的卷曲方向收尽。
    */
-  function behind(c, { age, rowY, h, preview, reduced }) {
+  function behind(c, { age: elapsed, rowY, h, preview, reduced }) {
+    const age = fireTime(elapsed);
     if (rowY == null || age <= -.12 || age >= .31) return;
     c.save();
     c.translate(283, rowY);
@@ -65,7 +76,8 @@ const inariSweep = (() => {
    * @param {object} frame 目标行脚底高度、显示比例与命中时差
    * @returns {void} 弧光沿脚边扫过，焰脊先断，刃尾顺着亮芯追上刃尖
    */
-  function row(c, { age, rowY, h, preview, reduced }) {
+  function row(c, { age: elapsed, rowY, h, preview, reduced }) {
+    const age = fireTime(elapsed);
     if (rowY == null || age <= -.21 || age >= .23) return;
     const head = easePhase(age, -.21, -.006);
     c.save();
@@ -97,7 +109,7 @@ const inariSweep = (() => {
    * @returns {void} 三尾旋纹随抬爪加速，收势时减速
    */
   function seal(c, t, reduced) {
-    const angle = reduced ? 0 : t * .95 + 1.36 * easePhase(t, .09, .53);
+    const angle = reduced ? 0 : t * .6 + 1.36 * easePhase(t, .16, .86);
     // 椭圆透视只压缩纵轴。避免高阶滤波按短轴同时糊掉横向的笔锋。
     c.imageSmoothingQuality = 'low';
     draw(c, 'wheel', 0, 0, 125, 125, angle, .94);

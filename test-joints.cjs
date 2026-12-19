@@ -349,7 +349,7 @@ async function sampleJoints(data) {
           }
           // 单看最低点会漏掉一条腿悬空。静止时四爪各自接地，并按后、前肢的落点顺序分开。
           if (id === 8) {
-            const planted = t <= (action === 'awaken' ? .395 : .125) || t === duration;
+            const planted = t <= (action === 'awaken' ? .395 : .23) || t === duration;
             let previous = -Infinity;
             for (const part of ['heel', 'heelFar', 'handFar', 'hand']) {
               const key = action === 'awaken' ? 'pose_' + part : part;
@@ -428,18 +428,19 @@ async function main() {
     if (Object.keys(issues).length) console.table(issues);
     // 忍者十段，首领九段，面具兵八段，契约兽两段。缺失任何动作均由 test-moonrise 检出。
     const rainFrames = 1 + Math.ceil(1.67 * 60);
-    assert.equal(frames, 5980 + rainFrames);
+    const foxFrames = 1 + Math.ceil(1.28 * 60);
+    assert.equal(frames, 5929 + foxFrames + rainFrames);
     // 每名常态人形从待机进出八组动作，两种跑姿再转向七种动作。面具兵各少一组技能。
     assert.equal(transitions, (8 * (8 + 8 + 2 * 7) + (7 + 7 + 2 * 6)) * 16 * 12);
     // 疾跑 33 帧、焰雨阵按 60 帧采样并包含尾帧。两者分别有 10、4 组进出过渡，每组各占一半的空手采样。
     assert.equal(unarmed, 33 + rainFrames + (10 + 4) * 16 * 6);
     // 独立附件需要至少 12 个重叠实像素。雪樱的右腕独立成骨，另检查从肘到腕的连续截面。
-    // 稻荷狐的两段动作增加肘、膝、跗各两处，以及胸颈和披帛共八个连接，技能和觉醒均含末帧。
-    const inariContacts = (1 + Math.ceil(0.82 * 60) + 121) * 8;
+    // 狐火每帧检查 17 个连接。觉醒在原有计数上增加肘、膝、跗、胸颈和披帛的八个连接。
+    const inariContacts = foxFrames * 17 + 121 * 8;
     const sakuraWrist = 1 + 2 * 60;
     // 独立前裾与腰封在常态、转场、觉醒各增加一组接缝检查。
     const sakuraSkirt = 490 + (8 + 8 + 2 * 7) * 16 * 12 + sakuraWrist;
-    assert.equal(count, 968121 + inariContacts + sakuraWrist + sakuraSkirt);
+    assert.equal(count, 967662 + inariContacts + sakuraWrist + sakuraSkirt);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

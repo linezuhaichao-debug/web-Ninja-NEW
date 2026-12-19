@@ -40,7 +40,7 @@ function compare(roster) {
   title('忍战  ／  月下召集', width - 22, 44, 21, gold, 'right');
   const columns = [
     [10, 300, '起势   ·   0.12 秒', paper, ink],
-    [315, 380, '技能   ·   0.38 秒', '#93B8CD', ink],
+    [315, 380, '技能   ·   命中', '#93B8CD', ink],
     [700, 406, '觉醒   ·   1.31 秒', '#485C86', paper],
   ];
   columns.forEach(([x, w, text], i) => title(text, x + w / 2, 94, 22, [paper, sky, gold][i]));
@@ -49,7 +49,10 @@ function compare(roster) {
     const y = header + row * i;
     get('#clips [data-key="skill"]').click();
     const range = get('input');
-    range.value = String(Math.round(120 / 0.82));
+    // 进度条包含画外入场。第一列统一取落定后 0.12 秒，技能列各自标注命中时刻。
+    const { duration, hit } = skillTiming(id);
+    const lead = spiritShows[id]?.lead || 0;
+    range.value = String(Math.round(1000 * (lead + .12) / (lead + duration)));
     range.dispatchEvent(new Event('input'));
     const draw = (index, source, label) => {
       const [x, w, , bg, fg] = columns[index];
@@ -65,7 +68,7 @@ function compare(roster) {
     get('#hit').click();
     document.querySelectorAll('#plates figure').forEach((figure, j) => {
       const caption = figure.querySelector('figcaption').textContent.split(' · ').at(-1);
-      draw(j + 1, figure.querySelector('canvas'), caption);
+      draw(j + 1, figure.querySelector('canvas'), j ? caption : caption + '　' + hit.toFixed(2) + ' 秒');
     });
   }
   sheet.style.cssText =

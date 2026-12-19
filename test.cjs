@@ -602,7 +602,9 @@ for (const luck of [false, true]) {
   assert.equal(f.pending.power, 1.5);
   runFor(f, 2.51); // 岩藏和赤影依次收招，最后一格获得压轴。
   assert.equal(f.pending.power, 2.7);
-  runFor(f, 0.9);
+  // 压轴是狐火。等它收势，下一转才能开始。
+  runFor(f, f.spin.next - f.activeTime + 1 / 60);
+  assert.equal(f.spin, null);
   for (let i = 0; i < 2; i++) {
     gainChakra(f, 100);
     roll(f, [4, 1, 2]);
@@ -787,7 +789,7 @@ for (let a = 0; a < 5; a++)
   assert.equal(f.spin.index, 0);
   assert.equal(f.banner, null);
   assert.equal(f.pending, undefined);
-  runFor(f, 3.98); // 两次焰雨阵先后完整施放，最后一格通灵兽随后命中。
+  runFor(f, 4.20); // 两次焰雨阵先后完整施放，最后一格狐火在 0.60 秒命中。
   assert.equal(f.casts, 3);
   assert.equal(f.awakenings, 0);
   assert.deepEqual(
@@ -797,6 +799,29 @@ for (let a = 0; a < 5; a++)
     ),
     [0, 0, 8],
   );
+}
+// 连续两个狐火都要完整收势；以一帧为采样误差，分别核对命中、换格和伤害次数。
+{
+  const f = reelTest(initial(), [3, 3, 0]);
+  const hits = [];
+  for (let frame = 0; frame < 264; frame++) {
+    const start = f.events.length;
+    stepFight(f, 1 / 60);
+    for (const e of f.events.slice(start))
+      if (e.kind === 'pet') hits.push({ at: f.time, target: e.target });
+  }
+  const turns = f.events.filter(e => e.type === 'summon' || e.type === 'cast');
+  assert.deepEqual(Array.from(turns, e => e.id), [8, 8, f.units[0].id]);
+  for (let i = 0; i < 2; i++) {
+    const { at, cast } = turns[i];
+    assert.ok(Math.abs(cast.impactAt - at - .60) < 1e-6);
+    const gap = turns[i + 1].at - at;
+    assert.ok(gap >= 1.28 - 1e-6 && gap < 1.28 + 1 / 60);
+    const impacts = hits.filter(e => e.at >= at && e.at < turns[i + 1].at);
+    assert.ok(impacts.length && impacts.length === cast.targets.length);
+    assert.ok(cast.targets.every(target => impacts.some(e => e.target === target)));
+    assert.ok(impacts.every(e => Math.abs(e.at - cast.impactAt) <= 1 / 60 + 1e-6));
+  }
 }
 // Test every caster, every pet, and the all-wild fallback. Only the lotus cut-in freezes the battlefield.
 for (const id of [...ids[0], ...ids[1], -1]) {
@@ -1049,7 +1074,7 @@ console.log('26 raiders, staggered reinforcements after losses, four scroll choi
   assert.equal(f.wave, 2);
   assert.equal(f.time, still);
   assert.equal(f.spin, spin);
-  runFor(f, 4.53);
+  runFor(f, 4.75); // 换波后继续原转盘，末格狐火的命中由 0.38 秒顺延至 0.60 秒。
   assert.equal(f.casts, 3);
   assert.equal(f.phase, 'battle');
 }

@@ -68,8 +68,8 @@ function checkRig(big) {
       assert.equal(keys.at(-1).color, 'ffffff00');
     }
   }
-  assert.deepEqual(anim.events, [{ time: big ? 1.31 : .38, name: 'hit' }]);
-  assert.equal(Math.max(...Object.values(anim.bones).flatMap(b => Object.values(b).map(k => k.at(-1).time))), big ? 2 : .82);
+  assert.deepEqual(anim.events, [{ time: big ? 1.31 : .60, name: 'hit' }]);
+  assert.equal(Math.max(...Object.values(anim.bones).flatMap(b => Object.values(b).map(k => k.at(-1).time))), big ? 2 : 1.28);
   const chains = { hand: 'arm', handFar: 'armFar', calf: 'leg', calfFar: 'legFar', heel: 'calf', heelFar: 'calfFar',
     head: 'neck', bell: 'neck', palm: 'hand', chime: 'bell' };
   if (big) Object.assign(chains, { eye: 'guardian', fang: 'guardian' });
@@ -171,23 +171,24 @@ function checkDissipation(reduced) {
       } else {
         inariSweep.behind(c, frame);
         inariSweep.row(c, frame);
-        if (age >= .16 && coverage(150, 251, 250, 24).area) throw Error('脚边残留火浪');
+        if (age >= .30 && coverage(150, 251, 250, 24).area) throw Error('脚边残留火浪');
       }
       return coverage();
     };
 
     const full = sample(0).area;
     if (!reduced) {
-      const tips = sample(big ? .18 : .09);
+      if (!big && sample(.1).area < full * .65) throw Error('狐火定势时亮芯消失过早');
+      const tips = sample(big ? .18 : .19);
       if (!tips.area || tips.area >= full / 2 || tips.solid < tips.area / 3)
         throw Error(name + '焰尾应收细并保留亮芯');
     }
-    const late = big ? .31 : .16;
+    const late = big ? .31 : .30;
     const ash = sample(late);
     if (ash.area > full * .05 || (reduced ? ash.area : !ash.solid))
       throw Error(name + '收尾应只剩余烬，减动模式应已熄灭');
     const rewind = c.canvas.toDataURL();
-    if (sample(big ? .51 : .31).area) throw Error(name + '收尾后仍有残影');
+    if (sample(big ? .51 : .53).area) throw Error(name + '收尾后仍有残影');
     sample(late);
     if (c.canvas.toDataURL() !== rewind) throw Error(name + '回拨后余烬位置不一致');
   }
@@ -222,7 +223,7 @@ function checkBlaze(reduced) {
   // 入场不提前显示狐灵或额外六尾，不借用腾跃段的伤害事件。
   for (const big of [false, true]) {
     const shot = t => inariShow.arrive({ t, x: 124, size: 1, big, reduced });
-    if (shot(-inariShow.lead).dx >= -200 || shot(0).dx !== 0 || shot(0).sample !== (big ? 2 : .82))
+    if (shot(-inariShow.lead).dx >= -200 || shot(0).dx !== 0 || shot(0).sample !== (big ? 2 : 1.28))
       throw Error('入场与原起手衔接失败');
     if (big && !shot(-.2).hidden.has('pose_guardian')) throw Error('入场提前召出狐灵');
   }
@@ -247,7 +248,7 @@ async function checkPreview(browser, width, height, reduce) {
   assert.equal(await page.textContent('h2'), '稻荷狐');
   assert.equal(await page.getAttribute('#board', 'href'), 'design/moonrise/inari.png');
   assert.equal(await page.locator('#plates canvas').count(), 2);
-  assert.match(await page.textContent('#info'), /0\.38.+1\.31/);
+  assert.match(await page.textContent('#info'), /0\.6.+1\.31/);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.evaluate(checkTargets);
   // file 协议下先确认动作册按原路径加载成功，再用同一文件的内嵌副本做像素级对照。
