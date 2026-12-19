@@ -74,7 +74,8 @@ function clanRig(id, awake) {
     attachments[name] = { [name]: region };
   }
   if (id === 1) clanSource.bindSakuraSilk(rig, awake);
-  if (id === 3) bindButterflyBoots(rig);
+  const boots = clanBootFit[id];
+  if (boots) bindClothBoots(rig, boots);
   const rest = combatMoves(id);
   const home = awake && id === 1 ? [...rest.idle[0], 24, 5.3, 0, -36, 12.6, 49] : rest.idle[0];
   const actions = awake ? { awaken: id === 2 ? clanFlight[id] : [home, ...clanFlight[id], [2, ...home.slice(1)]] } : rest;
@@ -87,11 +88,11 @@ function clanRig(id, awake) {
     attachments.offGrip.palm = boardPiece(hands.palm);
     if (hands.fist) attachments.offGrip.fist = { ...boardPiece(hands.fist), color: attachments.offGrip.offGrip.color };
   }
-  const stance = id === 3 ? butterflyStance : id === 2 ? armoredStance : id === 1 && !awake ? sandalStance : null;
+  const stance = id === 2 ? armoredStance : id === 1 && !awake ? sandalStance : null;
   for (const [name, rows] of Object.entries(actions)) {
     const running = name === 'run';
     const skill = name === 'skill';
-    const poses = stance ? rows.map(stance) : rows;
+    const poses = boots ? rows.map(row => clothStance(row, boots, name)) : stance ? rows.map(stance) : rows;
     // 不动阵的五列握锤目标单独交给 steadyHammer。通用烘焙只需基准臂角和实际腿姿。
     if (id === 2 && skill)
       for (const pose of poses) pose.splice(5, 5, ...home.slice(5, 10));
@@ -179,24 +180,38 @@ function clanRig(id, awake) {
   bindStance(rig, awake ? 'awaken' : 'idle');
   return rig;
 }
+// 短靴按各自的原图量取。pivot 为踝轴的横向比例，rim 为靴口结束的纹理高度。
+// 后脚三项依次为前掌触地时的踝点横坐标、高度和提跟角。走跑仍使用各自的足迹。
+const clanBootFit = {
+  3: { pivot: 0.25, rim: 0.31, width: [13.2, 14.4, 15.1], top: [1.4, 0.56], rear: [-37, 13.05, 53] },
+  4: { pivot: 0.286, rim: 0.17, width: [13, 14.4, 15.9], top: [1.34, 0.95], rear: [-37, 13, 51] },
+  5: { pivot: 0.294, rim: 0.22, width: [12.7, 14.1, 16.1], top: [1.3, 0.95], rear: [-36.5, 13, 48] },
+};
 /**
- * @param {object} rig 夜蝶的常态或觉醒骨架
- * @returns {void} 以紫色踝带为靴轴，靴面置于护胫之前，避免露出护胫底面的椭圆封口。
+ * @param {object} rig 常态或觉醒骨架
+ * @param {object} fit 鞋口、鞋底与踝轴的配准数据
+ * @returns {void} 收紧护腿下沿并藏进靴内，保持整张原图，弯脚时鞋面仍盖住绑腿的椭圆封口。
  */
-function bindButterflyBoots(rig) {
+function bindClothBoots(rig, fit) {
   const parts = rig.skins[0].attachments;
   const index = name => rig.bones.findIndex(bone => bone.name === name);
   for (const [boot, shin] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
     const leg = index(shin), ankle = index(boot);
     const wrap = parts[shin][shin], shoe = parts[boot][boot];
-    // 金扣和交叉绑带随胫骨转动。踝点距膝 23，下沿再深入鞋内 3.3，分摊两骨的折角。
-    const calf = clanSource.combatGrid(wrap, 1, [0, 0.45, 0.69, 1], (x, y, u, row) => {
-      const across = (u - 0.5) * [9.9, 9, 8.4, 7.35][row];
-      return row === 3 ? [ankle, across, -3.3, 0.6, leg, across, -26.3, 0.4] : [leg, across, y, 1];
+    const linen = wrap.path === 'clan_steps7';
+    // 金扣或白色布带随胫骨转动。踝点距膝 23，白绑腿封底较高，向鞋内多收一折。
+    const widths = linen ? [10.7, 10.1, 9.0, 7.7, 6.55] : [9.9, 9, 8.4, 7.35];
+    const levels = linen ? [0, 0.45, 0.66, 0.82, 1] : [0, 0.45, 0.69, 1];
+    const calf = clanSource.combatGrid(wrap, 1, levels, (x, y, u, row) => {
+      const across = (u - 0.5) * widths[row];
+      if (row < 3) return [leg, across, y, 1];
+      if (row === 4) return [ankle, across, -3.9, 1];
+      const depth = linen ? 0.3 : 3.3;
+      return [ankle, across, -depth, 0.6, leg, across, -23 - depth, 0.4];
     });
-    // 原画上方 31% 为俯视的空鞋筒。侧视时收成紫带上的窄缘，保留整张鞋图和鞋底厚度。
-    const sandal = clanSource.combatGrid(shoe, 1, [0, 0.31, 1], (x, y, u, row) =>
-      [ankle, (u - 0.25) * [13.2, 14.4, 15.1][row], [1.4, 0.56, -8.16][row], 1]);
+    // 把原画俯视的空鞋筒收成侧视窄缘，脚面纹样和鞋底只随脚掌转动。
+    const sandal = clanSource.combatGrid(shoe, 1, [0, fit.rim, 1], (x, y, u, row) =>
+      [ankle, (u - fit.pivot) * fit.width[row], fit.top[row] ?? -8.16, 1]);
     if (wrap.color) calf.color = wrap.color;
     if (shoe.color) sandal.color = shoe.color;
     parts[shin][shin] = calf;
@@ -207,12 +222,18 @@ function bindButterflyBoots(rig) {
   }
 }
 /**
- * @param {number[]} row 夜蝶单个姿势
+ * @param {number[]} row 角色单个姿势
+ * @param {object} fit 短靴支点数据 @param {string} name 动作名称
  * @returns {number[]} 前脚踩平，后膝弯曲时抬跟，后掌外缘固定在桥面。
  */
-function butterflyStance(row) {
-  if (row.length === 11) return [...row, 26, 8, 0, -37, 13.05, 53];
-  return row;
+function clothStance(row, fit, name) {
+  if (row.length === 11) return [...row, 26, 8, 0, ...fit.rear];
+  if (name !== 'down' && name !== 'break') return row;
+  // 失衡及倒地时膝盖更靠近地面，后跟再提至 53°，保留向上腾空的轨迹。
+  const pose = row.slice();
+  pose[15] = Math.max(pose[15], 13.05);
+  pose[16] = Math.max(pose[16], 53);
+  return pose;
 }
 /**
  * @param {number[]} row 岩藏常态或觉醒姿势，最后六列可指定两只脚的踝点和脚掌角。

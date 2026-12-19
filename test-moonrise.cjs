@@ -46,7 +46,7 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       for (const key of id === 1 ? ['head'] : ['head', 'edge'])
         assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
   }
-  if (id === 3) {
+  if ([3, 4, 5].includes(id)) {
     // 常态、觉醒都应将护腿末端绑在踝点，鞋帮压住护腿，不能把鞋换到小腿后面。
     for (const form of [normal, rig]) {
       const order = form.slots.map(slot => slot.name);

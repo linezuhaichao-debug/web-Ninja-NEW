@@ -266,17 +266,17 @@ async function sampleJoints(data) {
           }
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
-          if (id === 3) {
+          if ([3, 4, 5].includes(id)) {
             // 鞋带横向必须同时覆盖护胫和鞋面。单测重叠面积会漏掉护胫末端压在鞋尖上的情况。
             for (const [shoe, calf] of [['foot', 'shin'], ['backFoot', 'backShin']]) {
               const boot = world[shoe], shin = world[calf];
               const gap = Math.hypot(shin.x - 23 * shin.s - boot.x, shin.y + 23 * shin.c - boot.y);
               if (gap > 0.4 || Math.abs(shin.r - boot.r) > Math.PI / 3)
-                throw Error(['夜蝶踝点偏移或反折', shoe, clip, t, blend?.clip, gap].join(' '));
+                throw Error(['踝点偏移或反折', id, shoe, clip, t, blend?.clip, gap].join(' '));
               for (const d of [-1.5, 0, 1.5]) {
                 const x = boot.x + d * boot.c, y = boot.y + d * boot.s;
                 if (!matrices[shoe](x, y) || !matrices[calf](x, y))
-                  throw Error(['夜蝶靴口露缝', shoe, clip, t, blend?.clip, d].join(' '));
+                  throw Error(['靴口露缝', id, shoe, clip, t, blend?.clip, d].join(' '));
               }
             }
           }
