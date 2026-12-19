@@ -102,6 +102,8 @@ const contractMotion = (() => {
    */
   function drum(kit) {
     const { big, tracks, parents, pins, pose } = kit;
+    // 鼓面和槌头挂点装好后，才能按实际槌长求解击鼓与回弹。
+    kit.bake = typeof module === 'undefined' ? bakeTaiko : require('./taiko');
     Object.assign(parents, { drum: 'root', ribbon: 'head', halo: 'root' });
     const ball = big ? .25 : .16;
     Object.assign(pins, { mallet: ['stick', .5, ball], other: ['stickFar', .5, ball], skin: ['drum', .5, .134] });

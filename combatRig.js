@@ -371,4 +371,4 @@ function bindPuppet(data, atlas, realtime, id) {
     return world;
   };
 }
-if (typeof module !== 'undefined') module.exports = { combatIds, combatLayout, combatRig };
+if (typeof module !== 'undefined') module.exports = { combatIds, combatLayout, combatRig, bindPuppet };

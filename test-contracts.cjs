@@ -23,6 +23,42 @@ async function compare(source) {
     [11, ['blade', 'bladeFar'], ['avatar', 'blade', 'bladeFar']],
   ];
   /**
+   * @param {Function} draw 实战播放器 @param {object} rig 太鼓狸骨架 @param {string} clip 本次招式
+   * @returns {void} 从画面上检查肩口、肘轴附近的实色覆盖，并验证下击阶段的大臂方向和肘角。
+   */
+  function checkSleeve(draw, rig, clip) {
+    const big = clip === 'awaken', key = n => big ? 'pose_' + n : n;
+    const hidden = new Set(rig.slots.map(s => s.name).filter(n => n !== key('arm')));
+    const layer = Object.assign(document.createElement('canvas'), { width: 48, height: 48 });
+    const pen = layer.getContext('2d', { willReadFrequently: true });
+    const lift = big ? 1.018 : .48, hit = rig.animations[clip].events[0].time;
+    const duration = rig.animations[clip].bones[key('body')].rotate.at(-1).time;
+    const start = draw(null, clip, lift);
+    let angle = start[key('arm')].r;
+    const bend = start[key('fore')].r - angle;
+    for (let i = 0; i <= Math.ceil(duration * 120); i++) {
+      const t = Math.min(i / 120, duration), w = draw(null, clip, t);
+      const b = w[key('body')], arm = w[key('arm')], e = w[key('fore')];
+      if (t >= lift && t <= hit) {
+        if (arm.r < angle - .001 || Math.abs(e.r - arm.r - bend) > .001)
+          throw Error(clip + ' 挥槌方向或肘角错误 ' + t);
+        angle = arm.r;
+      }
+      // 直接从衣服和前臂推算应覆盖的位置，避免袖骨整体漂移时自测仍然通过。
+      const x = b.x + (5 * b.s - 19 * b.c) * b.size, y = b.y - (19 * b.s + 5 * b.c) * b.size;
+      for (const [u, v, r] of [[x, y, 20], [e.x, e.y, 9]]) {
+        pen.resetTransform();
+        pen.clearRect(0, 0, 48, 48);
+        pen.setTransform(4, 0, 0, 4, 24 - 4*u, 24 - 4*v);
+        draw(pen, clip, t, null, hidden);
+        const pixels = pen.getImageData(0, 0, 48, 48).data;
+        for (let j = 0; j < 48 * 48; j++)
+          if (pixels[4*j+3] < 128 && (j%48 - 23.5)**2 + (Math.floor(j/48) - 23.5)**2 < r*r)
+            throw Error(clip + (r === 20 ? ' 肩口' : ' 肘部') + ' 露底 ' + t);
+      }
+    }
+  }
+  /**
    * 逐帧检查蓄势与回弹。画布的 y 轴向下，袖口的转点在肘，握持点在掌根。
    * @param {number} id 契约兽编号 @param {Function} draw 实战骨架采样器
    * @param {object} rig 当前招式的骨架 @param {string} clip 技能或觉醒
@@ -40,6 +76,7 @@ async function compare(source) {
           order.indexOf('pose_grip') >= order.indexOf('pose_flask')) throw Error('托掌、红穗与玉瓢的遮挡顺序错误');
     }
     if (id === 7) {
+      checkSleeve(draw, rig, clip);
       // 以原画中穿过拳头的金杆量握点。近手在右半边握杆，远手在左半边，禁止再次镜像。
       for (const side of ['', 'Far']) {
         const key = prefix + 'hand' + side, region = rig.skins[0].attachments[key][key];
@@ -144,12 +181,19 @@ async function compare(source) {
       for (const part of (i ? awake : normal)) {
         const key = i ? 'pose_' + part : part;
         if (!keys.includes(key)) throw Error(id + ' 缺少附件 ' + key);
-        const scores = [-.05, 0, .05].map(dt => {
+        /** @param {number} dt 距命中秒数 @param {string[]} ignore 暂时移开的前景 @returns {number} 实色可见百分比 */
+        function visibility(dt, ignore = []) {
           const piece = raster(hit + dt, keys.filter(s => s !== key));
-          const cover = raster(hit + dt, keys.slice(0, keys.indexOf(key) + 1));
+          const cover = raster(hit + dt, [...keys.slice(0, keys.indexOf(key) + 1), ...ignore]);
           return Math.round(100 * area(piece, cover) / Math.max(1, area(piece)));
-        });
-        if (Math.min(...scores) < 55 || scores[1] < 65) throw Error([id, key, '遮挡', ...scores].join(' '));
+        }
+        const scores = [-.05, 0, .05].map(dt => visibility(dt));
+        // 双槌交错时前槌回弹会扫过后拳。仅允许槌球短暂遮挡，移开前槌须完整露拳，
+        // 同时核对原画面在 100 ms 和 125 ms 的可见程度，防止穿模或长时间盖住。
+        const crossed = id === 7 && key === 'pose_handFar' && scores[2] < 55;
+        const clear = crossed ? scores[2] >= 30 && visibility(.05, ['pose_stick']) >= 98 &&
+          visibility(.10) >= 65 && visibility(.125) >= 95 : scores[2] >= 55;
+        if (scores[0] < 55 || scores[1] < 65 || !clear) throw Error([id, key, '遮挡', ...scores].join(' '));
         visible[key] = scores[1];
       }
     }

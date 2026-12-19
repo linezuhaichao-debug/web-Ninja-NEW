@@ -40,7 +40,7 @@ function assembleSpirit(id, clip, rig) {
   const big = clip === 'awaken';
   const sheets = spiritArt.boards[id];
   const parts = sheets[big ? 'strike' : 'base'];
-  const { parents, tracks, pins, bounds, hit, swaps = {} } = spiritTemplates[id](big, parts);
+  const { parents, tracks, pins, bounds, hit, swaps = {}, bake } = spiritTemplates[id](big, parts);
   Object.assign(rig.skeleton, bounds);
   const anim = rig.animations[clip] = { bones: {}, slots: {}, events: [{ time: hit, name: 'hit' }] };
   const key = (name) => big && name !== 'root' ? 'pose_' + name : name;
@@ -119,6 +119,7 @@ function assembleSpirit(id, clip, rig) {
       y: +(y + dy * Math.cos(a) + dx * Math.sin(a)).toFixed(4),
     });
   }
+  bake?.(rig, clip, tracks.body.map(row => row[0]));
   return rig;
 }
 if (typeof module !== 'undefined') module.exports = { spiritRig, spiritRegions };
