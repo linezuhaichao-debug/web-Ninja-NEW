@@ -56,13 +56,13 @@ async function renderProof({ table, urls, layers }) {
     c.imageSmoothingQuality = 'high';
     set.forEach((img, i) => {
       const z = Math.min((size - 8) / img.width, (size - 8) / img.height);
-      c.drawImage(
-        img,
-        x + (i % cols) * size + (size - z * img.width) / 2,
-        y + Math.floor(i / cols) * size + (size - z * img.height) / 2,
-        z * img.width,
-        z * img.height,
-      );
+      const w = z * img.width, h = z * img.height;
+      c.save();
+      c.translate(x + ((i % cols) + 0.5) * size, y + (Math.floor(i / cols) + 0.5) * size);
+      // 火刀按举刀姿势陈列，原稿保持不变。
+      if (img === window.materials.strike0_edge) c.scale(1, -1);
+      c.drawImage(img, -w / 2, -h / 2, w, h);
+      c.restore();
     });
   };
   const draw = (id, x, y, w, h, clip, t, z, cx, cy) => {

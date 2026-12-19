@@ -53,6 +53,12 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.equal(raised.grip.grip.path, 'c0_wrap');
     assert.equal(raised.grip.grip.rotation, -180);
     assert.equal(raised.grip.grip.scaleX, -1);
+    // 手套和刀身分别挂图，校验火刀也绕刀柄上下翻面，防止只翻了手套。
+    const blade = raised.edge.edge;
+    assert.equal(blade.path, 'strike0_edge');
+    assert.equal(blade.rotation, -180);
+    assert.equal(blade.scaleX, -1);
+    assert.ok(blade.x > 0 && blade.y < 0, '火刀必须从拳心向前下方弯');
     assert.equal(raised.offHand.offHand.path, 'strike0_reach');
     assert.equal(raised.foot.foot.path, 'strike0_tuck');
     assert.equal(raised.backFoot.backFoot.path, 'strike0_pointe');

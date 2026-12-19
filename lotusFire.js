@@ -36,10 +36,11 @@ function lotusFire(c, pose, t, reduced) {
   const [tx, ty, tangentX, tangentY] = lotusBladePoint(end);
   c.save();
   c.globalAlpha *= easePhase(t, 0.414, 0.6);
-  c.translate(a.x + a.c * 34, a.y + a.s * 34 - 12);
-  c.rotate(0.145 + 0.76 * a.s);
+  // 以拳心为原点，火刀翻面后的刀尖在局部坐标 (62, 10)，将弧光白芯锁在该点。
+  c.translate(a.x + 62 * a.c - 10 * a.s, a.y + 62 * a.s + 10 * a.c);
+  c.rotate(a.r + 0.24);
   c.scale(0.08, 0.14);
-  c.translate(-160, -85);
+  c.translate(-575, -128);
   c.save();
   if (end < 1) {
     c.beginPath();

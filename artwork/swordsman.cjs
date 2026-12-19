@@ -46,6 +46,9 @@ module.exports = function swordsman(id, sources) {
       [-x, -wrist - y],
       fire ? [72, 21.8] : [59, 11.9],
       fire ? [0.126, 0.688] : [0.153, 0.459],
+      // 火刀绕刀柄中轴上下翻面，刀尖向下弯。只变换刀的附件，不改变拳心和刀骨的轨迹。
+      fire ? 180 : 0,
+      fire,
     );
     return parts;
   }
