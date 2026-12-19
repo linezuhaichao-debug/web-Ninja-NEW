@@ -1,33 +1,25 @@
-/* 地形和交互标记分层。相同坐标用于连线、城楼及选择框。 */
+/* 地形和交互标记分层。相同坐标用于连线、城旗及选择框。 */
 #field{position:relative;flex:1;isolation:isolate;container:field / size;overflow:hidden;min-height:0;background-color:var(--paper);background-size:100% 100%;background-repeat:no-repeat}
-.land{background-image:var(--world)}.parchment{background-image:var(--old)}
+.parchment{background-image:var(--world)}
 .seven{background-image:var(--seven)}.five{background-image:var(--five)}
 #paths,#towns,#march,#tools{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #field button{pointer-events:auto}
 #paths path{vector-effect:non-scaling-stroke;fill:none;stroke-linecap:round}
 .road{stroke:#3e2a28;stroke-width:4.4px}.pave{stroke:#ffecae;stroke-width:2.4px}
-.land .road{stroke:#283042;stroke-width:5.4px}
-.land .pave{stroke:#fce3ab;stroke-width:3.2px}
 .route{stroke:var(--gold);stroke-width:4px;filter:drop-shadow(0 0 1px var(--ink))}
 .tunnel{stroke:#57287e;stroke-width:6px}.thread{stroke:#efd1ff;stroke-width:2.6px;stroke-dasharray:6 6}
 .secret{position:absolute;translate:-50% -50%;background:#57287e;border:1px solid var(--paper);color:var(--paper);padding:4px 2px;writing-mode:vertical-rl;font-size:12px;line-height:1;letter-spacing:2px;border-radius:3px;top:25%}
 .mapTool,.signal{position:absolute;top:2px;padding:0 11px;color:var(--paper);font-size:13px;filter:drop-shadow(0 2px 0 #10132877)}
 .mapTool:before,.signal:before{position:absolute;content:'';z-index:-1;inset:6px 0;background:#151f3bf0;border-radius:6px;border:1px solid #ffe59f}
-.left{left:7px}.right{right:7px}
+.right{right:7px}
 #towns button{touch-action:manipulation}
 .place,.point,.camp{position:absolute;transform:translate(-50%,-50%);z-index:1;display:flex;flex-direction:column;gap:0;padding:0}
 .place{--size:clamp(30px,9.4cqh,62px);--tag:clamp(21px,4.65cqh,28px)}
 .place.home{--size:clamp(33px,10.5cqh,70px)}
 .place.keep{--size:clamp(32px,10.2cqh,67px)}
-.piece{height:var(--size);position:relative;aspect-ratio:1;display:block;filter:drop-shadow(0 1px 0 #11132baa)}
-.castle{background:var(--castles) no-repeat;display:block;width:100%;height:100%;background-position:var(--px) var(--py);background-size:var(--bw) var(--bh);filter:drop-shadow(0 -1px 0 #fff2cfc2)}
-.home .piece{aspect-ratio:1.18}.keep .piece{aspect-ratio:.90}.gate .piece{aspect-ratio:1.1}
-.home{--bw:274.28%;--bh:215.58%;--px:3.85%;--py:4%}
-.keep{--bw:408.5%;--bh:247.9%;--px:54.8%;--py:12.9%}
-.gate{--bw:371.9%;--bh:269.5%;--px:96.4%;--py:17.2%}
-.home.f1{--py:94%}.keep.f1{--py:94%}.gate.f1{--py:94%}
-.standard{position:absolute;right:-2px;bottom:5%;display:grid;place-items:center;color:var(--paper);background:var(--camp);border:1.5px solid var(--paper);width:17px;height:19px;border-radius:3px;box-shadow:1px 1px var(--ink);font-size:12px;line-height:1}
-.f1 .standard{border-radius:50%}
+.piece{height:var(--size);position:relative;display:block;filter:drop-shadow(0 1px 0 #11132baa);width:calc(var(--size)*.88);border-bottom:4px solid var(--ink);background:linear-gradient(to right,transparent 43%,#64311b 44% 55%,transparent 56%)}
+.piece:after{content:'';position:absolute;inset:3% -3% auto;height:3px;background:var(--gold);border-radius:6px;border:1px solid var(--ink)}
+.standard{position:absolute;display:grid;place-items:center;color:var(--paper);inset:8% 10% 0;height:86%;width:80%;padding:0 0 2px;font:normal clamp(20px,5.5cqw,26px)/1 var(--kai);border-radius:1px;background:var(--tile);border:2px solid var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
 .placeName{display:flex;align-items:center;justify-content:center;gap:3px;min-width:49px;line-height:1;background:var(--paper);color:var(--ink);height:var(--tag);padding:0 9px;font:normal clamp(16px,4.5cqw,21px)/1 var(--kai);filter:drop-shadow(0 1px 0 #10132888);clip-path:polygon(0 25%,8% 12%,3% 6%,97% 0,93% 14%,100% 21%,96% 41%,100% 57%,94% 74%,99% 85%,83% 94%,5% 100%,7% 87%,0 91%,5% 69%,0 53%,6% 37%)}
 .live .placeName{background:var(--ink);color:var(--paper)}
 .placeName b{background:var(--gold);font:800 clamp(12px,3.45cqw,15px)/1 var(--base);padding:2px 3px;color:var(--ink);border-radius:2px}
@@ -37,10 +29,6 @@
 .place.selected .placeName{background:var(--gold);color:var(--ink)}
 .place.selected .placeName b{color:var(--gold);background:var(--ink)}
 .place.selected .piece:before{content:'';position:absolute;z-index:-1;left:50%;bottom:-2%;width:145%;height:55%;transform:translateX(-50%);border:3px solid var(--gold);border-radius:50%;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 2px var(--paper);background:#ffa02cb0}
-.parchment .castle{display:none}
-.parchment .piece{width:calc(var(--size)*.88);border-bottom:4px solid var(--ink);background:linear-gradient(to right,transparent 43%,#64311b 44% 55%,transparent 56%)}
-.parchment .piece:after{content:'';position:absolute;inset:3% -3% auto;height:3px;background:var(--gold);border-radius:6px;border:1px solid var(--ink)}
-.parchment .standard{inset:8% 10% 0;height:86%;width:80%;padding:0 0 2px;font:normal clamp(20px,5.5cqw,26px)/1 var(--kai);border-radius:1px;background:var(--tile);border:2px solid var(--ink);box-shadow:inset 0 0 0 1px var(--gold)}
 /* 镇采用地面建筑上方的可点名牌，双方人数总在同一行。 */
 .point{min-width:clamp(73px,22cqw,101px);--camp:var(--night);color:var(--paper);filter:drop-shadow(0 2px 0 #101328aa)}
 .point.selected{z-index:2}
@@ -76,7 +64,6 @@
 }
 @container field (max-height:450px){
  .placeName{padding-inline:7px;font-size:16px}
- .standard{right:-5px;width:15px;height:17px}
  .camp.f0{top:7%!important}.camp.f1{top:93%!important}
  .flagname{font-size:16px;padding-block:2px}
  .mapTool,.signal{top:0;min-height:44px}

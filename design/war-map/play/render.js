@@ -42,7 +42,7 @@ const Screen=(()=>{
     put('score',panel[0]+btn(world?'list':b?'scoreboard':'intel',world?'今夜六城':b?rates.join(' ∶ ')+' 镇':'城池情报','scoreMid')+panel[1]);
   }
 
-  /** 复用批准版轮廓作为旧舆图。渡河地形在新绘卷中保留更大留白。 */
+  /** 根据十二城归属 f 生成军略舆图的阵营色块和边界，和城旗一起随战果刷新。 */
    function domains(f){
    const reverse=path=>[...path].reverse(),turn=path=>path.map(([x,y])=>[100-x,100-y]);
    // 用同一组折线描出两侧地形。西侧多出鸦见城，东侧旋转对应雾隐城。
@@ -71,7 +71,7 @@ const Screen=(()=>{
   function roads(s){
     const id=s.city,f=s.owners,t=s.plan;
     const next=s.phase==='end'?[]:t.enemy[id];
-    let art=s.art?'':domains(f);
+    let art=domains(f);
     let bright='';
     A.roads.forEach(([a,b],i)=>{
       const [x,y]=A.coords[a],[u,v]=A.coords[b],d=i===9?0:i%2?1.7:-1.7;
@@ -86,9 +86,9 @@ const Screen=(()=>{
     }
     return art+bright;
   }
-  /** 大地图上叠放两套城楼与旗标。data-a 直接对应世界地图编号。 */
+  /** 在军略舆图上叠放阵营旗帜和报名标记。data-a 对应城池编号。 */
   function world(s){
-    $('field').className=s.art?'land':'parchment';
+    $('field').className='parchment';
     put('paths',roads(s));put('march','');
     put('towns',A.city.map(c=>{
       const id=c.id,side=s.owners[id],act=role(s,id),sel=s.city===id,kind=c.base?'home':c.big?'keep':'gate';
@@ -97,10 +97,10 @@ const Screen=(()=>{
       const seal=s.signed===id?'报':full?'满':'';
       const info=`${c.name}，${A.factions[side]}，${act?tag:'未开放'}${seal}`;
       return `<button data-a="city:${id}" class="place f${side} ${kind} ${sel?'selected':''} ${act?'live':''}" style="${pos(A.coords[id])}" aria-label="${info}" aria-pressed="${sel}">
-        <span class="piece"><i class="castle"></i><i class="standard">${A.factions[side][0]}</i>${seal?'<i class="seal '+(full?'':'signed')+'">'+seal+'</i>':''}</span>
+        <span class="piece"><i class="standard">${A.factions[side][0]}</i>${seal?'<i class="seal '+(full?'':'signed')+'">'+seal+'</i>':''}</span>
         <span class="placeName">${c.name}${tag?'<b>'+tag+'</b>':''}</span></button>`;
     }).join(''));
-    put('tools',btn('art',s.art?'舆图':'绘卷','mapTool left',false,'切换地图画法')+btn('list','战线','mapTool right')+
+    put('tools',btn('list','战线','mapTool right')+
       (s.phase==='end'?'':s.plan.secrets.map(([a,b])=>`<span class="secret" style="left:${b===4?4:96}%;top:${a===0?23:77}%">忍道</span>`).join('')));
     const c=A.city[s.city],id=c.id,open=s.plan.active.includes(id),mine=id===s.signed,full=seats(s,id,s.side)>=c.limit;
     const action=mine?'lock':full?'intel':'register';
@@ -196,7 +196,7 @@ const Screen=(()=>{
   /** 根据赛程给出下一步操作。桌面提示和手机帮助共用。 */
   function coaching(s){
     const u=hero(s),b=s.battle,c=b?.city??A.city[s.city];
-    if(s.phase==='signup')return s.signed<0?['选一城，代表组织报名','点城楼看名额。金色「攻」「守」都能报。可先查看城内地形。']:['已报'+A.names[s.signed],'报名期可换城。进入备战后，组织名单锁定。'];
+    if(s.phase==='signup')return s.signed<0?['选一城，代表组织报名','蓝地归甲贺，红地归伊贺。点城旗看名额。标有「攻」「守」的城都能报，标「满」的城已无空位。']:['已报'+A.names[s.signed],'报名期可换城。进入备战后，组织名单锁定。'];
     if(s.phase==='ready')return ['在行营决定第一步','点镇看行军时间。发军令可让队友向目标集结，自己的队伍由你派遣。'];
     if(s.phase==='end')return [A.factions[s.outcome.own.winner]+'赢得'+c.name,'查看个人战功和城主归属，再进入下一晚。'];
     if(u.duel)return ['正在'+c.towns[u.at]+'交战','本次对战结束扣 200 忍众。战败或三连胜自动回营。'];

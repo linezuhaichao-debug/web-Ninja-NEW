@@ -4,7 +4,7 @@ const Campaign=(()=>{
   function create(side=0,scenario='start'){
     const owners=Atlas.city.map(c=>c.base||scenario==='start'?Number(c.id>=6):1-side);
     const s={side,key:side*100,scenario,owners,age:Array(12).fill(0),holders:Array(12).fill(null),
-      day:1,force:2000,reserve:0,food:900,medals:0,stock:0,inventory:{},art:true};
+      day:1,force:2000,reserve:0,food:900,medals:0,stock:0,inventory:{}};
     openDay(s);
     return s;
   }

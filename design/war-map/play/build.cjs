@@ -7,7 +7,7 @@ const asset=(name,type='image/webp')=>'url(data:'+type+';base64,'+fs.readFileSyn
 const font='@font-face{font-family:Moon;src:'+asset('art/标题字.woff2','font/woff2')+' format("woff2");font-display:swap}';
 const keys={face0:'v10.head0',face1:'v10.head1',face2:'v10.head2',face4:'v10.beast0',swords:'nav.battle',ninja:'symbol.ninja',star:'symbol.star',scroll:'skill.scroll',coin:'money.coin'};
 const icons=Object.entries(keys).map(([cls,file])=>'.i-'+cls+'{background-image:'+asset('../../../assets/ui/'+file+'.webp')+'}').join('\n');
-const backgrounds=Object.entries({world:'川境',old:'舆图',seven:'七镇',five:'五镇',castles:'城楼'}).map(([k,name])=>'--'+k+':'+asset('art/'+name+'.webp')+';');
+const backgrounds=Object.entries({world:'舆图',seven:'七镇',five:'五镇'}).map(([k,name])=>'--'+k+':'+asset('art/'+name+'.webp')+';');
 const inline=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
 
 /** 转换此规则文档用到的 Markdown 子集。输入为纯文本，返回带锚点的正文 HTML。 */
@@ -43,8 +43,8 @@ const body=documentBody(read('../月轮川·城战玩法规则.md'));
 const manualStyle=read('guide.css');
 // 单独阅读的手册包含实机界面对照图。试玩内已有真实地图，只需内嵌同源文字。
 const preview='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'art/界面预览.png')).toString('base64');
-const sheet='<figure class="preview"><div><img src="'+preview+'" width="1250" height="946" alt="从左至右为军略舆图、山河绘卷和望月城七镇攻防"></div>'+
-  '<figcaption>同一张沙盘的两种画法，以及进入望月城后的七镇战况。<button type="button" aria-pressed="false" onclick="const full=this.closest(\'figure\').classList.toggle(\'full\');this.ariaPressed=String(full);this.textContent=full?\'适应页宽\':\'放大看图\'">放大看图</button></figcaption></figure>';
+const sheet='<figure class="preview"><div><img src="'+preview+'" width="1250" height="946" alt="从左至右为军略舆图、五镇小城和七镇大城"></div>'+
+  '<figcaption>在军略舆图上确认双方领地，选城后进入五镇或七镇战场。<button type="button" aria-pressed="false" onclick="const full=this.closest(\'figure\').classList.toggle(\'full\');this.ariaPressed=String(full);this.textContent=full?\'适应页宽\':\'放大看图\'">放大看图</button></figcaption></figure>';
 const illustrated=body.replace('<h2 id="rule2"',()=>sheet+'<h2 id="rule2"');
 const manual='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>月轮川 · 城战玩法规则</title><style>'+font+manualStyle+

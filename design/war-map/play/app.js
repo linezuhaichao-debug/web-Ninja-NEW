@@ -40,7 +40,6 @@
       case 'hideGuide':guide.close();return;
       case 'close':close();return;
       case 'reset':case 'siege':s=C.create(cmd==='siege'?s.side:n,cmd==='siege'?'siege':'start');carry=0;break;
-      case 'art':s.art=!s.art;toast(s.art?'山河绘卷':'军略舆图');break;
       case 'world':s.location='world';if(!b)s.chosen=-1;break;
       case 'city':
         if(s.location==='world'&&s.city===n&&!popup.open){show('intel');return}
