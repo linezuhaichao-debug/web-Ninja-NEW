@@ -17,7 +17,7 @@ async function compare(source) {
   const c = canvas.getContext('2d', { willReadFrequently: true });
   const data = [];
   const items = [
-    [7, ['stick','stickFar'], ['stick','stickFar','echo']],
+    [7, ['hand','handFar','stick','stickFar'], ['hand','handFar','stick','stickFar','echo']],
     [10, ['hand','handFar'], ['flask','grip','palm','lotus']],
     [9, [], ['avatar', 'claw', 'clawFar', 'crystal']],
     [11, ['blade', 'bladeFar'], ['avatar', 'blade', 'bladeFar']],
@@ -31,6 +31,15 @@ async function compare(source) {
   function checkPose(id, draw, rig, clip) {
     const big = clip === 'awaken', prefix = big ? 'pose_' : '';
     const duration = rig.animations[clip].bones[prefix + 'body'].rotate.at(-1).time;
+    if (id === 7) {
+      // 以原画中穿过拳头的金杆量握点。近手在右半边握杆，远手在左半边，禁止再次镜像。
+      for (const side of ['', 'Far']) {
+        const key = prefix + 'hand' + side, region = rig.skins[0].attachments[key][key];
+        const axis = region.x + (side ? -.12 : .12) * region.width;
+        if (region.path !== 'strike7_knuckles' + side || region.scaleX !== 1 || Math.abs(axis) > .25)
+          throw Error(clip + ' 握拳方向或握柄位置错误 ' + key);
+      }
+    }
     for (let frame = 0; frame <= Math.ceil(duration * 60); frame++) {
       const t = Math.min(duration, frame / 60), world = draw(null, clip, t);
       const at = key => world[prefix + key];
@@ -42,10 +51,12 @@ async function compare(source) {
         const x = head.x + 15 * head.c + height * head.s;
         const y = head.y + 15 * head.s - height * head.c;
         for (const side of ['', 'Far']) {
-          const ball = at(side ? 'other' : 'mallet');
+          const ball = at(side ? 'other' : 'mallet'), hand = at('hand' + side), stick = at('stick' + side);
+          if (Math.hypot(stick.x - hand.x, stick.y - hand.y) > .25 || hand.c * stick.c + hand.s * stick.s < .999)
+            fail('槌柄脱离拳心或在手里反转' + side);
           if (Math.hypot(ball.x - x, ball.y - y) < (big ? 12 : 8)) fail('槌头遮眼' + side);
           if (big ? t < .89 || t > 1.045 : t < .40 || t > .49) continue;
-          const shoulder = at('arm' + side), elbow = at('fore' + side), hand = at('hand' + side);
+          const shoulder = at('arm' + side), elbow = at('fore' + side);
           if ((elbow.x - shoulder.x) * (side ? 1 : -1) < 6 || elbow.y - hand.y < 10)
             fail('抬槌时肘部方向错误' + side);
         }
@@ -60,6 +71,11 @@ async function compare(source) {
             fail('手臂与蹼足重叠' + side);
         }
         if (big) {
+          // 莲台有大幅升降，以躯干、头部为参照，不能只检查落地的一帧。
+          const chest = at('body'), seal = at('palm'), tip = at('sign');
+          if (Math.abs(seal.x - chest.x) > 10 || Math.abs(seal.y - chest.y) > 9 ||
+              seal.x - at('fore').x < 10 || tip.y > chest.y - 8 || tip.y < head.y + 2)
+            fail('施印手离开胸前或指尖遮脸');
           const palm = at('grip'), flask = at('flask');
           if (palm.y - flask.y < 12 || flask.x - palm.x < 6 || flask.x - palm.x > 17)
             fail('掌根未托住玉瓢下沿');

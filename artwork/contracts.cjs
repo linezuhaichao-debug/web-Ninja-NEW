@@ -58,12 +58,13 @@ function drummer(kit, big) {
   put('body', big ? 24 : 2, [-7, 43], [54, 52]);
   if (big) put('ribbon', 31, [-12, 75], [79, 38], [.874, .33]);
   put('head', big ? 28 : 1, [0, 61], big ? [63, 58] : [56, 47], [.47, .78]);
-  put('drum', big ? 27 : 7, [34, 0], big ? [58, 55] : [49, 47], [.5, 1]);
+  put('drum', big ? 27 : 7, [big ? 48 : 37, 0], big ? [58, 55] : [49, 47], [.5, 1]);
   for (const far of [true, false]) {
     const side = far ? 'Far' : '';
     const center = sleeve(kit, far, false);
-    put('stick' + side, big ? 23 : 22, center, big ? [22, 53] : [13, 48], [.5, .605]);
-    put('hand' + side, far ? 36 : 35, center, [16, 13.7], far ? [.41, .49] : [.59, .49], 0, far);
+    // 两张拳头各自含一截竖直握柄，左格在 62% 宽处，右格在 38%。两侧都按原画正向贴合。
+    put('stick' + side, big ? 40 : 39, center, big ? [20.5, 47] : [12.8, 39], [.496, big ? .79 : .745]);
+    put('hand' + side, far ? 38 : 37, center, [14.5, 18.5], [far ? .38 : .62, .52]);
   }
 }
 
@@ -92,7 +93,7 @@ function toad(kit, big) {
       // 玉瓢下腹的圆心位于掌心上方。翻腕绕此处滚动，只有上翘的指尖压住壶底。
       put('flask', 24, [center[0] + 12, center[1] + 16], [47, 57], [.414, .688]);
       put('grip', 39, center, [26, 16], [.103, .69]);
-    } else put('palm', 38, center, [16.5, 27], [.43, .854], 0, true);
+    } else put('palm', 38, center, [15, 24.5], [.43, .854], 0, true);
   }
 }
 
@@ -115,8 +116,10 @@ module.exports = function contract(id, keys, sources) {
   add('mantle', drum ? 'head flame festival ribbon' : 'head cap coat ribbon');
   add(drum ? 'halo-fx' : 'lotus-fx', drum ? 'halo' : 'throne');
   Object.assign(sources[keys[32]], { single: true, closeUpScale: drum ? .58 : .65 });
-  if (drum) add('arms', 'coatSleeve bracer hold holdFar');
-  else {
+  if (drum) {
+    add('arms', 'coatSleeve bracer hold holdFar');
+    add('hands', 'knuckles knucklesFar bachi sunBachi');
+  } else {
     add('silk', 'leafHat lotusHat coatSleeve bracer');
     add('hands', 'mudra blessing support curl');
   }

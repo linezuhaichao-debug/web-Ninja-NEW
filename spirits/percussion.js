@@ -122,6 +122,6 @@ const percussion = (() => {
     ring(c, 7 + 18 * q, q * 2, amber, 7 * (1 - q), 4);
     glint(c, 0, 0, 20 * v, gold, -.4);
   }
-  return { tint: amber, marks: 5, impact, trails: ['other'], particle: 'flame', size: 1.08, floor: 205, clear: 187, low: 132, spirit: .865, line: .56, origin: 113,
+  return { tint: amber, marks: 5, impact, trails: ['other'], particle: 'flame', size: 1.08, floor: 205, clear: 187, low: 132, spirit: .865, line: .56, origin: 105,
     props: ['halo','echoL','echoLeft','echo','echoRight','echoR'], entry: [[.755, .952],[1.399, 1.548]], arc: 28, ease: 1.54, area, cast, charge };
 })();

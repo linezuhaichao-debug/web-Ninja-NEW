@@ -157,51 +157,44 @@ beast7_coat
   orig: 150, 168
   offset: 0, 0
   index: -1
-beast7_thunder
-  rotate: false
-  xy: 606, 873
-  size: 70, 165
-  orig: 70, 165
-  offset: 0, 0
-  index: -1
 beast7_body
   rotate: false
-  xy: 688, 873
+  xy: 606, 873
   size: 168, 164
   orig: 168, 164
   offset: 0, 0
   index: -1
 beast10_head
   rotate: false
-  xy: 868, 873
+  xy: 786, 873
   size: 205, 164
   orig: 205, 164
   offset: 0, 0
   index: -1
 beast8_tail
   rotate: false
-  xy: 1085, 873
+  xy: 1003, 873
   size: 143, 162
   orig: 143, 162
   offset: 0, 0
   index: -1
 strike7_festival
   rotate: false
-  xy: 1240, 873
+  xy: 1158, 873
   size: 118, 157
   orig: 118, 157
   offset: 0, 0
   index: -1
 beast9_body
   rotate: false
-  xy: 1370, 873
+  xy: 1288, 873
   size: 242, 156
   orig: 242, 156
   offset: 0, 0
   index: -1
 beast10_body
   rotate: false
-  xy: 1624, 873
+  xy: 1542, 873
   size: 196, 156
   orig: 196, 156
   offset: 0, 0
@@ -248,30 +241,30 @@ strike7_ribbon
   orig: 245, 151
   offset: 0, 0
   index: -1
-beast7_baton
-  rotate: false
-  xy: 1086, 1055
-  size: 38, 149
-  orig: 38, 149
-  offset: 0, 0
-  index: -1
 strike11_stole
   rotate: false
-  xy: 1136, 1055
+  xy: 1086, 1055
   size: 273, 148
   orig: 273, 148
   offset: 0, 0
   index: -1
 beast8_head
   rotate: false
-  xy: 1421, 1055
+  xy: 1371, 1055
   size: 171, 147
   orig: 171, 147
   offset: 0, 0
   index: -1
+strike7_sunBachi
+  rotate: false
+  xy: 1554, 1055
+  size: 58, 146
+  orig: 58, 146
+  offset: 0, 0
+  index: -1
 beast8_ruff
   rotate: false
-  xy: 1604, 1055
+  xy: 1624, 1055
   size: 148, 146
   orig: 148, 146
   offset: 0, 0
@@ -283,387 +276,394 @@ strike11_moon
   orig: 165, 146
   offset: 0, 0
   index: -1
-beast10_bud
+strike7_bachi
   rotate: false
   xy: 183, 1222
+  size: 49, 141
+  orig: 49, 141
+  offset: 0, 0
+  index: -1
+beast10_bud
+  rotate: false
+  xy: 244, 1222
   size: 133, 141
   orig: 133, 141
   offset: 0, 0
   index: -1
 strike10_ribbon
   rotate: false
-  xy: 328, 1222
+  xy: 389, 1222
   size: 220, 138
   orig: 220, 138
   offset: 0, 0
   index: -1
 beast8_tail1
   rotate: false
-  xy: 560, 1222
+  xy: 621, 1222
   size: 202, 127
   orig: 202, 127
   offset: 0, 0
   index: -1
 strike8_head
   rotate: false
-  xy: 774, 1222
+  xy: 835, 1222
   size: 187, 127
   orig: 187, 127
   offset: 0, 0
   index: -1
 beast11_body
   rotate: false
-  xy: 973, 1222
+  xy: 1034, 1222
   size: 236, 126
   orig: 236, 126
   offset: 0, 0
   index: -1
 beast8_body
   rotate: false
-  xy: 1221, 1222
+  xy: 1282, 1222
   size: 252, 125
   orig: 252, 125
   offset: 0, 0
   index: -1
 beast11_head
   rotate: false
-  xy: 1485, 1222
+  xy: 1546, 1222
   size: 158, 124
   orig: 158, 124
   offset: 0, 0
   index: -1
 beast10_thigh
   rotate: false
-  xy: 1655, 1222
+  xy: 6, 1380
   size: 129, 122
   orig: 129, 122
   offset: 0, 0
   index: -1
 beast11_scarf
   rotate: false
-  xy: 6, 1380
+  xy: 147, 1380
   size: 199, 115
   orig: 199, 115
   offset: 0, 0
   index: -1
 beast8_paw
   rotate: false
-  xy: 217, 1380
+  xy: 358, 1380
   size: 49, 103
   orig: 49, 103
   offset: 0, 0
   index: -1
 beast9_thigh
   rotate: false
-  xy: 278, 1380
+  xy: 419, 1380
   size: 107, 102
   orig: 107, 102
   offset: 0, 0
   index: -1
 strike7_bracer
   rotate: false
-  xy: 397, 1380
+  xy: 538, 1380
   size: 52, 101
   orig: 52, 101
   offset: 0, 0
   index: -1
 beast9_upper
   rotate: false
-  xy: 461, 1380
+  xy: 602, 1380
   size: 97, 101
   orig: 97, 101
   offset: 0, 0
   index: -1
 strike8_plume
   rotate: false
-  xy: 570, 1380
+  xy: 711, 1380
   size: 396, 99
   orig: 396, 99
   offset: 0, 0
   index: -1
 strike7_coatSleeve
   rotate: false
-  xy: 978, 1380
+  xy: 1119, 1380
   size: 61, 98
   orig: 61, 98
   offset: 0, 0
   index: -1
-strike10_blessing
-  rotate: false
-  xy: 1051, 1380
-  size: 58, 98
-  orig: 58, 98
-  offset: 0, 0
-  index: -1
 beast8_reach
   rotate: false
-  xy: 1121, 1380
+  xy: 1192, 1380
   size: 114, 97
   orig: 114, 97
   offset: 0, 0
   index: -1
 beast8_pad
   rotate: false
-  xy: 1247, 1380
+  xy: 1318, 1380
   size: 130, 97
   orig: 130, 97
   offset: 0, 0
   index: -1
 beast9_brace
   rotate: false
-  xy: 1389, 1380
+  xy: 1460, 1380
   size: 84, 94
   orig: 84, 94
   offset: 0, 0
   index: -1
 beast9_stride
   rotate: false
-  xy: 1485, 1380
+  xy: 1556, 1380
   size: 94, 94
   orig: 94, 94
   offset: 0, 0
   index: -1
 beast11_brace
   rotate: false
-  xy: 1591, 1380
+  xy: 1662, 1380
   size: 80, 94
   orig: 80, 94
   offset: 0, 0
   index: -1
 beast11_hook
   rotate: false
-  xy: 6, 1507
+  xy: 6, 1514
   size: 141, 93
   orig: 141, 93
   offset: 0, 0
   index: -1
 beast11_stride
   rotate: false
-  xy: 159, 1507
+  xy: 159, 1514
   size: 92, 92
   orig: 92, 92
   offset: 0, 0
   index: -1
 beast9_reach
   rotate: false
-  xy: 263, 1507
+  xy: 263, 1514
   size: 98, 91
   orig: 98, 91
   offset: 0, 0
   index: -1
 strike10_lotusHat
   rotate: false
-  xy: 373, 1507
+  xy: 373, 1514
   size: 273, 91
   orig: 273, 91
   offset: 0, 0
   index: -1
 beast8_thigh
   rotate: false
-  xy: 658, 1507
+  xy: 658, 1514
   size: 129, 90
   orig: 129, 90
   offset: 0, 0
   index: -1
+strike10_blessing
+  rotate: false
+  xy: 799, 1514
+  size: 52, 89
+  orig: 52, 89
+  offset: 0, 0
+  index: -1
 strike10_leafHat
   rotate: false
-  xy: 799, 1507
+  xy: 863, 1514
   size: 242, 87
   orig: 242, 87
   offset: 0, 0
   index: -1
 strike8_kick
   rotate: false
-  xy: 1053, 1507
+  xy: 1117, 1514
   size: 101, 86
   orig: 101, 86
   offset: 0, 0
   index: -1
 beast9_kick
   rotate: false
-  xy: 1166, 1507
+  xy: 1230, 1514
   size: 87, 86
   orig: 87, 86
   offset: 0, 0
   index: -1
 beast11_upper
   rotate: false
-  xy: 1265, 1507
+  xy: 1329, 1514
   size: 85, 86
   orig: 85, 86
   offset: 0, 0
   index: -1
 beast11_kick
   rotate: false
-  xy: 1362, 1507
+  xy: 1426, 1514
   size: 87, 86
   orig: 87, 86
   offset: 0, 0
   index: -1
 beast11_scroll
   rotate: false
-  xy: 1461, 1507
+  xy: 1525, 1514
   size: 87, 85
   orig: 87, 85
   offset: 0, 0
   index: -1
 beast8_shoulder
   rotate: false
-  xy: 1560, 1507
+  xy: 1624, 1514
   size: 88, 83
   orig: 88, 83
   offset: 0, 0
   index: -1
 beast8_ankle
   rotate: false
-  xy: 1660, 1507
+  xy: 1724, 1514
   size: 84, 83
   orig: 84, 83
   offset: 0, 0
   index: -1
 beast7_thigh
   rotate: false
-  xy: 1756, 1507
+  xy: 6, 1619
   size: 65, 82
   orig: 65, 82
   offset: 0, 0
   index: -1
 beast10_sole
   rotate: false
-  xy: 6, 1612
+  xy: 83, 1619
   size: 87, 81
   orig: 87, 81
   offset: 0, 0
   index: -1
 beast11_thigh
   rotate: false
-  xy: 105, 1612
+  xy: 182, 1619
   size: 93, 81
   orig: 93, 81
   offset: 0, 0
   index: -1
 strike10_coatSleeve
   rotate: false
-  xy: 210, 1612
+  xy: 287, 1619
   size: 46, 78
   orig: 46, 78
   offset: 0, 0
   index: -1
 strike10_mudra
   rotate: false
-  xy: 268, 1612
+  xy: 345, 1619
   size: 44, 78
   orig: 44, 78
   offset: 0, 0
   index: -1
 beast8_ribbon
   rotate: false
-  xy: 324, 1612
+  xy: 401, 1619
   size: 191, 77
   orig: 191, 77
   offset: 0, 0
   index: -1
 beast11_shin
   rotate: false
-  xy: 527, 1612
+  xy: 604, 1619
   size: 61, 77
   orig: 61, 77
   offset: 0, 0
   index: -1
 beast9_sole
   rotate: false
-  xy: 600, 1612
+  xy: 677, 1619
   size: 72, 76
   orig: 72, 76
   offset: 0, 0
   index: -1
 beast9_orb
   rotate: false
-  xy: 684, 1612
+  xy: 761, 1619
   size: 74, 76
   orig: 74, 76
   offset: 0, 0
   index: -1
 beast8_brace
   rotate: false
-  xy: 770, 1612
+  xy: 847, 1619
   size: 68, 75
   orig: 68, 75
   offset: 0, 0
   index: -1
 strike10_bracer
   rotate: false
-  xy: 850, 1612
+  xy: 927, 1619
   size: 28, 75
   orig: 28, 75
   offset: 0, 0
   index: -1
 beast11_sole
   rotate: false
-  xy: 890, 1612
+  xy: 967, 1619
   size: 68, 75
   orig: 68, 75
   offset: 0, 0
   index: -1
 beast9_shin
   rotate: false
-  xy: 970, 1612
+  xy: 1047, 1619
   size: 62, 74
   orig: 62, 74
   offset: 0, 0
   index: -1
 beast8_wisp
   rotate: false
-  xy: 1044, 1612
+  xy: 1121, 1619
   size: 53, 69
   orig: 53, 69
   offset: 0, 0
   index: -1
 beast7_sole
   rotate: false
-  xy: 1109, 1612
+  xy: 1186, 1619
   size: 76, 68
   orig: 76, 68
   offset: 0, 0
   index: -1
+strike7_knucklesFar
+  rotate: false
+  xy: 1274, 1619
+  size: 50, 67
+  orig: 50, 67
+  offset: 0, 0
+  index: -1
+strike7_knuckles
+  rotate: false
+  xy: 1336, 1619
+  size: 50, 67
+  orig: 50, 67
+  offset: 0, 0
+  index: -1
 strike10_support
   rotate: false
-  xy: 1197, 1612
+  xy: 1398, 1619
   size: 94, 61
   orig: 94, 61
   offset: 0, 0
   index: -1
 beast8_shin
   rotate: false
-  xy: 1303, 1612
+  xy: 1504, 1619
   size: 102, 52
   orig: 102, 52
   offset: 0, 0
   index: -1
 beast9_charm
   rotate: false
-  xy: 1417, 1612
+  xy: 1618, 1619
   size: 36, 51
   orig: 36, 51
   offset: 0, 0
   index: -1
-strike7_holdFar
-  rotate: false
-  xy: 1465, 1612
-  size: 58, 50
-  orig: 58, 50
-  offset: 0, 0
-  index: -1
-strike7_hold
-  rotate: false
-  xy: 1535, 1612
-  size: 58, 49
-  orig: 58, 49
-  offset: 0, 0
-  index: -1
 beast8_bell
   rotate: false
-  xy: 1605, 1612
+  xy: 1666, 1619
   size: 35, 40
   orig: 35, 40
   offset: 0, 0

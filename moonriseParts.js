@@ -165,7 +165,7 @@ function inspectParts(images, paint) {
         }[key]) ||
         (id === 7 && { hand: '近侧握槌手', handFar: '远侧握槌手', foot: '近侧后足', footFar: '远侧后足' }[key]) ||
         (id === 10 && {
-          hand: '近侧结印手', handFar: '远侧结印手', palm: '施印手', grip: '托壶掌',
+          hand: '近侧结印手', handFar: '远侧结印手', palm: '胸前施印手', grip: '托壶掌',
           foot: '近侧蹼足', footFar: '远侧蹼足', hat: names.includes('pose_hat') ? '莲花笠' : '荷叶笠',
         }[key]) ||
         ([8, 9, 11].includes(id) && {
@@ -261,7 +261,8 @@ function inspectParts(images, paint) {
       for (const link of details.querySelectorAll('.sakura')) link.hidden = role !== 1;
       // 每次切换都重新指定地址，避免从稻荷狐跳到其他兽后仍打开狐灵原稿。
       const sheets = {
-        7: [['joints','后足与鼓槌'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环'], ['arms','肩袖与握槌手']],
+        7: [['joints','后足与鼓身'], ['mantle','祭鼓与火尾'], ['halo-fx','祭鼓绳环'], ['arms','肩袖与护腕'],
+          ['hands','双拳与鼓槌']],
         10: [['joints','蹼足与玉瓢'], ['mantle','法衣与披帛'], ['lotus-fx','莲台'],
           ['silk','荷叶笠与肩袖'], ['hands','结印与托壶手']],
         8: [['joints','前肢与伸爪']],

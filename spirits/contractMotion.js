@@ -51,7 +51,7 @@ const contractMotion = (() => {
    * @param {object} kit 绑定姿势与本招节拍 @param {string} side 远侧为 Far
    * @param {string} palm 握拳、结印或张掌 @param {string|null} prop 槌或葫芦
    * @param {number} bend 选取肘在内或在外的解
-   * @param {number[][]} targets 每个节拍的世界拳心、掌角、武器角和可选的肘弯朝向
+   * @param {number[][]} targets 每个节拍的世界拳心、掌角、可选的独立道具角和肘弯朝向
    * @returns {void} 烘焙角度连续的四段父子轨道，避免抬臂越过正上方时翻转
    */
   function reach({ tracks, parts, parents }, side, palm, prop, bend, targets) {
@@ -62,7 +62,7 @@ const contractMotion = (() => {
     const a = Math.hypot(...diff(position(parts, arm), position(parts, fore)));
     const b = Math.hypot(...diff(position(parts, palm), position(parts, fore)));
     for (const [i, pose] of tracks.body.entries()) {
-      const [x, y, hand, tool, elbow = bend] = targets[i];
+      const [x, y, hand, tool = hand, elbow = bend] = targets[i];
       const vector = diff([x,y], socket(parts, arm, pose));
       const d = Math.max(.01, Math.hypot(...vector));
       const angle = (u, v) => Math.acos(Math.max(-1, Math.min(1, (u*u + d*d - v*v)/(2*u*d)))) / rad;
@@ -84,15 +84,16 @@ const contractMotion = (() => {
    * @param {object} kit 太鼓狸的击鼓节拍 @param {boolean} far 远手落在右半鼓皮
    * @returns {number[]} 由鼓皮和槌球半径反推击鼓时的拳心，普通技远手留在上方
    */
-  function strike({ big, parts }, far) {
+  function strike({ big, parts, pins }, far) {
     const [, drumX, , , h] = parts.drum;
-    const [, , , w, length] = parts.stick;
-    const tilt = far ? 176 : 96;
-    const span = length * (.605 - (big ? .218 : .136));
+    const [, , , w, length, , gripY] = parts.stick;
+    const tilt = far ? 130 : 100;
+    // 取握点相对原件中心的偏移和槌头的挂点，避免换槌后仍使用旧柄长。
+    const span = gripY + length * (.5 - pins.mallet[2]);
     const x = drumX + (far ? 1 : -1) * (big ? 12 : 9);
-    const y = h * .866 * .97 + w * .37;
+    const y = h * .866 * .97 + w * .39;
     // 落槌时从侧展转到正前，手肘落在肩与鼓面下方，避免反折回耳朵旁。
-    return [x - span * Math.sin(tilt * rad), y - span * Math.cos(tilt * rad), far ? -19 : -7, tilt, 1];
+    return [x - span * Math.sin(tilt * rad), y - span * Math.cos(tilt * rad), tilt, tilt, 1];
   }
 
   /**
@@ -102,28 +103,28 @@ const contractMotion = (() => {
   function drum(kit) {
     const { big, tracks, parents, pins, pose } = kit;
     Object.assign(parents, { drum: 'root', ribbon: 'head', halo: 'root' });
-    const ball = big ? .218 : .136;
+    const ball = big ? .25 : .16;
     Object.assign(pins, { mallet: ['stick', .5, ball], other: ['stickFar', .5, ball], skin: ['drum', .5, .134] });
     pose('body', 0, [3,-1,-1], [5,-2,-2.35], [-2,-2,.7], big ? [-11,-3,17] : [-8,-2,3],
       big ? [-13,-2,27] : [-6,-1,5], big ? [-3,2,19] : [1,2,4], big ? [9,5,7] : [6,4,-1],
       big ? [10,5,6] : [7,4,-2], [4,2,-2], [-4,-1,1], 1, 0);
-    pose('head', -2, 2, 6, -1, -6, -10, [-4,-3,3], [1,-4,5], [4,-3,4], -4, -7, 2, -2);
+    pose('head', -2, 2, 6, -1, -6, -10, [-4,-3,3], [1,-6,5], [4,-6,4], -4, -7, 2, -2);
     pose('tail', 2, 7, 15, 4, -14, -8, 6, 20, 23, 9, -12, -4, 2);
     pose('drum', 0, 0, 0, 0, -1, -1, 0, [0,0,0,.97], [0,0,0,.956], [0,0,0,1.035], -1, 0, 0);
     feet(kit, '', big ? {4:24,5:43,6:38,7:22,8:12} : {});
     feet(kit, 'Far', big ? {4:-16,5:-32,6:-28,7:-9,8:-5} : {});
-    // 上举时金槌向两侧分开，肘先落在胸侧再带腕下击，起手和回弹都避开眼睛。
+    // 蓄力时腕在外张的肘上方。鼓槌与握拳保持同一朝向，转腕时只有整只手随槌转动。
     const high = big ? 22 : 0;
     reach(kit, '', 'hand', 'stick', -1, [
-      [-38,58,-45,-19],[-41,56,-55,-24],[-46,54,-66,-37],[-48,62,-68,-44],
-      [-46,73+high*.60,-51,-24],[-39,81+high,-57,-11],[-34,65+high*.63,-43,-2],
-      strike(kit,false),[4,big?59:48,-12,89,1],[-33,61,-31,0],[-34,68,-42,-11],[-40,55,-49,-26],[-38,58,-45,-19],
+      [-29,62,-16],[-31,60,-19],[-34,57,-23],[-37,63,-28],
+      [-36,74+high*.60,-19],[-32,81+high,-12],[-30,68+high*.63,-6],
+      strike(kit,false),[5,big?56:51,89,89,1],[-33,59,22],[-32,70,-12],[-31,60,-19],[-29,62,-16],
     ]);
     reach(kit, 'Far', 'handFar', 'stickFar', 1, [
-      [37,57,-42,24],[36,54,-38,24],[36,51,-31,34],[41,63,-33,20],
-      [39,71+high*.6,-41,14],[34,74+high*.78,-44,9],[43,70+high*.43,-28,big?70:28],
-      big ? strike(kit,true) : [44,63,-18,32],big ? [46,77,-16,151] : [43,62,-22,29],
-      [43,64,-23,53],[38,64,-35,17],[38,54,-38,25],[37,57,-42,24],
+      [36,62,16],[36,59,19],[38,58,23],[40,65,25],
+      [37,74+high*.60,18],[34,78+high*.80,12],[40,71+high*.43,big?57:24],
+      big ? strike(kit,true) : [42,65,29],big ? [45,69,110] : [41,64,28],
+      [40,66,48],[36,68,16],[36,60,18],[36,62,16],
     ]);
     if (!big) return;
     pose('ribbon', 2, 8, 15, 1, -21, -13, 14, 33, 28, -3, -15, 6, 2);
@@ -170,10 +171,16 @@ const contractMotion = (() => {
       return;
     }
     pose('ribbon', -22, -24, -25, -32, -33, -28, -23, -18, -16, -25, -32, -25, -22);
-    reach(kit, '', 'palm', null, -1, [
-      [-43,45,-4],[-42,44,-7],[-43,41,-8],[-44,45,-13],[-46,60,-14],[-47,75,-13],
-      [-45,86,-9],[-42,82,-6],[-41,81,-6],[-43,77,-8],[-45,59,-13],[-43,44,-9],[-43,45,-4],
-    ]);
+    // 以袍领下方为腕部基准，随躯干一同升降。指尖在出水之前收向中线，肘留在腰侧。
+    const seal = [
+      [-5,-6,10],[-6,-6,9],[-7,-7,8],[-5,-6,9],[-3,-6,11],[-1,-5,9],
+      [0,-4,7],[1,-5,6],[1,-5,6],[0,-5,6],[-2,-6,8],[-4,-6,9],[-5,-6,10],
+    ];
+    reach(kit, '', 'palm', null, 1, tracks.body.map((body, i) => {
+      const [x, y, tilt] = seal[i], [dx, dy] = turn([x, y], body[1]);
+      const [cx, cy] = socket(kit.parts, 'body', body);
+      return [cx + dx, cy + dy, tilt + body[1]];
+    }));
     reach(kit, 'Far', 'grip', 'flask', 1, [
       [45,25,-3,7],[46,23,-3,4],[46,22,-4,1],[47,29,-5,2],[45,49,-9,8],[44,72,-12,30],
       [46,83,-6,65],[50,80,6,116],[51,78,9,123],[50,74,6,109],[47,53,-6,42],[46,23,-5,8],[45,25,-3,7],
