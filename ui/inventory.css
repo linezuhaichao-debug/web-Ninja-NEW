@@ -78,18 +78,16 @@
   border-image: url(../assets/ui/art.stage.webp) 19.4% 0 10% fill / 12.06rem 0 6.22rem;
 }
 .materialPage h1 { background: none; padding: 0 0 .82rem; font-size: 3.33rem; }
-/* 手册 06L 从第一枚组签开始三等分。库存增加时只增长本组，保留四列和双列的阅读顺序。 */
+/* 以纸面实际高度分配三组间距。名签和组签先留足空间，多出的碎片行在纸面内滚动。 */
 .materialPage .collection {
-  --band: calc((100cqh - var(--dockHeight) - 23.85rem) / 3);
-  --faceSize: min(6.89rem,calc(var(--band) * .51));
-  position: absolute; inset: 13.905rem 3.7rem 3.46rem; scrollbar-width: none;
+  position: absolute; inset: 13.905rem 3.7rem 3.46rem; scrollbar-width: none; container-type: size;
 }
 .materialsBook {
-  display: flex; flex-direction: column; min-height: 100%;
+  --faceSize: clamp(4.7rem,calc((100cqh - 15.8rem) / 3),6.5rem);
+  display: flex; flex-direction: column; height: 100%;
   color: var(--textInk); text-align: center;
 }
-.materialsBook section { position: relative; display: flex; flex-direction: column; flex: 0 0 auto; min-height: var(--band); }
-.materialsBook section:first-child { height: var(--band); }
+.materialsBook section { display: flex; flex-direction: column; flex: 1 0 auto; }
 .materialsBook section h3 { margin-left: .815rem; }
 .materialsBook h3, .slotGroup h3 {
   position: relative; margin: 0; width: 13.11rem; color: #fff9e9; font: 700 1.74rem/3rem var(--writing);
@@ -99,32 +97,26 @@
 .materialsBook h3::after {
   content: ""; position: absolute; top: 50%; left: 98%; width: 17.4rem; border-top: .1rem solid #ab7c4e99;
 }
-.supplies { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
-#app .supplyCell {
-  display: flex; align-items: center; justify-content: center; gap: .38rem; width: 100%;
-  color: var(--textInk); font-size: var(--caption); text-align: center;
+.supplies, .shardList {
+  flex: 1 0 auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center;
+  gap: .85rem; padding-block: .28rem .52rem;
 }
-.supplyCell .itemFrame { width: min(7.4rem,calc(var(--band) * .59)); }
-.supplyCell > span:last-child { display: grid; justify-items: center; }
-.supplyCell strong { font: 700 max(14px,1.74rem)/1.2 var(--writing); white-space: nowrap; }
-.supplyCell b {
-  width: 7.6rem; color: white; margin: .17rem 0;
-  font: 700 1.78rem/2.62rem var(--numbers); background: url(../assets/ui/v10.blot.webp) center/contain no-repeat;
+.supplyCell, .shardCell {
+  display: grid; grid-template-columns: 44% 1fr; align-items: center; justify-items: center;
 }
-.shardList {
-  display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: center; gap: .68rem 0;
-  margin-top: max(0rem,calc(var(--band) * .37 - 1.5rem - var(--faceSize) / 2));
-  padding-bottom: .36rem;
+.materialsBook .itemFrame { width: var(--faceSize); }
+.shardList:not(.petShards) { grid-template-columns: repeat(4,minmax(0,1fr)); column-gap: 0; }
+.shardList:not(.petShards) .shardCell { grid-template-columns: 1fr; gap: .3rem; }
+
+/* 名称与库存始终居中对齐，数量两侧的菱形收边呼应组签，位数增加时先收短饰线。 */
+.materialLabel { width: 100%; min-width: 0; white-space: nowrap; }
+.materialLabel strong { display: block; font: 700 max(13px,1.59rem)/1.2 var(--writing); }
+.materialLabel b {
+  display: flex; align-items: center; justify-content: center; gap: .28rem; margin: .12rem auto 0;
+  width: 88%; color: var(--wine); font: 700 max(14px,1.78rem)/1.1 var(--numbers);
 }
-.shardCell { display: grid; justify-items: center; font-size: var(--caption); line-height: 1.22; }
-.shardCell .itemFrame { width: var(--faceSize); }
-.shardCell strong { font: 700 1.55rem/1.2 var(--writing); white-space: nowrap; margin-top: .18rem; }
-@media (max-width: 340px) { .shardCell strong { letter-spacing: -.08rem; } }
-.petShards {
-  grid-template-columns: repeat(2,minmax(0,1fr));
-  margin-top: max(.44rem,calc(var(--band) * .477 - 4.52rem));
+.materialLabel b::before, .materialLabel b::after {
+  content: ""; flex: 1; height: .5rem; background: var(--paperLine);
+  clip-path: polygon(0 50%,calc(100% - .5rem) 40%,calc(100% - .25rem) 0,100% 50%,calc(100% - .25rem) 100%,calc(100% - .5rem) 60%);
 }
-.petShards .itemFrame { width: 6.04rem; }
-.petShards .shardCell { grid-template-columns: 7.48rem 1fr; font-size: var(--plain); }
-.petShards .itemFrame { grid-row: span 2; }
-.petShards .shardCell strong { font-size: max(14px,1.59rem); }
+.materialLabel b::after { transform: scaleX(-1); }

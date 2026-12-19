@@ -183,10 +183,9 @@ function showDetail() {
       <div class="portraitLabel"></div>
     </div>
     <div class="portraitBar">
-      <button data-do="backProfile" aria-label="返回">${piece('mount.arrow')}<span>返回</span></button>
-      ${hero ? '' : '<strong>通灵兽收藏</strong>'}
+      <button data-do="backProfile" aria-label="返回">${piece('mount.arrow')}</button>
       <button data-do="viewFigure" class="viewFigure" aria-label="查看完整立绘" aria-pressed="false">
-        ${piece('mount.lens')}<span>放大</span></button>
+        ${piece('mount.lens')}</button>
     </div>
     <div class="dossier"></div>
   </section>`;

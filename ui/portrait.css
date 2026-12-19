@@ -60,36 +60,20 @@
   background: url(../assets/ui/art.rockbase.webp) center/contain no-repeat;
 }
 .portraitBar {
-  position: absolute; inset: var(--upper) .889rem auto .593rem; height: 5.556rem; z-index: 1;
+  position: absolute; inset: var(--upper) .70rem auto 1.24rem; height: 6.67rem; z-index: 1;
   display: flex; justify-content: space-between; align-items: center;
 }
 #app .portraitBar button {
-  all: unset; box-sizing: border-box; display: flex; gap: .35rem; align-items: center; justify-content: center;
-  width: 9.78rem; height: 5.5rem; min-height: 44px; min-width: 44px; cursor: pointer;
-  color: white; font: 700 2rem/1 var(--writing); text-shadow: var(--outline);
-  background: url(../assets/ui/detail.back.webp) center/contain no-repeat;
+  all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  width: 6.7rem; height: 5.5rem; min-height: 44px; min-width: 44px; cursor: pointer;
+  background: url(../assets/ui/mount.back.webp) center/contain no-repeat;
 }
-.portraitBar img { width: 2.85rem; }
-#app .portraitBar .viewFigure { width: 8rem; background-image: url(../assets/ui/trim.toolbar.webp); }
-.portraitBar .viewFigure img { width: 2.3rem; }
-.portraitBar strong {
-  background: url(../assets/ui/trim.collection.webp) center/contain no-repeat;
-  color: var(--paper); font: 700 2.68rem/4.5rem var(--writing); width: 21rem; text-align: center;
-}
-:is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar {
-  inset-inline: 1.24rem .70rem; height: 6.67rem;
-}
-:is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar strong { position: absolute; left: 50%; translate: -51% 0; }
-#app :is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar button img { width: 3.55rem; }
-#app :is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar button {
-  width: 6.7rem; background-image: url(../assets/ui/mount.back.webp);
-}
-#app :is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar .viewFigure {
+#app .portraitBar button img { width: 3.55rem; }
+#app .portraitBar .viewFigure {
   width: 5.85rem; background: url(../assets/ui/mount.zoom.webp) center/4.74rem auto no-repeat;
 }
-#app :is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar .viewFigure img { width: 2.96rem; }
-:is(.spiritPage,.viewing,[data-tab="3"]) .portraitBar span { display: none; }
-.viewing :is(.portraitBar strong,.portraitLabel,.dossier) { display: none; }
+#app .portraitBar .viewFigure img { width: 2.96rem; }
+.viewing :is(.portraitLabel,.dossier) { display: none; }
 #overlay .heroPage.viewing .figure {
   top: 49%; width: 124%; height: 98%; transform: translate(-50%,-50%); object-position: center;
 }

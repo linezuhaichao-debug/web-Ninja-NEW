@@ -61,6 +61,40 @@ function inspectPortrait(frame, { id, shard }) {
 }
 
 /**
+ * @param {number} id 临时存档内已解锁的角色编号。
+ * @returns {void} 对照通灵兽规格检查两种持有状态，恢复库存并停在进阶页供后续核对。
+ */
+function checkDetail(id) {
+  const table = id < 6 ? s.roster : s.pets;
+  const saved = table[id];
+  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+  selected = id;
+  profileTab = 0;
+  delete table[id];
+  for (const unlocked of [false, true]) {
+    if (unlocked) table[id] = saved;
+    showDetail();
+    const bar = document.querySelector('.portraitBar');
+    if (bar.textContent.trim() || bar.querySelectorAll('button[aria-label] img').length !== 2)
+      throw Error(names[id] + ' 顶部应只显示返回和放大图标');
+    const card = document.querySelector('.abilityInfo');
+    for (const el of card.querySelectorAll('.abilityFrame, .abilityFrame img, .skillIcon i')) {
+      const { width, height } = el.getBoundingClientRect();
+      if (Math.abs(width - 8.58 * rem) > .1 || Math.abs(width - height) > .1)
+        throw Error(names[id] + ' 技能图标尺寸错误');
+    }
+    const title = getComputedStyle(card.querySelector('strong'));
+    const panel = card.parentElement;
+    if (getComputedStyle(card).backgroundImage === 'none' || title.backgroundImage !== 'none' ||
+        title.borderBottomWidth === '0px' || card.scrollWidth > card.clientWidth + 1 ||
+        panel.scrollHeight > panel.clientHeight + 1)
+      throw Error(names[id] + ' 技能卡版式或空间错误');
+    if (!unlocked) closeModal();
+  }
+  changeProfileTab(2);
+}
+
+/**
  * @param {object} browser 测试浏览器。@param {number} width CSS 宽度。@param {number} height CSS 高度。
  * @returns {Promise<void>} 逐件进入真实界面，选择器和养成消耗使用同一批角色。
  */
@@ -109,7 +143,7 @@ async function check(browser, width, height) {
     await page.evaluate(i => navigate(i), group === heroes ? 0 : 1);
     for (const id of group) {
       await inspect(id, '[data-do="select:' + id + '"] .characterPlaque', 'catalog');
-      await page.evaluate(i => { selected = i; profileTab = 2; showDetail(); }, id);
+      await page.evaluate(checkDetail, id);
       await inspect(id, '.qualityGem');
       await inspect(id, '.materialCosts .shardSquare', 'cost', true);
       if (id === heroes[0]) {

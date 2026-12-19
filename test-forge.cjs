@@ -57,7 +57,8 @@ async function check(browser, width, height) {
   assert.match(await page.locator('#toast').innerText(), /强化石不足/);
   assert.deepEqual(await state(), [1, 2, 0, 12800, 30, 680]);
   await tap('close', 'bag:1');
-  await page.locator('.supplyCell[data-do="nav:4"]').tap();
+  assert.equal(await page.locator('.supplyCell:has(.stoneSquare) .materialLabel b').textContent(), '×0');
+  await tap('nav:4');
   // 通过真实结算入口发奖。关卡内的击杀和退场由 test-art.cjs 覆盖。
   for (const name of ['first', 'repeat']) {
     await tap('stage:0');

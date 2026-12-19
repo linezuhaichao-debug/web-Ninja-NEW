@@ -42,26 +42,25 @@
   font: 700 3.05rem/1 var(--numbers); margin-left: auto; color: var(--wine);
 }
 .statPic { width: 3.2rem; height: 3.2rem; }
+/* 忍者、通灵兽及未获得预览共用技能卡。图标固定为正方形，长描述在右侧换行。 */
 .abilityInfo {
-  display: flex; align-items: center; gap: .92rem; padding-bottom: .34rem;
-  padding-top: 1.2rem; border-top: 1px solid var(--paperLine);
+  display: flex; align-items: center; gap: .92rem; padding: .38rem 1.77rem .38rem 1rem;
+  background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
 }
-.abilityFrame { position: relative; width: 11.4rem; aspect-ratio: 1; flex: none; }
+.abilityFrame { position: relative; width: 8.58rem; aspect-ratio: 1; flex: none; }
 .abilityFrame::after {
   position: absolute; content: ''; inset: -.3rem;
   background: url(../assets/ui/detail.skillFrame.webp) center/100% 100% no-repeat;
 }
-.abilityFrame > .uiPic, .abilityFrame .skillIcon { border-radius: 1.42rem; width: 100%; overflow: hidden; }
+.abilityFrame > .uiPic, .abilityFrame .skillIcon {
+  border-radius: 1.42rem; width: 100%; height: 100%; padding: 0; overflow: hidden;
+}
+.abilityInfo > div { flex: 1; min-width: 0; }
 .abilityInfo strong {
-  display: block; width: 19.7rem; font: 700 3rem/4.3rem var(--writing); color: white;
-  padding-left: 2rem; background: url(../assets/ui/detail.skillBrush.webp) center/contain no-repeat;
+  display: block; font: 700 2.55rem/1.14 var(--writing); color: var(--textInk);
+  margin-right: .72rem; border-bottom: 1px solid var(--paperLine);
 }
 .abilityInfo p { margin: .4rem 0 0; font: 700 var(--plain)/1.31 var(--numbers); text-wrap: balance; }
-.heroPage:not(.lockedPage) .abilityInfo p { font-size: 1.74rem; text-wrap: pretty; }
-.heroPage[data-id="0"]:not(.lockedPage) .abilityInfo p { font-size: 1.91rem; }
-.heroPage:not(.lockedPage) .abilityInfo > div { align-self: start; }
-.heroPage:not(.lockedPage) .abilityInfo strong { font-size: 3.15rem; }
-.heroPage:not(.lockedPage) .abilityInfo { gap: 1.05rem; }
 .changeList { padding-bottom: .4rem; border-bottom: 1px solid var(--paperLine); }
 .changeRow {
   display: grid; grid-template-columns: 33% 16% 17% 22% 12%; align-items: center;
@@ -98,10 +97,8 @@
 .growthCap { font: 700 3rem var(--writing); text-align: center; color: var(--wine); }
 .lockedSeal .uiPic { width: 2rem; height: 2rem; }
 .lockedSeal { display: flex; align-items: center; justify-content: center; gap: .65rem; text-align: center; color: var(--paper); font: 700 2.45rem/6.5rem var(--writing); background: var(--night); }
-.lockedPage .abilityInfo { padding-top: .4rem; }
 .lockedPage .heroStats { grid-template-columns: 1fr 1fr; }
 .lockedPage .heroStats > div { padding: .32rem; gap: .4rem; font-size: 1.87rem; }
-.lockedPage .abilityFrame { width: 8.6rem; }
 
 .spiritPage .dossier {
   height: 38.52rem; display: flex; flex-direction: column-reverse;
@@ -125,12 +122,6 @@
   background-image: url(../assets/ui/detail.petOn.webp); filter: none; z-index: 1;
 }
 .spiritPage .infoPaper { border-image: none; flex: 1; padding: 1.36rem 0 0; justify-content: space-between; }
-.spiritPage .abilityInfo { padding: .38rem 1rem; background: url(../assets/ui/trim.paper.webp) center/100% 100%; border: 0; }
-.spiritPage .abilityFrame { width: 8.58rem; }
-.spiritPage .abilityInfo strong {
-  color: var(--textInk); padding: 0; font-size: 2.55rem; line-height: 1.14; background: none;
-  border-bottom: 1px solid var(--paperLine);
-}
 .spiritValue { justify-content: center; font-size: 3.1rem; }
 .spiritValue > img { width: 6.815rem; height: auto; }
 .spiritDigits { display: inline-flex; height: 4.37rem; justify-content: center; }
@@ -154,7 +145,6 @@
   align-self: center; font: 700 1.75rem/2.85rem var(--writing); width: 13.6rem;
   background: url(../assets/ui/trim.edge.webp) center/contain no-repeat;
 }
-.spiritPage.lockedPage .abilityFrame { width: 7.4rem; }
 .spiritPage.lockedPage .spiritValue { line-height: 1; }
 .heroPage[data-tab="3"] .infoPaper {
   border-image: url(../assets/ui/v10.equipfloor.webp) 37.4% 0 7.7% fill / 11.15rem 0 2.3rem;

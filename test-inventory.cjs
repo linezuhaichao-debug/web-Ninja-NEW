@@ -163,6 +163,9 @@ async function exerciseBag(browser, width, height) {
     await page.evaluate(() => {
       for (const id of [3, 4, 5]) s.roster[id] = newHero();
       for (const id of [7, 9, 10, 11]) s.pets[id] = newPet();
+      s.scrolls = 12456;
+      s.roster[3].shards = 9999;
+      s.pets[7].shards = 18;
       for (const type of ids[2]) {
         const key = addGear(s, type);
         s.equips[key].lv = 12;
@@ -183,10 +186,16 @@ async function exerciseBag(browser, width, height) {
     await tap('bag:1');
     assert.equal(await page.locator('.shardCell').count(), 11);
     assert.equal(await page.locator('.supplyCell .stoneSquare').count(), 1);
-    await page.locator('.supplyCell[data-do="nav:4"]').tap();
-    assert.equal(await page.locator('.roadCard').count(), 6);
-    await tap('nav:3');
-    await tap('bag:1');
+    // 材料仅展示库存，点按任一图标不离开背包。大数保留可读的完整数量。
+    assert.equal(await page.locator('.materialsBook :is(button,[data-do])').count(), 0);
+    await page.locator('.supplyCell .scrollSquare').tap();
+    await page.locator('.supplyCell .stoneSquare').tap();
+    assert.deepEqual(await page.locator('.supplies .materialLabel b').allTextContents(), ['×12.4K', '×0']);
+    assert.equal(await page.locator('.supplies .srOnly').first().textContent(), '持有 12,456');
+    assert.equal(await page.locator('.shardCell:has([data-kind="3"]) .materialLabel b').textContent(), '×9999');
+    assert.equal(await page.locator('.petShards .shardCell:has([data-kind="7"]) b').textContent(), '×18');
+    assert.ok(await page.locator('.materialLabel').evaluateAll(labels =>
+      labels.length === 13 && labels.every(el => el.scrollWidth <= el.clientWidth + 1)));
     await page.locator('.shardCell').last().scrollIntoViewIfNeeded();
     assert.ok(
       await page.evaluate(() => {
@@ -214,6 +223,7 @@ async function exerciseBag(browser, width, height) {
   try {
     for (const [w, h] of [
       [583, 924],
+      [320, 568],
       [360, 640],
       [390, 844],
     ])

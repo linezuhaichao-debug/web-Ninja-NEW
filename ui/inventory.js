@@ -80,32 +80,32 @@ function revealGear(id) {
   if (row) row.parentElement.scrollLeft = row.offsetLeft;
 }
 
-/** @param {number} id 忍者或通灵兽编号。@returns {string} 碎片头像、名称和真实库存。 */
-function shardCell(id) {
-  return `<div class="shardCell">
-    ${qualityIcon(id, { shard: true })}
-    <strong>${names[id]}碎片</strong><b>持有 ${fmt(owned(id).shards)}</b>
-  </div>`;
-}
-
 /**
- * @param {number} id 材料编号。@param {number} count 实际持有量。
- * @param {number} page 入口页签。@param {string} action 跳转说明。@returns {string} 材料格和快捷入口。
+ * @param {number} id 材料或角色编号。
+ * @param {number} count 实际持有量，万件起缩写，悬停和读屏保留完整数量。
+ * @param {boolean} shard 是否使用角色碎片的品质框与名称。
+ * @returns {string} 只读库存格，材料和两类碎片共用名签。
  */
-function supplyCell(id, count, page, action) {
-  return `<button class="supplyCell" data-do="nav:${page}" aria-label="${names[id]} ${fmt(count)}，${action}">
-    ${qualityIcon(id)}<span><strong>${names[id]}</strong><b>×${resourceAmount(count)}</b>${action}</span>
-  </button>`;
+function materialCell(id, count, shard = false) {
+  const holding = '持有 ' + fmt(count);
+  return `<div class="${shard ? 'shardCell' : 'supplyCell'}">
+    ${qualityIcon(id, { shard })}
+    <div class="materialLabel" title="${holding}">
+      <strong>${names[id]}${shard ? '碎片' : ''}</strong>
+      <span class="srOnly">${holding}</span>
+      <b aria-hidden="true">×${count < 10000 ? count : resourceAmount(count)}</b>
+    </div>
+  </div>`;
 }
 
 /** @returns {string} 06L 养成材料、四列忍者碎片及两列通灵兽碎片，超出纸面的内容可纵向滚动。 */
 function materials() {
-  const shards = (group) => ids[group].filter(owned).map(shardCell).join('');
+  const shards = (group) => ids[group].filter(owned).map(id => materialCell(id, owned(id).shards, true)).join('');
   return `<div class="materialsBook">
     <section><h3>养成材料</h3>
       <div class="supplies">
-        ${supplyCell(scrollId, s.scrolls, 0, '忍者升级')}
-        ${supplyCell(stoneId, s.stones, 4, '通关获取')}
+        ${materialCell(scrollId, s.scrolls)}
+        ${materialCell(stoneId, s.stones)}
       </div>
     </section>
     <section><h3>忍者碎片</h3><div class="shardList">${shards(0)}</div></section>
