@@ -28,7 +28,7 @@ const sakuraKeys = [
  */
 function sakuraPose({ h, floor, quiet, allies, arena }, time) {
   const rise = easePhase(time, 0.87, 1.38);
-  const bridge = easePhase(time, 1.704, 1.889);
+  const bridge = easePhase(time, 1.806, 1.999);
   const land = easePhase(time, 2.26, 2.74);
   // 动作册没有顶部技能条。矮屏实战要为腾空最高点的发髻和扇沿多留一行。
   const near = Math.min(2.79, h / (arena ? 206 : 174));
@@ -40,18 +40,19 @@ function sakuraPose({ h, floor, quiet, allies, arena }, time) {
     // 减动模式下保留完整动作，两个固定景别在暗处交接，消除回场时的大幅推拉。
     const landed = bridge > 0.5;
     return {
-      x: landed ? (home?.x ?? 88) : 151,
+      x: landed ? (home?.x ?? 88) : 181,
       y: landed ? (home?.floor ?? floor) : pool,
-      scale: landed ? (home?.size ?? 1.18) : near,
+      scale: landed ? (home?.size ?? 1.18) : near - (arena ? 0.18 : 0.07),
       bridge,
       pool,
       pose,
     };
   }
-  const scale = near + 0.25 * (1 - rise);
+  const arc = easePhase(time, 0.94, 1.26) - easePhase(time, 1.57, 1.9);
+  const scale = near + 0.25 * (1 - rise) - (arena ? 0.23 : 0.1) * arc;
   const z = scale + (1.19 - scale) * bridge;
-  const x = 174 - 4 * rise - 95 * bridge;
-  const y = foot + (floor - 34 * (1 - land) - foot) * bridge;
+  const x = 174 - 4 * rise + 21 * arc - 95 * bridge;
+  const y = foot + 8 * arc + (floor - 34 * (1 - land) - foot) * bridge;
   const settle = home ? easePhase(time, 2.31, 2.815) : 0;
   return {
     x: x + ((home?.x ?? x) - x) * settle,
@@ -64,21 +65,20 @@ function sakuraPose({ h, floor, quiet, allies, arena }, time) {
 }
 
 /**
- * @param {object} stage 画笔与时钟 @param {number} pool 潭面高度
- * @returns {void} 落脚水纹被起跳打碎，飞溅沿不同抛物线落下。
+ * @param {object} stage 画笔与时钟 @param {number} pool 潭面高度 @param {number} contact 触水的扇梢横坐标
+ * @returns {void} 扇梢点出水纹，飞溅沿不同抛物线落下。
  */
-function sakuraPool({ c, elapsed: t, stroke, quiet }, pool) {
-  if (t < 0.52 || t > 1.78 || quiet) return;
+function sakuraPool({ c, elapsed: t, stroke }, pool, contact) {
   for (let i = 0; i < 4; i++) {
-    const u = clamp01((t - 0.53 - i * 0.115) / 0.85);
+    const u = clamp01((t - 0.68 - i * 0.075) / 0.85);
     const w = 22 + 185 * (1 - (1 - u) ** 2);
     for (const d of [-1, 1]) {
       const mid = pool + i * 3 - 6;
       stroke(
         [
-          [146 - w, mid],
-          [146, mid + d * w * 0.22],
-          [146 + w, mid],
+          [contact - w, mid],
+          [contact, mid + d * w * 0.22],
+          [contact + w, mid],
         ],
         0,
         1,
@@ -91,7 +91,7 @@ function sakuraPool({ c, elapsed: t, stroke, quiet }, pool) {
   for (let i = 0; i < 27; i++) {
     const u = clamp01((t - 0.84 - (i % 7) * 0.022) / 0.7);
     const dx = Math.cos(i * 8) * (55 + i * 5);
-    const x = 130 + dx * u,
+    const x = contact + dx * u,
       y = pool - 4 * u * (1 - u) * (17 + (i % 6) * 13);
     c.save();
     c.globalAlpha = Math.sin(Math.PI * u);
@@ -175,10 +175,19 @@ function sakuraScene(stage) {
   const after = easePhase(age, 0.18, 0.82);
   set(0.56 - 0.24 * after, 1 - bridge);
 
+  // 取真实骨架上扇沿的中点。采样过去的姿势时不绘制，也不依赖上一帧的缓存。
+  const [, , , , height, , center] = boards[1].strike.edge;
+  const rim = joint => joint('edge', 0, -(center + height / 2));
+  const tipAt = time => {
+    const f = sakuraPose(stage, time);
+    return rim(hero(f.pose, f.x, f.y, f.scale, { alpha: 0, localScale: true }));
+  };
+  const fanFx = effect && !quiet && !hidden('edge');
   if (effect && t < 1.9) {
-    sakuraPool(stage, pool);
+    if (fanFx && t > 0.68 && t < 1.78) sakuraPool(stage, pool, tipAt(0.73)[0]);
     sakuraLift(stage, frame, null, false);
   }
+  if (fanFx && t > 1.54 && t < 1.98) sakuraSweep(stage, tipAt);
   if (bridge > 0) sakuraField(stage, bridge);
   if (age >= 0) sakuraTeam(stage);
   const open = sakuraOpening(t);
@@ -188,9 +197,9 @@ function sakuraScene(stage) {
     localScale: true,
   });
   if (!effect) return;
-  // 按共用扇面的中心偏移取扇顶。合扇和迎镜展开时，关节会同时应用当前透视比例。
-  const [, , , , height, , center] = boards[1].strike.edge;
-  const tip = joint('edge', 0, -(center + height / 2));
+  const tip = rim(joint);
+  if (fanFx && t > 0.67 && t < 0.94)
+    sakuraGleam(stage, ...tip, 25, 0.14, easePhase(t, 0.67, 0.73) - easePhase(t, 0.76, 0.94));
   if (t < 1.88 && !hidden('edge')) sakuraLift(stage, frame, tip, true);
   if (t > 1.78 && age < 0.48) sakuraBraid(stage, tip);
   if (age >= 0) sakuraReturn(stage);

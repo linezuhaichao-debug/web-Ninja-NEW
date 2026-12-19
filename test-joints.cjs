@@ -95,10 +95,13 @@ async function sampleJoints(data) {
       const footing = new Map();
       // 一个网格使用多次 drawImage。按导出的三角形在 UV 空间分配实色像素，避免把整个
       // 贴图矩形重复算作每个面片的轮廓。上下边界按列缓存，覆盖所有实际姿势和过渡。
-      const mesh = rig.skins[0].attachments.skirt?.skirt;
+      const surfaces = new Map();
       let triangle = 0;
-      const faces = [];
-      if (mesh?.type === 'mesh') {
+      for (const [key, choices] of Object.entries(rig.skins[0].attachments)) {
+        const mesh = choices[key];
+        if (mesh?.type !== 'mesh') continue;
+        const faces = [];
+        surfaces.set(key, faces);
         const { x, y, w, h } = boardFrames[mesh.path];
         const opaque = (u, v) => u >= 0 && v >= 0 && u < w && v < h &&
           pixels[((y + Math.floor(v)) * width + x + Math.floor(u)) * 4 + 3] > 150;
@@ -119,7 +122,7 @@ async function sampleJoints(data) {
           }
           faces.push({ outline, contains: (u, v) => inside(u, v) && opaque(u, v) });
         }
-        matrices.skirt = (x, y) => faces.some(({ inverse: m, contains }) =>
+        matrices[key] = (x, y) => faces.some(({ inverse: m, contains }) =>
           contains(m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f));
       }
       let visible, index, bottom, lowest;
@@ -127,13 +130,14 @@ async function sampleJoints(data) {
       ctx.drawImage = (_, sx, sy, w, h, x, y, dw, dh) => {
         const transform = ctx.getTransform();
         const m = transform.inverse();
-        if (visible[index] === 'skirt' && faces.length) {
-          if (transform.a * transform.d - transform.b * transform.c <= 0) throw Error('裙褶网格翻面');
+        const faces = surfaces.get(visible[index]);
+        if (faces) {
+          if (transform.a * transform.d - transform.b * transform.c <= 0) throw Error('雪樱网格翻面 ' + visible[index]);
           const face = faces[triangle++];
           face.inverse = m;
           for (const [a, b] of face.outline) {
             const y = transform.b * a + transform.d * b + transform.f;
-            if (y > bottom) { bottom = y; lowest = 'skirt'; }
+            if (y > bottom) { bottom = y; lowest = visible[index]; }
           }
           if (triangle === faces.length) { triangle = 0; index++; }
           return;
@@ -255,7 +259,29 @@ async function sampleJoints(data) {
               if (!matrices[child](x, y) || !matrices[parent](x, y))
                 throw Error(['雪樱衣饰离开转轴', child, clip, t, blend?.clip].join(' '));
             }
-            if (action === 'awaken') count += checkFanDancer(world, matrices, t);
+            if (action === 'awaken') {
+              count += checkFanDancer(world, matrices, t);
+              // 膝盖抬起时，从裙腹横扫到内衬。单独检查腰部锚点无法发现两片之间的三角形破口。
+              const { hip, shin } = world;
+              if (shin.y < hip.y + 11 && shin.x > hip.x + 25) {
+                for (let dx = 9; dx <= 20; dx++)
+                  if (!matrices.skirt(hip.x + dx, hip.y + 13) && !matrices.leg(hip.x + dx, hip.y + 13))
+                    throw Error('雪樱扬扇时内衬与前褶脱开 ' + t);
+              }
+            } else if (!blend && (clip === 'walk' || clip === 'run')) {
+              const { body, neck, head, offArm, obi, skirt } = world;
+              const shoulder = (offArm.x - neck.x) * body.s - (offArm.y - neck.y) * body.c;
+              if (shoulder > -5 || !matrices.body(offArm.x, offArm.y) || !matrices.offArm(offArm.x, offArm.y))
+                throw Error('雪樱左肩未固定在领下 ' + clip + ' ' + t);
+              if (!matrices.head(head.x, head.y) || !matrices.neck(head.x, head.y))
+                throw Error('雪樱下颌脱离颈部 ' + clip + ' ' + t);
+              if (Math.abs(obi.r - skirt.r) > 0.2) throw Error('雪樱腰封与裙腰错转 ' + clip + ' ' + t);
+              for (const dx of [-5, 0, 5]) {
+                const px = obi.x + dx * obi.c, py = obi.y + dx * obi.s;
+                if (!matrices.body(px, py) || !matrices.skirt(px, py))
+                  throw Error(['雪樱裙腰没有压进腰封', clip, t, dx].join(' '));
+              }
+            }
             for (const [forearm, wrist] of [['hand', 'grip'], ['offHand', 'offGrip']]) {
               const arm = world[forearm], hand = world[wrist];
               for (const d of [-1, 0, 1]) {

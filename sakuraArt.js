@@ -118,3 +118,26 @@ function sakuraGleam({ c, stroke }, x, y, size, theta, opacity) {
   }
   c.restore();
 }
+
+/**
+ * @param {object} stage 场景画笔与实秒 @param {Function} tipAt 以实秒取扇面外沿位置
+ * @returns {void} 取扬扇与前送的弧线，在扇后留两道水色余风。回场时花瓣按原方向飞出。
+ */
+function sakuraSweep({ c, stroke, elapsed: t }, tipAt) {
+  const start = tipAt(1.54), end = tipAt(Math.min(t, 1.81));
+  const strength = easePhase(t, 1.54, 1.77);
+  const tail = easePhase(t, 1.78, 1.98);
+  const alpha = strength * (1 - tail);
+  const bend = [end[0] + 24 * strength, start[1] + 4];
+  const path = [start, bend, end];
+  stroke(path, tail, 1, 18, pigment.jade, alpha);
+  stroke([[start[0] + 12, start[1] - 7], [bend[0] + 16, bend[1] - 7], end], tail, 1, 4, pigment.gold, alpha);
+  for (let i = 0; i < 14; i++) {
+    const u = (i + 0.5) / 14;
+    const [x, y] = sakuraPath(path, u);
+    const theta = i * 9.7 + (t - 1.54) * 6;
+    const dx = 26 * Math.sin(theta) + 50 * tail;
+    const dy = 18 * Math.cos(i * 4.1) + tail * (i * 4 - 31);
+    sakuraPetal(c, x + dx, y + dy, 3 + i % 5, u + 0.4, theta, alpha);
+  }
+}

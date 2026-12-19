@@ -2,7 +2,7 @@
 // 赤影和其他人形共用姿势插值、落脚及两节腿反解。战场和 JSON 导出只维护一套关节数据。
 const clanSource =
   typeof module === 'undefined'
-    ? { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics, sakuraReach, bindSakuraSilk, drapeSakuraSilk }
+    ? { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics, sakuraReach, fitSakuraCoat, bindSakuraSilk, drapeSakuraSilk }
     : {
         ...require('./boardRig'),
         ...require('./swordsmanRig'),
@@ -13,6 +13,8 @@ const clanSource =
 const clanParents = {
   body: 'hip',
   skirt: 'hip',
+  obi: 'hip',
+  fringe: 'obi',
   neck: 'body',
   head: 'neck',
   lock: 'head',
@@ -91,6 +93,7 @@ function clanRig(id, awake) {
     if (id === 1) {
       // 贴身和服已经按肩窝中心定位，保留肘弯和抬肩角，不需要短袖战衣的偏心补偿。
       for (const shift of bones.arm.translate) shift.x = shift.y = 0;
+      clanSource.fitSakuraCoat(bones, name, parts);
       clanSource.drapeSakuraSilk(bones, parts, name);
     }
     const slots = (clip.slots = {});
@@ -100,6 +103,12 @@ function clanRig(id, awake) {
     bones.grip = { rotate: bones.edge.rotate.map(({ time }) => ({ time, angle: 0 })) };
     for (const key of bones.offGrip.rotate) key.angle = 0;
     if (id === 1 && !awake && !running) {
+      if (name === 'walk') {
+        // 向前摆臂时稍露扇面，经过腰结时侧过扇骨，为对侧前臂留空。
+        bones.edge.scale = bones.arm.rotate.map(({ time, angle }) => ({
+          time, x: +(0.75 + (angle - 33) * 0.004).toFixed(5), y: 1,
+        }));
+      }
       // 手先带动扇钉，余角由折扇绕钉转动。压扇时也只允许扇柄在指腹之间活动。
       for (const [i, edge] of bones.edge.rotate.entries()) {
         const delta = -edge.angle - 103;

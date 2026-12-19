@@ -57,6 +57,18 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.equal(parts.base.hand[0], parts.base.offHand[0]);
     // 两套骨架的裙腰固定，褶边由三根骨分别牵引。损坏的权重会让花纹随角色移动漂离腰封。
     for (const form of [normal, rig]) {
+      const shirt = form.skins[0].attachments.body.body;
+      assert.equal(shirt.type, 'mesh');
+      const drivers = new Set();
+      for (let i = 0; i < shirt.vertices.length;) {
+        let weight = 0;
+        for (let n = shirt.vertices[i++]; n > 0; n--, i += 4) {
+          drivers.add(form.bones[shirt.vertices[i]].name);
+          weight += shirt.vertices[i + 3];
+        }
+        assert.ok(Math.abs(weight - 1) < 1e-6);
+      }
+      assert.deepEqual(drivers, new Set(['body', 'obi', 'fringe']));
       const mesh = form.skins[0].attachments.skirt.skirt;
       assert.equal(mesh.type, 'mesh');
       let i = 0;
