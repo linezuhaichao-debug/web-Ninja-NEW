@@ -44,26 +44,8 @@ const Screen=(()=>{
 
   /** 根据十二城归属 f 生成军略舆图的阵营色块和边界，和城旗一起随战果刷新。 */
    function domains(f){
-   const reverse=path=>[...path].reverse(),turn=path=>path.map(([x,y])=>[100-x,100-y]);
-   // 用同一组折线描出两侧地形。西侧多出鸦见城，东侧旋转对应雾隐城。
-   const head=[[9,16],[16,17],[25,15],[34,17],[41,16],[50,18],[59,16],[66,17],[73,15],[81,17],[88,16]];
-   const wallL=[[32,20],[35,23],[33,28],[34,33]], wallR=[[68,20],[65,23],[67,29],[66,33]];
-   const hill=[[8,33],[16,35],[22,32],[26,34],[30,32],[34,33]];
-   const valley=[[34,33],[41,35],[47,32],[55,34],[61,32],[66,33]];
-   const roadL=[[32,37],[35,40],[33,45],[34,50]],roadR=[[65,36],[67,39],[66,42]];
-   const side=[[8,58],[16,59],[21,57],[25,59],[30,56],[34,58]];
-   const rise=[[34,58],[32,55],[35,53],[34,50]];
-   const mid=[[34,50],[40,51],[46,49],[50,50],[54,51],[60,49],[66,50]];
-   const regions=[
-     [...head,[79,13],[72,7],[62,5],[51,4],[41,5],[28,6],[23,10],[15,10]],
-     [...head.slice(0,4),...wallL,...reverse(hill),[11,29],[8,25],[12,21]],
-     [...head.slice(3,8),...wallR,...reverse(valley),...reverse(wallL)],
-     [...head.slice(7),[84,22],[89,28],[86,32],[90,37],...turn(side),...reverse(roadR),...reverse(wallR)],
-     [...hill,...roadL,...reverse(rise),...reverse(side),[10,53],[6,47],[10,41],[7,38]],
-     [...valley,...roadR,...turn(rise),...reverse(mid),...reverse(roadL)]
-   ];
    const plane=(i,points)=>'<polygon points="'+points.map(p=>p.join(',')).join(' ')+'" fill="'+(f[i]?'#ff7156':'#65cfff')+'" fill-opacity=".34" stroke="'+(f[i]?'#981d38':'#135282')+'" stroke-width="1.15" stroke-opacity=".58" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>';
-   const svg=regions.map((shape,i)=>plane(i,shape)+plane(A.mirror(i),turn(shape))).join('');
+   const svg=Districts.borders.map((shape,i)=>plane(i,shape)).join('');
    return '<svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">'+svg+'</svg>';
  }
 
@@ -87,19 +69,23 @@ const Screen=(()=>{
     return art+bright;
   }
   /** 在军略舆图上叠放阵营旗帜和报名标记。data-a 对应城池编号。 */
-  function world(s){
-    $('field').className='parchment';
-    put('paths',roads(s));put('march','');
-    put('towns',A.city.map(c=>{
-      const id=c.id,side=s.owners[id],act=role(s,id),sel=s.city===id,kind=c.base?'home':c.big?'keep':'gate';
+  function flags(s,field=false){
+    return A.city.map(c=>{
+      const id=c.id,side=s.owners[id],act=role(s,id),sel=!field&&s.city===id,kind=c.base?'home':c.big?'keep':'gate';
       const full=s.phase==='signup'&&act&&s.signed!==id&&seats(s,id,s.side)>=c.limit;
       const tag=s.phase==='end'?(act?'战':''):act;
       const seal=s.signed===id?'报':full?'满':'';
-      const info=`${c.name}，${A.factions[side]}，${act?tag:'未开放'}${seal}`;
-      return `<button data-a="city:${id}" class="place f${side} ${kind} ${sel?'selected':''} ${act?'live':''}" style="${pos(A.coords[id])}" aria-label="${info}" aria-pressed="${sel}">
+      const info=c.name+'，'+A.factions[side]+'，'+(act?tag:'未开放')+seal+(field?'，查看城郊':'');
+      return `<button data-a="${field?'region':'city'}:${id}" class="place f${side} ${kind} ${sel?'selected':''} ${act?'live':''}" style="${pos(A.coords[id])}" aria-label="${info}" aria-pressed="${sel}">
         <span class="piece"><i class="standard">${A.factions[side][0]}</i>${seal?'<i class="seal '+(full?'':'signed')+'">'+seal+'</i>':''}</span>
         <span class="placeName">${c.name}${tag?'<b>'+tag+'</b>':''}</span></button>`;
-    }).join(''));
+    }).join('');
+  }
+  /** 报名模式使用全图，保留高亮、军令及名额提示。 */
+  function world(s){
+    $('field').className='parchment';
+    put('paths',roads(s));put('march','');
+    put('towns',flags(s));
     put('tools',btn('list','战线','mapTool right')+
       (s.phase==='end'?'':s.plan.secrets.map(([a,b])=>`<span class="secret" style="left:${b===4?4:96}%;top:${a===0?23:77}%">忍道</span>`).join('')));
     const c=A.city[s.city],id=c.id,open=s.plan.active.includes(id),mine=id===s.signed,full=seats(s,id,s.side)>=c.limit;
@@ -227,5 +213,5 @@ const Screen=(()=>{
       ${b?`<div class="row"><b>战功 ${u.points}</b><span>击败 ${u.kills}　战败 ${u.deaths}</span></div><ul>${recent}</ul>`:`<div class="coachList">${s.plan.pairs.map(([a,z],i)=>`<div><span>${A.fronts[i]}</span>${[a,z].map(id=>btn('city:'+id,badge(s.owners[id])+A.names[id])).join('')}</div>`).join('')}</div>`}
       <p class="asideNote">${notes}</p>${s.phase==='fight'?`<div class="row">${btn('pause',s.pause?'继续':'暂停')+btn('time',s.speed+'× 倍速')+btn('skip','推演至结算')}</div>`:''}`);
   }
-  return {render,$,put,roads,pos,btn,img,bar,badge,seats,hero,available,forceInfo,clock,phaseName,coaching,num};
+  return {render,$,put,roads,flags,pos,btn,img,bar,badge,seats,hero,available,forceInfo,clock,phaseName,coaching,num};
 })();

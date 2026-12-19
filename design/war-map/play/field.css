@@ -2,10 +2,6 @@
 #mapWindow,#terrain{position:absolute;inset:0;overflow:hidden}
 #terrain{width:100%;height:100%;background-size:100% 100%;isolation:isolate}
 #field.outside{background-image:none}
-.outside #terrain{background-image:var(--world)}
-.outside.magnify #mapWindow{overflow:auto;scrollbar-width:none;cursor:grab;overscroll-behavior:contain}
-.magnify #terrain{width:182%;height:182%}
-.magnify #mapWindow:active{cursor:grabbing}
 #nav{grid-template-columns:repeat(6,minmax(0,1fr))}
 #nav button{padding-inline:0}
 #nav .i-face0{border-radius:50%}
@@ -24,23 +20,7 @@
 .mark{min-width:22px;width:auto;padding:0 3px;border-radius:12px}
 .left{left:7px}
 .wallet{color:#723a15;font-size:14px}
-.outpost,.site,.runner{position:absolute;transform:translate(-50%,-50%);padding:0}
-.outpost{flex-direction:column;gap:0;z-index:1}
-.outpost .badge{width:24px;height:24px;color:white;background:var(--camp);filter:drop-shadow(1px 1px 0 #151f3b);font-size:14px}
-.outpost:before{content:'';width:31px;height:3px;position:absolute;top:0;left:50%;transform:translateX(-50%);background:var(--gold);border:1px solid var(--ink);border-radius:3px;z-index:1}
-.outpost span:last-child{padding:1px 5px;background:var(--paper);color:var(--ink);font:normal 16px/1.05 var(--kai);border:1px solid var(--camp);border-radius:3px;box-shadow:0 1px 1px #10132845}
-.site{--tone:#951d3a;z-index:2;flex-direction:column;gap:0;filter:drop-shadow(0 2px 0 #10132865)}
-.site b{font:normal 20px/1 var(--kai);width:30px;height:30px;background:var(--tone);color:#fff2cf;border:2px solid #fff2cf;box-shadow:0 0 0 1.5px #101328;display:grid;place-items:center;border-radius:55% 55% 25% 25%}
-.site small{display:grid;place-items:center;min-width:38px;padding:1px 5px;background:var(--ink);color:var(--paper);font:bold 12px/1.25 var(--base);border-radius:4px}
-.site i{position:absolute;top:-4px;right:-2px;background:var(--gold);color:var(--ink);border:1px solid var(--ink);border-radius:50%;padding:0 4px;font-size:12px}
-.site.pinned b{outline:3px solid var(--gold);outline-offset:2px}
-.site.pinned small{background:var(--gold);color:var(--ink);outline:1px solid var(--ink)}
-.site.task-cart{--tone:#915323}.site.task-raid{--tone:#593584}.site.task-west,.site.task-east{--tone:#05615e}
-.site.task-boss b,.site.task-scout b{border-radius:6px 6px 58% 58%}
-.site.task-east b,.site.task-west b{border-radius:50%}
-.magnify .outpost span:last-child{font-size:19px}
-.magnify .site b{width:38px;height:38px;font-size:26px}
-.magnify .site small{font-size:14px}
+.runner{position:absolute;transform:translate(-50%,-50%);padding:0}
 .trail{stroke:#096353;stroke-width:4;stroke-dasharray:8 3;stroke-linecap:round;fill:none;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 0 #fff2cf)}
 .trail.previewLine{stroke:#e89924;stroke-width:3.5;stroke-dasharray:4 4;filter:drop-shadow(0 1px 0 #101328)}
 .trail.returning{stroke:#134478;stroke-dasharray:3 5}
@@ -60,9 +40,6 @@
 .subFace{display:grid;place-items:center;background:#26304e;color:#ffca47;font:normal 25px var(--kai)}
 .formation button:disabled{opacity:.82}
 @container field (max-height:410px){
- .outpost:before{top:3px;width:26px}.outpost .badge{width:21px;height:21px}
- .outpost span:last-child{font-size:14px}.site b{width:24px;height:24px;font-size:17px}
- .site small{font-size:12px;min-width:29px;padding:1px 3px}
  #towns .point{min-height:44px}
  .seven .signal{top:-3px}
 }

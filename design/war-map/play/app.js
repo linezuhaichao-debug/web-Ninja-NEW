@@ -38,6 +38,9 @@
   /** 定位任务时，优先回到已派出的编队，否则选择一支兵力足够的空队。 */
   function focus(id){
     s.location='field';s.field.focus=id;
+    const site=Districts.sites[id];
+    if(s.field.filter!=='all'&&Panorama.group(site.kind)!==s.field.filter)s.field.filter='all';
+    Camera.look(s,site.point);
     const assigned=E.assigned(s,id);
     const free=i=>!s.squads[i].job&&!E.busy(s,i)&&s.squads[i].force>=1000;
     const i=assigned>=0?assigned:free(s.slot)?s.slot:s.squads.findIndex((q,n)=>free(n));
@@ -53,8 +56,25 @@
       case 'field':
         if(s.phase==='end'){show('results');return}
         s.location='field';if(s.squads[s.slot].job)focus(s.squads[s.slot].job.id);break;
-      case 'target':focus(arg);break;
-      case 'zoom':s.field.zoom=!s.field.zoom;break;
+      case 'locateSite':case 'target':focus(arg);break;
+      case 'region':{
+        const [x,y]=A.coords[n],bank=n<6?1:-1;
+        // 入城时把河港留在缩略图上方，南岸城镇则给顶部的返回按钮留白。
+        const offset=A.city[n].base?2.25:n<6?1.6:.8;
+        s.field.catalog='near';s.field.focus=null;Camera.look(s,[x,y+bank*offset],Camera.close);break;
+      }
+      case 'zoom':{
+        const f=s.field,{x,y,z}=f.view;
+        const levels=[1,1.9,3.25,4.8,Camera.close,8,Camera.max];
+        const scale=n===1?levels.find(v=>v>z+.001)||Camera.max:n===-1?levels.findLast(v=>v<z-.001)||1:1;
+        Camera.look(s,[x,y],scale);
+        if(scale<Camera.detail)f.focus=null;
+        break;
+      }
+      case 'march':s.field.inspect=n;show('march');return;
+      case 'filter':s.field.filter=arg;s.field.focus=null;V.render(s);show('layers');return;
+      case 'army':s.field.army=n;V.render(s);show('layers');return;
+      case 'catalog':s.field.catalog=arg;show('directory');return;
       case 'locate':if(s.squads[n].job)focus(s.squads[n].job.id);break;
       case 'squad':
         C.choose(s,n);
@@ -127,7 +147,6 @@
       default:show(cmd);return;
     }
     close();V.render(s);
-    if(s.location==='field'&&['zoom','target','field','locate','squad'].includes(cmd))FieldView.center(s);
   }
   document.addEventListener('click',e=>{
     const chapter=e.target.closest('#guide .toc a');
@@ -145,22 +164,13 @@
       if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)e.target.close();
     }
   });
-  // 触屏使用浏览器原生滚动。桌面放大后允许按住鼠标平移地图，拖动不触发误选。
-  let drag=null;
-  const box=$('mapWindow');
-  box.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'&&s.location==='field'&&s.field.zoom)
-      drag={x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop};
+  Camera.bind(()=>s,FieldView.render);
+  const fingers=new Set();
+  document.addEventListener('pointerdown',e=>{fingers.add(e.pointerId);held=true});
+  for(const name of ['pointerup','pointercancel','blur'])window.addEventListener(name,e=>{
+    if(name==='blur')fingers.clear();else fingers.delete(e.pointerId);
+    held=!!fingers.size;
   });
-  box.addEventListener('pointermove',e=>{
-    if(!drag||!e.buttons)return;
-    const x=e.clientX-drag.x,y=e.clientY-drag.y;
-    if(Math.hypot(x,y)>5){
-      box.setPointerCapture(e.pointerId);box.scrollLeft=drag.left-x;box.scrollTop=drag.top-y;
-    }
-  });
-  document.addEventListener('pointerdown',()=>{held=true});
-  for(const name of ['pointerup','pointercancel','blur'])window.addEventListener(name,()=>{held=false;drag=null});
   /** 只在可见且没有弹窗时推进。地图按钮按下期间保持位置稳定。 */
   setInterval(()=>{
     const now=performance.now(),dt=Math.min(1,(now-last)/1000);last=now;

@@ -9,7 +9,7 @@ const keys={face0:'v10.head0',face1:'v10.head1',face2:'v10.head2',face3:'v10.hea
 const portraits={'face0':'.i-hero0,','face1':'.i-hero1,','face2':'.i-hero2,','face3':'.i-hero3,','face4':'.i-pet0,'};
 Object.assign(keys,{hero4:'face.04',hero5:'face.05',pet1:'v10.beast1'});
 const icons=Object.entries(keys).map(([cls,file])=>(portraits[cls]||'')+'.i-'+cls+'{background-image:'+asset('../../../assets/ui/'+file+'.webp')+'}').join('\n');
-const backgrounds=Object.entries({world:'舆图',seven:'七镇',five:'五镇'}).map(([k,name])=>'--'+k+':'+asset('art/'+name+'.webp')+';');
+const backgrounds=Object.entries({world:'舆图',wild:'城郊',seven:'七镇',five:'五镇'}).map(([k,name])=>'--'+k+':'+asset('art/'+name+'.webp')+';');
 const inline=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>')
   .replace(/\[([^\]]+)\]\((https:\/\/[^\s"()]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
 
@@ -46,16 +46,16 @@ const body=documentBody(read('../月轮川·城战玩法规则.md'));
 const manualStyle=read('guide.css');
 // 单独阅读的手册包含实机界面对照图。试玩内已有真实地图，只需内嵌同源文字。
 const preview='data:image/png;base64,'+fs.readFileSync(path.join(__dirname,'art/界面预览.png')).toString('base64');
-const sheet='<figure class="preview"><div><img src="'+preview+'" width="1250" height="946" alt="从左至右为野外军略舆图、三队阵容和三队同镇交战"></div>'+
-  '<figcaption>同一批忍者可以分头跑外勤，也可以三队齐赴月轮镇。<button type="button" aria-pressed="false" onclick="const full=this.closest(\'figure\').classList.toggle(\'full\');this.ariaPressed=String(full);this.textContent=full?\'适应页宽\':\'放大看图\'">放大看图</button></figcaption></figure>';
+const sheet='<figure class="preview"><div><img src="'+preview+'" width="1250" height="946" alt="从左至右为十二城全图、望月城郊行军和三队野外分兵"></div>'+
+  '<figcaption>点城旗展开城郊。三队可同时清剿、运粮和争船。<button type="button" aria-pressed="false" onclick="const full=this.closest(\'figure\').classList.toggle(\'full\');this.ariaPressed=String(full);this.textContent=full?\'适应页宽\':\'放大看图\'">放大看图</button></figcaption></figure>';
 const illustrated=body.replace('<h2 id="rule2"',()=>sheet+'<h2 id="rule2"');
 const manual='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
   '<title>月轮川 · 三编队沙盘与城战规则</title><style>'+font+manualStyle+
   'body{background:#192342;margin:0}main{max-width:940px;margin:auto;box-sizing:border-box}.manualTools{padding:12px;display:flex;align-items:center;gap:18px;justify-content:center}'+
   '.manualTools a,.manualTools button{display:inline-flex;text-decoration:none;align-items:center;background:#ffca47;color:#101328;border:0;padding:0 18px;min-height:44px;font:700 15px sans-serif;cursor:pointer;border-radius:5px}</style>'+
   '<div class="manualTools"><a href="月轮川·城战试玩.html">进入试玩</a><button onclick="window.print()">打印 / 保存 PDF</button></div><main class="document">'+illustrated+'</main></html>';
-const css=[font,':root{'+backgrounds.join('\n')+'}',icons,...['base','atlas','panels','guide','field'].map(k=>read(k+'.css'))].join('\n');
-const js=['world','battle','expedition','campaign','render','field-view','formation','field-panels','dialogs','app'].map(k=>read(k+'.js')).join('\n');
+const css=[font,':root{'+backgrounds.join('\n')+'}',icons,...['base','atlas','panels','guide','field','panorama'].map(k=>read(k+'.css'))].join('\n');
+const js=['world','battle','districts','expedition','campaign','render','camera','march','panorama','field-view','formation','field-panels','dialogs','app'].map(k=>read(k+'.js')).join('\n');
 new Function(js);
 const screen=read('screen.html').replace('/*ATLAS_CSS*/',()=>css).replace('<!--DOC-->',()=>body).replace('/*ATLAS_JS*/',()=>js);
 write('月轮川·城战玩法规则.html',manual);

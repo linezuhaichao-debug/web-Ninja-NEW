@@ -2,8 +2,8 @@
 const fs=require('node:fs');
 const path=require('node:path');
 const assert=require('node:assert/strict');
-const source=['world','battle','expedition','campaign','formation'].map(file=>fs.readFileSync(path.join(__dirname,file+'.js'),'utf8')).join('\n');
-const {A,B,C,E,F}=new Function(source+'\nreturn {A:Atlas,B:Battle,C:Campaign,E:Expedition,F:Formation}')();
+const source=['world','battle','districts','camera','expedition','campaign','formation'].map(file=>fs.readFileSync(path.join(__dirname,file+'.js'),'utf8')).join('\n');
+const {A,B,C,E,F,D,K}=new Function(source+'\nreturn {A:Atlas,B:Battle,C:Campaign,E:Expedition,F:Formation,D:Districts,K:Camera}')();
 const sorted=xs=>xs.slice().sort((a,b)=>a-b);
 
 /** 逐一检验所有领土组合与换边后的同一局势。第二组等候时间用于覆盖轮换优先级。 */
@@ -196,16 +196,17 @@ function sameTown(){
   B.tick(solo);assert.deepEqual(solo.score,[1,0]);
 }
 
-/** 野外与城战共用兵力。验证两方镜像、清路、截车、跨图占用、换将与船榜。 */
+/** 每个目标独立，下令受三编队和剩余次数限制，不受同名目标影响。 */
 function outdoor(){
   for(const side of [0,1]){
     const s=C.create(side),cut=C.create(side,'siege');
-    assert.ok(E.plot(cut,'cart').shortened);
-    assert.ok(E.plot(cut,'east').travel>E.plot(s,'east').travel);
+    const cid=side?6:5,cart='cart-'+cid+'-1',boat=side?'west-6-1':'east-5-2';
+    assert.ok(E.plot(cut,cart).shortened);
+    assert.ok(E.plot(cut,boat).travel>E.plot(s,boat).travel);
     assert.equal(F.swap(s,0),false);assert.ok(F.swap(s,6));
     assert.equal(new Set(s.squads.flatMap(q=>q.heroes)).size,9);
-    for(const [n,id] of ['scout','cart','east'].entries())assert.equal(E.send(s,id,n),'');
-    assert.ok(E.send(s,'boss',0));assert.equal(C.supply(s),0);
+    for(const [n,id] of ['scout-'+cid+'-1',cart,boat].entries())assert.equal(E.send(s,id,n),'');
+    assert.ok(E.send(s,'boss-'+cid+'-1',0));assert.equal(C.supply(s),0);
     C.register(s,s.city);C.lock(s);C.start(s);
     const b=s.battle;assert.equal(B.free(b).length,0);
     assert.equal(B.send(b,B.me(b),3),false);
@@ -214,16 +215,80 @@ function outdoor(){
     assert.ok(B.send(b,B.me(b,0),3));
     C.advance(s,86);assert.ok(s.food>=3160);assert.equal(s.squads[1].force,1800);
     assert.equal(s.field.sec,b.sec);
-    C.advance(s,299);const v=s.field.boats.east;
+    const v=s.field.boats[boat];
+    while(!v.done&&s.field.sec<420)C.advance(s,1);
     assert.ok(v.done);assert.ok(v.crew[0].pts>0);
     assert.equal(s.materials,v.reward);
-    C.advance(s,1);assert.equal(s.field.boats.east.total,0);
-    const a=C.create(side);a.field.risk=false;E.send(a,'cart',0);E.send(a,'raid',1);E.send(a,'boss',2);
+    C.advance(s,v.next-s.field.sec);assert.equal(s.field.boats[boat].total,0);
+    const a=C.create(side);a.field.risk=false;
+    const raid=D.regions[cid].find(id=>D.kind(id)==='raid'&&!E.reason(a,id));
+    for(const [i,id] of [cart,raid,'boss-'+cid+'-1'].entries())assert.equal(E.send(a,id,i),'');
     E.complete(a);
     assert.equal(a.squads[0].force,2000);assert.equal(a.squads[1].force,1800);
     assert.equal(a.squads[2].force,1900);assert.equal(a.materials,12);
     assert.ok(a.food>=3100);assert.equal(E.jobs(a).length,0);
   }
 }
-frontiers();seats();scoring();pairings();campaign();title();sameTown();outdoor();
-console.log('通过 1,024 种领地、三队同镇、360 对并行、换将、清剿、护送、截镖、争船、跨图占用与结算检查。');
+/** 射线穿越当前城市边界奇数次即在地块内，避免自动布局把野外点移到其他领地。 */
+function within([x,y],border){
+  let inside=false;
+  for(let i=0;i<border.length;i++){
+    const [a,b]=border[i],[c,d]=border[(i+1)%border.length];
+    if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)inside=!inside;
+  }
+  return inside;
+}
+/** 输入开局情境，统计 30 分钟内每秒有效的泊位数量。此项不代表真实在线并发压测。 */
+function tides(scenario){
+  const s=C.create(0,scenario);
+  let min=Infinity,sum=0,below=0;
+  for(let t=0;t<1800;t++){
+    const open=D.ships.filter(id=>!E.berth(s,id)).length;
+    min=Math.min(open,min);sum+=open;
+    if(open*E.seats<300)below++;
+    E.tick(s);
+  }
+  console.log((scenario==='start'?'初始战线':'本里受围')+' · 可赶到船数最低 '+min+'，平均 '+(sum/1800).toFixed(1)+'，名义席位不足 300 的时长 '+below+' 秒。');
+  assert.ok(min>=55);
+}
+/** 检查十二个行政区的目标规模、换点、独立刷新与跨城出发。 */
+function districts(){
+  const s=C.create();
+  assert.equal(new Set(D.ids).size,348);
+  assert.equal(D.ships.length,72);
+  assert.equal(new Set(Object.values(s.field.boats).map(v=>v.crew)).size,72);
+  for(const c of A.city){
+    assert.deepEqual(D.types.map(k=>D.regions[c.id].filter(id=>D.kind(id)===k).length),[15,3,2,3,3,3]);
+    for(const id of D.regions[c.id]){
+      const p=E.plot(s,id);
+      assert.ok(p.point.every(n=>n>0&&n<100));
+      assert.ok(within(p.point,D.borders[c.id]),id+' 越界');
+      assert.ok(p.path.length>=2);assert.equal(s.owners[p.from],s.side);
+      if(D.ship(id))assert.ok(D.rivers[c.id].includes(p.point));
+    }
+  }
+  const testShip=D.ships[0],vessel=s.field.boats[testShip];
+  const before=vessel.crew;
+  vessel.crew=Array.from({length:E.seats},()=>({side:0,here:true}));
+  assert.ok(E.reason(s,testShip).includes('已满'));vessel.crew=before;
+  const scouts=D.regions[5].filter(id=>E.kind(id)==='scout');
+  for(let i=0;i<3;i++)assert.equal(E.send(s,scouts[i],i),'');
+  for(let t=0;t<35;t++)E.tick(s);
+  assert.equal(s.field.runs.scout,3);assert.ok(E.reason(s,scouts[1]).includes('刷新'));
+  assert.equal(E.reason(s,scouts[4]),'');assert.ok(s.field.clear[5]&&!s.field.clear[6]);
+  for(let t=0;t<40;t++)E.tick(s);
+  assert.equal(E.reason(s,scouts[1]),'');
+  s.field.runs.scout=5;assert.equal(E.send(s,scouts[0],0),'');
+  assert.ok(E.reason(s,scouts[1],1).includes('预留'));
+  const h=C.create(),boats=D.regions[5].filter(D.ship);
+  assert.equal(E.send(h,boats[0],0),'');assert.ok(E.reason(h,boats[0],1));
+  assert.equal(E.send(h,boats[1],1),'');assert.equal(E.send(h,boats[2],2),'');
+  E.complete(h);assert.equal(E.jobs(h).length,0);assert.ok(h.field.runs.wreck<=3);
+  assert.ok(h.field.log.every(e=>!e.text.includes('未参加')));
+  const v=K.anchor(K.view(50,50,1),[.25,.3],[.25,.3],5);
+  assert.equal(v.x-.25*100/v.z,25);assert.equal(v.y-.2*100/v.z,30);
+  assert.deepEqual(K.view(-20,120,100),{x:5,y:95,z:10});
+  assert.deepEqual(K.view(25,30,.5),{x:50,y:50,z:1});
+}
+tides('start');tides('siege');districts();frontiers();seats();scoring();pairings();campaign();title();sameTown();outdoor();
+console.log('通过相机缩放与边界、348 个野外目标、独立船榜与次数预留、1,024 种领地、三队同镇、360 对并行、换将、清剿、护送、截镖、争船、跨图占用与结算检查。');
