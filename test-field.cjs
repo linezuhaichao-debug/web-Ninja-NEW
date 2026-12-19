@@ -18,6 +18,7 @@ const { chromium } = require(
       await Promise.all([battleAtlas.decode(), clanRealms.decode()]);
       if (!clanRealms.src.startsWith('data:image/webp')) throw Error('离线版缺少五人觉醒场景');
       const views = new Set();
+      if (clanRealms.width !== 3840 || clanRealms.height !== 1152) throw Error('觉醒背景图集未更新');
       for (const id of [1, 2, 3, 4, 5]) {
         const state = initial();
         state.roster[id] = newHero();
@@ -46,6 +47,24 @@ const { chromium } = require(
         preview.height = 320;
         const ctx = preview.getContext('2d');
         const puppet = puppets.get(id);
+        // 实战和动作册都要先给眼神特写，再连续退到全身。取实际绘制矩阵检查眼睛是否在画内。
+        for (const quiet of [false, true]) {
+          let close = false;
+          const eye = (g, ...args) => {
+            const pose = puppet(g, ...args);
+            if (g && g.globalAlpha > 0.8) {
+              const { x, y, c, s, size } = pose.head;
+              const [u, v] = clanCuts[id].eye;
+              const m = g.getTransform();
+              const pixel = m.transformPoint({x: x + size * (u*c-v*s), y: y + size * (u*s+v*c)});
+              close ||= m.a > 5 && pixel.x > 115 && pixel.x < 248 && pixel.y > 139 && pixel.y < 220;
+            }
+            return pose;
+          };
+          const intro = id === 4 ? 0.12 : 0.22;
+          clanScene(ctx, battleAtlas, eye, id, intro, 400, 320, quiet, null, { targets: [] });
+          if (!close) throw Error('开场特写未对准眼睛 ' + id);
+        }
         const sample = (time, quiet = false) => {
           let actor, victim = false;
           const player = (g, clip, t, ...args) => {
@@ -64,10 +83,10 @@ const { chromium } = require(
           if (!actor || !victim) throw Error('出手前缺少同框动作 ' + id + ' @' + time);
           return actor;
         };
-        const lead = [0, 1.72, 1.46, 0.85, 1.33, 1.24][id];
+        const lead = [0, 2.14, 1.59, 1.085, 1.487, 1.61][id];
         const first = sample(lead);
-        if (id === 2 && first.t !== sample(1.54).t) throw Error('落锤未压住');
-        if (id === 3 && first.a * sample(1.27).a >= 0) throw Error('第二斩未折返');
+        if (id === 2 && first.t !== sample(1.68).t) throw Error('落锤未压住');
+        if (id === 3 && first.a * sample(1.51).a >= 0) throw Error('第二斩未折返');
         sample(hit, true);
         if (JSON.stringify(first) !== JSON.stringify(sample(lead))) throw Error('回拖后动作不同 ' + id);
         if (!clanNotes[id].some(([at]) => at === hit)) throw Error('缺少同步命中音 ' + id);

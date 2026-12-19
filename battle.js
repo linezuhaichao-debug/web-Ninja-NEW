@@ -58,11 +58,11 @@ function skillTiming(id) {
 // 觉醒骨架与战场分开计时，快慢段由各自镜头控制。伤害、治疗与收招均只听战斗时钟。
 const ninjaFinishes = [
   { hit: LOTUS_HIT, duration: LOTUS_DURATION },
-  { hit: 1.95, duration: 3.05 }, // 雪樱，两道扇风合拢
-  { hit: 1.60, duration: 2.80 }, // 岩藏，落锤后地裂抵达
-  { hit: 1.85, duration: 2.75 }, // 夜蝶，交叉痕闭合
-  { hit: 1.35, duration: 2.25 }, // 雷牙，俯冲贯穿
-  { hit: 2.10, duration: 3.10 }, // 空山，三镜归一
+  { hit: 2.30, duration: 3.40 }, // 雪樱，两道扇风合拢
+  { hit: 1.80, duration: 3.00 }, // 岩藏，落锤后地裂抵达
+  { hit: 2.10, duration: 3.00 }, // 夜蝶，交叉痕闭合
+  { hit: 1.50, duration: 2.40 }, // 雷牙，俯冲贯穿
+  { hit: 2.45, duration: 3.45 }, // 空山，三镜归一
 ];
 const spiritFinishTiming = { hit: AWAKEN_HIT, duration: AWAKEN_DURATION };
 /** @param {number} id 施法者编号 @returns {{hit:number,duration:number}} 从横幅结束起算的实秒。 */

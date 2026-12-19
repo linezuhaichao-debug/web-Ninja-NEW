@@ -153,6 +153,7 @@ async function pack() {
         'akakage.png',
         'five-forms.png',
         'five-realms.png',
+        'realms',
         '五人动作提示词.txt',
         'ember-rain.png',
         'ember-icon.png',

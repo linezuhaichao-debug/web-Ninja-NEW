@@ -11,12 +11,26 @@ function clanLandscape(c, id, t, h, reduced) {
   c.fillRect(0, 0, 400, h);
   if (!clanRealms.naturalWidth) return;
   const w = clanRealms.width / 5;
-  const travel = reduced ? 0 : easePhase(t, 0.06, 1.29);
-  const span = Math.min(clanRealms.height - 4, ((w - 4) * h) / 400);
-  const top = [0, 0.61, 0.4, 0.36, 0.46, 0.35][id] + (id === 2 || id === 4 ? -0.12 : 0.085) * travel;
-  c.drawImage(clanRealms, (id - 1) * w + 2, (clanRealms.height - span) * top, w - 4, span, 0, 0, 400, h);
-  c.fillStyle = pigment.ink + '33';
-  c.fillRect(0, 0, 400, h);
+  // 拉远时保留发光主体，横向动作册和高屏均按等比覆盖取景。
+  const panel = w - 4,
+    tall = clanRealms.height - 4;
+  const travel = reduced ? 0 : easePhase(t, 0.09, [0, 1.28, 0.82, 0.61, 0.8, 0.86][id]);
+  const close = reduced ? 0 : 1 - easePhase(t, 0.03, 0.28);
+  const scale = Math.max(400 / panel, h / tall) * (1.015 + 0.105 * close + 0.024 * travel);
+  const span = h / scale,
+    across = 400 / scale;
+  const y = [0, 0.49, 0.61, 0.48, 0.54, 0.49][id] + [0, 0.098, -0.21, 0.109, -0.11, 0.11][id] * travel;
+  c.drawImage(
+    clanRealms,
+    (id - 1) * w + 2 + (panel - across) * (0.48 + 0.15 * travel),
+    2 + (tall - span) * y,
+    across,
+    span,
+    0,
+    0,
+    400,
+    h,
+  );
 }
 
 /**
@@ -70,17 +84,19 @@ function clanStroke(c, points, a, b, width, color, opacity = 1) {
 }
 /**
  * @param {CanvasRenderingContext2D} c 画布 @param {HTMLImageElement} atlas 共用原件
- * @param {Function} player 人形播放器 @param {number} id 施法者 @param {number} t 实秒
+ * @param {Function} player 人形播放器 @param {number} id 施法者 @param {number} elapsed 实秒
  * @param {number} width,height 取景尺寸 @param {boolean} quiet 减少动态
  * @param {Set} hidden 预览中隐藏的附件 @param {object} field 角色站位、跳字和试演木桥
  * @returns {void} 五段演出自选运镜与绘制顺序。这里仅提供原点、骨骼取样和真实受击者。
  */
-function clanScene(c, atlas, player, id, t, width, height, quiet, hidden, field) {
+function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, field) {
   const h = (400 * height) / width,
     { targets, background } = field;
   const { hit, duration } = awakeningTiming(id);
-  const age = t - hit,
-    left = duration - t;
+  const t = clanTime(id, elapsed);
+  const intro = clanIntro(id, elapsed, h, !background, quiet);
+  const age = elapsed - hit,
+    left = duration - elapsed;
   const fade = easePhase(left, 0, 0.29);
   const mean = (k, alt) => (targets.length ? targets.reduce((n, p) => n + p[k], 0) / targets.length : alt);
   const x = mean('x', 251),
@@ -113,7 +129,7 @@ function clanScene(c, atlas, player, id, t, width, height, quiet, hidden, field)
   /** @param {number} strength 战场压暗比例 @param {number} sky 专属场景显影比例 */
   function set(strength, sky = 0) {
     c.save();
-    const enter = background || quiet ? 1 : easePhase(t, 0, 0.075);
+    const enter = background || quiet ? 1 : easePhase(elapsed, 0, 0.06);
     c.globalAlpha = fade * strength * enter;
     c.fillStyle = pigment.ink;
     c.fillRect(0, 0, 400, h);
@@ -127,13 +143,17 @@ function clanScene(c, atlas, player, id, t, width, height, quiet, hidden, field)
    * @param {object} opt 朝向、倾角、残像浓度 @returns {Function} 将本地关节坐标换算为镜头中的坐标。
    */
   function hero(pose, px, py, z, opt = {}) {
+    if (intro?.move) {
+      const { head } = player(null, 'awaken', pose, undefined, skip);
+      [px, py, z] = focusClanEye(intro, head, px, py, z);
+    }
     const turn = opt.turn || 0,
       flip = opt.flip ? -1 : 1;
     c.save();
     c.translate(px, py);
     c.rotate(turn);
     c.scale(z * flip, z);
-    c.globalAlpha *= clamp01((opt.alpha ?? 1) * fade);
+    c.globalAlpha *= clamp01((opt.alpha ?? 1) * fade * (intro?.visible ?? 1));
     const world = player(opt.alpha === 0 ? null : c, 'awaken', pose, undefined, skip);
     c.restore();
     return (key, dx = 0, dy = 0) => {
@@ -177,6 +197,7 @@ function clanScene(c, atlas, player, id, t, width, height, quiet, hidden, field)
     q: (a, b) => easePhase(t, a, b),
   };
   [null, sakuraScene, hammerScene, mothScene, thunderScene, mirrorScene][id](stage);
+  if (intro) clanCurtain(stage, intro);
   if (age >= 0) awakeningDamage(c, targets, age, quiet);
   c.restore();
 }

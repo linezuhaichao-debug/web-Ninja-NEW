@@ -446,7 +446,7 @@ async function main() {
       assert.equal(clips.includes('skill'),id!==12);
       assert.equal(await page.getAttribute('#awakeJson','href'),id<6?'spine/awaken-'+id+'.json':null);
       assert.equal(await page.locator('#plates canvas').count(),id===12?1:2);
-      const hit = id < 6 ? [0, 1.95, 1.60, 1.85, 1.35, 2.10][id] : id === 12 ? 0.29 : 1.18;
+      const hit = id < 6 ? [0, 2.30, 1.80, 2.10, 1.50, 2.45][id] : id === 12 ? 0.29 : 1.18;
       assert.equal(await page.textContent('#time'), hit.toFixed(3) + ' 秒');
       assert.equal(await page.isVisible('#finishes'), id < 6);
       await page.click('#back');
