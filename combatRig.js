@@ -178,11 +178,11 @@ function createPuppet(id, atlas, realtime = false) {
   const normal = bindPuppet(make(id, id === 12 ? 'idle' : 'skill'), atlas, beast || realtime);
   const awake = (id < 6 || beast) && bindPuppet(make(id, 'awaken'), atlas, true);
   const shot = { normal, awake, id };
-  return (ctx, clip, t, blend, hidden, reduced) => {
+  return (ctx, clip, t, blend, hidden, reduced, paintEdge) => {
     if (clip === 'awaken' && !awake) throw new RangeError('敌人没有觉醒技');
     if (!beast && ctx && clip === 'awaken' && typeof reduced === 'boolean')
       return playAwakening(shot, ctx, t, hidden, reduced);
-    return (clip === 'awaken' ? awake : normal)(ctx, clip, t, blend, hidden);
+    return (clip === 'awaken' ? awake : normal)(ctx, clip, t, blend, hidden, undefined, paintEdge);
   };
 }
 /**
@@ -252,7 +252,8 @@ function bindPuppet(data, atlas, realtime) {
     return keys.at(-1)[prop];
   }
   // hidden 仅供动作册检查遮挡。隐藏附件不影响子骨骼的位置、动作时钟和运行时图集。
-  return (ctx, clip, time, blend, hidden, layer) => {
+  // paintEdge 可在武器骨的本地空间按扇轴展开扇面，仍由插槽决定手指和武器的遮挡。
+  return (ctx, clip, time, blend, hidden, layer, paintEdge) => {
     const { bones, duration } = tracks[clip],
       t = ['idle', 'run', 'walk'].includes(clip) ? time % duration : seconds(clip, time);
     const prev = blend && tracks[blend.clip];
@@ -324,6 +325,11 @@ function bindPuppet(data, atlas, realtime) {
       if (region.color) ctx.filter = 'brightness(' + parseInt(region.color.slice(0, 2), 16) / 255 + ')';
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
       if (m.size !== 1) ctx.scale(m.size, m.size);
+      if (paintEdge && name === 'edge') {
+        paintEdge(ctx, atlas, boardFrames[region.path], region);
+        ctx.restore();
+        continue;
+      }
       ctx.translate(region.x, -region.y);
       if (region.rotation) ctx.rotate((-region.rotation * Math.PI) / 180);
       if (region.scaleX === -1) ctx.scale(-1, 1);

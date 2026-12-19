@@ -140,7 +140,8 @@ function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, 
     c.restore();
   }
   /** @param {number} pose 骨架秒 @param {number} px,py 脚下原点 @param {number} z 等比倍率
-   * @param {object} opt 朝向、倾角、残像浓度 @returns {Function} 将本地关节坐标换算为镜头中的坐标。
+   * @param {object} opt 朝向、倾角与残像浓度。paintEdge 在武器局部绘制，localScale 使取样偏移跟随缩放。
+   * @returns {Function} 将本地关节坐标换算为镜头中的坐标。
    */
   function hero(pose, px, py, z, opt = {}) {
     if (intro?.move) {
@@ -154,10 +155,14 @@ function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, 
     c.rotate(turn);
     c.scale(z * flip, z);
     c.globalAlpha *= clamp01((opt.alpha ?? 1) * fade * (intro?.visible ?? 1));
-    const world = player(opt.alpha === 0 ? null : c, 'awaken', pose, undefined, skip);
+    const world = player(opt.alpha === 0 ? null : c, 'awaken', pose, undefined, skip, undefined, opt.paintEdge);
     c.restore();
     return (key, dx = 0, dy = 0) => {
       const p = world[key];
+      if (opt.localScale) {
+        dx *= p.size;
+        dy *= p.size;
+      }
       const u = (p.x + p.c * dx - p.s * dy) * flip * z,
         v = (p.y + p.s * dx + p.c * dy) * z;
       return [px + u * Math.cos(turn) - v * Math.sin(turn), py + u * Math.sin(turn) + v * Math.cos(turn)];
@@ -177,6 +182,8 @@ function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, 
   const stage = {
     c,
     t,
+    elapsed,
+    arena: !background,
     h,
     age,
     left,

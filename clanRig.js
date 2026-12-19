@@ -89,6 +89,12 @@ function clanRig(id, awake) {
     bones.edge = bones.grip;
     bones.grip = { rotate: bones.edge.rotate.map(({ time }) => ({ time, angle: 0 })) };
     for (const key of bones.offGrip.rotate) key.angle = 0;
+    if (id === 1 && awake) {
+      // 俯身时折扇侧向水面，投影缩短。扇钉仍锁在拳心，展扇后恢复整张原画的尺寸。
+      const fan = [[0, 1], [0.16, 0.98], [0.32, 0.72], [0.42, 0.58], [0.51, 0.59],
+        [0.62, 0.79], [0.71, 1], [1.43, 1], [1.63, 0.74], [1.81, 0.93], [2, 1]];
+      bones.edge.scale = fan.map(([time, x]) => ({ time, x, y: x }));
+    }
     if (!awake) {
       swap('grip', running ? 'trail' : 'grip');
       swap('offGrip', running ? 'trail' : skill && id === 3 ? 'palm' : 'offGrip');

@@ -54,8 +54,8 @@ const html = index
       code = code.replace('assets/inari-gate.webp', 'data:image/webp;base64,' + encode('assets/inari-gate.webp'));
     if (file === 'motion.js' || file === 'battleView.js' || file === 'spiritBattle.js')
       code = code.replace(/assets\/[\w-]+\.png/g, (image) => 'data:image/png;base64,' + encode(image));
-    if (file === 'clanScene.js' || file === 'lotusArt.js' || file === 'emberRain.js')
-      code = code.replace(/assets\/(?:lotus|ember|clan)-[a-z]+\.webp/g, (image) => 'data:image/webp;base64,' + encode(image));
+    if (file === 'sakuraArt.js' || file === 'clanScene.js' || file === 'lotusArt.js' || file === 'emberRain.js')
+      code = code.replace(/assets\/(?:lotus|ember|clan|sakura)-[a-z]+\.webp/g, (image) => 'data:image/webp;base64,' + encode(image));
     return '<script>\n' + code + '\n</script>';
   });
 fs.writeFileSync(path.join(__dirname, 'NinjaWars.html'), html);

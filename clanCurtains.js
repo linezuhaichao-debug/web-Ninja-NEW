@@ -50,42 +50,17 @@ function petalFan(stage, shot, mask) {
       12,
       jade,
     );
-    for (let j = 0; j < 5; j++) {
-      const u = (j * 0.208 + 0.45 * time) % 1;
-      const w = 12 + (j % 3) * 11;
-      stamp(
-        'flower',
-        202 + dir * (222 * u + release * 95),
-        base - 132 * u * u + 16 * Math.sin(8 * u + dir),
-        w,
-        w,
-        j + time * 3,
-        d,
-      );
+    // 近处的花瓣翻面掠过扇骨，远处只留细小的花屑。眼线始终清晰。
+    for (let j = 0; j < 13; j++) {
+      const u = (0.731 * j + time * 0.48) % 1;
+      const size = j % 5 === 0 ? 16 : 3 + j % 4;
+      const x = 202 + dir * (218 * u + release * 155);
+      const y = j % 2 ? base - 108 * u * u - 10 : -138 + 35 * Math.sin(u * 6 + dir) - release * 96;
+      sakuraPetal(c, x, y, size, dir * u * 3 - time * 2, j + time * 6, d);
     }
   }
-  stamp('flower', 202, base - 12, 59, 59, 0.24 - time, d);
-  // 上缘过花，几片近景花瓣顺着展扇的风向绕开眼睛。
-  for (let j = 0; j < 14; j++) {
-    const u = (0.674 * j + time * 0.57) % 1;
-    const y = (j % 2 === 0 ? -1 : 1) * (144 + Math.sin(u * 6 + j) * 29 + release * 96);
-    const r = 4 + (j % 4) * 2.6;
-    c.save();
-    c.translate(465 - 545 * u, y);
-    c.rotate(j + time * 4);
-    c.beginPath();
-    c.moveTo(-r, 0);
-    c.quadraticCurveTo(0, -r, r, -r * 0.21);
-    c.lineTo(0.66 * r, -0.04 * r);
-    c.lineTo(r, 0.17 * r);
-    c.quadraticCurveTo(0, r, -r, 0);
-    c.fillStyle = paper;
-    c.fill();
-    c.globalAlpha *= 0.49;
-    c.fillStyle = pigment.red;
-    c.fill();
-    c.restore();
-  }
+  stamp('flower', 202, base - 12, 54, 54, 0.24 - time, d);
+  sakuraGleam(stage, 202, base - 12, 23, time, d);
 }
 /**
  * @param {object} stage 画笔 @param {object} shot 破裂进度 @param {Function} mask 裂口

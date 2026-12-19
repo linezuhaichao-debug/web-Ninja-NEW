@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const { deflateSync, inflateSync, crc32 } = require('node:zlib');
 const path = require('node:path');
 const { chromium } = require(
   require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }),
@@ -41,6 +42,34 @@ function pack({ layers, width, height, ratio }) {
   return { regions, png: canvas.toDataURL().split(',')[1], used: y + row };
 }
 
+/**
+ * @param {Buffer} png 浏览器刚导出的静态 PNG
+ * @returns {Buffer} 合并数据块后无损重压缩。只改 DEFLATE 流，像素、色彩信息和坐标保持不变。
+ * 旧版 Node 没有 crc32 时保留原图。单文件也使用同一份图集，避免重复维护低清版本。
+ */
+function compactAtlas(png) {
+  if (!crc32) return png;
+  const data = [];
+  let start, end;
+  for (let i = 8; i < png.length;) {
+    const next = i + png.readUInt32BE(i) + 12;
+    if (png.toString('ascii', i + 4, i + 8) === 'IDAT') {
+      start ??= i;
+      data.push(png.subarray(i + 8, next - 4));
+      end = next;
+    }
+    i = next;
+  }
+  const rows = inflateSync(Buffer.concat(data));
+  const stream = deflateSync(rows, { level: 9 });
+  const chunk = Buffer.alloc(stream.length + 12);
+  chunk.writeUInt32BE(stream.length);
+  chunk.write('IDAT', 4);
+  stream.copy(chunk, 8);
+  chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
+  return Buffer.concat([png.subarray(0, start), chunk, png.subarray(end)]);
+}
+
 /** @returns {Promise<void>} 验证所有原稿，通过后同步导出 Spine 和网页的纹理、轴心与局部旋转 */
 async function build() {
   const layers = { combat: {}, beasts: {} };
@@ -68,7 +97,8 @@ async function build() {
     const { regions, png, used } = pages[name];
     const texture = name === 'combat' ? 'duel' : 'beasts';
     console.log(texture, Object.keys(regions).length, used);
-    save('assets/' + texture + '.png', Buffer.from(png, 'base64'));
+    const raw = Buffer.from(png, 'base64');
+    save('assets/' + texture + '.png', name === 'combat' ? compactAtlas(raw) : raw);
     const lines = [
       '../assets/' + texture + '.png',
       'size: ' + width + ',' + height,

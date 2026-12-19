@@ -223,6 +223,7 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
     if (monster) get('#awakeJson').removeAttribute('href');
     else get('#awakeJson').href = 'spine/awaken-' + id + '.json';
     get('#awakeJson').hidden = monster || !['compare', 'awaken', 'reel'].includes(mode);
+    get('#sakuraDuel').hidden = id > 1 || get('#awakeJson').hidden;
     get('#finishes').hidden = id < 1 || id > 5 || get('#awakeJson').hidden;
     get('#plates').replaceChildren();
     frames = (mode === 'compare' ? (monster ? ['attack', 'skill'] : ['skill', 'awaken']) : [mode]).map(plate);

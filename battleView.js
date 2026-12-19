@@ -782,7 +782,11 @@ function battlePainter(canvas, f) {
       const { cast, elapsed } = f.awake;
       clanScene(ctx, battleAtlas, puppets.get(cast.id), cast.id, elapsed, 400, height, reduced, undefined, {
         targets,
-        allies: actors.filter(p => !p.u.enemy && p.u.hp).map(p => ({ x: p.x, y: p.y - 48 * p.size })),
+        // 花流折返时取同一帧的真实姿态，施法者在队友之间落回自己的位置。
+        allies: actors.filter(p => !p.u.enemy && p.u.hp).map(p => ({
+          x: p.x, y: p.y - 48 * p.size, floor: p.y, size: p.size, caster: p.u === cast.u,
+          paint: () => fighter({ ...p, opacity: 1 }),
+        })),
       });
     }
     if (healing.size) {
@@ -790,7 +794,8 @@ function battlePainter(canvas, f) {
       ctx.globalAlpha = 1-easePhase(age,.4,.66);
       for (const [u,n] of healing) {
         const p = spot(u);
-        label('+'+n,p.x,p.y-95*p.size-(reduced?0:24*age),19,pigment.jade);
+        const lift = f.awake?.cast.id === 1 ? 21 * p.size : 0;
+        label('+'+n,p.x,p.y-95*p.size-lift-(reduced?0:24*age),19,pigment.jade);
       }
       ctx.restore();
     }
