@@ -2,12 +2,13 @@
 // 赤影和其他人形共用姿势插值、落脚及两节腿反解。战场和 JSON 导出只维护一套关节数据。
 const clanSource =
   typeof module === 'undefined'
-    ? { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics, sakuraReach }
+    ? { boards, boardPiece, jointTracks, bakeStance, combatMoves, clanFlight, clanRelics, sakuraReach, bindSakuraSilk, drapeSakuraSilk }
     : {
         ...require('./boardRig'),
         ...require('./swordsmanRig'),
         combatMoves: require('./combatMoves'),
         ...require('./clanAwake'),
+        ...require('./sakuraRig'),
       };
 const clanParents = {
   body: 'hip',
@@ -68,6 +69,7 @@ function clanRig(id, awake) {
     if (name.startsWith('off') || ['leg', 'foot', 'shin'].includes(name)) region.color = 'd7d7d7ff';
     attachments[name] = { [name]: region };
   }
+  if (id === 1) clanSource.bindSakuraSilk(rig);
   const rest = combatMoves(id);
   const home = awake && id === 1 ? [...rest.idle[0], 24, 5.3, 0, -36, 12.6, 49] : rest.idle[0];
   const actions = awake ? { awaken: [home, ...clanFlight[id], [2, ...home.slice(1)]] } : rest;
@@ -85,13 +87,22 @@ function clanRig(id, awake) {
     const poses = id === 1 && !awake ? rows.map(sandalStance) : rows;
     const clip = bakeStance(name, poses, parts, true);
     const { bones } = clip;
-    if (id === 1) drapeSkirt(bones, parts.skirt);
+    if (id === 1) clanSource.drapeSakuraSilk(bones, parts, name);
     const slots = (clip.slots = {});
     const swap = (slot, key) => (slots[slot] = { attachment: [{ time: 0, name: key }] });
     // 拳心沿前臂轴延伸到握点，腕角只带动武器。双手后掠时切换为与腕口同轴的展掌。
     bones.edge = bones.grip;
     bones.grip = { rotate: bones.edge.rotate.map(({ time }) => ({ time, angle: 0 })) };
     for (const key of bones.offGrip.rotate) key.angle = 0;
+    if (id === 1 && !awake && !running) {
+      // 手先带动扇钉，余角由折扇绕钉转动。压扇时也只允许扇柄在指腹之间活动。
+      for (const [i, edge] of bones.edge.rotate.entries()) {
+        const delta = -edge.angle - 103;
+        const wrist = Math.max(-26, Math.min(30, delta * 0.52));
+        bones.grip.rotate[i].angle = +(-wrist).toFixed(5);
+        edge.angle = +(-103 - Math.max(-36, Math.min(37, delta - wrist))).toFixed(5);
+      }
+    }
     if (id === 1 && awake) {
       delete bones.offGrip;
       sakuraReach(bones);
@@ -144,24 +155,6 @@ function sandalStance(row) {
     pose[i] -= 2.7 * Math.max(0, 1 - Math.abs(row[i + 1]) / 54);
   }
   return pose;
-}
-/**
- * @param {object} bones 同一时刻采样的髋、腰和衣带轨道
- * @param {number[]} skirt 裙身附件，第三项为腰头相对髋部的高度
- * @returns {void} 裙身悬在腰带下，轻随腰部转动，随延迟的衣带迎风展开。
- * 屈膝时将下摆适当收向膝侧。只调裙身的投影，保留双足落点与起跳节拍。
- */
-function drapeSkirt(bones, skirt) {
-  const rotate = [], scale = [];
-  for (const [i, { time, angle }] of bones.body.rotate.entries()) {
-    const wind = angle + bones.sash.rotate[i].angle;
-    const swing = 6 + 0.43 * angle + 0.22 * wind;
-    const clearance = 43 + bones.hip.translate[i].y + skirt[2];
-    const size = Math.min(1, (clearance - 1.2) / (skirt[4] * 0.98));
-    rotate.push({ time, angle: +swing.toFixed(5) });
-    scale.push({ time, x: +size.toFixed(5), y: +size.toFixed(5) });
-  }
-  bones.skirt = { rotate, scale };
 }
 /**
  * @param {object} rig 已烘焙绝对角度的骨架 @param {string} clip 绑定姿势对应的动画

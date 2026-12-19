@@ -1,5 +1,5 @@
 'use strict';
-// Spine 3.8 region attachments. Art is painted in local, y-down coordinates.
+// Spine 3.8 regions and weighted meshes. Art is painted in local, y-down coordinates.
 // Both the offline export and the in-game player use the same skeleton data.
 const combatIds = [0, 1, 2, 3, 4, 5, 6, 23, 12];
 const combatArtSource = typeof module !== 'undefined' ? require('./art') : { pigment, castColors };
@@ -195,6 +195,7 @@ function bindPuppet(data, atlas, realtime) {
   const solved = data.bones.some((bone) => bone.name === 'shin');
   const world = {};
   const slots = data.slots;
+  const meshPainters = new Map();
   // 多张原件共用关节时，混合姿势需要同步它们的显隐。独立特效仍按演出时钟采样。
   const paired = new Set(slots.filter(s => s.name !== s.bone).map(s => s.bone));
   const tracks = {};
@@ -323,6 +324,14 @@ function bindPuppet(data, atlas, realtime) {
       if (frames?.color) ctx.globalAlpha *= at(tracks[clip].alpha[name], paired.has(bone) ? poseTime : t, 'alpha', true);
       // 区域附件只用等量 RGB 乘色区分前后肢，透明度仍由插槽驱动。
       if (region.color) ctx.filter = 'brightness(' + parseInt(region.color.slice(0, 2), 16) / 255 + ')';
+      if (region.type === 'mesh') {
+        // 网格顶点已经叠加各骨的世界变换，此处不再施加插槽的父骨变换。
+        if (!meshPainters.has(region))
+          meshPainters.set(region, bindCombatMesh(region, data.bones, boardFrames[region.path]));
+        meshPainters.get(region)(ctx, atlas, world);
+        ctx.restore();
+        continue;
+      }
       ctx.transform(m.c, m.s, -m.s, m.c, m.x, m.y);
       if (m.size !== 1) ctx.scale(m.size, m.size);
       if (paintEdge && name === 'edge') {

@@ -46,6 +46,34 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       for (const key of ['head', 'edge'])
         assert.notEqual(normal.skins[0].attachments[key][key].path, rig.skins[0].attachments[key][key].path);
   }
+  if (id === 1) {
+    // 两套衣服的裙腰固定，褶边由三根骨分别牵引。损坏的权重会让花纹随角色移动漂离腰封。
+    for (const form of [normal, rig]) {
+      const mesh = form.skins[0].attachments.skirt.skirt;
+      assert.equal(mesh.type, 'mesh');
+      let i = 0;
+      for (let uv = 0; uv < mesh.uvs.length; uv += 2) {
+        let weight = 0;
+        for (let n = mesh.vertices[i++]; n > 0; n--) {
+          const bone = form.bones[mesh.vertices[i]].name;
+          if (mesh.uvs[uv + 1] === 0) assert.equal(bone, 'skirt');
+          weight += mesh.vertices[i + 3];
+          i += 4;
+        }
+        assert.ok(Math.abs(weight - 1) < 1e-6);
+      }
+      assert.equal(i, mesh.vertices.length);
+    }
+    for (const { bones } of [normal.animations.walk, normal.animations.run]) {
+      const lift = name => bones[name].translate.map(key => key.y);
+      const front = lift('frontPleat'), middle = lift('midPleat'), rear = lift('rearPleat');
+      assert.ok(Math.max(...front) - Math.min(...front) > 5);
+      assert.ok(Math.max(...rear) - Math.min(...rear) > 4);
+      // 一个跨步里，中褶的最高点应晚于迎膝的前褶。
+      const peak = values => values.indexOf(Math.max(...values.slice(0, values.length >> 1)));
+      assert.ok(peak(middle) > peak(front));
+    }
+  }
   assert.ok(!normal.animations.awaken);
   if (beast) {
     assert.deepEqual(Object.keys(normal.animations), ['skill']);

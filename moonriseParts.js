@@ -135,6 +135,7 @@ function inspectParts(images, paint) {
       }
       const specific =
         (id === 1 && {
+          grip: mode === 'run' ? '主手展掌' : '执扇手', offGrip: '副手展掌', edge: '折扇',
           leg: '前侧内褶', backLeg: '后侧内褶', foot: '前足草履', backFoot: '后足草履',
         }[key]) ||
         (id === 8 && {

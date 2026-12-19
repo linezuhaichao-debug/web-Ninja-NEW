@@ -138,6 +138,8 @@ async function pack() {
       'output/Moonrise-Sakura-Dance.mp4',
       'output/Moonrise-Sakura-Joints.png',
       'output/Moonrise-Sakura-Silk.png',
+      'output/Moonrise-Sakura-Flow.png',
+      'output/Moonrise-Sakura-Flow.mp4',
       'artwork/sakura.cjs',
       'clanSound.js',
       'output/Moonrise-Assembly.gif',

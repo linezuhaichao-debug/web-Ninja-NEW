@@ -388,100 +388,100 @@ strike0_pointe
   orig: 124, 185
   offset: 0, 0
   index: -1
-clan_sakuraZori2
-  rotate: false
-  xy: 669, 1683
-  size: 135, 185
-  orig: 135, 185
-  offset: 0, 0
-  index: -1
 strike0_tuck
   rotate: false
-  xy: 816, 1683
+  xy: 669, 1683
   size: 100, 183
   orig: 100, 183
   offset: 0, 0
   index: -1
 c3_leg
   rotate: false
-  xy: 928, 1683
+  xy: 781, 1683
   size: 107, 183
   orig: 107, 183
   offset: 0, 0
   index: -1
 c5_head
   rotate: false
-  xy: 1047, 1683
+  xy: 900, 1683
   size: 205, 183
   orig: 205, 183
   offset: 0, 0
   index: -1
 c2_leg
   rotate: false
-  xy: 1264, 1683
+  xy: 1117, 1683
   size: 128, 181
   orig: 128, 181
   offset: 0, 0
   index: -1
 c5_leg
   rotate: false
-  xy: 1404, 1683
+  xy: 1257, 1683
   size: 117, 181
   orig: 117, 181
   offset: 0, 0
   index: -1
 c12_leg
   rotate: false
-  xy: 1533, 1683
+  xy: 1386, 1683
   size: 135, 181
   orig: 135, 181
   offset: 0, 0
   index: -1
 c12_head
   rotate: false
-  xy: 1680, 1683
+  xy: 1533, 1683
   size: 186, 181
   orig: 186, 181
   offset: 0, 0
   index: -1
 c0_backLeg
   rotate: false
-  xy: 1878, 1683
+  xy: 1731, 1683
   size: 136, 180
   orig: 136, 180
   offset: 0, 0
   index: -1
 clan_crowns3
   rotate: false
-  xy: 2026, 1683
+  xy: 1879, 1683
   size: 210, 180
   orig: 210, 180
   offset: 0, 0
   index: -1
 c4_leg
   rotate: false
-  xy: 2248, 1683
+  xy: 2101, 1683
   size: 133, 179
   orig: 133, 179
   offset: 0, 0
   index: -1
+clan_sakuraZori2
+  rotate: false
+  xy: 2246, 1683
+  size: 130, 178
+  orig: 130, 178
+  offset: 0, 0
+  index: -1
 c0_leg
   rotate: false
-  xy: 2393, 1683
+  xy: 2388, 1683
   size: 125, 170
   orig: 125, 170
   offset: 0, 0
   index: -1
 c3_sash
   rotate: false
-  xy: 2530, 1683
+  xy: 2525, 1683
   size: 226, 168
   orig: 226, 168
   offset: 0, 0
   index: -1
 c4_head
   rotate: false
-  xy: 2768, 1683
+  xy: 2763, 1683
   size: 211, 167
   orig: 211, 167
   offset: 0, 0
@@ -689,30 +689,23 @@ clan_rites-fx5
   orig: 150, 128
   offset: 0, 0
   index: -1
-clan_sakuraZori3
-  rotate: false
-  xy: 2370, 2060
-  size: 98, 126
-  orig: 98, 126
-  offset: 0, 0
-  index: -1
 c2_arm
   rotate: false
-  xy: 2480, 2060
+  xy: 2370, 2060
   size: 89, 125
   orig: 89, 125
   offset: 0, 0
   index: -1
 c23_edge
   rotate: false
-  xy: 2581, 2060
+  xy: 2471, 2060
   size: 350, 121
   orig: 350, 121
   offset: 0, 0
   index: -1
 c2_lock
   rotate: false
-  xy: 2943, 2060
+  xy: 2833, 2060
   size: 49, 116
   orig: 49, 116
   offset: 0, 0
@@ -752,121 +745,121 @@ strike0_spark
   orig: 135, 107
   offset: 0, 0
   index: -1
-c2_sash
+clan_sakuraZori3
   rotate: false
   xy: 1009, 2221
+  size: 82, 106
+  orig: 82, 106
+  offset: 0, 0
+  index: -1
+c2_sash
+  rotate: false
+  xy: 1103, 2221
   size: 125, 106
   orig: 125, 106
   offset: 0, 0
   index: -1
 clan_sakuraArm0
   rotate: false
-  xy: 1146, 2221
+  xy: 1240, 2221
   size: 52, 105
   orig: 52, 105
   offset: 0, 0
   index: -1
 strike0_palm
   rotate: false
-  xy: 1210, 2221
+  xy: 1304, 2221
   size: 115, 104
   orig: 115, 104
   offset: 0, 0
   index: -1
 clan_sakuraArm1
   rotate: false
-  xy: 1337, 2221
+  xy: 1431, 2221
   size: 51, 103
   orig: 51, 103
   offset: 0, 0
   index: -1
 c2_edge
   rotate: false
-  xy: 1400, 2221
+  xy: 1494, 2221
   size: 295, 103
   orig: 295, 103
   offset: 0, 0
   index: -1
 c4_arm
   rotate: false
-  xy: 1707, 2221
+  xy: 1801, 2221
   size: 62, 103
   orig: 62, 103
   offset: 0, 0
   index: -1
-clan_sleeves0
-  rotate: false
-  xy: 1781, 2221
-  size: 75, 100
-  orig: 75, 100
-  offset: 0, 0
-  index: -1
 clan_sleeves1
   rotate: false
-  xy: 1868, 2221
+  xy: 1875, 2221
   size: 77, 100
   orig: 77, 100
   offset: 0, 0
   index: -1
 clan_sleeves2
   rotate: false
-  xy: 1957, 2221
+  xy: 1964, 2221
   size: 76, 100
   orig: 76, 100
   offset: 0, 0
   index: -1
 c0_forearm
   rotate: false
-  xy: 2045, 2221
+  xy: 2052, 2221
   size: 38, 99
   orig: 38, 99
   offset: 0, 0
   index: -1
 c3_arm
   rotate: false
-  xy: 2095, 2221
+  xy: 2102, 2221
   size: 65, 98
   orig: 65, 98
   offset: 0, 0
   index: -1
 clan_sleeves7
   rotate: false
-  xy: 2172, 2221
+  xy: 2179, 2221
   size: 345, 97
   orig: 345, 97
   offset: 0, 0
   index: -1
 c12_arm
   rotate: false
-  xy: 2529, 2221
+  xy: 2536, 2221
   size: 65, 97
   orig: 65, 97
   offset: 0, 0
   index: -1
 c5_arm
   rotate: false
-  xy: 2606, 2221
+  xy: 2613, 2221
   size: 66, 96
   orig: 66, 96
   offset: 0, 0
   index: -1
 clan_sakuraArm3
   rotate: false
-  xy: 2684, 2221
+  xy: 2691, 2221
   size: 170, 90
   orig: 170, 90
   offset: 0, 0
   index: -1
 clan_steps5
   rotate: false
-  xy: 2866, 2221
+  xy: 2873, 2221
   size: 82, 85
   orig: 82, 85
   offset: 0, 0
   index: -1
 clan_grips3
   rotate: false
-  xy: 2960, 2221
+  xy: 2967, 2221
   size: 77, 84
   orig: 77, 84
   offset: 0, 0
@@ -948,128 +941,121 @@ c0_reverse
   orig: 69, 67
   offset: 0, 0
   index: -1
-clan_grips0
-  rotate: false
-  xy: 1411, 2347
-  size: 66, 65
-  orig: 66, 65
-  offset: 0, 0
-  index: -1
 c0_edge
   rotate: false
-  xy: 1489, 2347
+  xy: 1411, 2347
   size: 295, 63
   orig: 295, 63
   offset: 0, 0
   index: -1
 clan_steps4
   rotate: false
-  xy: 1796, 2347
+  xy: 1718, 2347
   size: 74, 62
   orig: 74, 62
   offset: 0, 0
   index: -1
 clan_steps3
   rotate: false
-  xy: 1882, 2347
+  xy: 1804, 2347
   size: 74, 60
   orig: 74, 60
   offset: 0, 0
   index: -1
 clan_neck
   rotate: false
-  xy: 1968, 2347
+  xy: 1890, 2347
   size: 70, 59
   orig: 70, 59
   offset: 0, 0
   index: -1
 clan_steps2
   rotate: false
-  xy: 2050, 2347
+  xy: 1972, 2347
   size: 74, 59
   orig: 74, 59
   offset: 0, 0
   index: -1
 c12_edge
   rotate: false
-  xy: 2136, 2347
+  xy: 2058, 2347
   size: 175, 56
   orig: 175, 56
   offset: 0, 0
   index: -1
 c0_foot
   rotate: false
-  xy: 2323, 2347
+  xy: 2245, 2347
   size: 76, 54
   orig: 76, 54
   offset: 0, 0
   index: -1
 c0_stance
   rotate: false
-  xy: 2411, 2347
+  xy: 2333, 2347
   size: 63, 52
   orig: 63, 52
   offset: 0, 0
   index: -1
 clan_grips5
   rotate: false
-  xy: 2486, 2347
+  xy: 2408, 2347
   size: 90, 51
   orig: 90, 51
   offset: 0, 0
   index: -1
 c0_thrust
   rotate: false
-  xy: 2588, 2347
+  xy: 2510, 2347
   size: 69, 49
   orig: 69, 49
   offset: 0, 0
   index: -1
 clan_sakuraWrist1
   rotate: false
-  xy: 2669, 2347
+  xy: 2591, 2347
   size: 98, 49
   orig: 98, 49
   offset: 0, 0
   index: -1
 c0_neck
   rotate: false
-  xy: 2779, 2347
+  xy: 2701, 2347
   size: 57, 48
   orig: 57, 48
   offset: 0, 0
   index: -1
 c0_inward
   rotate: false
-  xy: 2848, 2347
+  xy: 2770, 2347
   size: 67, 46
   orig: 67, 46
   offset: 0, 0
   index: -1
 clan_grips8
   rotate: false
-  xy: 2927, 2347
+  xy: 2849, 2347
   size: 90, 46
   orig: 90, 46
+  offset: 0, 0
+  index: -1
+c0_cuff
+  rotate: false
+  xy: 2951, 2347
+  size: 40, 39
+  orig: 40, 39
   offset: 0, 0
   index: -1
 clan_grips2
   rotate: false
   xy: 6, 2443
-  size: 90, 43
-  orig: 90, 43
-  offset: 0, 0
-  index: -1
-c0_cuff
-  rotate: false
-  xy: 108, 2443
-  size: 40, 39
-  orig: 40, 39
+  size: 73, 35
+  orig: 73, 35
   offset: 0, 0
   index: -1
 clan_sakuraZori1
   rotate: false
-  xy: 160, 2443
+  xy: 91, 2443
   size: 76, 30
   orig: 76, 30
   offset: 0, 0

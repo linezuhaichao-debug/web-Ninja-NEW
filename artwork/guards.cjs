@@ -126,7 +126,8 @@ module.exports = function human(id, keys, sources) {
   const grasp = heavy ? 16 : 12.4;
   const trail = assembly(keys);
   // 腕口向右的展掌，和前臂一起旋转。右手的武器在疾跑时卸下。
-  trail.put('trail', add('grips', glove + 2), [0, 0], [18, 9.5], [0.84, 0.4], -90);
+  const reach = id === 1 ? [14.6, 7.7] : [18, 9.5];
+  trail.put('trail', add('grips', glove + 2), [0, 0], reach, [0.84, 0.4], -90);
   trail.put('palm', add('grips', glove + 1), [0, 0], [18, 14], [0.17, 0.55], 90);
   function form(awake) {
     const { put, link, parts } = assembly(keys);

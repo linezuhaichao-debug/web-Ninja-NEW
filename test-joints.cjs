@@ -85,11 +85,51 @@ async function sampleJoints(data) {
       const contours = {};
       const feet = new Map();
       const footing = new Map();
+      // 一个网格使用多次 drawImage。按导出的三角形在 UV 空间分配实色像素，避免把整个
+      // 贴图矩形重复算作每个面片的轮廓。上下边界按列缓存，覆盖所有实际姿势和过渡。
+      const mesh = rig.skins[0].attachments.skirt?.skirt;
+      let triangle = 0;
+      const faces = [];
+      if (mesh?.type === 'mesh') {
+        const { x, y, w, h } = boardFrames[mesh.path];
+        const opaque = (u, v) => u >= 0 && v >= 0 && u < w && v < h &&
+          pixels[((y + Math.floor(v)) * width + x + Math.floor(u)) * 4 + 3] > 150;
+        for (let i = 0; i < mesh.triangles.length; i += 3) {
+          const p = mesh.triangles.slice(i, i + 3).map(k => [mesh.uvs[k * 2] * w, mesh.uvs[k * 2 + 1] * h]);
+          const inside = (u, v) => p.every(([a, b], k) => {
+            const [c, d] = p[(k + 1) % 3];
+            return (c - a) * (v - b) >= (d - b) * (u - a) - 1e-5;
+          });
+          const outline = [];
+          for (let u = 0.5; u < w; u++) {
+            let lo = h, hi = -1;
+            for (let v = 0.5; v < h; v++) if (opaque(u, v) && inside(u, v)) {
+              lo = Math.min(lo, v);
+              hi = v;
+            }
+            if (hi >= 0) outline.push([u, lo], [u, hi]);
+          }
+          faces.push({ outline, contains: (u, v) => inside(u, v) && opaque(u, v) });
+        }
+        matrices.skirt = (x, y) => faces.some(({ inverse: m, contains }) =>
+          contains(m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f));
+      }
       let visible, index, bottom, lowest;
       // 只记录变换和纹理，避免把已合成画面中其他部件的颜色误算为两件接合。
       ctx.drawImage = (_, sx, sy, w, h, x, y, dw, dh) => {
         const transform = ctx.getTransform();
         const m = transform.inverse();
+        if (visible[index] === 'skirt' && faces.length) {
+          if (transform.a * transform.d - transform.b * transform.c <= 0) throw Error('裙褶网格翻面');
+          const face = faces[triangle++];
+          face.inverse = m;
+          for (const [a, b] of face.outline) {
+            const y = transform.b * a + transform.d * b + transform.f;
+            if (y > bottom) { bottom = y; lowest = 'skirt'; }
+          }
+          if (triangle === faces.length) { triangle = 0; index++; }
+          return;
+        }
         const slot = visible[index++];
         // 踏爪与伸爪共享一根骨。用当帧主导轮廓检查落点，透明备用件不能替代实际受力的爪子。
         const key = id === 8 ? slot.replace(/Air$/, '') : slot;
@@ -204,6 +244,21 @@ async function sampleJoints(data) {
                 throw Error(['雪樱衣饰离开转轴', child, clip, t, blend?.clip].join(' '));
             }
             if (action === 'awaken') count += checkFanDancer(world, matrices, t);
+            else {
+              for (const [forearm, wrist] of [['hand', 'grip'], ['offHand', 'offGrip']]) {
+                const arm = world[forearm], hand = world[wrist];
+                for (const d of [-1, 0, 1]) {
+                  const px = hand.x + d * arm.c, py = hand.y + d * arm.s;
+                  if (!matrices[wrist](px, py) || !matrices[forearm](px, py))
+                    throw Error(['雪樱掌根露出袖口', wrist, clip, t, blend?.clip, d].join(' '));
+                }
+              }
+              if (!open) {
+                const { x, y } = world.edge;
+                if (!matrices.grip(x, y) || !matrices.edge(x, y) || visible.indexOf('grip') < visible.indexOf('edge'))
+                  throw Error('扇钉没有压在指下 ' + clip + ' ' + t);
+              }
+            }
           }
           if (switching) {
             // 沿踝轴横截面取三点。绑腿、踝带和靴身要同时覆盖，不能只在鞋边擦过。
