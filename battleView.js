@@ -172,7 +172,8 @@ function battlePainter(canvas, f) {
       clip = 'skill';
       t = castTime(dt, hit, end, .93);
       // 焰雨阵的腾空和落掌都在骨架内完成，根节点保留原站位。
-      if (!reduced && u.id !== 0) {
+      // 不动阵以自身脚下为震源，地裂通向目标行。压住锤头时两脚不能跟随通用突进滑行。
+      if (!reduced && u.id !== 0 && u.id !== 2) {
         ({ x, y, air } = chase(p, a.target, progress, follow));
       }
     } else if (!u.hp) {
@@ -399,7 +400,7 @@ function battlePainter(canvas, f) {
       clanField(ctx,battleAtlas,id,from,area,t-hit,reduced);
     };
     if (!u.hp && !big) {
-      const ghost = { ...caster, x: u.x, y: spot(u).y - 0.08 * height, t: castTime(t, hit, end, 0.93) };
+      const ghost = { ...caster, x: u.x, y: spot(u).y - (id === 2 ? 0 : 0.08 * height), t: castTime(t, hit, end, 0.93) };
       ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68);
       field(ghost);
     } else field(caster);

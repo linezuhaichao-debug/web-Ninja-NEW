@@ -89,6 +89,9 @@ function clanRig(id, awake) {
     const running = name === 'run';
     const skill = name === 'skill';
     const poses = id === 2 ? rows.map(armoredStance) : id === 1 && !awake ? rows.map(sandalStance) : rows;
+    // 不动阵的五列握锤目标单独交给 steadyHammer。通用烘焙只需基准臂角和实际腿姿。
+    if (id === 2 && skill)
+      for (const pose of poses) pose.splice(5, 5, ...home.slice(5, 10));
     const clip = bakeStance(name, poses, parts, true);
     const { bones } = clip;
     for (const key of bones.offGrip.rotate) key.angle = 0;
@@ -139,7 +142,7 @@ function clanRig(id, awake) {
         slots.head = { attachment: [
           { time: 0, name: 'steady' }, { time: 1.13, name: 'head' }, { time: 1.57, name: 'steady' },
         ] };
-      } else if (skill) steadyHammer(bones, parts);
+      } else if (skill) steadyHammer(rig, clip, parts, strike, rows);
       else if (name === 'attack') {
         const hold = bones.edge.rotate[0].angle;
         swingHammer(bones, hold);
@@ -244,40 +247,89 @@ function swingHammer(bones, hold) {
   }
 }
 /**
- * @param {object} bones 岩藏架锤时相对于父骨的旋转和位移
- * @param {object} parts 握点、两段手臂长度与肩宽
- * @returns {void} 根据主手实际轨迹反解副手。握锤时两拳前后错开，远肘向外，收势松回原姿。
+ * @param {object} rig 岩藏常态骨架 @param {object} clip 不动阵的躯干和下肢轨道
+ * @param {object} parts 常态原件 @param {object} strike 提供扣柄手型的独立骨架原件
+ * @param {number[][]} rows 第 6～8 列指定近拳位置和锤柄角度
+ * @returns {void} 从短柄上的两处握点反求腕、肘、肩。落锤后的屈膝只改变肘弯。
  */
-function steadyHammer(bones, parts) {
-  const degree = Math.PI / 180;
-  const upper = -parts.offHand[2];
-  const lower = -parts.offGrip[2] - parts.edge[2];
-  let lastShoulder = 0;
-  const end = bones.arm.rotate.at(-1).time;
-  for (const [i, key] of bones.arm.rotate.entries()) {
-    // 以远肩为原点，在胸腔坐标中求近侧拳心位置，消除跳跃和躯干倾斜的影响。
-    const shift = bones.arm.translate[i];
-    const a = -key.angle * degree,
-      b = a - bones.hand.rotate[i].angle * degree;
-    const r = b - bones.edge.rotate[i].angle * degree;
-    const dx =
-      parts.arm[1] + shift.x - parts.offArm[1] - upper * Math.sin(a) - lower * Math.sin(b) + 9 * Math.cos(r);
-    const dy =
-      parts.offArm[2] - parts.arm[2] - shift.y + upper * Math.cos(a) + lower * Math.cos(b) + 9 * Math.sin(r);
-    const d = Math.max(lower - upper + 0.01, Math.min(upper + lower - 0.01, Math.hypot(dx, dy)));
-    const bend = (p, q) => Math.acos((p * p + d * d - q * q) / (2 * d * p * q));
-    const shoulder = bones.offArm.rotate[i],
-      elbow = bones.offHand.rotate[i];
-    let turn = -(Math.atan2(-dx, dy) + bend(upper, lower)) / degree;
-    turn -= 360 * Math.round((turn - lastShoulder) / 360);
-    lastShoulder = turn;
-    const t = Math.min(1, key.time / 0.17, (end - key.time) / 0.17);
-    const w = t * t * (3 - 2 * t);
-    shoulder.angle = +(shoulder.angle + (turn - shoulder.angle) * w).toFixed(5);
-    elbow.angle = +(
-      elbow.angle +
-      ((bend(lower, upper) + bend(upper, lower)) / degree - elbow.angle) * w
-    ).toFixed(5);
+function steadyHammer(rig, clip, parts, strike, rows) {
+  const { bones, slots } = clip;
+  const { grip, offGrip } = rig.skins[0].attachments;
+  const rad = Math.PI / 180, n = x => +x.toFixed(5);
+  const start = 0.125, finish = 0.61;
+  const swap = (key) => slots[key].attachment.push({ time: start, name: 'brace' }, { time: finish, name: key });
+  // 两手相扣，近手压住护圈，远手包住柄尾。只有合握阶段把远拳放到柄前面。
+  swap('grip');
+  swap('offGrip');
+  grip.brace = { ...clanSource.boardPiece(strike.grip), width: 13.6, height: 13.4, y: parts.edge[2] + 0.45 };
+  offGrip.brace = { ...offGrip.offGrip, height: 12.2, rotation: -127, y: parts.edge[2] };
+  const index = key => rig.slots.findIndex(slot => slot.name === key);
+  clip.drawOrder = [
+    { time: start, offsets: [{ slot: 'offGrip', offset: index('edge') - index('offGrip') }] },
+    { time: finish, offsets: [] },
+  ];
+  const sample = clanSource.poseSpline(rows.slice(1, -1), false);
+  const end = rows.at(-1)[0];
+  bones.edge.translate = [];
+  for (const [i, key] of bones.edge.rotate.entries()) {
+    const t = key.time, [, , , , , x, y, roll, reach, lift] = sample(t);
+    const lean = -bones.body.rotate[i].angle, c = Math.cos(lean * rad), s = Math.sin(lean * rad);
+    const { x: hipX, y: hipY } = bones.hip.translate[i];
+    const r = roll * rad;
+    const mix = Math.max(0, Math.min(1, t / start, (end - t) / (end - finish)));
+    const weight = mix * mix * (3 - 2 * mix);
+    const turn = (bone, angle) => {
+      const frame = bones[bone].rotate[i];
+      frame.angle = n(frame.angle + (angle - frame.angle) * weight);
+    };
+    turn('edge', -180);
+    // 翻柄时主手沿柄向前收 3.2，给副手留出柄尾。整段沿用同一件短锤。
+    bones.edge.translate.push({ time: t, x: n(3.2 * weight), y: 0 });
+    for (const [arm, hand, fist, offset] of [['arm', 'hand', 'grip', 0], ['offArm', 'offHand', 'offGrip', -12.5]]) {
+      const [, sx, sy] = parts[arm];
+      const advance = offset ? -4 : reach;
+      const shift = bones[arm].translate[i];
+      shift.x = n(shift.x * (1 - weight) + (advance * c - lift * s) * weight);
+      shift.y = n(shift.y * (1 - weight) + (advance * s + lift * c) * weight);
+      // 腕口到拳心的长度沿握姿法向投影，锤柄始终穿过指根。
+      const depth = offset ? 0 : parts.edge[2];
+      // 合握之前和松手之后，远臂先在胸前等柄靠近，防止手腕钻进肩窝。
+      const targetX = x + offset * Math.cos(r) + depth * Math.sin(r) - hipX - sx * c - sy * s - advance;
+      const dx = offset && mix < 1 ? Math.max(14, targetX) : targetX;
+      const dy = 43 + hipY + sy * c - sx * s + lift - y + offset * Math.sin(r) - depth * Math.cos(r);
+      const upper = -parts[hand][2], lower = -parts[fist][2] + depth - parts.edge[2];
+      const d = Math.min(upper + lower - 0.05, Math.max(Math.abs(upper - lower) + 0.05, Math.hypot(dx, dy)));
+      const bend = (a, b) => Math.acos((a * a + d * d - b * b) / (2 * a * d)) / rad;
+      const direction = Math.atan2(-dx, dy) / rad;
+      const shoulder = direction + bend(upper, lower);
+      const fore = direction - bend(lower, upper);
+      turn(arm, lean - shoulder);
+      turn(hand, shoulder - fore);
+      if (!offset) turn(fist, fore - roll + 180);
+    }
+  }
+}
+/**
+ * @param {object} world 常态动作混合后的世界骨点，屏幕向下为正
+ * @returns {void} 急停翻柄或中断架锤时，绕肘抬起整段前臂，给锤端和方钉留出地面间隙。
+ */
+function clearWardHammer({ hand, grip, edge }) {
+  let lift = 0;
+  for (const [u, v] of [[47.2, 6], [40, 10.5]]) {
+    const x = edge.x + u * edge.c - v * edge.s - hand.x;
+    const y = edge.y + u * edge.s + v * edge.c - hand.y;
+    if (x > 0 && hand.y + y > 0)
+      lift = Math.max(lift, Math.atan2(y, x) - Math.asin(-hand.y / Math.hypot(x, y)));
+  }
+  if (!lift) return;
+  const c = Math.cos(lift), s = Math.sin(lift);
+  for (const bone of [hand, grip, edge]) {
+    const x = bone.x - hand.x, y = bone.y - hand.y;
+    bone.x = hand.x + x * c + y * s;
+    bone.y = hand.y - x * s + y * c;
+    bone.r -= lift;
+    bone.c = Math.cos(bone.r);
+    bone.s = Math.sin(bone.r);
   }
 }
 /**

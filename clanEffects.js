@@ -63,6 +63,48 @@ function clanScatter(stamp, id, x, y, span, t, reduced) {
   }
 }
 /**
+ * @param {Function} stamp 战斗图集画笔 @param {object} from 持锤者脚底、倍率和手中短柄
+ * @param {object} area 选中行的中心与宽度 @param {number} age 距砸地的秒数
+ * @param {boolean} reduced 减动时保留锤底闪光和阵形
+ * @returns {void} 提锤时碎石浮起，锤底触地后扬尘，岩柱从靠近震源的一端依次破土。
+ */
+function stoneWard(stamp, from, area, age, reduced) {
+  const { x, y, width, size } = area;
+  const s = from.size, floor = from.y, origin = from.x + 52 * s;
+  if (age < 0) {
+    if (reduced) return;
+    const rise = easePhase(age, -0.255, -0.085) * (1 - easePhase(age, -0.075, 0));
+    for (let i = 0; i < 6; i++) {
+      const side = i % 2 ? 1 : -1;
+      const d = 4 + (i * 3) % 5;
+      stamp('spike', origin + side * (14 + i * 4) * s, floor - s * (5 + rise * (10 + i * 3)),
+        d * s, d * 1.5 * s, side * (i + rise), rise * 0.9);
+    }
+    return;
+  }
+  const hit = 1 - easePhase(age, 0.055, 0.19);
+  const out = reduced ? 1 : 1 - (1 - clamp01(age / 0.23)) ** 3;
+  stamp('impact', origin, floor - 12 * s, 78 * s, 44 * s, 0, hit);
+  if (!reduced) for (const side of [-1, 1])
+    stamp('dust', origin + side * (16 + 28 * out) * s, floor - 10 * s, side * 58 * s, 24 * s, 0,
+      easePhase(age, 0, 0.04) * (1 - easePhase(age, 0.09, 0.29)));
+  // 按脚底锚点抬升，收尾只褪色。跨排时第一段沿桥面从锤底连到目标行。
+  const left = x - width * 0.35;
+  if (!reduced && left > origin + 9) {
+    const distance = Math.hypot(left - origin, y - floor);
+    stamp('impact', (left + origin) / 2, (floor + y) / 2 - 6, distance + 26, 20,
+      Math.atan2(y - floor, left - origin), hit);
+  }
+  for (let j = 0; j < 5; j++) {
+    const lift = reduced ? 1 : 1 - (1 - clamp01((age - 0.018 * j) / 0.112)) ** 3;
+    const h = (82 - 11 * Math.abs(j - 2)) * size;
+    stamp('spike', left + j * width * 0.175, y - h * (0.24 + 0.22 * lift), h * 0.56, h,
+      (j - 2) * 0.16, lift);
+  }
+  const burst = reduced ? 1 : easePhase(age, 0.012, 0.085);
+  stamp('rock', x, y - 25 * size, width, 61 * size, 0, burst);
+}
+/**
  * @param {CanvasRenderingContext2D} c 战场或预览画布 @param {HTMLImageElement} atlas 人形图集
  * @param {number} id 五名忍者编号 @param {object} from 人物与武器握点
  * @param {object} area 行中心、地面高度与行宽 @param {number} age 距命中秒数
@@ -92,13 +134,7 @@ function clanField(c, atlas, id, from, area, age, reduced) {
     }
     stamp('flower', start.x, start.y, 22, 22, a, 1 - burst);
   } else if (id === 2) {
-    for (let j = -2; j <= 2; j++) {
-      const lift = reduced ? 1 : 1 - (1 - clamp01((age + 0.033 - 0.022 * Math.abs(j)) / 0.126)) ** 3;
-      const h = (78 - 11 * Math.abs(j)) * s;
-      stamp('spike', x + j * w * 0.173, y - h * lift * 0.45, h * 0.53, h, j * 0.21, lift);
-    }
-    stamp('rock', x, y - 27 * s, w * (0.6 + 0.42 * burst), 61 * s, 0, burst);
-    stamp('star', start.x, start.y, 38, 38, 0, 1 - burst);
+    stoneWard(stamp, from, area, age, reduced);
   } else if (id === 3) {
     for (let j = -2; j <= 2; j++) {
       const d = j % 2 ? 29 : 21;

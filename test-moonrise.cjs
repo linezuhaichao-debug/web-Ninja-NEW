@@ -51,6 +51,20 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
     assert.equal(offGrip.offGrip.path, 'clan_iwazoInward');
     assert.equal(offGrip.offGrip.rotation, -90);
     assert.notEqual(offGrip.offGrip.path, grip.grip.path);
+    // 仅不动阵临时把远拳移到锤柄前方，两只手必须在同一帧握紧、松开。
+    const ward = normal.animations.skill;
+    assert.equal(grip.brace.path, 'clan_ironFist');
+    assert.equal(offGrip.brace.path, offGrip.offGrip.path);
+    assert.equal(normal.animations.attack.drawOrder, undefined);
+    const index = name => normal.slots.findIndex(slot => slot.name === name);
+    assert.deepEqual(ward.drawOrder, [
+      { time: 0.125, offsets: [{ slot: 'offGrip', offset: index('edge') - index('offGrip') }] },
+      { time: 0.61, offsets: [] },
+    ]);
+    for (const name of ['grip', 'offGrip'])
+      assert.deepEqual(ward.slots[name].attachment, [
+        { time: 0, name }, { time: 0.125, name: 'brace' }, { time: 0.61, name },
+      ]);
     for (const form of [normal, rig]) {
       const skin = form.skins[0].attachments;
       for (const key of ['foot', 'backFoot']) assert.equal(skin[key][key].path, 'clan_iwazoSandal');

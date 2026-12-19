@@ -256,9 +256,27 @@ async function sampleJoints(data) {
             switching &&
             (['walk', 'run'].includes(clip) || (blend?.weight > 0.15 && ['walk', 'run'].includes(blend.clip)));
           visible = open ? (moving ? empty : palms) : moving ? side : armed;
+          // 合握时远拳要压在短柄上，前臂仍留在躯干后。检查实际绘制顺序，独立于渲染器的排序实现。
+          const fistTime = blend?.weight > 0.5 ? blend.t : t;
+          const braced = id === 2 && pose === 'skill' && fistTime >= 0.125 && fistTime < 0.61;
+          if (braced) {
+            visible = visible.filter(key => key !== 'offGrip');
+            visible.splice(visible.indexOf('edge') + 1, 0, 'offGrip');
+          }
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
           if (id === 2) {
+            if (braced && !blend) {
+              const { edge, head } = world;
+              for (const [key, d] of [['grip', 3.2], ['offGrip', -9.3]]) {
+                const hand = world[key], x = edge.x + d * edge.c, y = edge.y + d * edge.s;
+                if (Math.hypot(x - hand.x + 6.4 * hand.s, y - hand.y - 6.4 * hand.c) > 0.4 ||
+                    !matrices[key](x, y) || !matrices.edge(x, y)) throw Error('不动阵握点偏移 ' + key + ' ' + t);
+              }
+              if (edge.x - head.x < 18) throw Error('不动阵举锤遮面 ' + t);
+              if (t >= 0.38 && t <= 0.55 && Math.hypot(edge.x - 52, edge.y + 47.2) > 0.4)
+                throw Error('不动阵沉肩时锤底离位 ' + t);
+            }
             // 短锤在拳心内不可自转。检查整段出招的腕角、肘弯及握柄两端的实际遮挡。
             if (clip === 'attack' && !blend) {
               const { arm, hand, grip, edge } = world;
