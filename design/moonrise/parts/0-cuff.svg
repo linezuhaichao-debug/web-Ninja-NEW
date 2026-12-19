@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="180" height="174" viewBox="0 0 180 174">
+  <title>赤影后靴踝带，沿绑腿扣紧，圆弧下缘包住脚踝</title>
+  <defs>
+    <path id="wrap" d="M12 12Q79 35 165 11L169 29L158 45L165 82Q169 133 139 151Q107 174 63 160Q13 150 16 96L23 41L10 31Z"/>
+    <path id="strap" d="M14 55Q83 76 161 52L169 94Q85 119 10 97Z"/>
+  </defs>
+  <use href="#wrap" fill="#101328" stroke="#101328" stroke-width="9" stroke-linejoin="round"/>
+  <use href="#wrap" fill="#D39AFF" opacity=".28"/>
+  <path fill="#101328" opacity=".69" d="M16 28Q88 52 161 23L153 46L162 91Q166 142 115 160L127 132L92 116L45 127L20 112L28 40L61 57L95 49L59 42Z"/>
+  <path fill="#D39AFF" opacity=".36" d="M15 18Q74 37 147 21L97 35L48 35L16 27Z M29 113L68 121L45 136L33 134Z"/>
+  <path fill="#FFF2CF" opacity=".57" d="M18 18L58 27L35 27L17 23Z"/>
+  <use href="#strap" fill="#101328" stroke="#101328" stroke-width="8" stroke-linejoin="round"/>
+  <use href="#strap" fill="#D39AFF" opacity=".27"/>
+  <path fill="#101328" opacity=".66" d="M121 65L161 55L166 92L136 99Z M15 87L43 88L41 102L10 96Z"/>
+  <path fill="#D39AFF" opacity=".52" d="M19 59L80 68L104 68L155 56L117 72L76 77L15 68Z"/>
+  <!-- 扣框和扣舌跟随整条踝带转动，绑腿从上缘内侧收进靴腰。 -->
+  <path fill="#101328" d="M37 49L122 51L129 119L39 121L32 96L23 92L25 73L35 71Z"/>
+  <path fill="#FFCA47" fill-rule="evenodd" d="M42 54L116 55L121 111L43 114Z M57 69L58 98L104 97L102 71Z M28 78L38 77L38 87L28 88Z"/>
+  <path fill="#D39AFF" opacity=".32" d="M61 74L98 75L99 93L62 94Z"/>
+  <path fill="#981D38" opacity=".52" d="M107 102L116 56L121 111L43 114L59 100L94 104Z M57 69L99 69L109 62L57 61Z"/>
+  <path fill="#FFF2CF" d="M45 58L76 57L60 63L52 68L46 97Z M81 57L110 57L94 62L73 61Z"/>
+</svg>

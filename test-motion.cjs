@@ -309,6 +309,10 @@ async function main() {
       assert.equal(await page.getAttribute('#pieces [data-slot="grip"]', 'title'), 'c0_' + hand + '.png');
       assert.equal(await page.getAttribute('#pieces [data-slot="offGrip"]', 'title'), 'c0_' + offHand + '.png');
       assert.equal(await page.locator('#pieces [data-slot="edge"]').count(), clip === 'run' ? 0 : 1);
+      const moving = clip === 'walk' || clip === 'run';
+      const boot = page.locator('#pieces [data-slot="backFoot"]');
+      assert.equal(await boot.getAttribute('title'), moving ? 'c0_foot.png' : 'c0_stance.png');
+      assert.equal(await page.locator('#pieces [data-slot="backCuff"]').count(), moving ? 0 : 1);
       if (clip === 'run') assert.ok(await page.isVisible('#hands'));
     }
     assert.ok(

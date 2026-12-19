@@ -59,6 +59,13 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       'offArm', 'offHand', 'offGrip', 'body', 'neck', 'belt', 'head', 'arm', 'hand', 'edge', 'grip',
     ]);
     const skin = normal.skins[0].attachments;
+    // 压低重心时，踝带仍随小腿转动，并始终盖在靴身和绑腿上面。
+    assert.equal(normal.slots.find((s) => s.name === 'backCuff').bone, 'backShin');
+    assert.deepEqual(order.slice(order.indexOf('backFoot'), order.indexOf('backLeg')), [
+      'backFoot', 'backShin', 'backCuff',
+    ]);
+    assert.equal(skin.backFoot.backFoot.path, 'c0_stance');
+    assert.equal(skin.backCuff.backCuff.path, 'c0_cuff');
     assert.equal(skin.offGrip.offGrip.path, 'c0_inward');
     assert.equal(skin.offGrip.offGrip.rotation, -90);
     assert.equal(skin.offGrip.offGrip.scaleX, 1);
@@ -66,6 +73,9 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       assert.equal(piece.color, 'd8d8d8ff');
     for (const [key, clip] of Object.entries(normal.animations)) {
       assert.ok(!clip.drawOrder);
+      const moving = key === 'walk' || key === 'run';
+      assert.deepEqual(clip.slots.backFoot.attachment, [{ time: 0, name: moving ? 'side' : 'backFoot' }]);
+      assert.deepEqual(clip.slots.backCuff.attachment, [{ time: 0, name: moving ? null : 'backCuff' }]);
       if (key === 'run') continue;
       for (const name of ['edge', 'grip', 'offGrip'])
         assert.deepEqual(clip.slots[name].attachment, [{ time: 0, name }]);

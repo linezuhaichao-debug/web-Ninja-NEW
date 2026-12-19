@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="264" height="220" viewBox="0 0 264 220">
+  <title>赤影宽站姿后靴，脚尖略朝外，鞋跟与鞋面连成一体</title>
+  <defs>
+    <path id="boot" d="M18 151Q25 116 55 86L72 62Q84 9 146 9Q215 7 225 59L233 76Q255 87 253 138L231 157L230 177Q192 212 58 193L12 179Z"/>
+    <path id="trim" d="M19 143Q48 89 121 91Q204 91 229 144L225 158Q192 109 119 111Q47 111 19 160Z"/>
+    <path id="toe" d="M14 153L39 163L65 146Q109 141 150 146L174 165Q210 161 230 146L234 181Q207 200 175 201L144 191L69 192L41 203Q18 202 9 188Z"/>
+  </defs>
+  <!-- 靴腰在踝带下闭合，屈膝时没有朝上的空筒。鞋跟比鞋尖稍远。 -->
+  <use href="#boot" fill="#101328" stroke="#101328" stroke-width="9" stroke-linejoin="round"/>
+  <use href="#boot" fill="#D39AFF" opacity=".28"/>
+  <path fill="#101328" opacity=".65" d="M243 109L247 140L223 160L188 179L131 159L152 112L129 91L99 89L122 67L80 70L112 30L212 37L225 71Z"/>
+  <path fill="#101328" d="M226 75Q240 76 247 110L242 132L232 149L218 119L197 96L188 75Z"/>
+  <path fill="#FFCA47" d="M225 80Q247 89 246 129L235 141L229 110L211 89Z"/>
+  <path fill="#981D38" opacity=".51" d="M224 82L239 104L241 135L235 141L229 110L211 89Z"/>
+  <path fill="#D39AFF" opacity=".32" d="M42 110L72 75L111 76L93 99L66 139L46 143L58 119L29 144Z"/>
+  <path fill="#FFF2CF" opacity=".38" d="M54 94L74 69L87 71L70 80Z"/>
+  <use href="#trim" fill="#FFCA47" stroke="#101328" stroke-width="7" stroke-linejoin="round"/>
+  <path fill="#981D38" opacity=".47" d="M147 94Q204 100 228 144L225 153Q198 118 141 110Z"/>
+  <path fill="#FFF2CF" d="M40 119Q62 100 99 96L85 111L68 115L75 105Z M110 94L130 94L120 101L103 108Z"/>
+  <!-- 金属包头两端向后收，留下深蓝鞋底的接地轮廓。 -->
+  <path fill="#101328" d="M22 163L222 166L225 190Q198 219 69 212Q23 211 13 190Z"/>
+  <path fill="#D39AFF" opacity=".21" d="M52 195L138 189L151 203Q92 210 45 201Z"/>
+  <use href="#toe" fill="#FFCA47" stroke="#101328" stroke-width="8" stroke-linejoin="round"/>
+  <path fill="#981D38" opacity=".46" d="M146 149L173 169Q213 163 229 154L230 179Q209 196 176 197L146 187Z"/>
+  <path fill="#FF9C58" opacity=".7" d="M14 180L41 183L66 158L62 190L40 199Q20 195 13 186Z"/>
+  <path fill="#FFF2CF" d="M17 159L42 168L30 170Z M49 163L68 148L88 147L75 159L69 187L61 190L65 158Z M89 148L143 148L134 152L85 153Z"/>
+</svg>

@@ -17,6 +17,8 @@ module.exports = function swordsman(id, sources) {
     ['-hands', 'wrap thrust reverse trail'],
     ['-neck.svg', 'neck'],
     ['-inward.svg', 'inward'],
+    ['-stance.svg', 'stance'],
+    ['-cuff.svg', 'cuff'],
   ]) {
     names.split(' ').forEach((name, cell) => {
       const path = (suffix === '-fire' ? 'strike' : 'c') + id + '_' + name;
@@ -67,8 +69,11 @@ module.exports = function swordsman(id, sources) {
     put('foot', 17, [28, 8], [15.2, 11.6], [0.235, 0.325]);
     put('shin', 15, [0, -24], [11.6, 30.7], [0.54, 0.185], -4);
     put('leg', 14, [6, -1], [20, 34], [0.46, 0.165], 6);
-    put('backFoot', 18, [-36, 8], [12.2, 12.4], [0.53, 0.362]);
+    // 常态宽站姿的靴身随脚掌，踝带随胫骨。两件绕同一踝点交叠，屈膝时仍遮住绑腿末端。
+    if (big) put('backFoot', 18, [-36, 8], [12.2, 12.4], [0.53, 0.362]);
+    else put('backFoot', 38, [-36, 8], [12.5, 10.25], [0.61, 0.225]);
     put('backShin', 16, [0, -24], [11.2, 30.7], [0.52, 0.185], -1);
+    if (!big) put('backCuff', 39, [0, -23], [8, 7.8], [0.5, 0.61]);
     put('backLeg', 13, [-6, -1], [20.5, 34], [0.58, 0.165], -10);
     // 两侧短袖等宽，单独调节附件尺寸，保持肩肘间距和前臂比例。
     const sleeve = [12.1, 21.4];

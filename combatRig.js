@@ -556,9 +556,13 @@ function bindPuppet(data, atlas, realtime) {
       m.size = (p?.size ?? 1) * (b.scaleX ?? 1) * scale;
     }
     const layers = data.animations[clip].slots;
-    // 赤影停步时沿摆腿方向收回侧靴，接近落地才转为宽站姿的正面靴。
-    const rearBoot = solved && prev && blend.weight > 0.15 && data.animations[blend.clip].slots?.backFoot;
-    if (solved && prev) settleSwordsman(world, !!(rearBoot || layers?.backFoot));
+    // 停步接近落地才收回侧靴。鞋身、踝带和鞋底校正须在同一帧切换。
+    let boots = layers;
+    if (solved && prev) {
+      const previous = data.animations[blend.clip].slots;
+      if (blend.weight > 0.15 && previous?.backFoot?.attachment?.[0].name === 'side') boots = previous;
+      settleSwordsman(world, boots?.backFoot?.attachment?.[0].name === 'side');
+    }
     if (!ctx) return world;
     // 常态右臂始终在近侧。只有疾跑起停才随腕扣同步切换刀和双手。
     for (const { name, bone, attachment } of slots) {
@@ -567,7 +571,7 @@ function bindPuppet(data, atlas, realtime) {
       if (layer && (name === 'cloud' ? !layer.cloud : !layer.alpha)) continue;
       const selected =
         oldHands && (bone === 'edge' || bone === 'offGrip') ? data.animations[blend.clip].slots : layers;
-      const frames = name === 'backFoot' && rearBoot ? rearBoot : selected?.[name];
+      const frames = (name === 'backFoot' || name === 'backCuff' ? boots : selected)?.[name];
       const value = frames?.attachment
         ? frames.attachment.findLast((key) => key.time <= t)?.name
         : attachment;

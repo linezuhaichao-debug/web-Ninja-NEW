@@ -46,9 +46,8 @@ async function sampleJoints(data) {
         if (
           (!beast && key === 'edge') ||
           (id === 0 &&
-            ['foot', 'backFoot', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm'].includes(
-              key,
-            ))
+            ['foot', 'backFoot', 'backCuff', 'leg', 'backLeg', 'shin', 'backShin', 'grip', 'offGrip', 'palm']
+              .includes(key))
         ) {
           // 同一插槽能换不同外形，例如赤影的站姿靴和侧靴。按实际绘制的原件和尺寸复用轮廓。
           const shape = [sx, sy, dw, dh].join(',');
@@ -94,16 +93,17 @@ async function sampleJoints(data) {
         const duration = Math.max(
           ...Object.values(anim.bones).flatMap((t) => Object.values(t).map((keys) => keys.at(-1).time)),
         );
-        // 跑停混合只改变刀和两只手的附件。两臂始终保持右近左远。
+        // 准备完整站姿的绘制顺序，按实际起停时机分别切换双手和靴型。
         const switching = id === 0 && action === 'skill';
         const armed = rig.slots
           .filter((s) => {
-            if (switching && s.name === 'edge') return true;
+            if (switching && (s.name === 'edge' || s.name === 'backCuff')) return true;
             const keys = anim.slots?.[s.name]?.attachment;
             return keys ? keys[0].name : s.attachment;
           })
           .map((s) => s.name);
-        const empty = armed.filter((key) => key !== 'edge');
+        const side = armed.filter((key) => key !== 'backCuff');
+        const empty = side.filter((key) => key !== 'edge');
         // 红巾和上衣共用一张图。颈部须盖住后领的暗面，头部再盖住颈部上缘。
         if (
           switching &&
@@ -126,10 +126,30 @@ async function sampleJoints(data) {
           bottom = -Infinity;
           const pose = blend?.weight > 0.5 ? blend.clip : clip;
           const running = switching && pose === 'run';
-          visible = running ? empty : armed;
+          const moving =
+            switching &&
+            (['walk', 'run'].includes(clip) || (blend?.weight > 0.15 && ['walk', 'run'].includes(blend.clip)));
+          visible = running ? empty : moving ? side : armed;
           const world = render(ctx, clip, t, blend);
           if (index !== visible.length) throw Error('实际绘制与插槽不符 ' + id + ' ' + clip + ' ' + t);
           if (switching) {
+            // 沿踝轴横截面取三点。绑腿、踝带和靴身要同时覆盖，不能只在鞋边擦过。
+            if (!moving) {
+              const ankle = world.backFoot;
+              const shin = world.backShin;
+              for (const d of [-1.4, 0, 1.4]) {
+                const ax = ankle.x + d * shin.c,
+                  ay = ankle.y + d * shin.s;
+                for (const name of ['backShin', 'backCuff', 'backFoot'])
+                  if (!matrices[name](ax, ay))
+                    throw Error(['后踝接缝露底', name, blend?.clip, clip, t, d].join(' '));
+                // 从踝轴沿胫骨向上检查靴口，防止踝带只压在鞋面、没有包住绑腿。
+                const sx = ax + 3.4 * shin.s,
+                  sy = ay - 3.4 * shin.c;
+                if (!matrices.backShin(sx, sy) || !matrices.backCuff(sx, sy))
+                  throw Error(['绑腿脱出后靴口', blend?.clip, clip, t, d].join(' '));
+              }
+            }
             // 在衣身局部坐标沿领口取左、中、右三点，再取前襟上的一点。混合中也不能露底或盖住前襟。
             const { x, y, c, s } = world.body;
             // 起落、出刀和跨动作混合时，右袖须始终盖住镜头侧的肩窝。
@@ -197,9 +217,9 @@ async function sampleJoints(data) {
         for (let i = 0; i <= Math.ceil(duration * 60); i++) check(Math.min(i / 60, duration));
         // 复查实战打断、持刀慢跑起停、加速和出刀。每段取 16 个起点及 12 个过渡帧。
         if (id === 0 && action === 'skill') {
-          const sources = [clip === 'run' ? 'idle' : 'run'];
-          if (clip !== 'walk') sources.push('walk');
-          if (clip === 'walk') sources.push('idle');
+          // 所有常态动作与待机双向衔接，另测两种跑姿的加速和急停出招。
+          const sources = (clip === 'idle' ? Object.keys(rig.animations) : ['idle', 'walk', 'run'])
+            .filter((from) => from !== clip);
           for (const from of sources) {
             const period = rig.animations[from].bones.hip.rotate.at(-1).time;
             const reel = (from === 'walk' && clip === 'run') || (from === 'idle' && clip === 'walk');
@@ -231,7 +251,8 @@ async function main() {
     if (Object.keys(issues).length) console.table(issues);
     // 人形每人十段，契约兽每只两段。缺失任何动作均由 test-moonrise 检出。
     assert.equal(frames, 6359);
-    assert.equal(transitions, 18 * 16 * 12);
+    // 八组进待机，八组从待机出发，另外两种跑姿各自转向其余七种动作。
+    assert.equal(transitions, (8 + 8 + 2 * 7) * 16 * 12);
     // 跑步 33 帧，另有 10 组涉及进出疾跑的过渡，各一半采样是空手，少一处刀柄接触。
     assert.equal(unarmed, 33 + 10 * 16 * 6);
     // 赤影常态 490 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。

@@ -59,16 +59,20 @@ function swordsmanRig(id, awake) {
     ? Object.keys(pieces)
     : [
         'streamer', 'sash', 'lock',
-        'foot', 'shin', 'leg', 'backFoot', 'backShin', 'backLeg',
+        'foot', 'shin', 'leg', 'backFoot', 'backShin', 'backCuff', 'backLeg',
         'offArm', 'offHand', 'offGrip',
         'body', 'neck', 'belt', 'head',
         'arm', 'hand', 'edge', 'grip',
       ];
+  // 手和刀共用拳心。踝带直接挂在胫骨末端，跨动作混合时跟随重新求解的膝踝方向。
+  const shared = { grip: 'edge', backCuff: 'backShin' };
   for (const name of layers) {
-    bind(name);
-    // grip 骨负责翻腕，edge 骨位于拳心。手、刀分开绘制，共用后者的变换，跨动作混合也不脱柄。
-    rig.slots.push({ name, bone: name === 'grip' ? 'edge' : name, attachment: name });
-    attachments[name] = { [name]: swordsmanSource.boardPiece(pieces[name]) };
+    const bone = shared[name] || name;
+    bind(bone);
+    rig.slots.push({ name, bone, attachment: name });
+    const region = swordsmanSource.boardPiece(pieces[name]);
+    if (name === 'backCuff') region.y += pieces[name][2];
+    attachments[name] = { [name]: region };
   }
   const hands = swordsmanSource.boards[id].hands;
   if (!awake) {
@@ -99,10 +103,6 @@ function swordsmanRig(id, awake) {
     const clip = (rig.animations[name] = bakeStance(name, poses, pieces));
     if (!awake) equipSwordsman(clip, name, pieces, hands);
     if (expressions[name]) clip.slots.head = { attachment: [{ time: 0, name: expressions[name] }] };
-    if (name === 'walk' || name === 'run') {
-      clip.slots.backFoot = { attachment: [{ time: 0, name: 'side' }] };
-      for (const key of ['leg', 'shin', 'foot']) clip.slots[key] = { attachment: [{ time: 0, name: 'far' }] };
-    }
     const hit = { attack: 0.29, skill: 0.38, awaken: 1.31 }[name];
     if (hit) clip.events = [{ name: 'hit', time: hit }];
     if (awake) scarletEffects(clip);
@@ -134,7 +134,7 @@ function swordsmanRig(id, awake) {
   return rig;
 }
 /**
- * 逐段写入手型、刀和腕扣位置。外部播放器直接切换轨道时也能从空手恢复持刀。
+ * 逐段写入手型、刀、腕扣位置和靴型。外部播放器直接切换轨道时也能恢复站姿。
  * @param {object} clip 常态动作轨道
  * @param {string} name 动作名
  * @param {object} parts 绑定姿势的部件
@@ -143,11 +143,16 @@ function swordsmanRig(id, awake) {
  */
 function equipSwordsman(clip, name, parts, hands) {
   const running = name === 'run';
+  const moving = running || name === 'walk';
   const selected = {
     edge: running ? null : 'edge',
     grip: running ? 'trail' : 'grip',
     offGrip: running ? 'trail' : 'offGrip',
+    // 侧靴自带靴筒，站姿的独立踝带只与正面靴同时出现。
+    backFoot: moving ? 'side' : 'backFoot',
+    backCuff: moving ? null : 'backCuff',
   };
+  for (const key of ['leg', 'shin', 'foot']) selected[key] = moving ? 'far' : key;
   clip.slots = {};
   for (const [slot, value] of Object.entries(selected))
     clip.slots[slot] = { attachment: [{ time: 0, name: value }] };

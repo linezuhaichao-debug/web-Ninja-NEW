@@ -134,6 +134,8 @@ async function renderProof({ table, urls }) {
     if (key === '0') {
       // 颈部单独出稿，排在常态原有九件之后。
       tiles(0, 194, top + 7, 122, 10, [...items, ...sheet('0-neck.svg')]);
+    } else if (key === '0-step') {
+      tiles(0, 194, top + 12, 111, 11, [...items, ...sheet('0-stance.svg'), ...sheet('0-cuff.svg')]);
     } else if (items.length === 4) {
       const hands = key === '0-hands';
       if (hands) items.push(...sheet('0-inward.svg'));

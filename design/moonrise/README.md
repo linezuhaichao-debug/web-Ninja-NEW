@@ -6,7 +6,9 @@
 
 [关键姿势设计稿](akakage.png)　·　[原件与组装对照](../../output/Moonrise-Akakage.png)　·　[动作连播](../../Moonrise.html#akakage)　·　[原速动图](../../output/Moonrise-Akakage.gif)
 
-赤影待机约 3.4 头身。头部和马尾以颈部为轴等比缩小 8%，红莲形态同步调整。[常态](parts/0.png)、[颈部](parts/0-neck.svg)、[下肢与飘带](parts/0-step.png)、[红莲形态](parts/0-fire.png)、[表情](parts/0-face.png)、[手型](parts/0-hands.png)和[远侧空拳](parts/0-inward.svg)共 37 件，含备用空拳。髋部带动身体，腰带覆盖大腿根部。
+赤影待机约 3.4 头身。头部和马尾以颈部为轴等比缩小 8%，红莲形态同步调整。[常态](parts/0.png)、[颈部](parts/0-neck.svg)、[下肢与飘带](parts/0-step.png)、[站姿后靴](parts/0-stance.svg)、[踝带](parts/0-cuff.svg)、[红莲形态](parts/0-fire.png)、[表情](parts/0-face.png)、[手型](parts/0-hands.png)和[远侧空拳](parts/0-inward.svg)共 39 件，含备用空拳。髋部带动身体，腰带覆盖大腿根部。
+
+宽站姿下，后靴沿脚掌落地，踝带和铜扣跟随小腿转动，盖住绑腿末端。慢跑和疾跑换成自带靴筒的侧靴，同时隐藏踝带。红莲形态保留原靴。
 
 [持刀慢跑](../../output/Moonrise-Akakage-Walk.gif)沿用赤影的 `walk` 轨道。躯干前倾约 37.5°，肩胯交替前送。落脚时小腿接近竖直，屈膝承重，髋部越过支撑脚后向后蹬，再折膝收脚向前摆。动作册中每步前进三格。常态下，`neck` 骨固定在领口内，颈部下缘沿红巾内圈覆盖后领，留出前襟。头部在颈骨上方独立运动，落地时下颌小幅上移，减轻视线起伏。
 

@@ -801,24 +801,38 @@ c0_foot
   orig: 76, 54
   offset: 0, 0
   index: -1
-c0_thrust
+c0_stance
   rotate: false
   xy: 2261, 1719
+  size: 63, 52
+  orig: 63, 52
+  offset: 0, 0
+  index: -1
+c0_thrust
+  rotate: false
+  xy: 2336, 1719
   size: 69, 49
   orig: 69, 49
   offset: 0, 0
   index: -1
 c0_neck
   rotate: false
-  xy: 2342, 1719
+  xy: 2417, 1719
   size: 57, 48
   orig: 57, 48
   offset: 0, 0
   index: -1
 c0_inward
   rotate: false
-  xy: 2411, 1719
+  xy: 2486, 1719
   size: 67, 46
   orig: 67, 46
+  offset: 0, 0
+  index: -1
+c0_cuff
+  rotate: false
+  xy: 2565, 1719
+  size: 40, 39
+  orig: 40, 39
   offset: 0, 0
   index: -1
