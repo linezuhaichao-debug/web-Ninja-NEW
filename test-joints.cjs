@@ -189,6 +189,14 @@ async function sampleJoints(data) {
             }
           }
           if (id === 0 && clip === 'awaken') {
+            // 红巾在颈根上层。检查领口中线以及下颌两侧都有颈部承接。
+            const { head, neck } = world;
+            if (!matrices.neck(neck.x + neck.s, neck.y - neck.c) || !matrices.body(neck.x + neck.s, neck.y - neck.c))
+              throw Error('红莲颈根离开围巾 ' + t);
+            for (const d of [-1, 0, 1]) {
+              const hx = head.x + d * head.c + head.s, hy = head.y + d * head.s - head.c;
+              if (!matrices.neck(hx, hy) || !matrices.head(hx, hy)) throw Error('红莲下颌脱节 ' + t);
+            }
             // 刀柄从腕扣斜上方穿过指根。分解到刀自身的方向，整臂劈下时也不能翻腕。
             const { x, y, c, s } = world.edge;
             const dx = x - world.grip.x, dy = y - world.grip.y;
@@ -278,8 +286,8 @@ async function main() {
     assert.equal(transitions, (8 + 8 + 2 * 7) * 16 * 12);
     // 跑步 33 帧，另有 10 组涉及进出疾跑的过渡，各一半采样是空手，少一处刀柄接触。
     assert.equal(unarmed, 33 + 10 * 16 * 6);
-    // 赤影常态 490 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。
-    assert.equal(count, 77260 + 490 + 19 * transitions - unarmed);
+    // 赤影常态 490 帧、觉醒 121 帧及所有过渡多检查一处连接，分别验证下颌与颈部、颈部与领口。
+    assert.equal(count, 77260 + 490 + 121 + 19 * transitions - unarmed);
     assert.deepEqual(issues, {});
   } finally {
     await browser.close();

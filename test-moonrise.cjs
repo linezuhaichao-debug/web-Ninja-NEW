@@ -29,6 +29,11 @@ for (const id of [...combatIds, 7, 8, 9, 10, 11]) {
       assert.equal(rig.bones.find((b) => b.name === boot).parent, calf);
       assert.equal(normal.bones.find((b) => b.name === boot).parent, 'root');
     }
+    // 颈根从围巾下接入，转头围绕下颌旋转。
+    assert.equal(rig.bones.find((b) => b.name === 'neck').parent, 'body');
+    assert.equal(rig.bones.find((b) => b.name === 'head').parent, 'neck');
+    const stack = rig.slots.map((s) => s.name);
+    assert.ok(stack.indexOf('neck') < stack.indexOf('body') && stack.indexOf('body') < stack.indexOf('head'));
     assert.ok(rig.animations.awaken.bones.palm.scale.some((k) => k.x > 1.1));
     assert.ok(normal.skins[0].attachments.offGrip && !normal.skins[0].attachments.palm);
     assert.ok(rig.skins[0].attachments.palm && !rig.skins[0].attachments.offGrip);

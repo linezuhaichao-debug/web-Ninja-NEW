@@ -1,9 +1,8 @@
 'use strict';
 // 原画、提示词及图集坐标均对应 design/moonrise/lotus-ink.png。末行四瓣独立翻飞。
 const lotusMoon = Object.assign(new Image(), { src: 'assets/lotus-moon.webp' });
-// 回旋刃、收锋和金火星共用第二张手绘图集。
+// 斩痕和金火星继续使用原图集下方两格。上撩的卷焰由 lotusCrescent.js 分层绘制。
 const lotusEdge = awakeningSheet('assets/lotus-edge.webp', {
-  arc: [0, 0, 1024, 974],
   cut: [0, 1010, 1024, 200],
   flash: [0, 1238, 1024, 298],
 });

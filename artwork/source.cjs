@@ -48,6 +48,8 @@ for (const id of roles) {
 async function originals(page, folder) {
   fs.mkdirSync(folder, { recursive: true });
   await page.addScriptTag({ path: path.join(__dirname, 'sheets.js') });
+  // 实战逐笔显露卷焰。离线导出使用同一组曲线生成展开后的整件，沿用红莲原稿第七格的路径。
+  await page.addScriptTag({ path: path.join(__dirname, '../lotusCrescent.js') });
   for (const sheet of new Set(Object.values(sources).map((s) => s.sheet))) {
     // 独立矢量件使用稿件自身的像素尺寸，和多格原稿共用透明边缘检查与图集导出。
     const vector = sheet.endsWith('.svg');
@@ -57,18 +59,18 @@ async function originals(page, folder) {
       fs.readFileSync(path.join(__dirname, '../design/moonrise/parts', file), 'base64');
     const table = Object.entries(sources).filter(([, s]) => s.sheet === sheet);
     const files = await page.evaluate(
-      async ({ src, table, sheet }) => {
+      async ({ src, table, sheet, colors }) => {
         const image = Object.assign(new Image(), { src });
         await image.decode();
         const items = sheetPieces(image, sheet);
         window.materials ??= {};
         return table.map(([key, { cell }]) => {
-          const canvas = items[cell];
+          const canvas = key === 'strike0_arc' ? lotusCrescentFrame(colors) : items[cell];
           window.materials[key] = canvas;
           return [key, canvas.toDataURL().split(',')[1]];
         });
       },
-      { src, table, sheet },
+      { src, table, sheet, colors: require('../art').pigment },
     );
     for (const [key, png] of files)
       fs.writeFileSync(path.join(folder, key + '.png'), Buffer.from(png, 'base64'));

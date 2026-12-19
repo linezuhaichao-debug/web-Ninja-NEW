@@ -51,7 +51,7 @@ function lotusScene(c, player, time, width, height, reduced, hidden, field) {
 function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
   const { ink, red, amber, gold, paper } = pigment;
   const ease = (a, b) => easePhase(t, a, b);
-  const open = ease(0.32, 0.7);
+  const open = ease(0.27, 0.56);
   const exit = reduced ? 0 : ease(1.085, 1.245);
   const center = h * (arena ? 0.568 : 0.51);
   c.fillStyle = ink;
@@ -80,18 +80,18 @@ function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
   const pose = player(null, 'awaken', t);
   const from = reduced ? 0 : 1 - open;
   const zoom =
-    Math.min(1, h / 304) * (1.84 - 0.04 * ease(0.7, 1.1)) * (1 + from * (3.35 + 0.5 * ease(0, 0.32)));
+    Math.min(1, h / 304) * (1.72 + 0.07 * ease(0.87, 1.09)) * (1 + from * (3.35 + 0.5 * ease(0, 0.32)));
   const pinX = (1 - from) * (6 + 26 * ease(1.16, 1.46)) + from * (pose.head.x + 7.5);
   const pinY = (1 - from) * (-77 + 12 * ease(1.16, 1.4)) + from * (pose.head.y - 3.6);
   // 刀臂伸向前上方时给刀尖和火弧留出右侧边距，开场眼部特写仍对准原位。
-  const cx = 192 - 13 * ease(0.7, 0.94) + from * (26 - 41 * ease(0.01, 0.36)) + (reduced ? 0 : 343 * exit);
+  const cx = 192 - 11 * ease(0.56, 0.79) + from * (26 - 41 * ease(0.01, 0.36)) + (reduced ? 0 : 343 * exit);
   const cy = reduced ? 0 : 9 * Math.cos(5.6 * t) + 63 * exit;
   c.save();
   c.translate(cx, cy);
   c.scale(zoom, zoom);
   c.translate(-pinX, -pinY);
-  player(c, 'awaken', t, undefined, skip);
   if (!hidden?.has('pose_arc')) lotusFire(c, pose, t, reduced);
+  player(c, 'awaken', t, undefined, skip);
   c.restore();
   if (!reduced) {
     // 眼角高光掠过后再拉开镜头。
@@ -136,7 +136,7 @@ function lotusCloseUp(c, player, t, h, reduced, skip, arena, hidden) {
     // 近景掠过的花瓣比远景快，路径避开眼睛和掌心。
     for (let i = 0; i < 5; i++) {
       const u = (i * 0.748 + clock * 0.91 + exit * 0.41) % 1;
-      const y = (i % 2 ? 1 : -1) * (83 + i * 9 + 24 * Math.sin(6 * u + i));
+      const y = (i % 2 ? 1 : -1) * (116 + i * 9 + 17 * Math.sin(6 * u + i));
       lotusPetal(c, i + 1, 520 - u * 670, y, 18 + i * 7, 9 * u + i, -0.45, 0.97);
     }
   }

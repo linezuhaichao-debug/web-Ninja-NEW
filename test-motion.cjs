@@ -269,6 +269,36 @@ async function main() {
       }, ms);
       return lotus.screenshot();
     };
+    // 骨架时间由特写按 1.28 倍采样。验证上撩必须由刀臂带动，弧光只能在挥过的区域出现。
+    const sweep = await page.evaluate(() => {
+      const player = createPuppet(0, null, true);
+      const c = Object.assign(document.createElement('canvas'), { width: 340, height: 320 }).getContext('2d');
+      c.setTransform(2, 0, 0, 2, 100, 310);
+      return [0.54, 0.69, 0.8, 0.93].map((t) => {
+        const pose = player(null, 'awaken', t);
+        const a = pose.edge;
+        c.clearRect(-50, -155, 170, 160);
+        lotusFire(c, pose, t, true);
+        const pixels = c.getImageData(0, 0, 340, 320).data;
+        let upper = 0, lower = 0;
+        for (let i = 3; i < pixels.length; i += 4) {
+          if (pixels[i] < 100) continue;
+          if (i < 160 * 340 * 4) upper++;
+          else lower++;
+        }
+        return { wrist: pose.grip.y, tip: a.y + 62 * a.s + 10 * a.c, upper, lower };
+      });
+    });
+    assert.equal(sweep[0].upper + sweep[0].lower, 0);
+    assert.ok(sweep[1].lower > 500 && sweep[1].upper === 0);
+    assert.ok(sweep[3].upper > 1500 && sweep[3].lower > 1500);
+    for (let i = 1; i < sweep.length; i++) {
+      assert.ok(sweep[i].wrist < sweep[i - 1].wrist && sweep[i].tip < sweep[i - 1].tip);
+    }
+    assert.ok(sweep[0].tip - sweep[3].tip > 100);
+    const rise = await seek(609);
+    await seek(815);
+    assert.ok(rise.equals(await seek(609)));
     const dash = await seek(1040);
     const hold = await seek(1150);
     assert.ok(!dash.equals(hold));
