@@ -51,7 +51,12 @@ body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag
 body[data-page="1"] #app.moon #scene::after { --tint: .15; --blur: .125rem; }
 body[data-page="2"] #app.moon #scene::after { --fadeStart: 3%; --fadeEnd: 20%; --tint: .105; --blur: .105rem; }
 body[data-page="3"] #app.moon #scene::after { --tint: .17; --blur: .08rem; }
-body[data-page="4"] #app.moon #scene::after { --fadeStart: 6%; --fadeEnd: 15%; --tint: .27; --blur: .20rem; }
+/* 选关页从月牙题签向首关横幅逐渐柔化，随顶部安全区一起移动。 */
+body[data-page="4"] #app.moon #scene::after {
+  --fadeStart: calc(var(--upper) + 9rem);
+  --fadeEnd: calc(var(--upper) + 17rem);
+  --tint: .27; --blur: .20rem;
+}
 #app.moon :is(main,nav) { --dockHeight: 10.74rem; }
 @container (aspect-ratio > 18/35) {
   #app.moon :is(main,nav) { --dockHeight: 9.48rem; }
