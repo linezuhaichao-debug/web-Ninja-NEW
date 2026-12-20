@@ -1,0 +1,83 @@
+'use strict';
+// 目录只规定显示顺序与用途。原文、图像路径和实战数据由构建脚本从现有文件读取。
+const match = 'design/ui-review/10-match';
+const moon = 'design/moonrise';
+const skill = '.agents/skills/ninja-moonrise-art';
+const world = 'design/war-map';
+module.exports = {
+  art: [
+    ['art-book', '晴岚月轮美术手册', 'ArtBible.html', '色板、材质、角色剪影、召集与战场实机、招式时序和交付规格'],
+    ['style', '美术核心与生成规范', skill + '/SKILL.md', '晴岚月轮画法、固定色板、通用提示词与验收'],
+    ['reference', '素材对照表', skill + '/references/art-direction.md', '按用途找母稿、原件、尺寸和挂点'],
+    ['spec', '手机 UI 生产规范', 'design/ui-spec/README.md', 'Unity 尺寸评审稿，文中的换肤进度属于评审当时。当前 Web 画面请查实机对照。'],
+    ['ruler', '离线原图量尺', 'design/ui-spec/UI生产规范.html', '在原画上测量控件尺寸'],
+    ['typography', '界面文字规范', match + '/文字规范.md', '数字、标题、正文和排版'],
+    ['assembly', '图层组合与拆件说明', match + '/组合说明.md'],
+    ['unity', 'Unity 资源接入', match + '/Unity.md', '10-match 分层试装的切片、预制与导入约定'],
+  ],
+  motion: [
+    ['motion-book', '角色动作册', 'Moonrise.html', '逐帧播放、骨架与透明部件、技能和觉醒对照'],
+    ['rigs', '角色设计与骨骼', moon + '/README.md', '人形样板、觉醒分镜、实战时序与 Spine 3.8 导出'],
+    ['fox', '通灵兽制作模板', moon + '/通灵兽模板.md', '稻荷狐四足站姿、尾焰、挂点和其他四兽的套用方式'],
+    ['timing', '技能与觉醒时序表', 'ArtBible.html#timing', '查看十一位角色的技能图标、命中与收势时间'],
+    ['poses', '角色拆件与关键姿势', 'output/Moonrise-Parts.png'],
+    ['ninjas', '六名忍者动作对照', 'output/Moonrise-Ninjas.png'],
+    ['beasts', '五兽实战对照', 'output/Moonrise-Contracts.png'],
+  ],
+  interface: [
+    ['compare', '48 屏实机对照', 'output/Moonrise-Review/index.html', '按屏切换手册、改动前后和两种手机尺寸'],
+    ['original', '原稿与试装对比册', match + '/compare.html', '原画、试装和安全区'],
+    ['layers', '分层试装', match + '/index.html', '10k.1 · 切换热区、文字、底图、状态和灰度'],
+    ['changes', '分层试装调整记录', match + '/README.md'],
+    ['kit', '界面组件预览', 'design/ui-kit/index.html'],
+    ['kit-notes', '组件与场景制作说明', 'design/ui-kit/README.md'],
+    ['splash', '横版宣传图', 'output/Moonlit-Rally.png', '1920 × 1080'],
+  ],
+  gameplay: [
+    ['state', '工程现状与功能索引', 'design/工程现状.md', '主游戏、独立原型、待验证参数和实现位置'],
+    ['rules-summon', '召集转盘与概率', 'README.md', '九格判线、倍率、品质与奖池', '转盘'],
+    ['growth', '忍者、通灵兽与养成提示', 'README.md', '升级、进阶、技能、红点和出战'],
+    ['equipment', '忍具装配、升星与背包', 'README.md', '转移、消耗材料与强化'],
+    ['battle', '关卡、布阵与三路战斗', 'README.md', '站位、查克拉、选敌、普攻与技能范围'],
+    ['reels', '战斗转盘、觉醒与暂停', 'README.md', '三连、万能星、技能顺序、时停与倍速'],
+    ['waves', '波次、首领与胜负结算', 'README.md', '增援、连击、破防、结算与再战'],
+    ['rewards', '秘卷、禁术与关卡奖励', 'README.md', '选择、补给、首通与复刷'],
+    ['systems', '召集与养成界面说明', 'README.md', '补给、任务、设置、成长与存档', '晴岚月轮 · 召集与养成'],
+    ['project', '项目说明与验证方法', 'README.md', '完整说明、货币、换券、资源、测试与开发'],
+  ],
+  world: [
+    ['world-guide', '月轮川 · 大世界与城战', world + '/月轮川·城战玩法规则.md', '设计原型 · 十二城、三队派遣、清剿、护送、秘藏与城战积分'],
+    ['world-play', '大世界与城战试玩', world + '/月轮川·城战试玩.html', '独立原型 · 刷新后重开'],
+    ['world-book', '城战图文手册', world + '/月轮川·城战玩法规则.html'],
+    ['world-art', '地图原画与绘图提示词', world + '/play/art/绘制说明.md', '舆图、城郊、城楼、城镇、原野和秘藏'],
+    ['world-view', '大世界界面预览', world + '/play/art/界面预览.png'],
+  ],
+  prompts: [
+    ['prompt-ui', '17 张界面原画 · 48 屏', 'design/ui-review/05-moonrise/绘图提示词.txt', '从召集主页到护具反馈，按原稿编号查找'],
+    ['prompt-ninja', '角色立绘与人形动作原稿', moon + '/绘图提示词.txt', '早期 pact 五兽设定已替换，现行五兽查通灵兽造型'],
+    ['prompt-five', '五名忍者动作与觉醒', moon + '/五人动作提示词.txt'],
+    ['prompt-fire', '赤影 · 焰雨阵', moon + '/焰雨阵提示词.txt'],
+    ['prompt-lotus', '赤影 · 红莲一闪', moon + '/红莲一闪提示词.txt'],
+    ['prompt-sakura', '雪樱 · 千樱乱舞', moon + '/千樱乱舞提示词.txt'],
+    ['prompt-beasts', '通灵兽造型', moon + '/通灵兽提示词.txt'],
+    ['prompt-parts', '四兽拆件', moon + '/四兽拆件提示词.txt'],
+    ['prompt-inari', '稻荷狐 · 九尾流火', moon + '/九尾流火提示词.txt'],
+    ['prompt-fox', '稻荷狐 · 狐火特效', moon + '/狐火特效提示词.txt'],
+    ['prompt-realms', '忍者觉醒场景', moon + '/realms/绘图提示词.txt'],
+    ['prompt-spirit', '通灵兽觉醒场景', moon + '/spirit-realms/绘图提示词.txt'],
+    ['prompt-forbidden', '三大禁术背景', moon + '/禁术背景提示词.txt'],
+    ['prompt-scenes', '场景与道具原件', 'design/ui-kit/Illustration/prompts.txt'],
+    ['prompt-cut', '立绘、场景与通用切图', match + '/Source/prompts.json'],
+    ['prompt-refit', '界面改绘与组件', match + '/Source/refit-prompts.json'],
+    ['prompt-match', '界面分层与还原', match + '/Source/match-prompts.json'],
+    ['prompt-detail', '角色详情与技能图标', match + '/Source/detail-prompts.json'],
+    ['prompt-journey', '关卡、首领与增援', match + '/Source/journey-prompts.json'],
+  ],
+  gallery: [],
+  history: [
+    ['workshop', '03 机关工坊 · 滑动对比', 'Compare-03.html', '历史方案，仅供对照'],
+    ['old-spirits', '早期五灵原画提示词', 'design/spirit-prompts.txt', '旧阵容，现行五兽请查通灵兽造型'],
+    ['six', '月轮川 · 六城攻防', world + '/月轮川·六城攻防.html', '早期原型'],
+    ['double', '月轮川 · 双影合战', world + '/月轮川·双影合战.html', '早期原型'],
+  ],
+};

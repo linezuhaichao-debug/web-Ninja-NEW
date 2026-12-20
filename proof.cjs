@@ -1,4 +1,4 @@
-// Run after updating art. Print from local sources with Chrome + playwright-core.
+// 检查网页版手册，并从同一封面导出横版宣传图。
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -19,35 +19,23 @@ const { chromium } = require(
     });
     await page.goto(pathToFileURL(path.join(__dirname, 'ArtBible.html')).href);
     await page.evaluate(() => readyForPrint);
-    await page.emulateMedia({ media: 'print' });
-    const gaps = await page
-      .locator('section')
-      .evaluateAll((els) =>
-        els.map((el) => [
-          el.id,
-          Math.round(el.getBoundingClientRect().bottom - el.lastElementChild.getBoundingClientRect().bottom),
-        ]),
-      );
-    console.log('Print margins', gaps);
     const output = path.join(__dirname, 'output');
-    fs.mkdirSync(path.join(output, 'pdf'), { recursive: true });
-    await page.pdf({
-      path: path.join(output, 'pdf', 'NinjaWars-Art-Bible.pdf'),
-      printBackground: true,
-      preferCSSPageSize: true,
-    });
-    await page.emulateMedia({ media: 'screen' });
+    fs.mkdirSync(output, { recursive: true });
+    for (const [width, height] of [[390, 844], [360, 640], [1120, 922]]) {
+      await page.setViewportSize({ width, height });
+      const overflow = await page.locator('section').evaluateAll(sections =>
+        sections.filter(el => el.scrollWidth > el.clientWidth + 1).map(el => el.id));
+      if (overflow.length) throw Error(width + ' 手册横向溢出 ' + overflow);
+    }
     await page.addStyleTag({
       content: `
       .splash {width:960px;height:540px;align-self:center;}
-      .hero {top:-2cqw;right:1.5%;width:58%;}
-      .title {left:9%;}
-      .disc {top:48%;}
-      h1 {font-size:18cqw;}
+      .splash img {top:1%;width:58%;right:0;}
+      h1 {left:8%;width:39%;}
     `,
     });
     await page.locator('.splash').screenshot({ path: path.join(output, 'Moonlit-Rally.png') });
-    if (gaps.some(([id, gap]) => gap < 16)) throw Error('Reflow the book before delivery');
+    console.log('网页手册与 1920 × 1080 宣传图检查完成');
   } finally {
     await browser.close();
   }

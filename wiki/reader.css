@@ -1,0 +1,64 @@
+.reader { padding: 0 var(--gap) 44px; margin: auto; max-width: 1420px; }
+.readerBar { display: flex; gap: 16px; align-items: center; padding: 18px 0; }
+.readerBar h1 { flex: 1; font-size: 24px; }
+.readerBar a, .readerBar button, [data-copy], .options a {
+  padding: 0 12px; font-size: 14px; display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; border: 1px solid var(--line); background: #fffefa; border-radius: 6px;
+}
+.readerBar a:hover, .readerBar button:hover, [data-copy]:hover, .options a:hover { background: var(--paper); }
+.intro { margin: -4px 0 20px; color: var(--muted); font-size: 15px; }
+.framed { height: calc(100dvh - var(--bar)); display: flex; flex-direction: column; padding: 0; max-width: none; }
+.framed .readerBar { padding: 8px var(--gap); }
+.framed h1 { font-size: 18px; }
+iframe { flex: 1; width: 100%; border: 0; background: var(--night); }
+.focus #rail, .focus #bar { display: none; }
+.focus #workspace { margin-left: 0; }
+.focus .framed { height: 100dvh; }
+.paper {
+  max-width: 1050px; margin: 0 auto 20px; background: #fffefa; font-size: 16px; line-height: 1.88;
+  padding: clamp(18px, 3vw, 42px); border: 1px solid var(--line); border-radius: 10px; overflow-wrap: anywhere;
+}
+.paper a { color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.paper h2, .paper h3, .paper h4 { line-height: 1.5; margin: 1.5em 0 .7em; scroll-margin-top: calc(var(--bar) + 22px); }
+.paper h2 { font-size: 24px; }
+.paper h3 { color: var(--wine); font-size: 20px; }
+.paper h4 { font-size: 17px; }
+.paper > :first-child, #chapters + h2 { margin-top: 0; }
+.paper p, .paper li { margin: 0 0 .9em; }
+.paper ul, .paper ol { padding-left: 22px; }
+.paper code { font: 15px/1.6 Consolas, monospace; background: #f4eddc; padding-inline: 4px; border-radius: 3px; }
+.paper blockquote { border-left: 4px solid var(--gold); margin: 14px 0; background: #fff5db; padding: 16px; }
+.paper pre { font: inherit; white-space: pre-wrap; margin: 0; }
+.table { max-width: 100%; overflow-x: auto; margin: 15px 0; }
+.table table { border-collapse: collapse; font-size: 14px; line-height: 1.6; }
+.table th, .table td { padding: 10px; border: 1px solid var(--line); min-width: 96px; }
+.table th { background: var(--night); color: var(--paper); text-align: left; }
+.table tr:nth-child(even) { background: var(--page); }
+#chapters { width: min(100%, 330px); margin-bottom: 18px; padding: 0 10px; min-height: 44px;
+  border: 1px solid var(--line); background: var(--page); border-radius: 5px; }
+.prompt { font-size: 15px; scroll-margin-top: calc(var(--bar) + 20px); max-width: none; }
+.pairing { display: flex; align-items: start; gap: 26px; }
+.pairing .thumbnail { position: sticky; top: calc(var(--bar) + 12px); flex: 0 0 28%; }
+.pairing .thumbnail img { width: 100%; height: auto; max-height: 65vh; object-fit: contain; }
+.pairing pre { min-width: 0; }
+.copyHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 18px; }
+.copyHead h2 { font-size: 18px; margin: 0; }
+[data-copy] { flex: none; color: var(--wine); font-weight: bold; }
+.prompt p { color: var(--muted); font-size: 14px; }
+.gallery { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%,235px), 1fr)); }
+.gallery figure { background: #fffefa; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+.gallery .thumbnail, video { display: block; width: 100%; height: 208px; background: #dddccf; }
+.thumbnail { cursor: zoom-in; }
+.thumbnail img { width: 100%; height: 100%; object-fit: contain; }
+figcaption { padding: 4px 14px; font-size: 14px; overflow-wrap: anywhere; }
+figcaption strong { display: block; font-size: 16px; padding-block: 8px; }
+figcaption p { color: var(--muted); }
+figcaption a { color: var(--wine); display: flex; align-items: center; min-height: 44px; }
+.options { display: flex; gap: 8px; margin: 10px 0; }
+.single { text-align: center; }
+.single img { height: auto; max-height: calc(100dvh - 175px); }
+#zoom { background: var(--night); color: white; padding: 0; border: 0; max-width: 96vw; max-height: 96dvh; }
+#zoom::backdrop { background: #080e27de; }
+#zoom img { max-width: 96vw; max-height: 94dvh; cursor: zoom-in; }
+#zoom.actual img { max-width: none; max-height: none; cursor: zoom-out; }
+#zoom button { position: fixed; top: 3dvh; right: 3vw; background: var(--ink); border: 1px solid white; width: 44px; height: 44px; font-size: 22px; border-radius: 50%; }

@@ -1,27 +1,29 @@
 # 晴岚月轮 · 素材对照表
 
-按任务选读。新版 UI 的三张基准是 [01 召集主页](../../../../design/ui-review/05-moonrise/01-召集主页.png)、[08 战斗与觉醒](../../../../design/ui-review/05-moonrise/08-战斗与觉醒.png)、[05 装配左屏](../../../../design/ui-review/10-match/Proof/Original/05L.png)。其他页面先查 [48 屏对照表](../../../../design/ui-review/10-match/Proof/checklist.csv)，按编号找 [单屏原稿](../../../../design/ui-review/10-match/Proof/Original)。现有 Web 版以 [机关工坊定稿](../../../../assets/master.png) 和目标贴图核对接缝、比例及位置。
+[设计 Wiki](../../../../DesignWiki.html)可搜索原画、提示词、玩法和评审资料。以下按用途选读。同一角色在半身、全屏、动态收藏、实战的构图不同，先确定目标。
 
 ## 角色与通灵兽
 
-- **忍者**　看 [六人原画](../../../../design/ninja.png)、[赤影立绘](../../../../design/ui-review/10-match/Proof/Original/16C.png) 或 [敌人原画](../../../../design/raiders.png)。立绘 7～8 头身，战斗 3～3.5 头身。缩小后至少保留两处剪影特征，脸部无遮挡。强攻重心向前，守护肩宽下盘稳，治疗轮廓如折扇展开。
-- **角色连续性**　赤影保留黑紫高马尾、铜护目镜和朱红长巾，雪樱保留白发红花和折扇，岩藏保留双角和厚肩甲。新角色另设自己的识别特征。按角色高 100 px 估算，外轮廓约 2 px，遮挡线约 1 px，待机前手与躯干之间至少留 3 px。
-- **通灵兽**　收藏形象看 [立绘图集](../../../../assets/spirits.png)，战斗形象看 [五兽原画](../../../../design/spirit-concept.png) 和 [动作提示词](../../../../design/spirit-prompts.txt)。用耳、翼、尾或角打破躯干轮廓。白焰在主页用朱纹、红绳金铃和蓬松卷尾传达亲近感，在战斗中展开九尾。动作稿保持朝向、骨点、爪底和翼根稳定。
+- **详情与收藏**　[详情分层](../../../../ui/profile.js)的 `characterArt` 指定赤影、稻荷狐的静态原件。[动态立绘](../../../../motion.js)使用[前三人](../../../../assets/moonlegends.png)、[后三人](../../../../assets/moonwanderers.png)、[五兽](../../../../assets/moonspirits.png)。立绘忍者约 7～8 头身，战斗约 3～3.5 头身。至少保留两个剪影特征，脸部无遮挡。
+- **忍者和敌人**　看[赤影](../../../../design/moonrise/akakage.png)、[其他五人](../../../../design/moonrise/five-forms.png)、[敌方](../../../../design/moonrise/raid.png)与[分件](../../../../design/moonrise/parts)。赤影保留高马尾、铜护目镜与朱红长巾，雪樱保留白发红花与折扇，岩藏保留双角和厚肩甲。按角色高 100 px 估算，外轮廓约 2 px，遮挡线约 1 px，待机前手与躯干尽量留 3 px。
+- **通灵兽**　以[稻荷狐模板](../../../../design/moonrise/通灵兽模板.md)核对四足、铃铛与九尾。其余看[太鼓狸、雪狛](../../../../design/moonrise/shrine.png)和[蛙仙、镰鼬](../../../../design/moonrise/swamp.png)，查[通灵兽提示词](../../../../design/moonrise/通灵兽提示词.txt)。动态立绘按 8、9、10、11、7 排列，末格空。战斗取技能、觉醒两套分件，按体型定掌底、爪尖、尾根或武器挂点。
+- **动作**　先看[角色设计与骨骼](../../../../design/moonrise/README.md)和[逐帧动作册](../../../../Moonrise.html)。对照[装配表](../../../../artwork/source.cjs)、[人形](../../../../combatRig.js)、[五兽](../../../../spiritRig.js)。实战时序取 [battle.js](../../../../battle.js) 的 `skillTiming(id)`、`awakeningTiming(id)`。横幅结束起算觉醒，六名忍者各有节奏。独立 Spine 事件可能与最终实战镜头不同。
 
 ## 图标、忍具与界面
 
-- **单件**　看 [01 九格](../../../../design/ui-review/10-match/Proof/Original/01.png) 或 [06 忍具养成](../../../../design/ui-review/10-match/Proof/Original/06C.png)。一个主体、一个辨识缺口、一个标志。钢材用雾蓝与石板蓝切面，加一笔收尖纸白反光。布带画宽褶，漆甲叠压，金属仅在转折处提亮。道具缩至 64 px 看纯色剪影，转盘符号缩至 24 px 检查辨识度。
-- **柜体与控件**　靛蓝瓦檐压朱漆机身，黄铜包角，弦月扣、云纹、朱绳按部位点缀。暖象牙纸承载信息，青绿漆木做底栏。05 左屏的切角页签用纯文字，选中时金底黑字加下尖。标题用毛笔楷书，正文用黑体，数字看[试装文字规范](../../../../design/ui-review/10-match/文字规范.md)。
-- **拆件**　先查 [10-match 资源清单](../../../../design/ui-review/10-match/index.csv) 中的同类件，沿用尺寸、轴心和九切边界。交付独立透明件时保留完整外缘和真透明背景，去除棋盘纹、样机和无关投影。动态文字、计数与状态层分别制作。替换 Unity 资源时按[接入说明](../../../../design/ui-review/10-match/Unity.md)保留原 ID 和 GUID。
+- **Web**　从[实机对照](../../../../output/Moonrise-Review/index.html)定位，再核对 [ui](../../../../ui) 和 [WebP 切图](../../../../assets/ui)。[召集柜](../../../../ui/summon.css)保留蓝瓦、朱漆、弦月扣与红球摇杆。人物和稻荷狐用 `scene.duo`。倍率用勾号标记。图鉴用绘马，页签用切角，纸面承载信息，标题用毛笔楷书。字体和安全区看 [common.css](../../../../ui/common.css)。
+- **设计稿与拆件**　看[召集](../../../../design/ui-review/05-moonrise/01-召集主页.png)、[战斗](../../../../design/ui-review/05-moonrise/08-战斗与觉醒.png)、[装配](../../../../design/ui-review/10-match/Proof/Original/05L.png)，查[原始提示词](../../../../design/ui-review/05-moonrise/绘图提示词.txt)。其余按[48 屏清单](../../../../design/ui-review/10-match/Proof/checklist.csv)找[单屏原稿](../../../../design/ui-review/10-match/Proof/Original)。Unity 试装查[资源清单](../../../../design/ui-review/10-match/index.csv)、[文字规范](../../../../design/ui-review/10-match/文字规范.md)与[接入说明](../../../../design/ui-review/10-match/Unity.md)，保留 ID、GUID、轴心和九切。
+- **单件**　一个主体、一个辨识缺口、一个标志。看[忍具养成](../../../../design/ui-review/10-match/Proof/Original/06C.png)。布带画宽褶，漆甲叠压，钢材用雾蓝与石板蓝切面。道具缩至 64 px 看剪影，转盘符号缩至 24 px 看辨识度。保留透明外缘，动态文字与状态另做一层。
+- **技能与卷印**　[技能映射](../../../../ui/abilities.js)按角色编号区分技能和觉醒，稻荷狐普通技使用 `detail.spiritfire`。[卷印](../../../../ui/battleSheets.js)先查 `tomeImages`，其余按秘卷 ID 取图。
 
 ## 场景与战斗特效
 
-- **空间**　看 [07 关卡](../../../../design/ui-review/10-match/Proof/Original/07L.png)、08 战场或[场景绘图提示词](../../../../design/ui-kit/Illustration/prompts.txt)。晴空、古树、瀑布、蓝瓦与木桥按场景取舍。远景用清亮雾蓝降低对比，前景树冠框景，桥面弱化接缝，给人物、预警和交互留空。单独出背景时清空角色与 HUD。
-- **焦点**　召集页先看到角色表情和红球摇杆，再看到正面 3×3 九格。战斗保持固定侧视，下方单排三格从左向右释放。开波用撕墨大字，危险用朱红圈与文字，觉醒可用斜切特写。战场命中用月牙斩痕穿过纸白星芒，亮点贴合打击位置，避免盖住预警。
-- **接入**　颜色查 [cinematics.js](../../../../cinematics.js) 的 `styleFor` 和 `inkPalette`。沿用 [battle.js](../../../../battle.js) 既有判定和 [combatRig.js](../../../../combatRig.js) 锚点。普通攻击 660 ms，290 ms 命中。觉醒横幅 1 s，动作 2 s，动作开始后 1.31 s 命中。
+- **空间**　[固定侧视战场](../../../../ui/field.css)用古树框景，雾蓝拉开山谷与瀑布层次，桥面弱化接缝。按 `--bridge-line` 和 [battleView.js](../../../../battleView.js) 的 `spot` 对齐三路脚底。单出背景去掉人物和界面。[大世界地图](../../../../design/war-map/play/art/绘制说明.md)另按俯视原画检查地块、城楼、秘藏与标注留白。
+- **层次**　[战斗底板](../../../../ui/battleDeck.js)保留三枚秘卷、一枚禁术、弧形查克拉槽、单行三格和释放顺序。敌方蓄力看脚下红圈，首领重击另有[文字提示](../../../../ui/battleCues.js)。[三种禁术](../../../../design/moonrise/禁术背景提示词.txt)共用[三列图集](../../../../assets/ui/forbidden.realms.webp)，[场景和题字](../../../../forbiddenStage.js)避开重击预警。
+- **配色**　通用笔触查 [cinematics.js](../../../../cinematics.js) 的 `inkPalette`、`styleFor`。专属特效再对照[烈火斩](../../../../emberSlash.js)、[岩甲](../../../../stoneArmor.js)、[通灵兽演出](../../../../spirits/stage.js)或[秘卷](../../../../tomeEffects.js)各自的画笔。保留动作接触点和减少动态效果的静态读法。
 
 ## 提示词示例
 
-以改绘 [手里剑吊牌图标](../../../../design/ui-review/10-match/Unity/Assets/MoonriseSummon/Pendants/pool.icon.png) 为例，先看原件与 01 主页。下段描述单件约束，生成时配合技能正文的通用画法。
+以改绘 [手里剑吊牌图标](../../../../assets/ui/pool.icon.webp) 为例，先看原件与 01 主页。下段描述单件约束，生成时配合技能正文的通用画法。
 
 > 只画一枚正视蓝钢四角手里剑。图一限定外轮廓、中心孔、角度和留边，图二仅参考光线与材质。四片刃面用石板蓝 #485C86 与雾蓝 #93B8CD 分出明暗，左上刃口挑一道收尖的纸白 #FFF2CF 反光，中心孔保持通透。按原件 128 × 126 px 交付透明 PNG。不要吊牌底板、挂绳、文字或场景。
