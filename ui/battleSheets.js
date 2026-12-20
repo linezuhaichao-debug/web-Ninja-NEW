@@ -85,6 +85,27 @@ function battleDiagrams(f, boss) {
   ];
 }
 
+/**
+ * @param {object} f 暂停时的战斗快照。
+ * @returns {string} 只列当前生效的临时效果，敌方按实际受影响的单位标明位置和剩余时间。
+ */
+function activeBattleEffects(f) {
+  const lines = [];
+  /** @param {string} label 对象和效果。@param {number} until 到期时刻。@returns {void} */
+  function timed(label, until) {
+    if (until > f.time) lines.push(label + '，剩余 ' + (Math.ceil((until - f.time) * 10) / 10).toFixed(1) + ' 秒');
+  }
+  timed('我方全队减伤 65%', f.guard);
+  timed('我方全队攻击提高 35%', f.buff);
+  for (const foe of living(f.enemies)) {
+    const who = foe.boss ? names[foe.id] : laneNames[foe.lane] + '敌人';
+    if (foe.boss && f.enraged) lines.push(who + '狂暴，出招间隔缩短');
+    timed(who + '冰封', foe.frozenUntil);
+    timed(who + '中蝶毒，受伤增加 45%', foe.weakUntil);
+  }
+  return [...new Set(lines)].join('<br>');
+}
+
 /** @param {object} f 本局数据。@returns {string} 用当前队伍和本关首领演示三种规则。 */
 function battleRules(f) {
   const stageInfo = stages[f.index], starRate = reelStarPercent(f);
@@ -110,6 +131,9 @@ function battleRules(f) {
     [names[stageInfo.boss] + '·' + bossTraits[stageInfo.boss].move, bossTraits[stageInfo.boss].hint],
     ['每格概率', `万能星 ${starRate}%，四种头像各 ${(100 - starRate) / 4}%。`],
   ];
+  // 保留首屏的三个图解，紧接着展示本次暂停时仍然有效的状态。
+  const effects = activeBattleEffects(f);
+  if (effects) rules.splice(demo.length, 0, ['当前状态', effects]);
   return `<ol class="ruleList">${rules
     .map(([name, text], i) => `<li><b class="${name.length > 5 ? 'long' : ''}">${name}</b><p>${text}</p>
       ${demo[i] ? '<div class="ruleDemo">' + demo[i] + '</div>' : ''}</li>`)

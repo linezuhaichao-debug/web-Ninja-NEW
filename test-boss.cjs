@@ -47,7 +47,8 @@ async function checkBoss() {
       pose = null;
       frame(0);
       const title = document.querySelector('.waveTarget');
-      if (!pose || title.getBoundingClientRect().right >= document.querySelector('.waveInfo small').getBoundingClientRect().left)
+      const limit = Math.min(...['.waveInfo small', '.waveBadge'].map(q => document.querySelector(q).getBoundingClientRect().left));
+      if (!pose || title.getBoundingClientRect().right >= limit)
         throw Error(name + ' 未绘制或血条标题重叠');
       return { ...pose, title: title.textContent, alert: document.querySelector('.forecast').textContent };
     }
@@ -64,14 +65,20 @@ async function checkBoss() {
     hurt(f, hero, boss, 100, 'ult', 28);
     f.time += 0.09;
     const skill = sample();
-    if (boss.action !== windup || skill.clip !== 'skill' || skill.x !== idle.x || !skill.alert.includes('全体'))
+    if (boss.action !== windup || skill.clip !== 'skill' || skill.x !== idle.x || skill.alert !== '全体重击')
       throw Error(name + ' 蓄力被普通命中干扰');
     boss.poise = boss.breakMax - 1;
     const hp = boss.hp;
     hurt(f, hero, boss, 100, 'shadow', 5);
     const broken = sample();
     if (boss.action || hp - boss.hp !== 100 || broken.clip !== 'break' || !broken.title.includes('破防') ||
-        !broken.alert.includes(bonus + '%')) throw Error(name + ' 破防当帧错误');
+        !broken.title.includes('增伤 ' + bonus + '%') || broken.alert) throw Error(name + ' 破防当帧错误');
+    const meter = document.querySelector('.foeHp');
+    meter.focus();
+    const detail = document.querySelector('.waveInfo small').getBoundingClientRect();
+    if (detail.right > innerWidth || detail.left <= document.querySelector('.waveTarget').getBoundingClientRect().right)
+      throw Error(name + ' 查看血量时状态与数值重叠');
+    meter.blur();
     const end = boss.broken;
     f.time += 0.9;
     hurt(f, hero, boss, 100, 'link', 5);
@@ -84,12 +91,27 @@ async function checkBoss() {
     if (hp - boss.hp !== 300 + 2 * bonus || !sample().title.includes('0.1秒')) throw Error(name + ' 破防增伤或倒计时错误');
     f.time = end;
     const recovered = sample();
-    if (recovered.clip !== 'idle' || !recovered.title.includes('霸体')) throw Error(name + ' 恢复时补播了受击');
+    if (recovered.clip !== 'idle' || !recovered.title.includes('霸体') || recovered.title.includes('增伤'))
+      throw Error(name + ' 恢复后受击或增伤未复位');
     hurt(f, hero, boss, 100, 'burn', 1);
     f.time += 0.09;
     if (sample().clip !== 'idle' || !boss.poise) throw Error(name + ' 恢复后灼烧未重新削韧');
+    // 复现多种效果与攻击同时存在的局面，确认右侧始终只展示一个有效威胁。
+    f.enraged = true;
+    f.guard = f.buff = boss.weakUntil = f.time + 3;
+    boss.action = { target: hero, basic: 'close', start: f.time, hit: f.time + .78, end: f.time + 1.15 };
+    if (sample().alert || document.querySelector('.rage').hidden) throw Error(name + ' 普攻或增益误报');
+    boss.action = { ...boss.action, all: true };
+    f.time += .39;
+    const bar = document.querySelector('.forecast b');
+    if (sample().alert !== '全体重击' || Math.abs(Number(bar.style.getPropertyValue('--charge')) - .5) > 1e-6)
+      throw Error(name + ' 重击蓄力提示错误');
+    freezeEnemies(f, 3);
+    if (sample().alert || getComputedStyle(bar).visibility !== 'hidden') throw Error(name + ' 冰封未撤下预警');
+    if (!/全队减伤[\s\S]*全队攻击[\s\S]*狂暴[\s\S]*冰封[\s\S]*蝶毒/.test(battleRules(f)))
+      throw Error(name + ' 暂停说明漏掉生效中的临时状态');
     hurt(f, hero, boss, boss.max, 'ult');
-    if (sample().clip !== 'down') throw Error(name + ' 霸体阻挡了倒地');
+    if (sample().clip !== 'down' || !document.querySelector('.rage').hidden) throw Error(name + ' 倒地后状态未清除');
   }
 
   // 面具兵仍在第一次命中时后仰。

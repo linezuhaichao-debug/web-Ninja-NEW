@@ -6,58 +6,8 @@ function battlePortrait(id) {
   if (id === 7 || id === 10 || id === 11) return itemImage(id);
   return piece('face.' + String(id).padStart(2, '0'), 'uiFace');
 }
-/**
- * @param {number} id 忍者或通灵兽编号 @param {boolean} big 是否觉醒
- * @param {number} lane 当前选中的行号
- * @returns {string} 转盘出招提示。普通技能报出实际落点，觉醒报出全体伤害倍率。
- */
-function castSummary(id, big, lane) {
-  const healer = id === 1 || id === 10;
-  if (big) return '全体 ' + Math.round(100 * skillFactor(id, true)) + (healer ? '% · 群疗' : '% 伤害');
-  if (healer) return '治疗全队';
-  const row = laneNames[lane] || '一行';
-  switch (id) {
-    case 2: return row + ' · 全队减伤';
-    case 3: return row + '易伤 4 秒';
-    case 4: return row + ' · 残血增伤';
-    case 5: return row + ' · 全队增攻';
-    case 9: return row + '冰封 3 秒';
-    case 11: return row + ' · 查克拉 +35';
-    default: return '攻击' + row + '敌人';
-  }
-}
 // 按阵位从后到前显示，转盘和暂停图解共用同一顺序。
 const battleOrder = [2, 0, 1];
-
-/**
- * 主提示与同时生效的状态分行，避免减伤、强攻等状态把来袭或破防文字挤小。
- * @param {HTMLElement} el 战斗提示条。
- * @param {string} title 主提示，空串时用当前状态作标题。
- * @param {string[]} effects 同时生效的状态，按显示顺序排列。
- * @returns {void}
- */
-function showForecast(el, title, effects) {
-  const main = title || effects.slice(0, 2).join(' · ');
-  const extra = (title ? effects : effects.slice(2)).join('　');
-  if (el.dataset.main === main && el.dataset.extra === extra) return;
-  el.dataset.main = main;
-  el.dataset.extra = extra;
-  el.replaceChildren();
-  if (!main) return;
-  const heading = document.createElement('b');
-  const [key, detail] = main.split(' · ');
-  if (detail) {
-    const accent = document.createElement('em');
-    accent.textContent = key;
-    heading.append(accent, ' · ' + detail);
-  } else heading.textContent = key;
-  el.append(heading);
-  if (extra) {
-    const line = document.createElement('small');
-    line.textContent = extra;
-    el.append(line);
-  }
-}
 
 /**
  * @param {object} f 已建立的本局状态。@param {Function} onEnd 结算回调。
@@ -90,13 +40,15 @@ function battleUI(f, onEnd) {
      ${btn('auto','<b>自动</b>')}
    </div>
    <div class="waveInfo">
-     <span class="srOnly"></span><div class="waveTarget"><b></b><em></em></div><small></small>
+     <span class="srOnly"></span>
+     <div class="waveTarget"><b></b><i class="bossState"></i><strong class="breakBonus"></strong><em></em></div>
+     <small></small>
      <div class="waveBadge" aria-hidden="true">${piece('road.swords')}<strong></strong></div>
    </div>
-   <div class="enemyCoin"></div>
+   <div class="enemyCoin"></div><div class="rage" hidden>狂暴</div>
    <div class="foeHp" role="meter" tabindex="0" aria-valuemin="0"><i></i></div><div class="poise"><i></i></div>
-   <div class="forecast" role="status"></div>
-   <div class="castCue" role="status" hidden><b></b><span></span></div>
+   <div class="forecast" role="alert" aria-label="${names[stageInfo.boss]}施放${bossTraits[stageInfo.boss].move}"><b></b></div>
+   <div class="castCue" role="status" aria-atomic="true" hidden><b></b><i aria-hidden="true"></i><span></span></div>
  </div>
  <div class="comboCount"><b></b>${piece('battle.combo')}<span class="srOnly">连击</span></div>
  <div class="awakeStrip" hidden></div>
@@ -152,7 +104,9 @@ function battleUI(f, onEnd) {
       '.foeHp i',
       '.poise',
       '.poise i',
-      '.forecast',
+      '.bossState',
+      '.breakBonus',
+      '.rage',
       '.comboCount',
       '.comboCount b',
       '.waveBadge strong',
@@ -161,7 +115,7 @@ function battleUI(f, onEnd) {
   );
   const intro = find('.waveIntro'),
     menu = find('.decision'),
-    cue = find('.castCue');
+    refreshCues = battleCues(wrap, f);
 
   find('.raidPause').setAttribute('aria-label', '暂停');
   // The face changes edge-on. Sampling the battle clock keeps the flip in sync
@@ -338,14 +292,15 @@ function battleUI(f, onEnd) {
     if (f.outro && !wrap.inert) wrap.inert = true;
     refreshIntro();
     const { wave, name, solo, boss, hp, max, progress } = waveStatus(f);
-    const foes = living(f.enemies);
     const health = fmt(hp) + ' / ' + fmt(max);
     set(hud['.waveInfo span'], `第 ${wave} / ${FINAL_WAVE} 波`);
     // 用战斗时钟向上取整到十分之一秒，觉醒时停期间不消耗破防时间。
-    const state = !boss?.hp ? '' : hasBossArmor(boss, f.time)
-      ? '霸体'
-      : '破防 ' + (Math.ceil((boss.broken - f.time) * 10) / 10).toFixed(1) + '秒';
-    set(hud['.waveInfo b'], state ? name + ' · ' + state : name);
+    const broken = boss?.hp && !hasBossArmor(boss, f.time);
+    const state = broken ? '破防 ' + (Math.ceil((boss.broken - f.time) * 10) / 10).toFixed(1) + '秒' : '霸体';
+    set(hud['.waveInfo b'], name);
+    set(hud['.bossState'], boss?.hp ? state : '');
+    set(hud['.breakBonus'], broken ? '增伤 ' + breakBonus(f) + '%' : '');
+    hud['.rage'].hidden = !boss?.hp || !f.enraged;
     set(hud['.waveInfo em'], solo ? '' : health);
     set(hud['.waveInfo small'], solo ? health : '守关 ' + progress + '%');
     const meter = hud['.foeHp'];
@@ -359,35 +314,8 @@ function battleUI(f, onEnd) {
     if (meter.getAttribute('aria-valuenow') !== String(hp)) meter.setAttribute('aria-valuenow', hp);
     bar(hud['.foeHp i'], hp / max);
     hud['.poise'].hidden = !solo;
-    const broken = foes.some((v) => v.broken > f.time);
-    if (solo) bar(hud['.poise i'], !boss?.hp || boss.broken > f.time ? 0 : 1 - boss.poise / boss.breakMax);
-    const windup =
-      foes.find((e) => e.action?.all && !e.action.done) || foes.find((e) => e.action && !e.action.done);
-    const r = f.spin;
-    cue.hidden = !!f.transition || !r?.index || !!f.banner;
-    if (!cue.hidden) {
-      const id = slotId(f, r.icons[r.slot]);
-      set(cue.firstElementChild, r.triple ? finisher(id) : slotSkill(id));
-      set(cue.lastElementChild, castSummary(id, r.triple, r.lane));
-      cue.style.setProperty('--move', castColors[id]);
-    }
-    const opening = bossOpening(boss, f.time);
-    let alert;
-    if (windup?.boss && windup.action.all) alert = '全体 · ' + bossTraits[boss.id].move;
-    else if (windup) alert = windup.action.all ? '全体重击' : laneNames[windup.action.target.lane] + '遇袭';
-    else if (broken) alert = '破防 · 增伤 ' + breakBonus(f) + '%';
-    else if (foes.some((e) => e.frozenUntil > f.time)) alert = '冰封';
-    else if (opening) alert = opening.cue;
-    else alert = '';
-    const effects = [];
-    if (f.enraged) effects.push('狂暴');
-    if (f.guard > f.time) effects.push('减伤');
-    if (f.buff > f.time) effects.push('强攻');
-    if (foes.some((e) => e.weakUntil > f.time)) effects.push('蝶毒');
-    const visible = hp && f.phase === 'battle';
-    showForecast(hud['.forecast'], visible ? alert : '', visible ? effects : []);
-    hud['.forecast'].classList.toggle('heavy', !!windup?.boss && !!windup.action.all && !!hp && f.phase === 'battle');
-    hud['.forecast'].classList.toggle('warn', !!windup && f.phase === 'battle');
+    if (solo) bar(hud['.poise i'], !boss?.hp || broken ? 0 : 1 - boss.poise / boss.breakMax);
+    refreshCues(boss);
     hud['.comboCount'].hidden = f.combo < 2;
     const digits = hud['.comboCount b'];
     if (f.combo >= 2 && digits.dataset.count !== String(f.combo)) {
