@@ -321,7 +321,7 @@ async function check(browser, width, height, reducedMotion) {
   await checkWaveBar(1, false);
   await view('pause');
   await view('inspect:rules');
-  assert.match(await page.locator('#rulesView').textContent(), /第 3 波结束后可选禁术/);
+  assert.match(await page.locator('#rulesView').textContent(), /前 3 波各选一卷，第 4 波结束后选禁术/);
   await tap('resume');
   const spin = async (values) => {
     await page.evaluate((nums) => {
@@ -348,7 +348,7 @@ async function check(browser, width, height, reducedMotion) {
   await page.locator('.casting .duel canvas:visible').waitFor();
   assert.equal(await page.locator('.raid canvas').count(), 1);
   const start = await page.evaluate(() => window.testFight.time);
-  assert.ok(await page.locator('.raid.lotus').isVisible());
+  assert.match(await page.locator('.raid.casting .orders').evaluate(el => getComputedStyle(el).filter), /brightness/);
   await view('pause');
   const paused = await page.evaluate(() => window.testFight.awake.elapsed);
   await page.waitForTimeout(100);
@@ -444,7 +444,7 @@ async function check(browser, width, height, reducedMotion) {
     await page.evaluate((lost) => {
       const f = window.testFight;
       f.wave = f.cleared = FINAL_WAVE - 1;
-      f.scrolls = ['guard', 'crit', 'moon', 'nova'];
+      f.scrolls = ['guard', 'crit', 'nova', 'moon'];
       f.enemies = [];
       f.incoming = [];
       f.queue = [];

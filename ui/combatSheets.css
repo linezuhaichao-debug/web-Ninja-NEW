@@ -81,12 +81,7 @@
 }
 .raid .memberHead .vital i { background: url(../assets/ui/bar.ally.hp.webp) center/115% 150% no-repeat; }
 .raid .memberSkill { display: grid; justify-items: center; gap: .17rem; font: 700 var(--caption)/1.1 var(--numbers); }
-.raid .memberSkill .skillIcon {
-  position: relative; width: min(5.1rem,7.9cqh); padding: .31rem; background: none; box-shadow: none;
-}
-.raid .memberSkill .skillIcon::after {
-  content: ""; position: absolute; inset: 0; background: url(../assets/ui/art.slot.webp) center/contain no-repeat;
-}
+.raid .memberSkill .abilityFrame { width: min(5.1rem,7.9cqh); }
 .raid .moveInfo { text-align: left; padding: .6rem .3rem .9rem; border-top: 1px solid #c98742; }
 #app .raid .moveInfo p { margin-top: .45rem; color: inherit; font: inherit; }
 .raid .moveInfo b, .raid .tomeText b, .raid .ruleList p strong { color: var(--lack); }
@@ -137,7 +132,6 @@
   background: url(../assets/ui/tome.paper.webp) center/100% 100% no-repeat;
 }
 .raid .tomeArt { width: 100%; height: min(9.3rem,13.4cqh); display: grid; place-items: center; }
-.raid .tomeArt .skillIcon { width: min(7.3rem,11cqh); }
 .raid .tomeArt .uiPic { min-height: 0; }
 .raid .tomeText { width: 100%; padding-left: .47rem; }
 .raid .tomeText strong {

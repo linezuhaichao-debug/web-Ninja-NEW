@@ -15,13 +15,14 @@ const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
  */
 async function checkRetry(page) {
   await page.route('**/assets/duel.png', route => route.abort(), { times: 1 });
+  await page.route('**/assets/beasts.png', route => route.abort(), { times: 1 });
   await page.goto(local('index.html'));
   const click = action => page.locator('[data-do="' + action + '"]').last().click({ timeout: 5000 });
   await click('nav:4');
   await click('stage:0');
   await click('start');
   assert.equal(await page.evaluate(() => modal), 'formation');
-  await page.evaluate(() => battleAtlas.decode());
+  await page.evaluate(() => Promise.all([battleAtlas.decode(), spiritAtlas.decode()]));
   await click('start');
   assert.equal(await page.locator('.duel canvas').count(), 1);
 }

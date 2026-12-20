@@ -41,25 +41,40 @@
   font: 700 3.05rem/1 var(--numbers); margin-left: auto; color: var(--wine);
 }
 .statPic { width: 3.2rem; height: 3.2rem; }
-/* 忍者、通灵兽及未获得预览共用技能卡。图标固定为正方形，长描述在右侧换行。 */
+/* 角色详情、锁定预览和招式弹窗共用两枚技能卡，四字觉醒名保持一行。 */
 .abilityInfo {
-  display: flex; align-items: center; gap: .92rem; padding: .38rem 1.77rem .38rem 1rem;
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .38rem;
+}
+#app .abilityInfo button {
+  display: grid; grid-template-columns: 42% 58%; place-items: center;
+  padding: .9rem .5rem .9rem .82rem; color: var(--textInk);
   background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
 }
-.abilityFrame { position: relative; width: 8.58rem; aspect-ratio: 1; flex: none; }
+.abilityFrame { position: relative; display: block; width: 100%; aspect-ratio: 1; }
 .abilityFrame::after {
-  position: absolute; content: ''; inset: -.3rem;
+  position: absolute; content: ''; inset: -3%; pointer-events: none;
   background: url(../assets/ui/detail.skillFrame.webp) center/100% 100% no-repeat;
 }
-.abilityFrame > .uiPic, .abilityFrame .skillIcon {
-  border-radius: 1.42rem; width: 100%; height: 100%; padding: 0; overflow: hidden;
+.abilityFrame .skillIcon { position: absolute; inset: 0; border-radius: 17%; }
+.abilityInfo small {
+  display: block; margin: 0 auto .32rem; width: 7.7rem; padding-right: .65rem;
+  font: 700 max(12px,1.56rem)/2.38rem var(--writing); color: white;
+  background: url(../assets/ui/detail.skillBrush.webp) center/100% 100% no-repeat;
 }
-.abilityInfo > div { flex: 1; min-width: 0; }
-.abilityInfo strong {
-  display: block; font: 700 2.55rem/1.14 var(--writing); color: var(--textInk);
-  margin-right: .72rem; border-bottom: 1px solid var(--paperLine);
+.abilityInfo button:first-child small { filter: hue-rotate(185deg); }
+.abilityInfo strong { display: block; font: 700 max(14px,1.91rem)/1.1 var(--writing); white-space: nowrap; }
+#overlay [data-modal="ability"] .sheetInside { gap: 1.95rem; justify-content: center; }
+#app .abilityInfo button[aria-pressed="true"]::after {
+  content: ""; position: absolute; top: 94%; width: 2rem; height: 1.85rem;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
 }
-.abilityInfo p { margin: .4rem 0 0; font: 700 var(--plain)/1.31 var(--numbers); text-wrap: balance; }
+.abilityEffect { min-height: 10.25rem; }
+.abilityEffect strong {
+  display: block; font: 700 max(14px,1.94rem)/1.25 var(--writing);
+  padding-bottom: .6rem; margin-bottom: .62rem; border-bottom: 1px solid var(--paperLine);
+}
+#overlay .abilityEffect p { text-wrap: pretty; text-align: left; padding: 0 .68rem; }
+.abilityEffect b { color: var(--lack); }
 .changeList { padding-bottom: .4rem; border-bottom: 1px solid var(--paperLine); }
 .changeRow {
   display: grid; grid-template-columns: 33% 16% 17% 22% 12%; align-items: center;

@@ -45,21 +45,17 @@ function statPic(name) {
 function profileOverview(id) {
   const obj = owned(id),
     hero = id < 6;
-  const [, skill, desc, base] = hero ? heroes[id].slice(1) : petInfo(id);
-  const { atk, hp } = hero ? (obj ? stats(s, id) : { atk: base, hp: heroes[id][5] }) : {};
+  const { atk, hp } = hero ? (obj ? stats(s, id) : { atk: heroes[id][4], hp: heroes[id][5] }) : {};
   const attributes = hero
     ? `<div class="heroStats"><div>${statPic('攻击')}攻击<b>${atk}</b></div>
         <div>${statPic('生命')}生命<b>${hp}</b></div></div>`
-    : `<div class="spiritValue"><span class="srOnly">威力</span>${piece('spirit.power')}${spiritNumber(obj ? petValue(s, id) : base)}</div>`;
+    : `<div class="spiritValue"><span class="srOnly">威力</span>${piece('spirit.power')}${spiritNumber(obj ? petValue(s, id) : petInfo(id)[3])}</div>`;
   const action = !obj
     ? uiButton('nav:2', '前往转盘')
     : hero
       ? ''
       : uiButton('pet:' + id, inTeam(id) ? '已出战' : '设为出战', 'primary', inTeam(id));
-  const image = id === 8 ? piece('detail.spiritfire') : skillIcon(skill);
-  return `${attributes}<div class="abilityInfo">
-    <span class="abilityFrame">${image}</span><div><strong>${skill}</strong><p>${desc}</p></div>
-    </div>${action}`;
+  return attributes + abilityCards(id) + action;
 }
 
 /** @param {string} stat 属性名。@param {number} now 当前值。@param {number} after 下一值。

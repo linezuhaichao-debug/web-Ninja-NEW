@@ -128,8 +128,9 @@ async function check(browser, width, height, reduced) {
         cue.getBoundingClientRect().right > alert.getBoundingClientRect().left + 1
       )
         throw Error('Unreadable cue ' + cue.textContent);
-      const held = f.time,
-        poseCount = poses.size;
+      const held = f.time, active = f.activeTime, poseCount = poses.size;
+      const inScene = () => document.querySelector('.raid').classList.contains('casting');
+      if (inScene() !== big) throw Error(id + ' 觉醒镜头状态不符');
       raidAction('pause');
       run(36);
       if (f.time !== held || poses.size !== poseCount || f.casts) throw Error('Cast advanced while paused');
@@ -140,6 +141,8 @@ async function check(browser, width, height, reduced) {
       if (f.casts) throw Error('Early impact');
       run(7);
       if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');
+      if (big && (f.time !== held || f.activeTime !== active || !inScene()))
+        throw Error(id + ' 觉醒命中前战场时间推进');
       const backdrop = { 7: 0, 8: 'gate', 9: 1, 10: 2, 11: 3 };
       if (big ? views.size !== 1 || !views.has(backdrop[id]) : views.size !== 0)
         throw Error(id + ' 普通技或觉醒背景不符 ' + Array.from(views));
@@ -153,6 +156,7 @@ async function check(browser, width, height, reduced) {
         throw Error('雪狛冰封范围不符');
       if (id === 10 && !f.units.some((u) => u.hp === u.max)) throw Error('Missing healing');
       run(big ? 42 : 20);
+      if (inScene() || f.time <= held || f.activeTime <= active) throw Error(id + ' 收势后未恢复战斗');
       if (f.casts !== 1) throw Error('Duplicate impact');
       raidAction('pause');
       raidAction('retreat');

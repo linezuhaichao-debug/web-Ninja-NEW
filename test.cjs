@@ -356,13 +356,11 @@ function fight(state, i) {
       assert.equal(new Set(f.options).size, 3);
       for (const k of f.options) {
         assert.ok(!f.scrolls.includes(k));
-        assert.equal(scrollBook[k][0] === '禁', drafts === 3);
+        assert.equal(scrollBook[k][0] === '禁', drafts === 4);
       }
       assert.equal(chooseScroll(f, 'invalid'), false);
       assert.equal(f.phase, 'draft');
-      // 最后一波前优先选追加攻击，保证这条固定等级路线测到最终结算。
-      const pick = drafts === 4 && stages[i].boss === 23 && f.options.includes('echo') ? 'echo' : f.options[0];
-      assert.equal(chooseScroll(f, pick), true);
+      assert.equal(chooseScroll(f, f.options[0]), true);
     }
     stepFight(f, 1 / 60, true);
     f.events.length = 0;
@@ -830,7 +828,7 @@ for (let a = 0; a < 5; a++)
     assert.ok(impacts.every(e => Math.abs(e.at - cast.impactAt) <= 1 / 60 + 1e-6));
   }
 }
-// Test every caster, every pet, and the all-wild fallback. Only the lotus cut-in freezes the battlefield.
+// 六名忍者、五只通灵兽和全星保底都在横幅结束后冻结战场。
 for (const id of [...ids[0], ...ids[1], -1]) {
   const party = initial();
   let slot = 4;
@@ -856,11 +854,10 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   assert.equal(f.banner, null);
   assert.equal(f.awake.cast, winningCast);
   const inScene = f.time;
-  if (winningCast.id < 6) assert.ok(inScene > before && inScene < before + 1);
-  else assert.ok(f.time > before + 0.99);
+  assert.ok(inScene > before && inScene < before + 1);
   const {hit, duration} = awakeningTiming(winningCast.id);
   runFor(f, hit - f.awake.elapsed - 0.03);
-  if (winningCast.id < 6) assert.equal(f.time, inScene);
+  assert.equal(f.time, inScene);
   assert.equal(f.awakenings, 0);
   assert.ok(f.awake.elapsed < hit);
   runFor(f, 0.05);
@@ -868,7 +865,7 @@ for (const id of [...ids[0], ...ids[1], -1]) {
   assert.equal(f.awakenings, 1);
   runFor(f, duration - f.awake.elapsed - 0.03);
   assert.ok(f.awake.landed);
-  if (winningCast.id < 6) assert.equal(f.time, inScene);
+  assert.equal(f.time, inScene);
   runFor(f, 0.05);
   assert.equal(f.awake, null);
   assert.equal(f.casts, 1);
@@ -964,7 +961,8 @@ for (const speed of [1, 2]) {
     assert.equal(f.phase, 'draft');
     assert.equal(waveStatus(f).hp, 0);
     assert.equal(f.options.length, 3);
-    assert.ok(f.options.every((key) => (scrollBook[key][0] === '禁') === (wave === 3)));
+    assert.ok(f.options.every((key) => (scrollBook[key][0] === '禁') === (wave === 4)));
+    if (wave === 4) assert.deepEqual([...f.options].sort(), ['moon', 'star', 'sun']);
     const choice = f.options[0];
     assert.ok(chooseScroll(f, choice));
     assert.equal(chooseScroll(f, choice), false);
@@ -1119,7 +1117,7 @@ for (const speed of [1, 2]) {
     const f = startFight(state, 0, () => 0.7);
     f.wave = 5;
     f.cleared = 4;
-    f.scrolls = ['fire', 'guard', 'moon', 'rush'];
+    f.scrolls = ['fire', 'guard', 'rush', 'moon'];
     f.enemies.length = 1;
     f.incoming.length = 0;
     const enemy = f.enemies[0];
@@ -1169,29 +1167,44 @@ for (const speed of [1, 2]) {
   }
 }
 console.log('Wave fade, final slow motion and one-time settlement passed at 1x and 2x');
-// 红莲一闪在现实时间 1.41 秒命中。受击后仍等演出结束再补位或结算，冻结期间不能偷跑冷却。
+// 冻结期间不能偷跑冷却。清场后也必须等觉醒收势才允许切换波次。
+assert.equal(LOTUS_HIT, 1.41);
+assert.equal(LOTUS_DURATION, 2.5);
 for (const speed of [1, 2]) {
+  for (const id of [0, 7, 8, 9, 10, 11]) checkAwakeningClock(id, speed);
+}
+/**
+ * @param {number} id 赤影或通灵兽编号。
+ * @param {number} speed 战斗倍速，觉醒时只推进现实时间。
+ * @returns {void} 核对命中拍、时停、清场和每位敌人的结算次数。
+ */
+function checkAwakeningClock(id, speed) {
   const state = initial();
-  const f = reelTest(state, Array(3).fill(state.team.indexOf(0)));
+  if (id !== 0) {
+    state.pet = id;
+    state.pets[id] = { rank: 1, shards: 0 };
+  }
+  const f = reelTest(state, Array(3).fill(id === 0 ? state.team.indexOf(0) : 3));
   const tick = () => stepFight(f, 1 / 60, false, 1 / (speed * 60));
   for (let i = 0; i < 240 && !f.awake; i++) tick();
-  assert.equal(f.awake.cast.id, 0);
+  assert.equal(f.awake.cast.id, id);
   f.units[0].cd = f.time;
   f.incoming.length = 0;
   for (const v of f.enemies) v.hp = 1;
-  const stateOfArena = () => [f.time, f.sceneTime, f.activeTime, f.chakra, f.units[0].x, f.units[0].cd];
+  const stateOfArena = () => [f.time, f.sceneTime, f.activeTime, f.units[0].x, f.units[0].cd];
   const held = stateOfArena();
+  const chakra = f.chakra;
   const first = f.awake.elapsed;
-  assert.equal(LOTUS_HIT, 1.41);
-  assert.equal(LOTUS_DURATION, 2.5);
-  for (let i = 1; i <= LOTUS_DURATION * speed * 60 && f.awake; i++) {
+  const hit = id === 0 ? LOTUS_HIT : 1.31, duration = id === 0 ? LOTUS_DURATION : 2;
+  for (let i = 1; i <= duration * speed * 60 && f.awake; i++) {
     tick();
-    assert.equal(!!f.awake, first + i / (speed * 60) < LOTUS_DURATION - 1e-9);
+    assert.equal(!!f.awake, first + i / (speed * 60) < duration - 1e-9);
     assert.deepEqual(stateOfArena(), held);
+    assert.equal(f.chakra, chakra + (id === 11 ? 55 * f.awakenings : 0));
     if (f.awake) {
       assert.equal(f.phase, 'battle');
       assert.ok(Math.abs(f.awake.elapsed - first - i / (60 * speed)) < 1e-8);
-      assert.equal(f.awakenings, Number(f.awake.elapsed >= LOTUS_HIT));
+      assert.equal(f.awakenings, Number(f.awake.elapsed >= hit));
     }
   }
   assert.equal(f.awake, null);

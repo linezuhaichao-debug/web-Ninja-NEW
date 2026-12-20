@@ -110,7 +110,14 @@ async function checkUI(browser, width, height) {
   assert.deepEqual([stock.sound, stock.gold, stock.rubies, stock.tickets], [false, 14800, 2680, 36]);
 
   // 已拥有、未获得、满级和材料不足均走真实的 improvement / gearUpgrade 分支。
-  await tap('nav:0', 'select:0', 'profile:1', 'upgrade:0', 'profile:2', 'upgrade:1');
+  await tap('nav:0', 'select:0', 'ability:0');
+  assert.match(await page.locator('.abilityEffect').innerText(), /一行敌人.*200%/);
+  await tap('ability:1');
+  assert.match(await page.locator('.abilityEffect').innerText(), /三连[\s\S]*全体敌人.*400%/);
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => document.activeElement.dataset.do), 'ability:1');
+  assert.deepEqual(await data(), stock);
+  await tap('profile:1', 'upgrade:0', 'profile:2', 'upgrade:1');
   assert.equal((await data()).roster[0].lv, 2);
   assert.equal((await data()).roster[0].star, 1);
   assert.equal((await data()).scrolls, 11);
@@ -130,7 +137,12 @@ async function checkUI(browser, width, height) {
     save();
     render();
   });
-  await tap('nav:1', 'select:9', 'pet:9', 'profile:2', 'upgrade:1');
+  await tap('nav:1', 'select:9', 'ability:1');
+  assert.match(await page.locator('.abilityEffect').innerText(), /冰封全体敌人 4\.5 秒/);
+  await tap('ability:0');
+  assert.match(await page.locator('.abilityEffect').innerText(), /一行敌人.*冰封 3 秒/);
+  await page.touchscreen.tap(8, 8);
+  await tap('pet:9', 'profile:2', 'upgrade:1');
   assert.equal((await data()).pet, 9);
   assert.equal((await data()).pets[9].rank, 8);
   assert.equal(await button('upgrade:1').count(), 0);

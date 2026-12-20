@@ -193,6 +193,7 @@ async function spin() {
 }
 
 function closeModal() {
+  if (modal === 'ability') return closeAbility();
   if (modal === 'replay') return historyList(historyOffset);
   if (modal === 'swap') return showFormation(stage);
   if (modal === 'transfer') return openSlot(activeSlot);
@@ -210,29 +211,6 @@ function closeModal() {
 const owned = (id) => (id < 6 ? s.roster[id] : id < 12 ? s.pets[id] : s.equips[id]);
 const inTeam = (id) => s.team.includes(id) || s.pet === id;
 let profileTab = 0;
-
-// Each skill owns one cell on the four-column ability sheet.
-const skillCells = {
-  烈火斩: 0,
-  樱吹雪: 1,
-  不动阵: 2,
-  蝶毒: 3,
-  落雷: 4,
-  明镜: 5,
-  狐火: 6,
-  冰封: 7,
-  灵雨: 8,
-  风切: 9,
-  火鼓: 10,
-};
-function skillIcon(skill) {
-  if (skill === '焰雨阵')
-    return `<span class="skillIcon" aria-hidden="true"><i style="background:url(${uiSource('detail.emberrain')}) center/cover"></i></span>`;
-  const index = skillCells[skill];
-  const x = ((index % 4) * 100) / 3,
-    y = Math.floor(index / 4) * 50;
-  return `<span class="skillIcon" aria-hidden="true"><i style="background-position:${x}% ${y}%"></i></span>`;
-}
 
 // Only identical idle copies share a tile. Each still has its own key.
 function gearStacks(keys) {
@@ -381,6 +359,9 @@ document.addEventListener('click', (ev) => {
     case 'profile':
       changeProfileTab(i);
       break;
+    case 'ability':
+      inspectAbility(i);
+      break;
     case 'backProfile':
       returnProfile();
       break;
@@ -483,10 +464,11 @@ document.addEventListener('click', (ev) => {
       render();
       showFormation(stage);
       break;
-    case 'start':
-      // 启动页通常已等到图集就绪。加载失败时留在布阵页重试，避免空场计时或换回旧角色。
-      if (!battleAtlas.naturalWidth) {
-        if (battleAtlas.complete) battleAtlas.src = battleAtlas.src;
+    case 'start': {
+      // 忍者和通灵兽都要独立接管镜头。失败的图集原地重试，二者就绪后才开始计时。
+      const missing = [battleAtlas, spiritAtlas].filter(img => !img.naturalWidth);
+      if (missing.length) {
+        for (const img of missing) if (img.complete) img.src = img.src;
         toast('正在加载战斗角色，请稍后再试');
         return;
       }
@@ -494,6 +476,7 @@ document.addEventListener('click', (ev) => {
       modal = 'fight';
       raidAction = battleUI(startFight(s, stage), endRaid);
       break;
+    }
   }
 });
 document.addEventListener('keydown', (e) => {

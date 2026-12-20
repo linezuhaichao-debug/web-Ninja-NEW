@@ -62,12 +62,11 @@ function inspectPortrait(frame, { id, shard }) {
 
 /**
  * @param {number} id 临时存档内已解锁的角色编号。
- * @returns {void} 对照通灵兽规格检查两种持有状态，恢复库存并停在进阶页供后续核对。
+ * @returns {Promise<void>} 对照技能图标和弹窗检查两种持有状态，恢复库存并停在进阶页供后续核对。
  */
-function checkDetail(id) {
+async function checkDetail(id) {
   const table = id < 6 ? s.roster : s.pets;
   const saved = table[id];
-  const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
   selected = id;
   profileTab = 0;
   delete table[id];
@@ -78,17 +77,36 @@ function checkDetail(id) {
     if (bar.textContent.trim() || bar.querySelectorAll('button[aria-label] img').length !== 2)
       throw Error(names[id] + ' 顶部应只显示返回和放大图标');
     const card = document.querySelector('.abilityInfo');
-    for (const el of card.querySelectorAll('.abilityFrame, .abilityFrame img, .skillIcon i')) {
+    const buttons = [...card.querySelectorAll('button')];
+    const pictures = [...card.querySelectorAll('img.skillIcon')];
+    await Promise.all(pictures.map(img => img.decode()));
+    if (pictures.length !== 2 || new Set(pictures.map(el => el.src)).size !== 2 || buttons.length !== 2)
+      throw Error(names[id] + ' 技能和觉醒技未独立显示');
+    for (const el of card.querySelectorAll('.abilityFrame, .abilityFrame img')) {
       const { width, height } = el.getBoundingClientRect();
-      if (Math.abs(width - 8.58 * rem) > .1 || Math.abs(width - height) > .1)
+      if (width < 44 || Math.abs(width - height) > .1)
         throw Error(names[id] + ' 技能图标尺寸错误');
     }
-    const title = getComputedStyle(card.querySelector('strong'));
     const panel = card.parentElement;
-    if (getComputedStyle(card).backgroundImage === 'none' || title.backgroundImage !== 'none' ||
-        title.borderBottomWidth === '0px' || card.scrollWidth > card.clientWidth + 1 ||
-        panel.scrollHeight > panel.clientHeight + 1)
+    if (card.scrollWidth > card.clientWidth + 1 || panel.scrollHeight > panel.clientHeight + 1)
       throw Error(names[id] + ' 技能卡版式或空间错误');
+    for (const [i, btn] of buttons.entries()) {
+      const name = i ? finisher(id) : slotSkill(id);
+      const image = i ? 'awaken.' + id : id === 8 ? 'detail.spiritfire' : 'skill.' + id;
+      if (btn.querySelector('strong').textContent !== name || pictures[i].getAttribute('src') !== uiSource(image) ||
+          (location.pathname.endsWith('NinjaWars.html') && !pictures[i].src.startsWith('blob:')) ||
+          btn.scrollWidth > btn.clientWidth + 1 || btn.offsetHeight < 44)
+        throw Error(names[id] + ' 招式名称、图标或热区不符');
+      btn.click();
+      const sheet = document.querySelector('[data-modal="ability"]');
+      if (sheet.querySelector('[aria-pressed="true"] strong').textContent !== name ||
+          sheet.querySelector('.abilityEffect p').textContent !== abilityEffect(id, !!i) ||
+          sheet.querySelector('.sheetInside').scrollHeight > sheet.querySelector('.sheetInside').clientHeight + 1)
+        throw Error(name + ' 招式说明错误或超出弹窗');
+      sheet.querySelector('.sealClose').click();
+      if (document.activeElement !== btn || modal !== 'detail' || profileTab !== 0)
+        throw Error(name + ' 关闭后未恢复焦点和详情');
+    }
     if (!unlocked) closeModal();
   }
   changeProfileTab(2);

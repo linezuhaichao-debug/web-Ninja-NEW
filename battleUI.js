@@ -12,8 +12,9 @@ function battlePortrait(id) {
  * @returns {string} 转盘出招提示。普通技能报出实际落点，觉醒报出全体伤害倍率。
  */
 function castSummary(id, big, lane) {
-  if (id === 1 || id === 10) return big ? '全体 1 倍 · 群疗' : '治疗全队';
-  if (big) return '全体 2 倍伤害';
+  const healer = id === 1 || id === 10;
+  if (big) return '全体 ' + Math.round(100 * skillFactor(id, true)) + (healer ? '% · 群疗' : '% 伤害');
+  if (healer) return '治疗全队';
   const row = laneNames[lane] || '一行';
   switch (id) {
     case 2: return row + ' · 全队减伤';
@@ -203,7 +204,7 @@ function battleUI(f, onEnd) {
         if (!r.triple) {
           const id = slotId(f, r.icons[i]),
             skill = slotSkill(id);
-          face.innerHTML = battlePortrait(id) + '<b class="srOnly">' + skill + '</b>';
+          face.innerHTML = skillIcon(id) + '<b class="srOnly">' + names[id] + ' · ' + skill + '</b>';
         }
       });
       if (r.triple) {
@@ -245,7 +246,6 @@ function battleUI(f, onEnd) {
       lastSpin = null;
     }
     wrap.classList.toggle('casting', !!f.awake);
-    wrap.classList.toggle('lotus', ninjaPlaying(f));
     wrap.classList.toggle('jackpot', !!(r?.index && r.triple));
     wrap.classList.toggle('hasSpin', !!f.chances && !f.outro);
     button.disabled = !!r || !f.chances || f.phase !== 'battle';
@@ -395,7 +395,7 @@ function battleUI(f, onEnd) {
     // 仅在习得内容变化时替换节点，避免每帧重建图标、丢失键盘焦点。
     if (shownTomes?.length !== f.scrolls.length || f.scrolls.some((key, i) => key !== shownTomes[i])) {
       shownTomes = f.scrolls.slice();
-      tomes.innerHTML = tomeButtons(deckTomes(f));
+      tomes.innerHTML = tomeButtons(f.scrolls);
     }
     refreshReels();
   }

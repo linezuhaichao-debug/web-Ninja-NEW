@@ -14,7 +14,7 @@ module.exports = async function visitBattle(id) {
   $('#app').classList.remove('moon');
   modal = 'fight';
   const f = startFight(s, 0, () => .75);
-  const wave = id === '08C' ? 2 : id === '10C' ? 3 : /^09|08R/.test(id) ? FINAL_WAVE : 1;
+  const wave = id === '08C' ? 2 : id === '10C' ? FORBIDDEN_WAVE : /^09|08R/.test(id) ? FINAL_WAVE : 1;
   if (wave > 1) {
     f.enemies = [];
     f.incoming = [];
@@ -23,7 +23,7 @@ module.exports = async function visitBattle(id) {
   }
   f.chances = id === '08C' || id === '08R' ? 2 : 1;
   f.chakra = 64;
-  f.scrolls = ['fire', 'guard', 'sun', 'fortune'].slice(0, wave - 1);
+  f.scrolls = ['fire', 'guard', 'fortune', 'sun'].slice(0, wave - 1);
   f.misses = 2;
   let step, ms = 1;
   const raf = window.requestAnimationFrame;

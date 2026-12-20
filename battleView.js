@@ -127,7 +127,7 @@ function battlePainter(canvas, f) {
     };
   }
   const history = new WeakMap();
-  // 战场时钟在忍者觉醒期间冻结。命中事件交给演出时钟消费，避免收势后再次播放普通跳字。
+  // 觉醒期间战场时钟冻结。命中事件交给演出时钟消费，避免收势后再次播放普通跳字。
   const sceneHits = new Map(), healing = new Map();
   let rushed = false, lastNote = -1;
   function castTime(dt, hit, end, contact) {
@@ -143,9 +143,6 @@ function battlePainter(canvas, f) {
   // connected get to finish, and those poses must never play twice.
   function recovery(action) {
     return action?.hitOffset == null ? 0 : f.extraTime - action.hitOffset;
-  }
-  function awakeningTime() {
-    return f.awake ? f.awake.elapsed + recovery(f.awake.cast) : Infinity;
   }
   /**
    * @param {object} p 起始站位 @param {object} target 追击目标
@@ -367,13 +364,13 @@ function battlePainter(canvas, f) {
       ctx.lineWidth = 1.6;
       ctx.stroke();
     }
-    if (!u.enemy && u.hp && f.guard > f.time) {
+    if (!silhouette && !u.enemy && u.hp && f.guard > f.time) {
       ellipse(x, y - 49 * size, 43 * size, 60 * size, pigment.gold + '44');
       ctx.strokeStyle = pigment.gold;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
-    if (!u.enemy && u.hp && f.buff > f.time) {
+    if (!silhouette && !u.enemy && u.hp && f.buff > f.time) {
       const tip = y - 77 * size;
       for (let i = 0; i < 2; i++) {
         const off = tip + i * 6;
@@ -397,7 +394,7 @@ function battlePainter(canvas, f) {
       p.barX = x + head.x * size;
       p.barY = y + (head.y - headClearance[u.id] * head.size) * size;
     }
-    if (clip === 'attack' && a.basic === 'fan' && !a.done) {
+    if (!silhouette && clip === 'attack' && a.basic === 'fan' && !a.done) {
       const target = spot(a.target);
       clanFan(ctx,battleAtlas,u.id,p.hand,{x:target.x,y:target.y-52*target.size},f.time-a.hit);
     }
@@ -425,11 +422,14 @@ function battlePainter(canvas, f) {
     }
     ctx.restore();
   }
+  /**
+   * @param {object} cast 已开始的忍者普通技能，觉醒和通灵兽由各自镜头绘制。
+   * @param {number} t 技能起手后经过的战斗秒数。
+   * @param {object[]} actors 当帧各角色的姿势和落点。
+   * @returns {void}
+   */
   function showMove(cast, t, actors) {
-    const big = cast.super,
-      timing = skillTiming(cast.id),
-      hit = big ? AWAKEN_HIT : timing.hit,
-      end = big ? AWAKEN_DURATION : timing.duration;
+    const { hit, duration: end } = skillTiming(cast.id);
     if (t < 0 || t >= end) return;
     const { id, u } = cast;
     const allies = actors.filter((p) => !p.u.enemy && p.u.hp);
@@ -439,7 +439,7 @@ function battlePainter(canvas, f) {
     const caster = actors.find((p) => p.u === u);
     // 一行共用一个落点，不跟随被击退的单个目标。雪樱的风场覆盖友方。
     const field = (from) => {
-      if (!from?.hand || big) return;
+      if (!from?.hand) return;
       if (id === 0) {
         const phase = t < hit ? t / hit : 1 + (t - hit) / (end - hit);
         return vfx.emberMove(from, phase, reduced);
@@ -449,7 +449,7 @@ function battlePainter(canvas, f) {
         : {x:290, y:cast.target ? spot(cast.target).y : focus?.y ?? height*.81, width:212, size:Math.min(1,height/500)};
       clanField(ctx,battleAtlas,id,from,area,t-hit,reduced);
     };
-    if (!u.hp && !big) {
+    if (!u.hp) {
       const ghost = { ...caster, x: u.x, y: spot(u).y - (id === 2 ? 0 : 0.08 * height), t: castTime(t, hit, end, 0.93) };
       ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68).hand;
       field(ghost);
@@ -655,7 +655,7 @@ function battlePainter(canvas, f) {
       rushed = true;
       battleSound(false, false);
     }
-    const score = cinematic && f.awake.cast.id > 0;
+    const score = cinematic && ninjaPlaying(f) && !lotusPlaying(f);
     if (score) {
       clanSound(f.awake.cast.id, lastNote, f.awake.elapsed);
       lastNote = f.awake.elapsed;
@@ -671,14 +671,16 @@ function battlePainter(canvas, f) {
         healing.set(e.u, (healing.get(e.u) || 0) + e.amount);
         continue;
       }
-      if (cinematic && e.kind === 'awakening' && e.school < 6) {
+      if (cinematic && e.kind === 'awakening') {
         if (!sceneHits.size) {
           if (!score) battleSound(true, true);
           lastSound = f.sceneTime;
         }
-        sceneHits.set(e.target, e);
+        sceneHits.set(e.target, { ...e, elapsed: f.awake.elapsed });
         continue;
       }
+      // 破防状态已由战斗结算，留给当前觉醒的受击特效，恢复战斗时不再补播。
+      if (cinematic && e.type === 'break') continue;
       e.at ??= f.sceneTime;
       if (e.target || e.type === 'heal') {
         e.pos = actor(e.target || e.u);
@@ -713,7 +715,8 @@ function battlePainter(canvas, f) {
     f.events.length = 0;
   }
   function draw(dt) {
-    const cinematic = ninjaPlaying(f) && battleAtlas.naturalWidth > 0;
+    const cinematic = !!f.awake;
+    const spirit = f.awake?.cast.slot === 3;
     const red = cinematic && lotusPlaying(f);
     handle(cinematic);
     if (cinematic) shake = zoom = 0;
@@ -746,6 +749,12 @@ function battlePainter(canvas, f) {
       .map(transition)
       .sort((a, b) => depth(a) - depth(b));
     fx = fx.filter((e) => effectTime(e) < (e.cast ? skillTiming(e.id).duration : 1));
+    // 通灵兽只有召唤时才在场。只画本次契约、静止的双方和命中反馈，不带入冻结的普攻刀光。
+    if (spirit) {
+      drawSpiritAwakening(ctx, f.awake, actors, { height, reduced, fighter, label, sceneHits, healing });
+      ctx.restore();
+      return;
+    }
     // 焰雨阵随施法采样一次。用原始站位定行高，敌人突进、击退、倒地都不会带走火阵。
     const rain = !cinematic && fx.find((e) => e.type === 'cast' && e.id === 0 &&
       e.cast.target && (!f.outro || e.cast.hitOffset != null));
@@ -758,18 +767,17 @@ function battlePainter(canvas, f) {
       ctx.fillRect(-10, -10, 420, height + 20);
       ctx.restore();
     }
-    const awake = !cinematic && awakeningTime() < AWAKEN_DURATION && f.awake;
-    // 非三连按技能依次出手，三连独占觉醒时钟。只取当前转盘的这一只兽，不扫描受击事件重放。
+    // 普通技能按转盘依次出手，横幅最后一段可预演觉醒入场。
     const summon = !cinematic && fx.find((e) => e.type === 'summon' && spiritShows[e.id] &&
       (!f.outro || e.cast.hitOffset != null));
-    const cast = awake ? awake.cast : summon?.cast;
+    const cast = summon?.cast;
     const entry = !cast && !cinematic && spiritArrival(f);
     const scene = spiritAtlas.naturalWidth && (entry
       ? spiritStage(ctx, beasts.get(entry.id), { ...entry, h: height, reduced })
       : cast && spiritShows[cast.id] && spiritStage(ctx, beasts.get(cast.id), {
-          id: cast.id, big: cast.super, t: awake ? awakeningTime() : effectTime(summon), h: height, reduced,
-          stay: !cast.super && f.spin?.icons[f.spin.index] === 3 && !f.outro,
-          rowY: !cast.super && cast.id !== 10 && cast.target ? spot(cast.target).y : null,
+          id: cast.id, big: false, t: effectTime(summon), h: height, reduced,
+          stay: f.spin?.icons[f.spin.index] === 3 && !f.outro,
+          rowY: cast.id !== 10 && cast.target ? spot(cast.target).y : null,
           foes: castFoes(cast, actors), allies: actors.filter((p) => !p.u.enemy && p.u.hp),
         }));
     if (scene) scene.back();
@@ -822,7 +830,6 @@ function battlePainter(canvas, f) {
       vfx.meleeSweep(p, f.time + recovery(action) - action.hit, reduced);
     }
     if (scene) scene.front();
-    else if (awake && awake.cast.slot !== 3) showMove(awake.cast, awakeningTime(), actors);
     for (const e of fx) if (!e.amount) effect(e, actors);
     if (!cinematic && f.phase === 'battle') drawHealthBars(actors);
     for (const e of fx) if (e.amount) effect(e, actors);

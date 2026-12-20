@@ -34,9 +34,15 @@ function spiritStage(c, player, input) {
   const { id, big, t, h, reduced, preview, hidden, bones } = input;
   const show = spiritShows[id];
   const clip = big ? 'awaken' : 'skill';
-  const { hit, duration } = big ? { hit: AWAKEN_HIT, duration: AWAKEN_DURATION } : skillTiming(id);
+  const { hit, duration } = big ? awakeningTiming(id) : skillTiming(id);
   const unit = preview ? 1 : Math.min(1, h / 480);
   const layout = show.place({ ...input, unit, hit });
+  // 觉醒蓄势时将本体和契印一同推近。挂点、拖尾跟随同一变换，敌方范围仍锁定三路。
+  if (input.focus) {
+    layout.x += (185 - layout.x) * input.focus;
+    layout.y += h * .14 * input.focus;
+    layout.size *= 1 + .54 * input.focus;
+  }
   const { x, y, size } = layout;
   const frame = { ...input, ...layout, hit, duration, age: t - hit };
   const entry = t < 0 && show.arrive?.(frame);

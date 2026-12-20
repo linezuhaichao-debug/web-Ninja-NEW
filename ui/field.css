@@ -171,8 +171,12 @@
 .raid .awakeStrip strong { font-size: 3.12rem; color: #ffd641; }
 .raid.betweenWaves .raidHead > :not(.raidTools),
 .raid:has(.waveIntro:not([hidden])) :is(.comboCount,.forecast) { visibility: hidden; }
-.raid.lotus .orders { filter: brightness(.39) saturate(.72); }
-.raid.lotus .raidHead > :not(.raidTools,.castCue,.forecast) { opacity: .64; }
+/* 遮住画布上方的安全区和柜体两侧的木桥，避免专属场景露出一截原战场。 */
+.raid.casting .duel canvas { box-shadow: 0 0 0 100vmax var(--ink); }
+.raid.casting .orders { filter: brightness(.39) saturate(.72); }
+.raid.casting .raidHead > :not(.raidTools,.castCue) { opacity: .64; }
+/* 暂停中的预警与连击在收招后恢复，特写期间只保留招式名和效果。 */
+.raid.casting :is(.forecast,.comboCount) { visibility: hidden; }
 @container (aspect-ratio > 18/35) {
   .raid .waveIntro { width: 60%; }
   .raid .castCue { top: 9.5rem; }

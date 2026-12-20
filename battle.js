@@ -59,7 +59,7 @@ function skillTiming(id) {
   if (id >= 7 && id <= 11) return spiritTiming;
   return id === 0 ? emberTiming : defaultTiming;
 }
-// 觉醒骨架与战场分开计时，快慢段由各自镜头控制。伤害、治疗与收招均只听战斗时钟。
+// 横幅结束后冻结战场。伤害、治疗与收招都按觉醒演出的实秒触发。
 const ninjaFinishes = [
   { hit: LOTUS_HIT, duration: LOTUS_DURATION },
   { hit: 2.30, duration: 3.40 }, // 雪樱，两道扇风合拢
@@ -116,7 +116,8 @@ const waves = [
   { name: '决战', count: 1, limit: 1, hp: 5400 },
 ];
 const FINAL_WAVE = waves.length;
-const FORBIDDEN_WAVE = 3;
+// 前三波各选一卷普通秘卷，进入首领战前才出现禁术。
+const FORBIDDEN_WAVE = FINAL_WAVE - 1;
 const WAVE_INTRO_DURATION = 1.1;
 const REINFORCEMENT_DELAY = 0.25,
   ENTRY_INTERVAL = 0.55;
@@ -432,14 +433,18 @@ function freezeEnemies(f, seconds, targets = living(f.enemies)) {
 }
 
 /**
- * @param {number} id 出招者编号 @param {object} target 命中前的目标
- * @returns {number} 单个目标的基础倍率。治疗者只在觉醒时使用默认的 1 倍攻击。
+ * @param {number} id 出招者编号。
+ * @param {boolean} big 是否为觉醒技。
+ * @param {object} [target] 命中前的目标。图鉴省略时，雷牙按未触发斩杀增伤计算。
+ * @returns {number} 单个目标的伤害倍率，不含秘卷与临时增益。
  */
-function skillFactor(id, target) {
-  if (id === 0) return 2;
-  if (id === 3) return 1.4;
-  if (id === 4) return target.hp <= target.max / 2 ? 2.8 : 1.8;
-  return 1;
+function skillFactor(id, big, target) {
+  if (id === 1 || id === 10) return big ? 1 : 0;
+  const scale = big ? 2 : 1;
+  if (id === 0) return scale * 2;
+  if (id === 3) return scale * 1.4;
+  if (id === 4) return scale * (target && target.hp <= target.max / 2 ? 2.8 : 1.8);
+  return scale;
 }
 
 /**
@@ -474,9 +479,9 @@ function castImpact(f, cast) {
 
   const kind = big ? 'awakening' : pet ? 'pet' : 'ult';
   const force = big ? 92 : pet ? 22 : 28;
-  const base = power * amp * (big && !healer ? 2 : 1);
+  const base = power * amp;
   for (const v of targets) {
-    hurt(f, u, v, base * skillFactor(id, v), kind, force, id);
+    hurt(f, u, v, base * skillFactor(id, big, v), kind, force, id);
     if (big && v.hp) {
       v.slam = f.sceneTime;
       v.pushedUntil = f.time + 0.26;
@@ -593,11 +598,7 @@ function impact(f, u, a) {
   if (has('fire') || has('flare')) kindle(f, u, t);
   if (has('bolt') && ++f.strikes % (t.burn > f.time ? 2 : 4) === 0) lightning(f, u, t);
 }
-/**
- * 忍者觉醒接管镜头时只推进演出时钟。转盘揭晓与通灵兽仍在实战中播放。
- * @param {object} f 当前战斗
- * @returns {boolean} 是否暂停场内移动、冷却、增益、普攻和增援
- */
+/** @param {object} f 当前战斗 @returns {boolean} 是否由忍者专属镜头接管绘制和音效。 */
 function ninjaPlaying(f) {
   return f.awake?.cast.id < 6;
 }
@@ -606,7 +607,7 @@ function lotusPlaying(f) {
   return f.awake?.cast.id === 0;
 }
 
-/** @param {object} f 当前战斗 @param {number} elapsed 现实秒数，倍速不改变觉醒命中拍 */
+/** @param {object} f 当前战斗 @param {number} elapsed 现实秒数，倍速不改变觉醒命中拍。@returns {void} */
 function advanceAwakening(f, elapsed) {
   if (f.banner) {
     f.banner.elapsed += elapsed;
@@ -630,7 +631,7 @@ function advanceAwakening(f, elapsed) {
       castImpact(f, a.cast);
     }
   }
-  // 每位忍者的收势长度不同。容忍逐帧累加的浮点误差，避免多暂停一帧。
+  // 每位角色的收势长度不同。容忍逐帧累加的浮点误差，避免多暂停一帧。
   if (a.elapsed >= duration - 1e-9) {
     f.awake = null;
     f.spin = null;
@@ -649,8 +650,7 @@ function advanceLine(f, dt) {
   const front = Math.max(146, Math.min(182, ...foes.map((e) => e.x - (e.boss ? 104 : 82))));
   allies.forEach((u, i) => {
     u.moving = false;
-    if (!u.action && !(f.awake?.cast.u === u && f.awake.cast.slot !== 3))
-      approach(u, front - [0, 45, 85][i], 128, dt);
+    if (!u.action) approach(u, front - [0, 45, 85][i], 128, dt);
   });
   const leadX = Math.max(...allies.map((u) => u.x));
   const lanes = [0, 0, 0];
@@ -694,7 +694,8 @@ function stepFight(f, dt, auto = false, realDt = dt) {
     return;
   }
   if (f.phase !== 'battle' || f.over) return;
-  if (ninjaPlaying(f)) {
+  // 忍者和通灵兽共用时停。横幅期间照常交战，正式出招后只走演出时钟。
+  if (f.awake) {
     advanceAwakening(f, realDt);
     // 收势后再处理清场、补位或结算，防止最后一击提前切走镜头。
     if (!f.awake) updateFront(f);
@@ -706,7 +707,7 @@ function stepFight(f, dt, auto = false, realDt = dt) {
   advanceLine(f, dt);
   if (now - f.lastHit > COMBO_WINDOW) f.combo = 0;
   advanceAwakening(f, realDt);
-  if (ninjaPlaying(f)) return;
+  if (f.awake) return;
   if (auto && !f.spin && f.chances) startSpin(f);
   spinStep(f);
   if (f.pending && f.activeTime < f.pending.impactAt) aimCast(f, f.pending);
@@ -721,7 +722,6 @@ function stepFight(f, dt, auto = false, realDt = dt) {
   f.queue = f.queue.filter((q) => q.at > now);
   for (const u of [...f.units, ...f.enemies]) {
     if (!u.hp) continue;
-    if (f.awake && f.awake.cast.slot !== 3 && f.awake.cast.u === u) continue;
     if (u.enemy && !f.units.some((v) => v.hp)) break;
     if (u.enemy && u.burn > now && u.tick <= now) {
       u.tick += 0.8;
@@ -774,9 +774,8 @@ function beginOutro(f, lost) {
   f.lost = lost;
   f.phase = 'clear';
   f.outro = { start: f.time, titleAt: f.time + DOWN_DURATION, elapsed: 0 };
-  // Finish the stroke that landed. No further casts, attacks or reinforcements.
-  if (!f.awake?.landed || lost) f.spin = f.awake = null;
-  f.banner = f.pending = null;
+  // 觉醒必定收势后才进入结算。清掉尚未出手的转盘和横幅。
+  f.spin = f.awake = f.banner = f.pending = null;
   f.queue.length = 0;
   for (const u of [...f.units, ...f.enemies]) {
     u.moving = false;
@@ -797,7 +796,6 @@ function advanceOutro(f, realDt) {
     f.time = o.titleAt + (fall - FINAL_SLOW_TIME);
     if (before < o.titleAt) f.events.push({ type: 'finish', at: o.titleAt + f.extraTime });
   }
-  if (f.awake) advanceAwakening(f, f.time - before);
   for (const u of [...f.units, ...f.enemies]) {
     if (u.action && f.time >= u.action.end) u.action = null;
   }

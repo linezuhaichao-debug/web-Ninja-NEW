@@ -1,19 +1,13 @@
 'use strict';
-// 09R、10L/C 原画优先。同流派也可能同时选中，每卷各用一个图案，在底板与选卷页共用。
+// 10L 的三卷和 10C 的三种禁术保留原画，其余卷轴均以秘卷 ID 命名。
 const tomeImages = {
   fire: 'art.fire', bolt: 'art.bolt', guard: 'art.ice', sun: 'art.lotus',
-  moon: 'art.luna', star: 'art.demon', fortune: 'tome.fortune',
-  echo: 'guide.mask', chain: 'v10.shuriken', crush: 'guide.burst', focus: 'road.energy',
-  crit: 'guide.spark', luck: 'symbol.star', double: 'road.swords',
-};
-const tomeSkills = {
-  shade: '蝶毒', flare: '火鼓', storm: '落雷', drain: '樱吹雪', pact: '狐火',
-  rush: '风切', nova: '冰封', starlight: '灵雨', trio: '不动阵', finale: '烈火斩', rebound: '明镜',
+  moon: 'art.luna', star: 'art.demon',
 };
 
 /** @param {string} key 已配置的秘卷或禁术 ID。@returns {string} 同一效果在所有入口使用的图标。 */
 function tomeIcon(key) {
-  return tomeImages[key] ? piece(tomeImages[key]) : skillIcon(tomeSkills[key]);
+  return piece(tomeImages[key] ?? 'tome.' + key);
 }
 
 /** @param {object} f 当前战斗。@param {string} key 秘卷 ID。@returns {string} 需实时显示的叠加进度。 */
@@ -58,27 +52,17 @@ function memberRow(f, id, u) {
   const position = u ? laneNames[u.lane] : '通灵兽';
   const level = u ? `Lv.${s.roster[id].lv} · ${s.roster[id].star} 星` : `${s.pets[id].rank} 阶`;
   const stat = u ? `攻击 <b>${fmt(u.atk)}</b>` : `威力 <b>${fmt(f.value)}</b>`;
-  const skill = u ? heroes[id][3] : petInfo(id)[2];
-  const damage = id === 1 ? '全体 1 倍攻击伤害' : id === 10 ? '全体 1 倍威力伤害' : '全体承受技能的 2 倍伤害';
-  const extra = {
-    1: '，治疗全队',
-    2: '，全队减伤 65% 持续 5 秒',
-    3: '，敌方易伤 45% 持续 6 秒',
-    5: '，全队增攻 35% 持续 6 秒',
-    9: '，冰封 4.5 秒',
-    10: '，治疗全队',
-    11: '，获得 55 点查克拉',
-  };
   const meter = u ? `<div class="vital"><i style="width:${clamp01(u.hp / u.max) * 100}%"></i></div>
     <span>${u.hp ? fmt(u.hp) : '倒下'} / ${fmt(u.max)}</span>` : '<span>—</span>';
   return `<li class="memberRow"><details>
     <summary>
       <div class="memberArt${u && !u.hp ? ' fallen' : ''}">${battlePortrait(id)}</div>
       <div class="memberHead"><strong>${names[id]}</strong>${meter}</div>
-      <div class="memberSkill">${skillIcon(slotSkill(id))}<b>${slotSkill(id)}</b></div>
+      <div class="memberSkill"><span class="abilityFrame">${skillIcon(id)}</span><b>${slotSkill(id)}</b></div>
     </summary>
     <div class="moveInfo">${position}　${level}　${stat}
-      <p><b>${slotSkill(id)}</b>　${skill}</p><p><b>${finisher(id)}</b>　${damage}${extra[id] || ''}</p>
+      <p><b>${slotSkill(id)}</b>　${abilityEffect(id, false)}</p>
+      <p><b>觉醒技 · ${finisher(id)}</b>　${abilityEffect(id, true)}</p>
     </div></details></li>`;
 }
 
@@ -109,7 +93,7 @@ function battleRules(f) {
   const rules = [
     ['连续五波', '前 <strong>4</strong> 波为普通敌人，第 <strong>5</strong> 波首领单独登场。'],
     ['从左到右', '依次出招，重复连放，倒下由分身代打。'],
-    ['三连觉醒', '三个相同头像触发<strong>觉醒</strong>，对全体敌人施放强化技能。'],
+    ['三连觉醒', '三个相同头像触发<strong>觉醒</strong>，出招时暂停战场时间。'],
     [
       '普攻蓄力',
       `命中 +${BASIC_GAIN + (f.scrolls.includes('focus') ? 4 : 0)} 查克拉，满 ${CHAKRA_MAX} 点转一次。只计全队普攻连击，超过 ${COMBO_WINDOW} 秒未命中或换波时断连。`,
@@ -118,7 +102,7 @@ function battleRules(f) {
     ['攻击范围', '普攻打单体，攻击技能打一行。通灵兽选敌人最多的一行。攻击觉醒造成双倍技能伤害。雪樱和蛙仙治疗全队，觉醒时追加自身攻击或威力 1 倍的全体伤害。'],
     ['自动转动', '开启后有次数就转，次数可跨波保留。'],
     ['本波血量', '红条含援军生命，点按查看血量和守关进度。击倒小怪后援军陆续进场，击退一波自动回血。'],
-    ['秘卷三选一', `前 ${FINAL_WAVE - 1} 波结束后各选一卷。第 ${FORBIDDEN_WAVE} 波结束后可选禁术。`],
+    ['秘卷三选一', `前 ${FORBIDDEN_WAVE - 1} 波各选一卷，第 ${FORBIDDEN_WAVE} 波结束后选禁术。`],
     ['万能星', '复制最左边的头像，三颗星由中路忍者觉醒。'],
     [names[stageInfo.boss] + '·' + bossTraits[stageInfo.boss].move, bossTraits[stageInfo.boss].hint],
     ['每格概率', `万能星 ${starRate}%，四种头像各 ${(100 - starRate) / 4}%。`],

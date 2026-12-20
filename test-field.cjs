@@ -363,10 +363,32 @@ const { chromium } = require(
  * @returns {Promise<void>} 逐关核对远景、桥面、战场投影以及暂停和返回。
  */
 async function checkBattlePages(page, offline) {
-  const count = await page.evaluate(() => {
+  const count = await page.evaluate(async (embedded) => {
+    // 遍历全图鉴，避免抽样三选一漏掉仍使用方形技能图或未内嵌的卷轴。
+    const original = { guard: 'art.ice', fire: 'art.fire', bolt: 'art.bolt',
+      sun: 'art.lotus', moon: 'art.luna', star: 'art.demon' };
+    const seen = new Set();
+    const sample = document.createElement('div');
+    sample.innerHTML = Object.keys(scrollBook).map(key => scrollRow(key)).join('');
+    const images = sample.querySelectorAll('.tomeArt img');
+    await Promise.all(Object.keys(scrollBook).map(async (key, i) => {
+      const icon = images[i];
+      const expected = uiSource(original[key] || 'tome.' + key);
+      if (icon?.getAttribute('src') !== expected || seen.has(expected) ||
+          (embedded && !expected.startsWith('blob:'))) throw Error(key + ' 秘卷图标不符');
+      seen.add(expected);
+      await icon.decode();
+    }));
+    sample.innerHTML = tomeButtons(['guard', 'finale', 'rebound', 'sun']);
+    const buttons = sample.querySelectorAll('.tomeKey');
+    for (const [i, key] of ['guard', 'finale', 'rebound', 'sun'].entries()) {
+      if (buttons[i].classList.contains('rareTome') !== (i === 3) ||
+          buttons[i].querySelector('img').getAttribute('src') !== uiSource(original[key] || 'tome.' + key))
+        throw Error(key + ' 底板与已习得列表图标或顺序不符');
+    }
     s.cleared = stages.length;
     return stages.length;
-  });
+  }, offline);
   const click = (action) =>
     page
       .locator('[data-do="' + action + '"]')

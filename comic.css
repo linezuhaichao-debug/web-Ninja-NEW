@@ -436,8 +436,7 @@ button:enabled:active {
   background: var(--paper);
 }
 i.item,
-.figure,
-.skillIcon i {
+.figure {
   filter: url(#print);
   mix-blend-mode: normal;
 }
@@ -526,14 +525,6 @@ i.item,
 .tierOdds > div {
   background: var(--night);
   box-shadow: none;
-}
-.skillIcon,
-.skillIcon i {
-  border-radius: 0;
-  box-shadow: none;
-}
-.skillIcon {
-  background: var(--gold);
 }
 .backdrop,
 .decision:not([hidden]) {
@@ -1095,7 +1086,7 @@ body:not([data-page='2']) .book { padding-bottom: .25rem; }
   background: var(--wood);
 }
 .collection .tile:not(.locked) strong { text-shadow: 1px 1px var(--ink); }
-.tile .art, .pick .art, .itemFrame .art, .candidate .art, .gearSlot .art, .slotPlus, .skillIcon, .skillIcon i,
+.tile .art, .pick .art, .itemFrame .art, .candidate .art, .gearSlot .art, .slotPlus,
 .ingredient .art, .bagItemMeta, .tierOdds > div, .stageLoot, .enemyStrip, .odds .preview .art {
   border-radius: .85rem;
 }
@@ -1151,6 +1142,6 @@ body:not([data-page='2']) .book { padding-bottom: .25rem; }
 .content p, .skillLine p, .ruleList li, .scrollRow small { color: var(--paper); }
 .odds .symbols { gap: .4rem; }
 .symbols > div { border-radius: .85rem; }
-.profile .skillIcon i, .raid .skillIcon i, .tile i.item, .gearSlot i.item, .content i.item, .smithArt i.item {
+.tile i.item, .gearSlot i.item, .content i.item, .smithArt i.item {
   filter: none;
 }
