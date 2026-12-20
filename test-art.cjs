@@ -205,7 +205,7 @@ async function inspect(page, screen) {
         if (size < minimum) errors.push([el.className, el.textContent.slice(0, 10), size]);
       }
       if (
-        el.matches('.row,.slotMessage,.content,.book,.candidate,header,.raidTools,.stageList') &&
+        el.matches('.row,.slotMessage:not(.srOnly),.content,.book,.candidate,header,.raidTools,.stageList') &&
         el.scrollWidth > el.clientWidth + 1
       )
         errors.push([el.className, 'overflow']);

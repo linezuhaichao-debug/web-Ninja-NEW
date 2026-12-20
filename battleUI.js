@@ -72,10 +72,6 @@ function battleUI(f, onEnd) {
     last = 0,
     frame;
   const row = battleOrder;
-  /** @param {number} k 可见图标的格号，包含尚未替换的万能星。@returns {string} 头像下方的名称。 */
-  function reelName(k) {
-    return k === SLOT_STAR ? '万能星' : names[slotId(f, k)];
-  }
   /** @param {number} k 转盘格号。@param {boolean} awake 是否亮出觉醒面。@returns {string} 一格滚带。 */
   function cell(k, awake = false) {
     if (k === SLOT_STAR) return '<div class="slotFace joker">' + piece('symbol.star') + '<b class="srOnly">万能星</b></div>';
@@ -93,12 +89,14 @@ function battleUI(f, onEnd) {
  <div class="raidHead">
    <div class="raidTools">
      ${btn('pause','<b aria-hidden="true"></b>','raidPause')}
-     <h2><span>${stageInfo.name}</span></h2>
-     <div class="waveBadge">${piece('road.swords')}<strong></strong></div>
+     <h2 class="srOnly">${stageInfo.name}</h2>
      ${btn('speed','<b>1×</b>')}
      ${btn('auto','<b>自动</b>')}
    </div>
-   <div class="waveInfo"><span class="srOnly"></span><div class="waveTarget"><b></b><em></em></div><small></small></div>
+   <div class="waveInfo">
+     <span class="srOnly"></span><div class="waveTarget"><b></b><em></em></div><small></small>
+     <div class="waveBadge" aria-hidden="true">${piece('road.swords')}<strong></strong></div>
+   </div>
    <div class="enemyCoin"></div>
    <div class="foeHp" role="meter" tabindex="0" aria-valuemin="0"><i></i></div><div class="poise"><i></i></div>
    <div class="forecast" role="status"></div>
@@ -116,28 +114,25 @@ function battleUI(f, onEnd) {
  <div class="orders">
    <div class="raidTeam">${f.units.map(ally).join('')}</div>
    ${btn('scrolls','<span>'+piece('skill.scroll')+'秘卷 <b>0</b></span>', 'bookKey')}
-   <div class="manaRow"><span>查克拉</span><div class="manaGauge"><i></i></div><b></b></div>
+   <div class="manaRow"><span class="srOnly">查克拉</span><div class="manaGauge"><i></i></div><b class="srOnly"></b></div>
    <div class="reelBox" aria-label="战斗转盘">
      <div class="slotLane">${row.map((k) => `<div class="slotWindow">
        <div class="reelMask"><div class="reelTape">${cell(k)}</div></div>
-       <span class="reelName" aria-hidden="true">${reelName(k)}</span>
        <div class="skillFace" hidden></div></div>`).join('')}
        <div class="awakeStrip" hidden></div>
      </div>
    </div>
-   <div class="slotMessage"></div>
-   ${btn('battleSpin', '<strong>转动</strong><span>次数 <b></b></span>', 'spinKey')}
+   <div class="slotMessage srOnly" role="status"></div>
+   ${btn('battleSpin', '<strong>转动</strong><span><b></b></span>', 'spinKey')}
  </div>
  <div class="decision" hidden></div></section>`;
   const wrap = root.firstElementChild,
     find = (q) => wrap.querySelector(q);
-  find('.slotMessage').setAttribute('role', 'status');
   const painter = battlePainter(find('.duel canvas'), f);
   const vitals = [...wrap.querySelectorAll('.vital i')];
   const windows = [...wrap.querySelectorAll('.slotWindow')].map((el) => ({
     el,
     tape: el.querySelector('.reelTape'),
-    label: el.querySelector('.reelName'),
     face: el.lastElementChild,
   }));
   const strip = find('.awakeStrip');
@@ -187,13 +182,11 @@ function battleUI(f, onEnd) {
   function resetFaces() {
     strip.style.transform = '';
     strip.hidden = true;
-    for (const [i, { el, face, tape, label }] of windows.entries()) {
-      const key = f.result?.raw[i] ?? row[i];
+    for (const [i, { el, face, tape }] of windows.entries()) {
       if (tape.children.length > 1) {
-        tape.innerHTML = cell(key);
+        tape.innerHTML = cell(f.result?.raw[i] ?? row[i]);
         tape.style.transform = '';
       }
-      set(label, reelName(key));
       el.style.transform = '';
       el.classList.remove('litReel', 'spent');
       face.hidden = true;
@@ -208,8 +201,7 @@ function battleUI(f, onEnd) {
       resetFaces();
       lastSpin = r;
       sound(2);
-      windows.forEach(({ el, tape, face, label }, i) => {
-        label.textContent = '';
+      windows.forEach(({ el, tape, face }, i) => {
         const run = Array.from({ length: 7 + i * 3 }, (_, n) => cell((n * 3 + i + f.spins) % 5));
         tape.innerHTML = cell(f.result?.raw[i] ?? row[i]) + run.join('') + cell(r.raw[i]);
         el.classList.remove('stopped');
@@ -229,14 +221,13 @@ function battleUI(f, onEnd) {
       }
     }
     if (r) {
-      windows.forEach(({ el, tape, face, label }, i) => {
+      windows.forEach(({ el, tape, face }, i) => {
         const progress = rolling ? clamp01(elapsed / reelStops[i]) : 1;
         if (progress < 1) {
           const v = reduced ? 0 : 1 - (1 - progress) ** 1.65;
           tape.style.transform = 'translateY(' + -100 * v * (tape.children.length - 1) + '%)';
         } else if (!el.classList.contains('stopped')) {
           tape.innerHTML = cell(r.raw[i], r.triple);
-          label.textContent = reelName(r.raw[i]);
           tape.style.transform = 'none';
           el.classList.add('stopped');
           sound(0);
@@ -244,7 +235,6 @@ function battleUI(f, onEnd) {
         if (!rolling && !r.triple) {
           const t = (elapsed - reelStops[2]) / SKILL_REVEAL;
           flip(el, face, clamp01((t - 0.18 - i * 0.09) / 0.48));
-          if (!face.hidden && r.raw[i] === SLOT_STAR) set(label, reelName(r.icons[i]));
         }
         el.classList.toggle('litReel', !!r.index && (r.triple || r.slot === i));
         el.classList.toggle('spent', !r.triple && r.slot > i);
@@ -276,6 +266,7 @@ function battleUI(f, onEnd) {
     set(bank, '×' + f.chances);
     const state = rolling ? '转动中' : !r ? '转动' : r.triple ? '觉醒中' : r.index ? '施放中' : '结印中';
     set(title, f.transition ? '待 战' : state);
+    title.classList.toggle('srOnly', !f.transition && state === '转动');
     let msg = f.chances ? '点击转动 · 三个相同头像触发觉醒' : '普攻击中积攒查克拉 · 满条获得一次转动';
     if (full && !r) msg = '查克拉已满 · 转动次数 +1';
     if (!r && f.scrolls.includes('fortune'))
@@ -296,7 +287,7 @@ function battleUI(f, onEnd) {
           : '结印完成';
     }
     if (f.transition) msg = '敌人进场后自动继续';
-    // 文字提示与三格上方的出招指针同步。
+    // 金色指针标记出招顺序，完整提示留给读屏。
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
     for (const u of f.units) {
       const el = vitals[u.slot];

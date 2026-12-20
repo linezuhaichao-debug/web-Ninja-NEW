@@ -59,18 +59,17 @@
 }
 #app .raidTools {
   display: grid; align-items: center; justify-content: space-evenly;
-  grid-template-columns: 13% 30% 16.5% 13% 14%; position: absolute; width: 100%;
+  grid-template-columns: 13% 1fr 13% 14%; gap: 2%; position: absolute; left: 2.5%; width: 95%;
   top: 2.81rem; translate: 0 -50%; text-align: center; white-space: nowrap;
   font: 700 max(14px,2.06rem)/1 var(--writing); text-shadow: var(--outline);
 }
 #app .raidTools button { width: 100%; pointer-events: auto; }
-#app .raidTools :is(button b,.waveBadge,h2) {
+#app .raidTools [data-do=speed] { grid-column: 3; }
+#app .raidTools button b {
   display: flex; align-items: center; justify-content: center; gap: .34rem;
   width: 100%; height: 2.89rem; background: url(../assets/ui/road.pill.webp) center/100% 100% no-repeat;
   color: var(--paper); font: inherit; text-shadow: inherit;
 }
-#app .raidTools h2 { background-image: url(../assets/ui/trim.collection.webp); font-size: max(14px,2.12rem); }
-.raidTools .waveBadge .uiPic { width: 1.78rem; height: 1.78rem; }
 #app .raidTools .raidPause b::after {
   content: ""; width: 2.1rem; height: 1.65rem; background: url(../assets/ui/road.pause.webp) center/contain no-repeat;
 }
@@ -82,6 +81,15 @@
   text-shadow: var(--outline); white-space: nowrap;
 }
 #app .waveInfo .srOnly { left: 0; }
+/* 波次占用血条右上角，查看详细血量时让出同一位置。 */
+.raid .waveBadge {
+  position: absolute; right: 0; height: 2.36rem; min-width: 5.8rem;
+  display: flex; align-items: center; justify-content: center; gap: .24rem;
+  background: url(../assets/ui/road.pill.webp) center/100% 100% no-repeat;
+  font: 700 max(14px,1.72rem)/1 var(--numbers);
+}
+.raid .waveBadge .uiPic { width: 1.55rem; height: 1.55rem; }
+#app .raidHead:has(.foeHp:is(:hover,:focus)) .waveBadge { visibility: hidden; }
 #app .waveInfo b { font: 700 max(14px,1.91rem)/1 var(--writing); color: var(--paper); }
 #app .waveInfo :is(em,small) {
   color: var(--paper); margin-left: .6rem; font: 700 var(--caption)/1 var(--numbers); opacity: 0;

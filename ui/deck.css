@@ -9,13 +9,13 @@
 }
 .raid .orders::before { left: -.5%; }
 .raid .orders::after { right: -.5%; scale: -1 1; }
-/* 顶行将右侧留给独立的秘卷按钮。每名队员的名字和血条共用第二列。 */
+/* 顶行居中排满三名队员，第二行的查克拉条和秘卷按钮共用水平中线。 */
 .raid .raidTeam {
-  position: absolute; top: 12.8%; left: 10.5%; width: 60.5%; translate: 0 -50%;
-  display: grid; grid-template-columns: repeat(3,1fr); gap: .6rem;
+  position: absolute; top: 12.5%; left: 12%; width: 76%; translate: 0 -50%;
+  display: grid; grid-template-columns: repeat(3,1fr); gap: .84rem;
 }
 .raid .raidAlly {
-  display: grid; grid-template-columns: 42% 1fr; align-items: center; column-gap: .25rem;
+  display: grid; grid-template-columns: 36% 1fr; align-items: center; column-gap: .32rem;
   font: 700 max(12px,1.52rem)/1 var(--writing); text-shadow: var(--outline);
 }
 .raid .headCoin { grid-row: span 2; }
@@ -30,26 +30,22 @@
 .raid .vital i { background: url(../assets/ui/bar.ally.hp.webp) center/115% 150% no-repeat; }
 /* 只给战斗中的内芯调色，保留金边及暂停列表原有的青绿色。 */
 .raidTeam .vital i { filter: hue-rotate(-76deg) brightness(1.13) saturate(1.6); }
-.raidTeam .vital { height: 1.12rem; padding: .19rem; border-image-width: .28rem .47rem; }
+.raidTeam .vital { height: 1.22rem; padding: .2rem; border-image-width: .31rem .51rem; }
 #app .raid .bookKey {
-  position: absolute; top: 12.8%; right: 6%; width: 22%; height: 16%; translate: 0 -50%;
+  position: absolute; top: 25.1%; right: 7.5%; width: 22%; height: 3.1rem; translate: 0 -50%;
   z-index: 1; font: 700 max(14px,1.73rem)/1 var(--writing);
 }
 .raid .bookKey span {
-  display: flex; align-items: center; justify-content: center; gap: .28rem; width: 100%; height: 3.45rem;
+  display: flex; align-items: center; justify-content: center; gap: .28rem; width: 100%; height: 3.1rem;
   background: url(../assets/ui/road.pill.webp) center/100% 100% no-repeat;
 }
 .raid .bookKey b { font-family: var(--numbers); color: #ffdf51; }
 .raid .bookKey .uiPic { width: 2.05rem; height: 2.05rem; }
 .raid .manaRow {
-  position: absolute; top: 24.2%; left: 10%; width: 80%; translate: 0 -50%;
-  display: flex; gap: .48rem; align-items: center; white-space: nowrap; text-shadow: var(--outline);
-  background: #121d3c; padding: .24rem .65rem; border: .1rem solid #e3a851; border-radius: 2rem;
-  font: 700 max(13px,1.72rem)/1 var(--writing); color: #80ffff;
+  position: absolute; top: 25.1%; left: 10%; width: 59%; translate: 0 -50%;
 }
-.raid .manaRow b { font: 700 max(12px,1.45rem)/1 var(--numbers); color: var(--paper); text-align: right; min-width: 6.4rem; }
 .raid .manaGauge {
-  position: relative; flex: 1; height: 1.61rem;
+  position: relative; height: 2.07rem;
   background: url(../assets/ui/road.charge.webp) center/100% 100% no-repeat;
 }
 .raid .manaGauge i {
@@ -64,7 +60,7 @@
 
 /* 窗口保留方形。仅肖像滚带裁切，金框、连携箭头和当前指针不受遮罩影响。 */
 .raid .reelBox {
-  position: absolute; width: 84.17%; height: 30%; left: 50%; top: 45%; translate: -50% -50%;
+  position: absolute; width: 84.17%; height: 31.5%; left: 50%; top: 48%; translate: -50% -50%;
 }
 .raid .slotLane { height: 100%; display: grid; grid-template-columns: repeat(3,1fr); justify-items: center; }
 .raid .slotLane::before, .raid .slotLane::after {
@@ -92,25 +88,21 @@
 .raid .litReel .skillFace { overflow: visible; }
 .raid .spent .skillFace, .raid .spent::after { filter: grayscale(1) brightness(.8); }
 .raid .spent::before { inset: 2%; z-index: 2; background: url(../assets/ui/road.spent.webp) center/contain no-repeat; }
-.raid .reelName {
-  position: absolute; top: 102%; left: 50%; translate: -50%; white-space: nowrap;
-  color: var(--paper); font: 700 max(13px,1.78rem)/1 var(--writing); text-shadow: var(--outline);
-}
-.raid .litReel .reelName { color: #ffdf51; }
-.raid .slotMessage {
-  position: absolute; top: 73%; left: 5%; width: 90%; translate: 0 -50%; text-align: center;
-  font: 700 max(12px,1.42rem)/1.1 var(--numbers); color: var(--paper);
-}
+/* 按 954×317 的原图等比缩放。字标和次数牌相对按钮定位，随金色底座一起缩小。 */
 #app .raid .spinKey {
-  position: absolute; left: 17%; bottom: 2%; width: 66%; height: 20%;
-  display: flex; justify-content: center; align-items: center; gap: 1.22rem; padding-bottom: .28rem;
-  background: url(../assets/ui/art.cta.webp) center/100% 100% no-repeat;
-  color: var(--textInk); text-shadow: none; font: 700 2.86rem/1 var(--writing);
+  position: absolute; left: 50%; top: 82%; translate: -50% -50%; width: 55%; aspect-ratio: 954/317;
+  background: url(../assets/ui/art.spin.webp) center/contain no-repeat; color: var(--textInk);
+}
+#app .raid .spinKey:has(.srOnly)::after {
+  content: ""; position: absolute; width: 42%; height: 42%; top: 8%;
+  background: url(../assets/ui/battle.spinword.webp) center/contain no-repeat;
+}
+#app .raid .spinKey strong:not(.srOnly) {
+  position: absolute; top: 10%; font: 700 2.58rem/1 var(--writing); color: var(--textInk); text-shadow: none;
 }
 #app .raid .spinKey span {
-  display: flex; align-items: center; gap: .45rem; padding-left: 1.22rem; border-left: .14rem solid #ab6327;
-  font: 700 max(14px,1.83rem)/1.15 var(--writing);
+  position: absolute; display: grid; place-items: center; top: 50%; width: 26%; height: 23%;
+  background: url(../assets/ui/detail.counter.webp) center/contain no-repeat;
+  color: var(--paper); text-shadow: none; font: 700 max(12px,1.4rem)/1 var(--numbers);
 }
-#app .raid .spinKey :is(strong,span) { color: var(--textInk); }
-#app .raid .spinKey b { font-family: var(--numbers); color: var(--wine); }
 #app .raid .spinKey:disabled { filter: saturate(.55) brightness(.88); }

@@ -426,11 +426,23 @@ async function checkBattlePages(page, offline) {
         if (!parseFloat(getComputedStyle(track.firstElementChild).borderTopRightRadius))
           throw Error('生命条内芯缺少圆头');
       }
-      for (const selector of ['.bookKey span', '.manaRow b', '.slotMessage', '.reelName']) {
+      for (const selector of ['.bookKey span', '.spinKey span', '.waveBadge']) {
         const el = raid.querySelector(selector);
         if (!el.textContent.trim() || el.clientHeight < 12 || el.scrollWidth > el.clientWidth + 1)
           throw Error('战斗操作区文字缺失或被裁切 ' + selector);
       }
+      const rect = selector => raid.querySelector(selector).getBoundingClientRect();
+      const key = rect('.spinKey'), deck = rect('.orders'), badge = rect('.waveBadge'), hp = rect('.foeHp');
+      if (Math.abs(key.width * 317 / 954 - key.height) > 1 || key.width > deck.width * .56 ||
+          key.top <= rect('.reelBox').bottom || key.bottom > deck.bottom)
+        throw Error('转动按钮变形、过大或超出底座');
+      if (badge.bottom > hp.top || Math.abs(badge.right - hp.right) > 3)
+        throw Error('波次未对齐生命条右上角');
+      const mana = rect('.manaGauge'), book = rect('.bookKey span');
+      if (mana.right >= book.left || Math.abs(mana.top + mana.bottom - book.top - book.bottom) > 2)
+        throw Error('秘卷没有独立排列在查克拉条右侧');
+      if (rect('.manaRow b').width > 1 || rect('.slotMessage').width > 1 || raid.querySelector('.reelName'))
+        throw Error('查克拉数值、转盘说明或头像下方名称重复展示');
     });
     console.log(offline ? '离线版' : '网页版', await page.locator('.raidTools h2').innerText(), 'background, floor and meters passed');
     await click('pause');
