@@ -59,9 +59,11 @@ function sakuraField(stage, bridge) {
     const a = lift / Math.max(1, p.size);
     c.save();
     c.globalAlpha *= bridge;
-    c.translate(p.x - (p.x - x) * wind * 0.33 + a * 16, p.y - 8 * wind - a * (17 + depth * 19));
-    c.rotate(a * 0.23 - 0.1 * wind);
-    c.translate(-p.x, -p.y);
+    if (!p.armored) {
+      c.translate(p.x - (p.x - x) * wind * 0.33 + a * 16, p.y - 8 * wind - a * (17 + depth * 19));
+      c.rotate(a * 0.23 - 0.1 * wind);
+      c.translate(-p.x, -p.y);
+    }
     p.paint(c, false, age);
     c.restore();
   }

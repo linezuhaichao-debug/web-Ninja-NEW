@@ -30,7 +30,7 @@ function drawSpiritAwakening(ctx, awake, actors, view) {
     // 蓄势让出中央，敌人在命中前重新显现。蛙仙施放药雨时同步显出受疗队友。
     const recipient = p.u.enemy || cast.id === 10;
     const opacity = 1 - veil * (recipient ? charge : 1);
-    const hurt = sceneHits.has(p.u) && !reduced && age >= 0 && age < .28;
+    const hurt = !p.armored && sceneHits.has(p.u) && !reduced && age >= 0 && age < .28;
     const pose = hurt ? { clip: 'hurt', t: age,
       blend: { clip: p.clip, t: p.t, weight: easePhase(age, .16, .28) } } : null;
     fighter({ ...p, ...pose, opacity: p.opacity * opacity }, true);

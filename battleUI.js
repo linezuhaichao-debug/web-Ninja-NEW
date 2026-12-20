@@ -341,7 +341,11 @@ function battleUI(f, onEnd) {
     const foes = living(f.enemies);
     const health = fmt(hp) + ' / ' + fmt(max);
     set(hud['.waveInfo span'], `第 ${wave} / ${FINAL_WAVE} 波`);
-    set(hud['.waveInfo b'], name);
+    // 用战斗时钟向上取整到十分之一秒，觉醒时停期间不消耗破防时间。
+    const state = !boss?.hp ? '' : hasBossArmor(boss, f.time)
+      ? '霸体'
+      : '破防 ' + (Math.ceil((boss.broken - f.time) * 10) / 10).toFixed(1) + '秒';
+    set(hud['.waveInfo b'], state ? name + ' · ' + state : name);
     set(hud['.waveInfo em'], solo ? '' : health);
     set(hud['.waveInfo small'], solo ? health : '守关 ' + progress + '%');
     const meter = hud['.foeHp'];
@@ -371,7 +375,7 @@ function battleUI(f, onEnd) {
     let alert;
     if (windup?.boss && windup.action.all) alert = '全体 · ' + bossTraits[boss.id].move;
     else if (windup) alert = windup.action.all ? '全体重击' : laneNames[windup.action.target.lane] + '遇袭';
-    else if (broken) alert = '破防 · 伤害提升';
+    else if (broken) alert = '破防 · 增伤 ' + breakBonus(f) + '%';
     else if (foes.some((e) => e.frozenUntil > f.time)) alert = '冰封';
     else if (opening) alert = opening.cue;
     else alert = '';

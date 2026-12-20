@@ -2,6 +2,7 @@
 const BASE_STAR_PERCENT = 20,
   LUCK_STAR_PERCENT = 30;
 const COMBO_WINDOW = 2.5;
+const BREAK_DURATION = 2.45;
 function reelStarPercent(f) {
   return f.scrolls.includes('luck') ? LUCK_STAR_PERCENT : BASE_STAR_PERCENT;
 }
@@ -99,12 +100,24 @@ const bossTraits = {
 };
 
 /**
+ * @param {object} u 战斗单位
+ * @param {number} now 战斗秒数，觉醒时停期间不推进
+ * @returns {boolean} 首领韧性未耗尽时免疫受击动作和击退，冰封仍独立结算。
+ */
+function hasBossArmor(u, now) {
+  return !!u?.boss && u.hp > 0 && u.broken <= now;
+}
+/** @param {object} f 本局战斗 @returns {number} 破防期间后续命中的增伤百分比。 */
+function breakBonus(f) {
+  return f.scrolls.includes('crush') ? 90 : 50;
+}
+/**
  * @param {object} u 受击者，只有存活且未破防的首领才有弱点
  * @param {number} now 战斗秒数，暂停和选卷期间不推进
  * @returns {object|null} 当前可利用的弱点，供伤害和界面共用
  */
 function bossOpening(u, now) {
-  const trait = u?.boss && u.hp && u.broken <= now && bossTraits[u.id];
+  const trait = hasBossArmor(u, now) && bossTraits[u.id];
   return trait && trait.open(u, now) ? trait : null;
 }
 // Each formation shares a health pool. Only the last wave uses the stage boss.
@@ -482,9 +495,10 @@ function castImpact(f, cast) {
   const base = power * amp;
   for (const v of targets) {
     hurt(f, u, v, base * skillFactor(id, big, v), kind, force, id);
-    if (big && v.hp) {
+    // 本次觉醒也可能刚好打空韧性，须在扣血、削韧后再决定击退。
+    if (big && v.hp && !hasBossArmor(v, f.time)) {
       v.slam = f.sceneTime;
-      v.pushedUntil = f.time + 0.26;
+      v.pushedUntil = v.boss ? Math.min(v.broken, f.time + 0.26) : f.time + 0.26;
       v.pushedTo = v.x + (v.boss ? 15 : 36);
     }
   }
@@ -516,6 +530,12 @@ function healParty(f, n, group = living(f.units)) {
     }
   }
 }
+/**
+ * @param {object} f 本局战斗 @param {object} u 攻击者 @param {object} target 命中目标
+ * @param {number} base 基础伤害 @param {string} kind 命中类型
+ * @param {number} force 基础削韧值 @param {number} school 实际出招者编号
+ * @returns {void} 按命中前的状态计算伤害，按本次削韧后的状态决定是否触发受击动作。
+ */
 function hurt(f, u, target, base, kind, force = 8, school = u.id) {
   if (!target.hp) return;
   const opening = bossOpening(target, f.time);
@@ -526,11 +546,10 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
     ? (f.guard > f.time ? 0.35 : 1) * (has('guard') ? 0.78 : 1)
     : (f.buff > f.time ? 1.35 : 1) *
       (target.weakUntil > f.time ? 1.45 : 1) *
-      (target.broken > f.time ? (has('crush') ? 1.9 : 1.5) : 1) *
+      (target.broken > f.time ? 1 + breakBonus(f) / 100 : 1) *
       (crit ? (has('crit') ? 2 : 1.6) : 1);
   const amount = Math.min(target.hp, Math.max(1, Math.round(base * factor * (opening?.damage ?? 1))));
   target.hp -= amount;
-  target.hurt = f.sceneTime;
   if (!target.hp) {
     target.dead = f.sceneTime;
     target.action = null;
@@ -538,19 +557,21 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
   // A reel skill may replace the basic action before the next paint.
   const basic = kind === 'cut' ? u.action.basic : undefined;
   f.events.push({ type: 'hit', u, target, amount, kind, crit, school, basic });
-  if (enemy) return;
-  f.total += amount;
-  if (target.hp && target.broken <= f.time) {
+  if (!enemy && target.hp && target.broken <= f.time) {
     target.poise += (opening ? opening.force(force, kind, target) : force) * (has('crush') ? 1.7 : 1);
     if (target.poise >= target.breakMax) {
-      target.broken = f.time + 2.45;
+      target.broken = f.time + BREAK_DURATION;
       target.poise = 0;
       target.action = null;
       target.cd = target.broken + 0.3;
       f.events.push({ type: 'break', target });
     }
   }
-  if (target.wave === FINAL_WAVE && target.hp <= target.max * 0.5) f.enraged = true;
+  if (!hasBossArmor(target, f.time)) target.hurt = f.sceneTime;
+  if (!enemy) {
+    f.total += amount;
+    if (target.wave === FINAL_WAVE && target.hp <= target.max * 0.5) f.enraged = true;
+  }
 }
 /**
  * 全队共用普攻连击。仅在普攻实际命中时结算一次，秘卷的多目标追击不能再触发秘卷。

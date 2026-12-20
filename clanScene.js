@@ -174,7 +174,7 @@ function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, 
     for (const p of targets) {
       c.save();
       c.globalAlpha *= clamp01(alpha);
-      if (!quiet) c.translate(dx + (p.x - x) * spread, dy);
+      if (!quiet && !p.armored) c.translate(dx + (p.x - x) * spread, dy);
       p.paint(c, false, age);
       c.restore();
     }

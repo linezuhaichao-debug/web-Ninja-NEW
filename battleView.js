@@ -172,7 +172,9 @@ function battlePainter(canvas, f) {
       now = f.time + recovery(u.action),
       a = u.action && now < u.action.end ? u.action : null,
       side = u.enemy ? -1 : 1,
-      hurt = f.sceneTime - u.hurt,
+      // 破防末帧的受击不能延续到韧性恢复后。觉醒镜头也沿用本帧判定。
+      armored = hasBossArmor(u, f.time),
+      hurt = armored ? Infinity : f.sceneTime - u.hurt,
       broken = u.broken > f.time,
       death = f.sceneTime - u.dead;
     let x = p.x,
@@ -180,7 +182,7 @@ function battlePainter(canvas, f) {
       clip = 'idle',
       t = f.sceneTime + u.slot * 0.58,
       air = 0;
-    if (f.transition && u.hp) return { ...p, clip, t, side, hurt, air, opacity: 1 };
+    if (f.transition && u.hp) return { ...p, clip, t, side, armored, air, opacity: 1 };
 
     if (u.hp && a?.ult) {
       const dt = now - a.start;
@@ -207,8 +209,14 @@ function battlePainter(canvas, f) {
       }
     } else if (broken) {
       clip = 'break';
-      t = 2.45 - (u.broken - f.time);
+      t = BREAK_DURATION - (u.broken - f.time);
       y -= Math.sin(Math.min(1, t / 0.61) * Math.PI) * 35;
+      // 首领的破防动作在 0.78 秒落定。只混入此后命中的后仰，保留原屈身姿势和起身时刻。
+      // 觉醒在独立镜头中已播过受击，回到战场只保留落地反馈。
+      if (u.boss && !reduced && hurt < 0.25 && t - hurt >= 0.78 && u.hurt !== u.slam) {
+        const weight = easePhase(hurt, 0, 0.06) * (1 - easePhase(hurt, 0.09, 0.25));
+        p.blend = { clip: 'hurt', t: hurt, weight: weight * easePhase(u.broken - f.time, 0, 0.1) };
+      }
     } else if (a) {
       const until = a.hit - now,
         dt = now - a.start;
@@ -248,7 +256,7 @@ function battlePainter(canvas, f) {
       clip = 'run';
       t = now + u.slot * 0.12;
     }
-    if (u.enemy && u.hp && f.sceneTime - u.slam < 0.34 && !reduced) {
+    if (!armored && u.enemy && u.hp && f.sceneTime - u.slam < 0.34 && !reduced) {
       const bounce = Math.sin((Math.PI * (f.sceneTime - u.slam)) / 0.34);
       air += bounce * 18;
       y -= bounce * 18;
@@ -267,7 +275,7 @@ function battlePainter(canvas, f) {
       clip,
       t,
       side,
-      hurt,
+      armored,
       air,
       opacity: u.hp ? 1 : 1 - easePhase(death, DOWN_HOLD, DOWN_DURATION),
     };
@@ -697,7 +705,7 @@ function battlePainter(canvas, f) {
           battleSound(heavy, e.type === 'break' || e.crit);
           lastSound = f.sceneTime;
         }
-        if (!reduced && e.kind !== 'burn') {
+        if (!reduced && e.kind !== 'burn' && !e.pos.armored) {
           shake = Math.max(shake, heavy ? 6 : e.crit ? 3 : 1);
         }
       }
@@ -798,10 +806,10 @@ function battlePainter(canvas, f) {
         if (p.u.enemy && (p.u.hp || sceneHits.has(p.u))) {
           const event = sceneHits.get(p.u);
           targets.push({
-            x: p.x, y: p.y - 50 * p.size, size: p.size,
+            x: p.x, y: p.y - 50 * p.size, size: p.size, armored: p.armored,
             amount: event?.amount, crit: event?.crit, paint: (_, silhouette, age) => {
               // 时停时独立采样受击并回到冻结姿势，不能推进真实动作、打断蓄力或提前派发攻击。
-              if (red || reduced || !event || !(age >= 0 && age < .28)) return fighter(p,silhouette);
+              if (p.armored || red || reduced || !event || !(age >= 0 && age < .28)) return fighter(p,silhouette);
               const weight = 1 - easePhase(age,0,.04) + easePhase(age,.18,.28);
               fighter({...p,clip:'hurt',t:age,blend:{clip:p.clip,t:p.t,weight}},silhouette);
             },

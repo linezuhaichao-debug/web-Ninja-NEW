@@ -97,7 +97,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   for (const p of targets) {
     c.save();
     if (print) c.filter = 'brightness(0)';
-    if (hit && !reduced) {
+    if (hit && !reduced && !p.armored) {
       const f = easePhase(age, 0, 0.112) - easePhase(age, 0.13, 0.39);
       c.translate(p.x + 14 * f, p.y - 12 * f);
       c.rotate(0.24 * f);
