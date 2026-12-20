@@ -192,20 +192,22 @@
   width: 92%; padding-bottom: 1.1rem; background-image: url(../assets/ui/art.spin.webp);
 }
 
-/* 从战斗底板查看一卷。图标与底板同序，切换时纸面和继续按钮都不跳动。 */
+/* 卷印下方留出指针位置。墨底和金键按切图原比例排版，只有说明区分配剩余高度。 */
 #app .decision .tomeDetail {
-  width: 36rem; height: min(36rem,90%); padding: 4rem 3rem 2.1rem;
-  display: grid; grid-template-rows: 26% 20% 33% 21%; justify-items: center; align-items: center;
+  width: 36rem; height: min(36rem,90%); padding: 5rem 3rem 4rem;
+  display: grid; grid-template-rows: auto auto 1fr auto; place-items: center;
   background: none; border-image: url(../assets/ui/art.page.webp) 15.9% 0 9.7% fill / 4.3rem 0 2.6rem;
 }
-.raid .tomeDetail .tomeRail { --seal: 5.3rem; width: 100%; }
+.raid .tomeDetail .tomeRail { --seal: 5.3rem; width: 100%; padding-bottom: 2.15rem; }
 #app .tomeDetail .tomeKey[aria-pressed=true]::after {
   content: ""; position: absolute; width: 1.9rem; height: 1.65rem; top: 96%;
   background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
 }
 #app .tomeDetail #tomeTitle {
-  position: static; translate: none; width: 93%; padding-block: .48rem;
-  font-size: 2.68rem; background: url(../assets/ui/tome.long.webp) center / 100% 100% no-repeat;
+  position: static; translate: none; display: grid; place-items: center; width: 100%; aspect-ratio: 1772/340;
+  background: url(../assets/ui/recap.emptyInk.webp) center/contain no-repeat;
+  font: 700 3.25rem/1 var(--brush); color: var(--paper); text-shadow: 0 .12rem var(--ink);
+  paint-order: stroke fill; -webkit-text-stroke: .18rem var(--ink);
 }
 #app .tomeDetail #tomeEffect {
   width: 100%; font: 700 max(14px,1.82rem)/1.45 var(--numbers);
@@ -214,7 +216,9 @@
 .raid #tomeEffect b, .raid #tomeEffect strong { color: var(--lack); }
 .raid #tomeEffect strong { display: block; }
 #app .raid .tomeReturn {
-  width: 18rem; height: 100%; padding-bottom: .45rem;
-  background: url(../assets/ui/art.spin.webp) center/contain no-repeat;
-  font: 700 2.66rem/1 var(--writing); color: var(--textInk); text-shadow: none;
+  /* 扣除金键下沿的厚度和「斗」字右侧留白，让字面居中于亮面。 */
+  width: 23rem; aspect-ratio: 995/240; padding: 0 0 .65rem .08em;
+  background: url(../assets/ui/art.cta.webp) center/contain no-repeat;
+  font: 700 3.4rem/1 var(--brush); color: var(--textInk); text-shadow: 0 .09rem var(--paper);
+  paint-order: stroke fill; -webkit-text-stroke: .12rem var(--paper);
 }

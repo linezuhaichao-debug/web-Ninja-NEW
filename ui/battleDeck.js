@@ -29,7 +29,7 @@ function tomeButtons(slots, selected) {
 function tomeDetail(f, index) {
   const key = f.scrolls[index], wave = tomeWaves[index];
   const type = wave === FORBIDDEN_WAVE ? '禁术' : '秘卷';
-  const title = key ? type + ' · ' + scrollBook[key][1] : '未习得' + type;
+  const title = key ? type + '·' + scrollBook[key][1] : '未习得' + type;
   const desc = key ? scrollBook[key][2] : `通过第 ${wave} 波后，可选择${type}。`;
   const progress = tomeProgress(f, key);
   // 优先在逗号处换行，避免“查克拉”“三连”等短语被拆到两行。
