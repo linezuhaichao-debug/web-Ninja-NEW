@@ -40,7 +40,7 @@ const { chromium } = require(
         f.awake = { cast: { id, u, slot: u.slot, super: true }, elapsed: 0, landed: false };
         const tick = (dt) => {
           stepFight(f, dt);
-          painter.draw(dt);
+          return painter.draw(dt);
         };
         const { hit, duration } = awakeningTiming(id);
         // 每个角色都应在真正扣血前与敌人同框完成动作。采样骨架而不绘制时也会传 null，
@@ -137,8 +137,8 @@ const { chromium } = require(
         sample(hit, true);
         if (JSON.stringify(first) !== JSON.stringify(sample(lead))) throw Error('回拖后动作不同 ' + id);
         if (!clanNotes[id].some(([at]) => at === hit)) throw Error('缺少同步命中音 ' + id);
-        tick(0.45);
-        tick(hit - 0.46);
+        if (!tick(0.45)) throw Error('专属背景未隐藏界面 ' + id);
+        if (tick(hit - 0.46)) throw Error('命中前未恢复战场 ' + id);
         if (f.time !== 0 || f.total !== 0) throw Error('命中前结算 ' + id);
         tick(0.011);
         const damage = f.total;

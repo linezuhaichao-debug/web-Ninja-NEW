@@ -11,7 +11,7 @@ const beasts = new Map([7, 8, 9, 10, 11].map((id) => [id, createPuppet(id, spiri
  * @param {object} awake 本次觉醒及横幅结束后经过的实秒。
  * @param {object[]} actors 按脚底深度排列的战场姿势。
  * @param {object} view 画布高度、减动设置、角色与数字画笔，以及本次命中和治疗记录。
- * @returns {void}
+ * @returns {boolean} 蓄势镜头是否仍独占画面。敌人或受疗队友显现时恢复界面。
  */
 function drawSpiritAwakening(ctx, awake, actors, view) {
   const { cast, elapsed: t } = awake;
@@ -49,4 +49,5 @@ function drawSpiritAwakening(ctx, awake, actors, view) {
     label((impact ? '' : '+') + amount, x, y, impact ? 23 : 19, impact ? pigment.gold : pigment.jade);
     ctx.restore();
   }
+  return charge === 1;
 }

@@ -87,7 +87,7 @@ function clanStroke(c, points, a, b, width, color, opacity = 1) {
  * @param {Function} player 人形播放器 @param {number} id 施法者 @param {number} elapsed 实秒
  * @param {number} width,height 取景尺寸 @param {boolean} quiet 减少动态
  * @param {Set} hidden 预览中隐藏的附件 @param {object} field 角色站位、跳字和试演木桥
- * @returns {void} 五段演出自选运镜与绘制顺序。这里仅提供原点、骨骼取样和真实受击者。
+ * @returns {boolean} 专属背景是否仍独占镜头。战场开始显现时立即交还界面。
  */
 function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, field) {
   const h = (400 * height) / width,
@@ -126,8 +126,11 @@ function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, 
   c.rect(0, 0, 400, h);
   c.clip();
   if (background) drawPreviewBridge(c, background, h);
+  let closeUp = false;
   /** @param {number} strength 战场压暗比例 @param {number} sky 专属场景显影比例 */
   function set(strength, sky = 0) {
+    // 各角色直接用同一段渐变显出敌人和淡出背景，不能等到扣血才恢复战场。
+    closeUp = sky === 1;
     c.save();
     const enter = background || quiet ? 1 : easePhase(elapsed, 0, 0.06);
     c.globalAlpha = fade * strength * enter;
@@ -207,4 +210,5 @@ function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, 
   if (intro) clanCurtain(stage, intro);
   if (age >= 0) awakeningDamage(c, targets, age, quiet);
   c.restore();
+  return closeUp;
 }

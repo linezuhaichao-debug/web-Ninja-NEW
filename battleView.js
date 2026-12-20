@@ -43,7 +43,13 @@ function battleSound(heavy, ring) {
     play(o, o, n > 1000 ? 0.028 : heavy ? 0.19 : 0.09, ring ? 0.4 : duration);
   }
 }
-function battlePainter(canvas, f) {
+/**
+ * @param {HTMLCanvasElement} canvas 当前镜头的画布，特写时可覆盖全屏。
+ * @param {object} f 战斗状态。
+ * @param {HTMLElement} [field] 与常态画布同尺寸的战场定位框，独立预览默认使用画布。
+ * @returns {object} 逐帧绘制与停止方法，以及秘卷的触发记录。
+ */
+function battlePainter(canvas, f, field) {
   const ctx = canvas.getContext('2d'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 用现有翡翠和金色调出亮绿，和查克拉的青蓝色区分。按编号给发饰、高盔和斗笠留空。
@@ -55,6 +61,8 @@ function battlePainter(canvas, f) {
   const headClearance = [40, 39, 49, 46, 40, 45];
   let bridgeLine,
     height = 650,
+    fieldHeight = height,
+    fieldTop = 0,
     scale = 1,
     fx = [],
     shake = 0,
@@ -67,6 +75,10 @@ function battlePainter(canvas, f) {
   function resize(r) {
     if (!r.width || !r.height) return false;
     height = (400 * r.height) / r.width;
+    // 特写淡入时仍能透见战场。只扩展运镜范围，敌我脚底与体型继续按原桥面计算。
+    const bounds = f.awake && field?.getBoundingClientRect();
+    fieldHeight = bounds ? 400 * bounds.height / r.width : height;
+    fieldTop = bounds ? 400 * (bounds.top - canvas.getBoundingClientRect().top) / r.width : 0;
     // 战场和桥面共享同一条地平线。独立的动作预览没有战斗样式，沿用相同默认值。
     bridgeLine = parseFloat(getComputedStyle(canvas).getPropertyValue('--bridge-line')) || 0.715;
     scale = Math.min(3, (r.width * devicePixelRatio) / 400);
@@ -119,11 +131,11 @@ function battlePainter(canvas, f) {
     return {
       u,
       x: u.x + (duel ? boss ? 73 : [-25,0,6][lane] : 0),
-      y: height * (bridgeLine + (duel ? boss ? .18 : [.085, .068, .227][lane] : .055 + .086 * lane)),
+      y: fieldTop + fieldHeight * (bridgeLine + (duel ? boss ? .18 : [.085, .068, .227][lane] : .055 + .086 * lane)),
       size:
         (boss ? 1.44 : u.enemy ? 0.76 : u.id === 2 ? 1.01 : 0.94) *
         (0.94 + lane * 0.05) *
-        Math.min(1.12, height / 434),
+        Math.min(1.12, fieldHeight / 434),
       boss,
     };
   }
@@ -675,6 +687,7 @@ function battlePainter(canvas, f) {
     }
     f.events.length = 0;
   }
+  /** @param {number} dt 战场推进的秒数。@returns {boolean} 本帧是否由觉醒特写独占画面。 */
   function draw(dt) {
     const cinematic = !!f.awake;
     const spirit = f.awake?.cast.slot === 3;
@@ -712,9 +725,9 @@ function battlePainter(canvas, f) {
     fx = fx.filter((e) => effectTime(e) < (e.cast ? skillTiming(e.id).duration : 1));
     // 通灵兽只有召唤时才在场。只画本次契约、静止的双方和命中反馈，不带入冻结的普攻刀光。
     if (spirit) {
-      drawSpiritAwakening(ctx, f.awake, actors, { height, reduced, fighter, label, sceneHits, healing });
+      const closeUp = drawSpiritAwakening(ctx, f.awake, actors, { height, reduced, fighter, label, sceneHits, healing });
       ctx.restore();
-      return;
+      return closeUp;
     }
     // 焰雨阵随施法采样一次。用原始站位定行高，敌人突进、击退、倒地都不会带走火阵。
     const rain = !cinematic && fx.find((e) => e.type === 'cast' && e.id === 0 &&
@@ -781,7 +794,7 @@ function battlePainter(canvas, f) {
     if (pendingLine) pendingLine();
     if (f.transition) {
       ctx.restore();
-      return;
+      return false;
     }
     // Keep the cutting edge visible even when the target occupies a nearer lane.
     for (const p of actors) {
@@ -796,10 +809,11 @@ function battlePainter(canvas, f) {
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();
     // 在镜头震动和角色缩放之外合成，开场与收势透出原站位。伤害只由战斗时钟结算。
-    if (red) lotusScene(ctx, puppets.get(0), f.awake.elapsed, 400, height, reduced, undefined, { targets });
+    let closeUp = false;
+    if (red) closeUp = lotusScene(ctx, puppets.get(0), f.awake.elapsed, 400, height, reduced, undefined, { targets });
     else if (cinematic) {
       const { cast, elapsed } = f.awake;
-      clanScene(ctx, battleAtlas, puppets.get(cast.id), cast.id, elapsed, 400, height, reduced, undefined, {
+      closeUp = clanScene(ctx, battleAtlas, puppets.get(cast.id), cast.id, elapsed, 400, height, reduced, undefined, {
         targets,
         // 花流折返时取同一帧的真实姿态，施法者在队友之间落回自己的位置。
         allies: actors.filter(p => !p.u.enemy && p.u.hp).map(p => ({
@@ -818,6 +832,7 @@ function battlePainter(canvas, f) {
       }
       ctx.restore();
     }
+    return closeUp;
   }
   return { draw, tomeTimes: tomes.marks, stop: () => observer.disconnect() };
 }

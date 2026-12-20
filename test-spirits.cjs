@@ -121,6 +121,11 @@ async function check(browser, width, height, reduced) {
       run(big ? 160 : 111);
       const casting = big ? f.awake?.cast : f.pending;
       if (casting?.id !== id || f.casts || !keys.size) throw Error('Wrong cast before contact ' + id);
+      // 蓄势特写隐藏上下界面，敌阵重新显现时暂停按钮须已可用。
+      const visible = selector => document.querySelector(selector).checkVisibility({ checkVisibilityCSS: true });
+      if (visible('.raidPause') === big || visible('.orders') === big) throw Error(id + ' 召唤界面时机不符');
+      if (big) run(12);
+      if (!visible('.raidPause') || !visible('.orders')) throw Error(id + ' 敌阵显现时未恢复操作');
       if (!big) {
         // 从本格的收势时刻反推起手，校验伤害、Spine 事件和下一格的排期。
         const { hit, duration } = skillTiming(id);
@@ -161,7 +166,7 @@ async function check(browser, width, height, reduced) {
       raidAction('resume');
       run(1);
       // 普通技有各自的蓄力时长，暂停回来先走到距本次命中约两帧处。
-      run(big ? 35 : Math.floor((casting.impactAt - f.activeTime) * 60) - 2);
+      run(big ? 23 : Math.floor((casting.impactAt - f.activeTime) * 60) - 2);
       if (f.casts) throw Error('Early impact');
       run(7);
       if (f.casts !== 1 || f.awakenings !== Number(big)) throw Error('Missing impact');

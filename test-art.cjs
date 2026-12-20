@@ -397,11 +397,18 @@ async function check(browser, width, height, reducedMotion) {
   await spin(Array(3).fill(0.3 + slot * 0.2));
   await page.locator('.awakeStrip:visible').waitFor();
   assert.ok(await deck.isVisible(), '觉醒横幅期间仍应显示三连结果');
-  await page.locator('.casting .duel canvas:visible').waitFor();
+  await page.locator('.casting.closeUp .duel canvas:visible').waitFor();
   assert.equal(await page.locator('.raid canvas').count(), 1);
   const start = await page.evaluate(() => window.testFight.time);
-  assert.ok(await deck.isHidden(), '觉醒演出期间应隐藏整块操作面板');
-  assert.deepEqual(await field.boundingBox(), await page.locator('.raid').boundingBox(), '觉醒画布应铺满战斗界面');
+  assert.ok(await deck.isHidden(), '专属背景期间应隐藏底板');
+  assert.ok(await page.locator('.manaFill').isHidden(), '查克拉内芯不能单独浮在特写上');
+  assert.ok(await page.locator('.raidHead').isHidden(), '特写不应叠加顶部工具、血条或招式提示');
+  assert.deepEqual(await field.boundingBox(), await page.locator('.raid').boundingBox(), '特写应铺满战斗界面');
+  // 红巾掀起后先恢复原战场，敌人现身到收势期间不能再改变画布尺寸。
+  await page.locator('.casting:not(.closeUp) .raidPause').waitFor();
+  assert.equal(await page.evaluate(() => window.testFight.awake.landed), false, '命中前就应恢复界面');
+  assert.ok(await deck.isVisible());
+  assert.deepEqual(await field.boundingBox(), normalBounds);
   await view('pause');
   const paused = await page.evaluate(() => window.testFight.awake.elapsed);
   await page.waitForTimeout(100);
@@ -411,6 +418,7 @@ async function check(browser, width, height, reducedMotion) {
   const [caster, current] = await page.evaluate(() => [window.testFight.awake.cast.id, window.testFight.time]);
   assert.equal(caster, 0);
   assert.equal(current, start);
+  assert.deepEqual(await field.boundingBox(), normalBounds, '命中时不能改变敌人的站位参照');
   await inspect(page, 'live awakening');
   await checkWaveBar(1, false);
   assert.equal(await page.evaluate(() => window.testFight.awakenings), 1);

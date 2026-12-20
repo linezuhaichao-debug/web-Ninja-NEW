@@ -75,7 +75,8 @@ function battleUI(f, onEnd) {
  <div class="decision" hidden></div></section>`;
   const wrap = root.firstElementChild,
     find = (q) => wrap.querySelector(q);
-  const painter = battlePainter(find('.duel canvas'), f);
+  // 顶部信息层与常态战场共用定位，特写时隐藏但保留布局，给画布提供原站位。
+  const painter = battlePainter(find('.duel canvas'), f, find('.raidHead'));
   const windows = [...wrap.querySelectorAll('.slotWindow')].map((el) => ({
     el,
     tape: el.querySelector('.reelTape'),
@@ -488,7 +489,8 @@ function battleUI(f, onEnd) {
         seconds -= slice;
         if (f.phase === 'draft' || f.over) break;
       }
-      painter.draw(f.outro ? dt : f.sceneTime - before);
+      const closeUp = painter.draw(f.outro ? dt : f.sceneTime - before);
+      wrap.classList.toggle('closeUp', closeUp);
       refresh();
       if (f.phase === 'draft') showDraft();
       if (f.over) {

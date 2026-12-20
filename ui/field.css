@@ -210,13 +210,11 @@
 .raid .awakeStrip strong { font-size: 3.12rem; color: #ffd641; }
 .raid.betweenWaves :is(.raidHead > :not(.raidTools),.waveBadge),
 .raid:has(.waveIntro:not([hidden])) :is(.comboCount,.forecast) { visibility: hidden; }
-/* 觉醒时让画布占满战场，桥面跟随取景高度，顶部操作仍留在安全区内。 */
-.raid.casting .duel { height: 100%; --horizon: calc(100cqh * var(--bridge-line)); }
-.raid.casting .duel canvas { top: 0; height: 100%; }
-.raid.casting .orders { display: none; }
-.raid.casting :is(.raidHead > :not(.raidTools,.castCue),.waveBadge) { opacity: .64; }
-/* 暂停中的预警与连击在收招后恢复，特写期间只保留招式名和效果。 */
-.raid.casting :is(.forecast,.comboCount) { visibility: hidden; }
+/* 只有专属背景特写占满屏幕。桥面和信息层保持原尺寸，转回敌阵的第一帧即恢复操作。 */
+.raid.closeUp .duel canvas { top: 0; height: 100cqh; }
+.raid.closeUp .duel > :not(canvas) { visibility: hidden; }
+/* 查克拉内芯会自行设置 SVG 的 visibility，整块底板退出布局才能一起隐藏。 */
+.raid.closeUp .orders { display: none; }
 @container (aspect-ratio > 18/35) {
   .raid .waveIntro { width: 60%; }
   .raid .comboCount { height: min(6.9rem,calc(var(--fieldH) * .145)); }

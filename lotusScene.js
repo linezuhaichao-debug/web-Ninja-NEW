@@ -6,7 +6,7 @@
  * @param {number} time 演出秒数 @param {number} width 目标宽度 @param {number} height 目标高度
  * @param {boolean} reduced 减少动态，取消急推、闪帧、震屏和飞散颗粒
  * @param {Set<string>} hidden 动作册关闭的部件 @param {object} field 实战敌阵或动作册试演场地
- * @returns {void}
+ * @returns {boolean} 红巾尚未揭开战场时保留全屏特写。
  */
 function lotusScene(c, player, time, width, height, reduced, hidden, field) {
   const h = (400 * height) / width;
@@ -39,6 +39,7 @@ function lotusScene(c, player, time, width, height, reduced, hidden, field) {
     lotusCloseUp(c, player, time * 1.28, h, reduced, skip, arena, hidden);
   }
   c.restore();
+  return reveal === 0;
 }
 
 /**
