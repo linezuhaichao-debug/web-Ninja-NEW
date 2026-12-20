@@ -209,9 +209,10 @@
 .raid .awakeStrip strong { font-size: 3.12rem; color: #ffd641; }
 .raid.betweenWaves .raidHead > :not(.raidTools),
 .raid:has(.waveIntro:not([hidden])) :is(.comboCount,.forecast) { visibility: hidden; }
-/* 遮住画布上方的安全区和柜体两侧的木桥，避免专属场景露出一截原战场。 */
-.raid.casting .duel canvas { box-shadow: 0 0 0 100vmax var(--ink); }
-.raid.casting .orders { filter: brightness(.39) saturate(.72); }
+/* 觉醒时让画布占满战场，桥面跟随取景高度，顶部操作仍留在安全区内。 */
+.raid.casting .duel { height: 100%; --horizon: calc(100cqh * var(--bridge-line)); }
+.raid.casting .duel canvas { top: 0; height: 100%; }
+.raid.casting .orders { display: none; }
 .raid.casting .raidHead > :not(.raidTools,.castCue) { opacity: .64; }
 /* 暂停中的预警与连击在收招后恢复，特写期间只保留招式名和效果。 */
 .raid.casting :is(.forecast,.comboCount) { visibility: hidden; }

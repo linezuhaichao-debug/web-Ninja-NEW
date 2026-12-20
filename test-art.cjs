@@ -392,12 +392,16 @@ async function check(browser, width, height, reducedMotion) {
   // 按实际站位指定赤影，二倍速和暂停都不能让战场时钟越过演出。
   const slot = await page.evaluate(() => window.testFight.units.findIndex((u) => u.id === 0));
   assert.ok(slot >= 0);
+  const field = page.locator('.duel canvas'), deck = page.locator('.raid .orders');
+  const normalBounds = await field.boundingBox();
   await spin(Array(3).fill(0.3 + slot * 0.2));
   await page.locator('.awakeStrip:visible').waitFor();
+  assert.ok(await deck.isVisible(), '觉醒横幅期间仍应显示三连结果');
   await page.locator('.casting .duel canvas:visible').waitFor();
   assert.equal(await page.locator('.raid canvas').count(), 1);
   const start = await page.evaluate(() => window.testFight.time);
-  assert.match(await page.locator('.raid.casting .orders').evaluate(el => getComputedStyle(el).filter), /brightness/);
+  assert.ok(await deck.isHidden(), '觉醒演出期间应隐藏整块操作面板');
+  assert.deepEqual(await field.boundingBox(), await page.locator('.raid').boundingBox(), '觉醒画布应铺满战斗界面');
   await view('pause');
   const paused = await page.evaluate(() => window.testFight.awake.elapsed);
   await page.waitForTimeout(100);
@@ -412,6 +416,9 @@ async function check(browser, width, height, reducedMotion) {
   assert.equal(await page.evaluate(() => window.testFight.awakenings), 1);
   // Time, movement, skills and reels must all hold until the player chooses.
   await page.evaluate(() => (window.testFight.rng = () => 0.75));
+  await page.waitForFunction(() => !window.testFight.awake);
+  assert.ok(await deck.isVisible(), '收招后应恢复操作面板');
+  assert.deepEqual(await field.boundingBox(), normalBounds, '收招后应恢复原战场尺寸');
   const choices = page.locator('.decision [role="dialog"] .choices');
   // 只转两次，单行技能与新版觉醒后由普攻收尾，固定种子实测还需约 49 秒。
   await page.waitForFunction(() => window.testFight.phase === 'fall', null, { timeout: 75000 });
