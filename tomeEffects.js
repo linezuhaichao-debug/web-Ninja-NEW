@@ -47,7 +47,10 @@ function createTomeEffects(c, f, reduced, puppet, swingTime, label) {
     if (e.crit) mark('crit');
     const key = e.tome || e.key;
     if (!key) return;
-    if (forbiddenArt.signs[key] && marks.get(key) !== f.sceneTime) e.crest = key;
+    if (forbiddenArt.signs[key] && marks.get(key) !== f.sceneTime) {
+      e.crest = key;
+      forbiddenStage.sound(key);
+    }
     mark(key);
   }
 
@@ -165,8 +168,8 @@ function createTomeEffects(c, f, reduced, puppet, swingTime, label) {
         clanStroke(c, points, tail, head, width * (1 - .52 * p), tone);
       clanStroke(c, [[-108, dir * 41], [6, dir * 52], [72, dir * -62]], tail + .09, head, 3, color);
     };
-    cut(e.tome === 'echo' ? -1 : 1);
-    if (ghost) cut(-1);
+    // 鬼面所在的主目标交给禁术的两道长斩，其他敌人只保留各自的命中线。
+    if (!e.crest) cut(e.tome === 'echo' ? -1 : 1);
     glint(c, 0, 0, 31 * (1 - easePhase(t, .04, .17)), color, .21);
     if (!reduced) burst(t, color, ghost ? 8 : 4);
   }
@@ -203,8 +206,8 @@ function createTomeEffects(c, f, reduced, puppet, swingTime, label) {
    * @returns {void} 只画已结算的点，火龙卷、雷暴、追击都不重新选敌。
    */
   function paint(e, age, back) {
-    if (age < 0 || age >= .62) return;
-    if (e.crest) forbiddenArt.draw(c, e, age, back, reduced, label);
+    if (age < 0 || age >= forbiddenStage.duration) return;
+    if (e.crest && !f.transition) forbiddenArt.draw(c, e, age, back, reduced, label, f);
     if (back || age >= .36 || !e.pos) return;
     const { x, y, size } = e.pos;
     const s = Math.min(1.12, Math.max(.8, size));

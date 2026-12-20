@@ -81,9 +81,17 @@ const clanNotes = {
  * @returns {void} 按画面触发短音，不预排未来拍子，暂停或退出时不会继续播放后续段落。
  */
 function clanSound(id, last, t) {
-  if (!audio || !s.sound || !clanNotes[id]) return;
+  playBattleNotes(clanNotes[id], last, t);
+}
+/**
+ * @param {number[][]} notes 按时间排列的合成音符，字段同上。
+ * @param {number} last,t 上一帧与本帧的演出秒数
+ * @returns {void} 觉醒和禁术共用音色与音量控制，不启动额外的计时器。
+ */
+function playBattleNotes(notes, last, t) {
+  if (!audio || !s.sound || !notes) return;
   const now = audio.currentTime;
-  for (const [at, from, to, duration, volume, grain = 0] of clanNotes[id]) {
+  for (const [at, from, to, duration, volume, grain = 0] of notes) {
     if (at <= last || at > t || t - at > 0.125) continue;
     const tone = audio.createOscillator(),
       amp = audio.createGain();

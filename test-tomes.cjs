@@ -8,7 +8,8 @@ const { chromium } = require(require.resolve('playwright-core', { paths: [__dirn
 /** @returns {Promise<number>} 脱机运行真实战斗画笔，返回通过判定的卷印种数。 */
 async function checkTomes() {
   const signs = Object.entries(forbiddenArt.signs);
-  await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), ...signs.map(([, img]) => img.decode())]);
+  await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), clanRealms.decode(),
+    ...signs.map(([, img]) => img.decode())]);
   s.sound = false;
   document.querySelector('#app').classList.remove('moon');
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.style.filter = 'grayscale(1)';
@@ -25,10 +26,23 @@ async function checkTomes() {
   modal = 'fight';
   raidAction = battleUI(f, () => {});
   const ctx = document.querySelector('.duel canvas').getContext('2d');
-  const painted = [], covered = new Set();
+  const painted = [], covered = new Set(), captions = new Set(), cues = [];
+  let realmCount, titleY;
+  const sound = forbiddenStage.sound;
+  forbiddenStage.sound = key => { cues.push(key); sound(key); };
+  const fill = ctx.fillText.bind(ctx);
+  ctx.fillText = (text, ...args) => {
+    captions.add(text);
+    if (text === '禁') titleY = ctx.getTransform().f / ctx.canvas.height;
+    fill(text, ...args);
+  };
   const draw = ctx.drawImage.bind(ctx);
   ctx.drawImage = (source, ...args) => {
-    for (const [key, img] of signs) if (img === source) painted.push(key);
+    if (source === clanRealms) realmCount++;
+    for (const [key, img] of signs) if (img === source) {
+      if (args[2] < 100) throw Error('禁术主图过小 ' + key);
+      painted.push(key);
+    }
     draw(source, ...args);
   };
   /** @param {...string} keys 习得顺序 @returns {void} 跳过上一组的余辉，不推进自动攻击。 */
@@ -43,6 +57,8 @@ async function checkTomes() {
   /** @param {...string} keys 这一帧预期亮起的全部卷印 @returns {void} 禁术群攻只能展开一幅主图。 */
   function expect(...keys) {
     painted.length = 0;
+    realmCount = 0;
+    captions.clear();
     const before = [f.total, f.combo, f.chakra].join();
     frame(0);
     if (before !== [f.total, f.combo, f.chakra].join()) throw Error('画笔重复结算');
@@ -51,6 +67,8 @@ async function checkTomes() {
     if (lit.join() !== wanted.join()) throw Error('卷印应为 ' + wanted + '，实际为 ' + lit);
     const crests = keys.filter(k => forbiddenArt.signs[k]);
     if (painted.join() !== crests.join()) throw Error('禁术应为 ' + crests + '，实际为 ' + painted);
+    if (realmCount !== crests.length || captions.has('禁') !== !!crests.length) throw Error('换景或落印次数错误');
+    if (crests.length && !(captions.has('术') && captions.has(scrollBook[crests[0]][1]))) throw Error('缺禁术招名');
     for (const k of keys) covered.add(k);
   }
   /** @param {number} combo 命中前的连击数 @returns {void} 按真实普攻路径派发命中事件。 */
@@ -66,8 +84,12 @@ async function checkTomes() {
   f.strikes = 1;
   attack(6);
   expect('fire', 'bolt', 'focus');
+  boss.action = { start: f.time, hit: f.time + 1.18, end: f.time + 1.55, target: hero, basic: 'close', all: true };
   stepFight(f, .23);
   expect('fire', 'bolt', 'focus', 'star');
+  const canvas = ctx.canvas.getBoundingClientRect(), warning = document.querySelector('.forecast');
+  if (!warning.innerText.includes('全体重击') || canvas.top + titleY * canvas.height < warning.getBoundingClientRect().bottom + 14)
+    throw Error('禁术题字未让开重击预警');
   if (f.combo !== 7) throw Error('追击不应增加连击');
   const frozen = f.sceneTime;
   raidAction('tome', 3);
@@ -76,7 +98,8 @@ async function checkTomes() {
   if (f.sceneTime !== frozen) throw Error('查看禁术时演出应暂停');
   raidAction('resume');
   expect('fire', 'bolt', 'focus', 'star');
-  f.time += .7;
+  boss.action = null;
+  f.time += .8;
   expect();
 
   equip('rush', 'crit', 'drain');
@@ -140,6 +163,7 @@ async function checkTomes() {
   startSpin(f);
   settleReels(f, f.spin);
   expect('nova', 'rebound', 'fortune');
+  if (cues.join() !== 'star,sun,moon') throw Error('群攻或重复绘制时禁术音效次数错误 ' + cues);
   if (covered.size !== Object.keys(scrollBook).length) throw Error('卷印覆盖不完整');
   return covered.size;
 }

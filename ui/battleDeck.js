@@ -32,7 +32,8 @@ function lightTomes(rail, f, times, reduced) {
     const key = f.scrolls[i];
     const el = rail.children[i];
     const age = f.sceneTime - times.get(key);
-    const duration = ['rush', 'focus', 'fire'].includes(key) ? .36 : .65;
+    const duration = scrollBook[key][0] === '禁' ? forbiddenStage.duration
+      : ['rush', 'focus', 'fire'].includes(key) ? .36 : .65;
     const active = age < duration && !f.awake && !f.transition;
     if (!active) {
       if (el.dataset.lit) delete el.dataset.lit;
