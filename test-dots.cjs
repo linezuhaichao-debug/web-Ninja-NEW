@@ -23,8 +23,10 @@ function inspectDots(actions) {
     const r = rect(dot);
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
-    const dx = button.matches('.rosterCard') ? x - anchor.left : anchor.right - x;
-    const dy = y - anchor.top;
+    // 绘马顶部是挂扣，红点锚在左檐角。其他图标仍以右上角为基准。
+    const ema = button.matches('.rosterCard');
+    const dx = ema ? x - anchor.left : anchor.right - x;
+    const dy = ema ? Math.abs(y - anchor.top - anchor.height * .18) : y - anchor.top;
     if (r.width < 13 || Math.abs(r.width - r.height) > .1 || dx < 0 || dy < 0 ||
         dx > r.width + 1 || dy > r.height + 1) errors.push(key + ' 偏离图标角落');
     if (getComputedStyle(dot).pointerEvents !== 'none' || !button.contains(document.elementFromPoint(x, y)))

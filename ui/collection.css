@@ -9,13 +9,13 @@
 body[data-page="1"] .catalog h1 { font-size: 3.1rem; }
 .catalog h1 small { font: 700 2.46rem var(--numbers); }
 .rosterCatalog .collection {
-  flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 0 .85rem 1.18rem; margin-top: -.35rem;
+  flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 0 .85rem 1.18rem; margin-top: -.81rem;
   grid-template-rows: repeat(3,minmax(12.8rem,1fr)); column-gap: .815rem;
-  grid-template-rows: repeat(3,max(12.8rem,round(down,calc((100cqh - var(--dockHeight) - 16.571rem) / 3),.037037rem)));
+  grid-template-rows: repeat(3,max(12.8rem,round(down,calc((100cqh - var(--dockHeight) - 16.111rem) / 3),.037037rem)));
 }
-#app .rosterCard { display: block; color: white; padding: 0; width: 100%; margin: 0 0 .55rem; }
+#app .rosterCard { display: block; color: var(--paper); padding: 0; width: 100%; margin: 0 0 .074rem; }
 .characterPlaque { position: absolute; inset: 0; isolation: isolate; }
-#app .rosterCard:last-child:nth-child(odd) { grid-column: 1 / -1; width: calc(50% - .41rem); justify-self: center; }
+#app .rosterCard:last-child:nth-child(odd) { grid-column: 1 / -1; width: 59.86%; justify-self: center; }
 .cardCrop {
   position: absolute; inset: 4.5%; border-radius: 14%; display: grid; place-items: center;
   overflow: hidden; background: url(../assets/ui/bg.stage.01.webp) center/cover;
@@ -28,22 +28,31 @@ body[data-page="1"] .catalog h1 { font-size: 3.1rem; }
 .characterPlaque:has(.lockSeal) .cardCrop { filter: grayscale(1) brightness(.51) sepia(.16) hue-rotate(190deg); }
 #app .cardCrop > .uiFace { border-radius: 0; }
 .characterPlaque .lockSeal { position: absolute; left: 50%; top: 50%; width: 4.2rem; height: auto; translate: -50% -37%; }
+/* 木框、肖像遮罩和檐角共用相对坐标，短屏和末行宽牌也能沿木边裁切。 */
+.rosterCard .emaBorder { position: absolute; inset: 0; object-fit: fill; }
+.rosterCard .cardCrop {
+  inset: 0; border-radius: 0;
+  clip-path: polygon(3.6% 20%, 50% 7%, 96.4% 20%, 96.4% 91%, 90% 96%, 10% 96%, 3.6% 91%);
+}
+/* 头像只填充木框内窗，眼睛和下颌避开出战旗与名签。 */
+#app .rosterCard .cardCrop > .uiPic { inset: 7% 5% auto; width: 90%; height: 79%; }
+#app .rosterCard .cardCrop .uiFace:not(.uiPic) { width: 90%; top: 46%; }
+.rosterCard .lockSeal { top: 45%; }
 .rosterCard .teamSeal {
-  position: absolute; top: .36rem; right: 0; z-index: 1; rotate: -10deg;
+  position: absolute; top: 5%; right: 0; z-index: 1; rotate: -10deg;
   background: url(../assets/ui/trim.tag.webp) center/100% 100% no-repeat;
   width: 6.2rem; line-height: 2.94rem; text-shadow: var(--outline); font-family: var(--writing);
 }
-/* 右上留给出战旗，忍者和通灵兽的提示都贴左上切角。 */
-#app .rosterCard .growthDot { inset: .42rem auto auto .36rem; }
-/* 图鉴不铺名签。等级避开左上红点，八颗星直接叠在肖像下沿，保持两类卡片同宽。 */
-.rosterCard .cardLevel {
-  position: absolute; z-index: 3; left: calc(var(--dotSize) + .77rem); top: 9%;
-  font: 700 max(14px,2.18rem)/1 var(--numbers); color: var(--paper);
-  -webkit-text-stroke: .35rem var(--ink); paint-order: stroke fill; text-shadow: 0 .18rem var(--ink);
+#app .rosterCard .growthDot { inset: 18% auto auto 1.5%; translate: 0 -50%; }
+/* 名签为两到三字姓名和等级留足宽度，八颗星均分余量。 */
+.rosterCard .cardLine {
+  position: absolute; inset: 84% .58rem auto; translate: 0 -50%; height: min(3.37rem, 22%);
+  display: flex; align-items: center; justify-content: space-evenly; gap: .32rem; padding: 0 .42rem;
+  border: 1px solid var(--gold); border-radius: .69rem; background: #141424fa;
+  font: 700 max(12px, 1.58rem)/1 var(--numbers); white-space: nowrap;
 }
-.rosterCard .starBar {
-  position: absolute; z-index: 3; inset: auto 6.6% 7%; height: auto;
-  filter: drop-shadow(0 .11rem .09rem var(--ink));
-}
-.rosterCard .starBar .uiPic { height: auto; flex: 1; width: 0; scale: 1.11; }
-.rosterCard .starBar .unlit { opacity: 1; filter: grayscale(1) brightness(.7) drop-shadow(0 0 .08rem white); }
+.rosterCard .cardLine strong { font: 700 2.17rem/1 var(--writing); }
+body[data-page="1"] .rosterCard .cardLine strong { font-size: 1.98rem; }
+.rosterCard .starBar { flex: 1; min-width: 0; max-width: 9.7rem; height: auto; }
+.rosterCard .starBar .uiPic { height: auto; flex: 1; width: 0; scale: 1.08; }
+.rosterCard .starBar .unlit { opacity: 1; filter: grayscale(1) brightness(.7); }

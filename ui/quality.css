@@ -29,7 +29,7 @@
   filter: drop-shadow(.08rem .13rem .05rem var(--ink)) drop-shadow(0 0 .09rem var(--wine));
 }
 #app .itemFrame.ranked > .uiGear { width: 77%; height: 70.5%; top: 6.6%; }
-/* 同一张透明切图覆盖图鉴、队员、奖池与装备穿戴者。滤镜只施加到金属框。 */
+/* 队员、奖池与装备穿戴者共用金属框。品质滤镜只施加到金属框，图鉴绘马保留木色。 */
 #app .portraitFrame > .portraitBorder {
   position: absolute; z-index: 2; inset: -1%; width: 102%; height: 102%; object-fit: fill;
 }

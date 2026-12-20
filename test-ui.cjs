@@ -305,7 +305,8 @@ async function checkUI(browser, width, height) {
     await tap('nav:' + tab);
     const card = button('select:' + id);
     assert.equal(await card.locator('.starBar img:not(.unlit)').count(), 8);
-    assert.equal(await card.locator('.cardLine').count(), 0);
+    assert.equal(await card.locator('.cardLine strong').innerText(), await page.evaluate(i => names[i], id));
+    assert.ok(await card.locator('.emaBorder').isVisible());
   }
   await page.evaluate(async () => {
     await Promise.all([...document.images].map((img) => img.decode()));

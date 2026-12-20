@@ -23,12 +23,17 @@ function inspectPortrait(frame, { id, shard }) {
   if (frame.getBoundingClientRect().width < 12 || style.filter.includes('grayscale')) fail('框体异常');
   const gem = frame.matches('.qualityGem');
   const card = frame.matches('.characterPlaque');
+  const ema = card && frame.closest('.rosterCard');
   if (frame.matches('.itemFrame') && (style.boxShadow !== 'none' || style.backgroundColor !== 'rgba(0, 0, 0, 0)'))
     fail('切角外有多余底色或阴影');
   if (gem || supply || shard) {
     const shape = gem ? 'tierJewel' : supply ? 'itemRim' : 'faceRim';
     if (!frame.querySelector('use[href="#' + shape + '"]') || frame.querySelector('.portraitBorder')) fail('框形错误');
     if (gem) return;
+  } else if (ema) {
+    if (frame.querySelector('.emaBorder')?.getAttribute('src') !== uiSource('art.card') ||
+        frame.querySelector('.portraitBorder') || getComputedStyle(frame.querySelector('.cardCrop')).clipPath === 'none')
+      fail('绘马框或肖像遮罩错误');
   } else {
     const rim = frame.querySelector('.portraitBorder');
     if (!rim || rim.getAttribute('src') !== uiSource('art.slot') || frame.querySelector('use[href="#itemRim"]'))
@@ -39,23 +44,31 @@ function inspectPortrait(frame, { id, shard }) {
   const art = frame.querySelector(supply ? '.uiGear' : '.uiFace');
   if (id === stoneId ? !art?.querySelector('use[href="#forgeStone"]') : art?.outerHTML !== itemImage(id)) fail('头像或图集格子错误');
   if (!!frame.querySelector('.shardSeal') !== shard) fail('碎片角标错误');
-  if (card && frame.closest('.memberCard') && frame.querySelector('.cardLine strong')?.textContent !== names[id])
-    fail('换阵缺少角色名');
-  if (card && frame.closest('.rosterCard')) {
+  if (card && frame.querySelector('.cardLine strong')?.textContent !== names[id]) fail('缺少角色名签');
+  if (ema) {
     const obj = owned(id);
     const count = obj?.star ?? obj?.rank ?? 0;
-    const stars = frame.querySelectorAll('.starBar img');
-    const level = frame.querySelector('.cardLevel');
-    if (frame.querySelector('.cardLine') || !frame.querySelector('.srOnly')?.textContent.includes(names[id]))
-      fail('图鉴仅给读屏保留名字');
-    if (stars.length !== 8 || stars.length - frame.querySelectorAll('.unlit').length !== count)
+    const line = frame.querySelector('.cardLine');
+    const stars = line.querySelectorAll('.starBar img');
+    const level = line.querySelector('.cardLevel');
+    if (!!frame.querySelector('.lockSeal') !== !obj) fail('图鉴锁定状态错误');
+    if (stars.length !== maxCharacterStars || stars.length - line.querySelectorAll('.unlit').length !== count)
       fail('图鉴星数不一致');
-    if ((level?.textContent || '') !== (obj && id < 6 ? 'Lv.' + obj.lv : '')) fail('图鉴等级错误');
-    const box = frame.getBoundingClientRect();
+    const label = !obj ? '' : id < 6 ? 'Lv.' + obj.lv : obj.rank + '阶';
+    if ((level?.textContent || '') !== label) fail('图鉴等级或阶级错误');
+    const box = line.getBoundingClientRect();
+    let right = box.left;
+    for (const part of line.querySelectorAll('strong,.cardLevel,.starBar')) {
+      const r = part.getBoundingClientRect();
+      if (r.left < right || r.right > box.right || r.top < box.top || r.bottom > box.bottom ||
+          (!part.matches('.starBar') && (r.height < 12 || parseFloat(getComputedStyle(part).fontSize) < 12)))
+        fail('名签内容过小、重叠或越界');
+      right = r.right;
+    }
     for (const star of stars) {
       const r = star.getBoundingClientRect();
-      if (r.width < box.width * .1 || r.left < box.left || r.right > box.right || r.bottom > box.bottom)
-        fail('星星过小或超出头像');
+      if (r.width < 7 || r.left < box.left || r.right > box.right || r.top < box.top || r.bottom > box.bottom)
+        fail('星星过小或超出名签');
     }
   }
 }

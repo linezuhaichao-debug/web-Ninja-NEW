@@ -1,17 +1,19 @@
 'use strict';
 
 /**
- * 图鉴和替换阵容共用头像框。选中、出战、锁定与品质分层，锁定只处理画面，保留框色。
- * @param {number} id 忍者或通灵兽编号。@param {string} [progress] 图鉴的等级与星阶。换阵时省略以保留名签。
- * @returns {string} 可缩放的角色卡，选择器自行在卡外标注候选状态。
+ * 图鉴用绘马，换阵沿用品质框。两处共用肖像、锁和名字，锁定只压暗肖像。
+ * @param {number} id 忍者或通灵兽编号。
+ * @param {string} [progress] 绘马名签中的养成进度。换阵时省略。
+ * @returns {string} 不包含出战或选中标记的角色牌。
  */
 function characterPlaque(id, progress = '') {
   const tier = quality[id];
+  const frame = progress ? piece('art.card', 'emaBorder') : piece('art.slot', 'portraitBorder');
   return `<span class="characterPlaque portraitFrame q${tier}" data-kind="${id}" data-tier="${tier}">
     <span class="cardCrop">${itemImage(id)}</span>
-    ${piece('art.slot', 'portraitBorder')}
+    ${frame}
     ${owned(id) ? '' : piece('trim.lock', 'lockSeal')}
-    ${progress || `<span class="cardLine"><strong>${names[id]}</strong></span>`}
+    <span class="cardLine"><strong>${names[id]}</strong>${progress}</span>
     <span class="srOnly">${grade(id)}</span>
   </span>`;
 }
@@ -20,9 +22,11 @@ function characterPlaque(id, progress = '') {
 function rosterCard(id) {
   const hero = id < 6;
   const obj = owned(id);
-  const level = hero && obj ? `<b class="cardLevel">Lv.${obj.lv}</b>` : '';
-  const progress = `<span class="srOnly">${names[id]}${obj ? '' : '，未获得'}</span>
-    ${level}${starBar(obj?.star ?? obj?.rank ?? 0, maxCharacterStars)}`;
+  const stars = starBar(obj?.star ?? obj?.rank ?? 0, maxCharacterStars);
+  const level = obj
+    ? `<b class="cardLevel">${hero ? 'Lv.' + obj.lv : obj.rank + '阶'}</b>`
+    : '<span class="srOnly">未获得</span>';
+  const progress = hero ? level + stars : stars + level;
   const hint = (hero ? hints.heroes : hints.pets).has(id);
   return btn(
     'select:' + id,
