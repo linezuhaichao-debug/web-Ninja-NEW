@@ -17,8 +17,8 @@ module.exports = {
   ],
   motion: [
     ['motion-book', '角色动作册', 'Moonrise.html', '逐帧播放、骨架与透明部件、技能和觉醒对照'],
-    ['rigs', '角色设计与骨骼', moon + '/README.md', '人形样板、觉醒分镜、实战时序与 Spine 3.8 导出'],
-    ['fox', '通灵兽制作模板', moon + '/通灵兽模板.md', '稻荷狐四足站姿、尾焰、挂点和其他四兽的套用方式'],
+    ['rigs', '忍者 Spine 模板', moon + '/README.md', '六名忍者的持械、步态与服饰绑定'],
+    ['fox', '通灵兽 Spine 模板', moon + '/通灵兽模板.md', '五只通灵兽的站姿、出力挂点与觉醒形态'],
     ['timing', '技能与觉醒时序表', 'ArtBible.html#timing', '查看十一位角色的技能图标、命中与收势时间'],
     ['poses', '角色拆件与关键姿势', 'output/Moonrise-Parts.png'],
     ['ninjas', '六名忍者动作对照', 'output/Moonrise-Ninjas.png'],

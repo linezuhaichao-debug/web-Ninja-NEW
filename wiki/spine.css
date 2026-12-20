@@ -1,0 +1,89 @@
+/* 两册共用同一套桌面排版。左侧查姿势，右侧按制作顺序列出要点。 */
+.spine { max-width: 1350px; }
+.spine .readerBar { padding: 18px 0 10px; }
+.spine .readerBar a { background: none; border: 0; padding-right: 0; color: var(--wine); }
+.roleTabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+.roleTabs a {
+  position: relative; display: flex; align-items: center; gap: 10px; padding: 8px 18px 13px;
+  color: var(--muted); font-weight: bold;
+}
+.roleTabs i { position: relative; overflow: hidden; width: 42px; height: 42px; border-radius: 50%; }
+.roleTabs img { position: absolute; width: 400%; max-width: none; height: 300%; }
+.roleTabs a:hover, .roleTabs a[aria-current="page"] { color: var(--wine); }
+.roleTabs a[aria-current="page"]::after {
+  content: ""; position: absolute; bottom: -1px; height: 4px; left: 8%; right: 8%; background: var(--red);
+}
+.model {
+  display: grid; grid-template-columns: 48% 1fr; background: #fffefa;
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+}
+.rigStage {
+  display: flex; flex-direction: column; padding: 14px 20px; color: var(--night);
+  background-color: #e4edf1;
+  background-image: linear-gradient(#667ea010 1px, transparent 1px), linear-gradient(90deg,#667ea010 1px,transparent 1px);
+  background-size: 28px 28px;
+}
+.rigTools, .rigTools label, .rigStage figcaption, .rigGuide header, .partTitle, .rigLinks { display: flex; align-items: center; }
+.rigTools button {
+  padding-inline: 14px; min-height: 44px; border-radius: 6px; color: #384866; font-size: 15px; font-weight: bold;
+}
+.rigTools button:hover { background: #ffffffa8; }
+.rigTools button[aria-pressed="true"] { background: var(--night); color: white; }
+.rigTools label { margin-left: auto; cursor: pointer; gap: 6px; min-height: 44px; font-size: 14px; }
+.rigTools input { accent-color: var(--night); width: 16px; height: 16px; margin: 0; cursor: pointer; }
+.rigStage figure:not([hidden]) { flex: 1; display: flex; flex-direction: column; }
+.rigStage figcaption { padding: 0; font-size: 13px; color: #465776; justify-content: space-between; }
+.rigStage .thumbnail { position: relative; flex: 1; margin-block: 18px; min-height: clamp(240px, 31vh, 330px); }
+.rigStage .thumbnail > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* SVG 与图片等比例居中，描边宽度按屏幕像素保持可读。 */
+.rigStage svg { display: none; stroke: var(--ink); fill: none; }
+.rigStage:has(:checked) svg { display: block; }
+.rigStage:has(:checked) .thumbnail img { opacity: .66; }
+.rigStage svg * { vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.rigStage path { stroke-width: 4; }
+.rigStage path + path { stroke: #fff5cd; stroke-width: 2; }
+.rigStage circle { fill: var(--gold); stroke-width: 1.6; }
+.rigGuide { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(20px,2.1vw,34px); }
+.rigGuide header { gap: 12px; }
+.rigGuide h2 { font-size: 23px; }
+.rigGuide header span { color: var(--muted); font-size: 14px; }
+.rigGuide a, .partTitle a, .rigLinks a {
+  font-size: 14px; color: var(--wine); display: inline-flex; align-items: center; min-height: 44px; font-weight: bold;
+}
+.rigGuide a, .partTitle a { margin-left: auto; }
+.spine a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.rigGuide dl { display: grid; gap: 14px; grid-template-columns: max-content 1fr; line-height: 1.8; margin: 16px 0 20px; }
+.rigGuide dt { color: var(--wine); font-weight: bold; }
+.rigGuide dd { margin: 0; }
+.poseNote { border-top: 1px solid var(--line); padding-top: 14px; }
+.poseNote small { font-size: 13px; color: var(--muted); display: inline-block; margin-left: 12px; }
+.poseNote p { margin-top: 6px; min-height: 3.2em; font-size: 15px; color: #464e66; }
+.partTitle { margin: 18px 0 10px; }
+.partTitle h2 { font-size: 19px; }
+.partStrip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.partStrip figure { min-width: 0; text-align: center; }
+.partStrip .thumbnail {
+  width: 100%; height: clamp(134px, 12.5vw, 184px); padding: 8px;
+  border-radius: 7px; background: #f0ede3; border: 1px solid var(--line);
+}
+.partStrip .thumbnail:hover { border-color: var(--wine); background: #fffefa; }
+.partStrip figcaption { padding: 6px 0; }
+.workflow { margin-top: 18px; border-top: 1px solid var(--line); }
+.workflow details, .workflow > a { border-bottom: 1px solid var(--line); }
+.workflow summary, .workflow > a { display: flex; cursor: pointer; font-weight: bold; padding: 15px 0; justify-content: space-between; }
+.workflow summary::after { content: '＋'; }
+.workflow details[open] summary::after { content: '−'; }
+.workflow summary:hover, .workflow details[open] summary { color: var(--wine); }
+.workflow p, .workflow li { max-width: 54em; line-height: 1.85; margin: 0 0 10px; }
+.workflow ol { margin: 0 0 18px; padding-left: 24px; }
+.workflow code { font-size: 15px; }
+.rigLinks { gap: 24px; padding-bottom: 8px; }
+@media (max-width: 1210px) {
+  .roleTabs a { gap: 6px; padding-inline: 11px; }
+  .roleTabs i { width: 36px; height: 36px; }
+  .rigStage { padding: 12px; }
+  .rigGuide { padding: 18px; }
+  .rigGuide dl { font-size: 15px; gap: 10px; }
+  .rigGuide header { gap: 8px; }
+  .rigTools button { padding-inline: 10px; }
+}

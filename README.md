@@ -4,6 +4,8 @@
 
 双击 `DesignWiki.html` 即可离线阅读、搜索和复制提示词。保留原目录结构。修改文档、提示词、贴图目录或规则后运行 `node tools/wiki/build.cjs` 更新离线索引，再运行 `node tools/wiki/test.cjs`。网页手册和试玩直接读取原文件。
 
+[忍者 Spine 模板](DesignWiki.html#rigs)和[通灵兽 Spine 模板](DesignWiki.html#fox)按角色展示起手、技能和觉醒。更新战斗骨架或图集后，运行 `node tools/wiki/poses.cjs` 重拍静帧和关节。装配说明维护在 `tools/wiki/templates.cjs`，修改后重建离线索引。
+
 手机重制的美术交付见 [Unity 竖屏 UI 资源规范（尺寸评审稿）](design/ui-spec/README.md) 和 [离线原图量尺](design/ui-spec/UI生产规范.html)。下文记录当前 Web Demo。
 
 ## 晴岚月轮 · 召集与养成

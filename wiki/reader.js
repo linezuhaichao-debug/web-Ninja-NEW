@@ -130,6 +130,7 @@ function gallery(doc) {
  * @returns {string} 互动页沿用原网址，切走后销毁 iframe，释放动作播放器。
  */
 function reader(doc, params) {
+  if (doc.roles) return spineReader(doc, params);
   const screen = params.get('screen');
   const valid = ['compare', 'layers', 'original'].includes(doc.id) &&
     wikiData.interface.find(d => d.id === 'screens').items.some(item => item.key === screen);
@@ -170,6 +171,8 @@ function revealHit(term) {
     if (!node.parentElement.closest('article,figcaption') || node.parentElement.closest('select,button')) continue;
     const start = node.data.toLowerCase().indexOf(term.toLowerCase());
     if (start < 0) continue;
+    const still = node.parentElement.closest('[data-still]');
+    if (still?.hidden) selectPose(area.querySelector('[data-pose="' + still.dataset.still + '"]'));
     const range = document.createRange();
     range.setStart(node, start);
     range.setEnd(node, start + term.length);

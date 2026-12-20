@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const catalog = require('./catalog.cjs');
+const templates = require('./templates.cjs');
 const root = path.resolve(__dirname, '../..');
 const match = 'design/ui-review/10-match';
 const read = file => fs.readFileSync(path.resolve(root, file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
@@ -75,7 +76,20 @@ function collect() {
 
   // 只执行本仓库的纯数据和规则模块，避免手抄技能与卷印效果后再次过期。
   const config = vm.runInNewContext(read('game.js') + '\n' + read('battle.js') + '\n' + read('ui/abilities.js') +
-    '\n;({scrollBook, characters:ids.slice(0,2).flat().map(id=>[names[id],slotSkill(id),abilityEffect(id,false),finisher(id),abilityEffect(id,true)])})');
+    '\n;({scrollBook, names, slotSkill, finisher, skillTiming, awakeningTiming, characters:ids.slice(0,2).flat().map(id=>[names[id],slotSkill(id),abilityEffect(id,false),finisher(id),abilityEffect(id,true)])})');
+  // 独立骨架按 JSON 的 hit 取样，实战时钟按角色从游戏读取，二者不能混用。
+  for (const roles of Object.values(templates)) {
+    for (const role of roles) {
+      const id = role.id;
+      role.name = config.names[id];
+      role.moves = [
+        { name: config.slotSkill(id), ...config.skillTiming(id) },
+        { name: config.finisher(id), ...config.awakeningTiming(id) },
+      ];
+      for (const [file] of role.parts)
+        if (!exists('design/moonrise/parts/' + file + '.png')) throw Error('缺少分件 ' + file);
+    }
+  }
   catalog.gameplay.push(
     ['abilities', '忍者与通灵兽技能图鉴', '', '普通技能与觉醒效果', config.characters.map(([name, move, effect, big, power]) =>
       '## ' + name + '\n\n- **' + move + '**　' + effect + '\n- **' + big + '**　' + power).join('\n\n')],
@@ -92,6 +106,7 @@ function compile([id, title, src, summary = '', data]) {
   seen.add(id);
   if (src && !exists(src)) throw Error('文件不存在 ' + src);
   const doc = { id, title, src, summary };
+  if (Object.hasOwn(templates, id)) doc.roles = templates[id];
   if (Array.isArray(data)) {
     for (const item of data) {
       const file = item.image || item;

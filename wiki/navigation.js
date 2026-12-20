@@ -17,7 +17,8 @@ for (const [group, docs] of Object.entries(wikiData)) {
   for (const doc of docs) {
     library.set(doc.id, { ...doc, group });
     if (doc.src) documentsBySource.set(doc.src, doc);
-    const text = doc.text || doc.keywords || doc.blocks?.map(b => b.label + ' ' + b.text).join(' ')
+    const text = doc.roles ? doc.roles.map(roleText).join(' ') + ' ' + doc.text :
+      doc.text || doc.keywords || doc.blocks?.map(b => b.label + ' ' + b.text).join(' ')
       || doc.items?.map(item => item.key ? item.key + ' ' + item.name + ' ' + item.note : item).join(' ') || '';
     index.push({ doc, text, lower: text.toLowerCase(), group });
   }
@@ -144,7 +145,9 @@ view.onchange = event => {
 view.onclick = async event => {
   const target = event.target.closest('button');
   if (!target) return;
-  if (target.id === 'expand') {
+  if (target.hasAttribute('data-pose')) {
+    selectPose(target);
+  } else if (target.id === 'expand') {
     const full = document.body.classList.toggle('focus');
     target.textContent = full ? '退出专注' : '专注阅读';
   } else if (target.dataset.image) {

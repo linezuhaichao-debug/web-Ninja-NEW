@@ -7,6 +7,7 @@ const { fileURLToPath, pathToFileURL } = require('node:url');
 const root = path.resolve(__dirname, '../..');
 const { chromium } = require(require.resolve('playwright-core', { paths: [root, path.join(root, '.test')] }));
 const wiki = pathToFileURL(path.join(root, 'DesignWiki.html')).href;
+const checkSpine = require('./test-spine.cjs');
 
 /**
  * 在惰性模板里逐篇渲染，防止所有图集、录像和动作播放器同时启动。
@@ -15,8 +16,10 @@ const wiki = pathToFileURL(path.join(root, 'DesignWiki.html')).href;
 function references() {
   const targets = new Set();
   const template = document.createElement('template');
+  // 图解的每个角色和原制作记录分别有专属附件，默认页面只呈现一个角色。
   for (const doc of library.values()) {
-    template.innerHTML = reader(doc, new URLSearchParams());
+    const pages = doc.roles ? [...doc.roles.map(r => ({ role: r.id })), { notes: 1 }] : [{}];
+    template.innerHTML = pages.map(query => reader(doc, new URLSearchParams(query))).join('');
     for (const node of template.content.querySelectorAll('[src],[href]')) {
       const ref = node.getAttribute('href') || node.getAttribute('src');
       if (ref.startsWith('#')) {
@@ -111,6 +114,7 @@ async function check(browser) {
   await page.goto(wiki + '#world-guide');
   await page.locator('#chapters').waitFor();
   assert.ok(await page.locator('#chapters option').count() >= 18);
+  await checkSpine(page, wiki);
   assert.deepEqual(errors, []);
   console.log('离线目录、桌面布局、三册、96 张实机图、搜索、复制、放大通过。已核对本地链接', links.length);
 }

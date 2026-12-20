@@ -60,7 +60,9 @@ const clamp01 = (v) => Math.min(1, Math.max(0, v));
   ]);
   const example = lotusExample(images.human, images.bridge);
   const inspector = inspectParts(images, paint);
-  const entrances = { '#taiko': 7, '#inari': 8, '#komainu': 9, '#kaeru': 10, '#kamaitachi': 11 };
+  // Wiki 的人形模板直达双招对照，原有 #akakage 连播和 #lotus 觉醒入口保留。
+  const entrances = { '#sakura': 1, '#iwazo': 2, '#yedie': 3, '#leiya': 4, '#kongshan': 5,
+    '#taiko': 7, '#inari': 8, '#komainu': 9, '#kaeru': 10, '#kamaitachi': 11 };
   let id = entrances[location.hash] ?? 0,
     mode = location.hash === '#lotus' ? 'awaken' : location.hash === '#akakage' ? 'reel' : 'compare',
     playing = !reduced,
