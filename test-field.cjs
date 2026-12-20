@@ -437,7 +437,7 @@ async function checkBattlePages(page, offline) {
       }
     }, offline);
     await page.locator('.raid').evaluate(raid => {
-      if (raid.querySelector('.raidTeam .vital')) throw Error('底部队伍重复显示血条');
+      if (raid.querySelector('.raidTeam,.raidAlly,.headCoin')) throw Error('操作区重复显示忍者队伍');
       for (const selector of ['.bookKey span', '.spinKey span', '.waveBadge']) {
         const el = raid.querySelector(selector);
         if (!el.textContent.trim() || el.clientHeight < 12 || el.scrollWidth > el.clientWidth + 1)
@@ -453,8 +453,16 @@ async function checkBattlePages(page, offline) {
       if (badge.bottom > hp.top || Math.abs(badge.right - hp.right) > 3)
         throw Error('波次未对齐生命条右上角');
       const mana = rect('.manaGauge'), book = rect('.bookKey span');
-      if (mana.top < rect('.raidTeam').bottom || Math.max(mana.bottom, rect('.bookKey').bottom) > rect('.reelBox').top)
-        throw Error('查克拉或秘卷与队员、转盘重叠');
+      if (Math.abs(mana.left - deck.left - (deck.right - book.right)) > 1 ||
+          Math.min(mana.top, book.top) < deck.top || Math.max(mana.bottom, book.bottom) > deck.top + deck.height * .21 ||
+          rect('.bookKey').bottom > rect('.reelBox').top)
+        throw Error('查克拉与秘卷未居中排在红弧上方或触摸区域遮挡转盘');
+      for (const selector of ['.manaGauge', '.manaGauge i']) {
+        const style = getComputedStyle(raid.querySelector(selector));
+        const radii = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius];
+        if (new Set(radii).size !== 1 || parseFloat(radii[0]) < rect(selector).height / 2 || style.clipPath !== 'none')
+          throw Error('查克拉槽与填充必须保留对称圆头 ' + selector);
+      }
       if (mana.right >= book.left || Math.abs(mana.top + mana.bottom - book.top - book.bottom) > 2)
         throw Error('秘卷没有独立排列在查克拉条右侧');
       if (rect('.manaRow b').width > 1 || rect('.slotMessage').width > 1 || raid.querySelector('.reelName'))

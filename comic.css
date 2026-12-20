@@ -126,7 +126,6 @@ nav button,
 .cost span:first-child,
 .wheelHint,
 nav button,
-.raidAlly,
 .manaRow b,
 .spinKey span,
 .spinKey strong,
@@ -237,10 +236,6 @@ nav button,
 .slotPlus,
 .memberArt span {
   background: var(--ink);
-}
-.fullChakra .manaGauge {
-  box-shadow: none;
-  border-color: var(--gold);
 }
 .manaRow b {
   white-space: nowrap;

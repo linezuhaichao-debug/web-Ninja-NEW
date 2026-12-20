@@ -25,7 +25,7 @@ function castSummary(id, big, lane) {
     default: return '攻击' + row + '敌人';
   }
 }
-// 按阵位从后到前显示，转盘、队伍条和暂停图解共用同一顺序。
+// 按阵位从后到前显示，转盘和暂停图解共用同一顺序。
 const battleOrder = [2, 0, 1];
 
 /**
@@ -79,11 +79,6 @@ function battleUI(f, onEnd) {
     const face = awake && id === 0 ? piece('battle.fightingface', 'uiFace') : battlePortrait(id);
     return '<div class="slotFace">' + face + '<b class="srOnly">' + names[id] + '</b></div>';
   }
-  function ally(u) {
-    const portrait = battlePortrait(u.id);
-    return `<div class="raidAlly" style="order:${row.indexOf(u.slot)}"><div class="headCoin">${portrait}</div>
-      <span>${names[u.id]}</span></div>`;
-  }
   root.innerHTML = `<section class="raid" data-stage="${f.index}" style="--scene-y:${f.index * 20}%">
  <div class="duel"><canvas aria-label="三忍连携战场"></canvas>
  <div class="raidHead">
@@ -112,7 +107,6 @@ function battleUI(f, onEnd) {
  </div>
  </div>
  <div class="orders">
-   <div class="raidTeam">${f.units.map(ally).join('')}</div>
    <div class="manaRow">
      <span class="srOnly">查克拉</span><div class="manaGauge"><i></i></div><b class="srOnly"></b>
      ${btn('scrolls','<span>'+piece('skill.scroll')+'秘卷 <b>0</b></span>', 'bookKey')}
@@ -131,7 +125,6 @@ function battleUI(f, onEnd) {
   const wrap = root.firstElementChild,
     find = (q) => wrap.querySelector(q);
   const painter = battlePainter(find('.duel canvas'), f);
-  const portraits = [...wrap.querySelectorAll('.raidAlly')];
   const windows = [...wrap.querySelectorAll('.slotWindow')].map((el) => ({
     el,
     tape: el.querySelector('.reelTape'),
@@ -260,8 +253,7 @@ function battleUI(f, onEnd) {
     ready = f.chances;
     const full = !f.outro && f.activeTime < f.fullUntil;
     wrap.classList.toggle('fullChakra', full);
-    // 只裁掉未蓄满的部分，保持左侧斜边与外框平行。
-    mana.style.clipPath = `inset(0 ${full ? 0 : 100 * (1 - clamp01(f.chakra / CHAKRA_MAX))}% 0 0)`;
+    bar(mana, full ? 1 : f.chakra / CHAKRA_MAX);
     set(
       counter,
       full ? '100 / 100' : (Number.isInteger(f.chakra) ? f.chakra : f.chakra.toFixed(1)) + ' / 100',
@@ -292,10 +284,9 @@ function battleUI(f, onEnd) {
     if (f.transition) msg = '敌人进场后自动继续';
     // 金色指针标记出招顺序，完整提示留给读屏。
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
-    for (const u of f.units) portraits[u.slot].classList.toggle('downed', !u.hp);
   }
   /**
-   * @param {HTMLElement} el 生命或韧性条的内芯。
+   * @param {HTMLElement} el 生命、韧性或查克拉条的内芯。
    * @param {number} n 剩余比例，按轨道内部宽度计算，不缩放圆角和外框。
    * @returns {void}
    */

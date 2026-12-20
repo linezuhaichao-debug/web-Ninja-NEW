@@ -2,7 +2,7 @@
 #app .raid {
   position: absolute; inset: 0; isolation: isolate; overflow: hidden; container-type: size;
   color: var(--paper); font: 700 var(--plain)/1.2 var(--numbers); background: #121d3c;
-  --dock: min(29.78rem,calc((100cqh - var(--upper) - var(--lower)) * .3854));
+  --dock: clamp(21.7rem,calc((100cqh - var(--upper) - var(--lower)) * .335),25.5rem);
   --scrollH: min(58.67rem,calc((100cqh - var(--upper) - var(--lower)) * .843));
   --fieldH: calc(100cqh - var(--dock) - var(--upper) - var(--lower));
 }
@@ -108,12 +108,12 @@
   background: url(../assets/ui/bar.enemy.hp.webp) center/115% 133.33% no-repeat;
 }
 .raid .poise > i { background-image: url(../assets/ui/bar.enemy.guard.webp); }
-.raid :is(.enemyCoin,.headCoin,.memberArt,.ruleFace) {
+.raid :is(.enemyCoin,.memberArt,.ruleFace) {
   display: grid; place-items: center; aspect-ratio: 1;
   background: url(../assets/ui/hud.avatar.webp) center/contain no-repeat;
 }
 .raid .enemyCoin { position: absolute; left: var(--portrait-x); top: 4.38rem; width: var(--portrait-size); }
-#app .raid :is(.enemyCoin,.headCoin,.memberArt,.ruleFace) .uiFace {
+#app .raid :is(.enemyCoin,.memberArt,.ruleFace) .uiFace {
   position: static; width: 82%; height: 82%; object-fit: cover; border-radius: 50%; translate: 0 -2%;
 }
 #app .raid .enemyCoin .nightRaider { background-size: 410% auto; }

@@ -69,6 +69,7 @@
 .raid .memberRow summary::-webkit-details-marker { display: none; }
 .raid .memberRow summary:active { filter: brightness(1.2); }
 .raid .memberArt { width: 100%; }
+.raid .memberArt.fallen { filter: grayscale(1) brightness(.65); }
 .raid .memberHead { width: 100%; font: 700 var(--plain)/1 var(--numbers); }
 .raid .memberHead span { display: block; }
 .raid .memberHead strong {
