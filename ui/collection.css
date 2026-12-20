@@ -1,13 +1,6 @@
-/* 图鉴与背包共用顶签。短屏让三排平分可用高度，狭窄时仍可滚动。 */
+/* 短屏让三排平分可用高度，狭窄时仍可滚动。 */
 .catalog { position: absolute; inset: 6.48rem 0 var(--dockHeight); display: flex; flex-direction: column; isolation: isolate; }
-.catalog h1::before { content: none; }
-.catalog h1 {
-  display: flex; flex: none; height: 9.26rem; width: 24.15rem; margin: 0 auto; align-items: center; justify-content: center;
-  background: url(../assets/ui/v10.bagtitle.webp) center/contain no-repeat; gap: .6rem;
-  padding: 0 0 1.48rem 1.25rem; color: var(--paper); text-shadow: var(--outline); font: 700 3.74rem var(--writing);
-}
 body[data-page="1"] .catalog h1 { font-size: 3.1rem; }
-.catalog h1 small { font: 700 2.46rem var(--numbers); }
 .rosterCatalog .collection {
   flex: 1; display: grid; grid-template-columns: 1fr 1fr; padding: 0 .85rem 1.18rem; margin-top: -.81rem;
   grid-template-rows: repeat(3,minmax(12.8rem,1fr)); column-gap: .815rem;

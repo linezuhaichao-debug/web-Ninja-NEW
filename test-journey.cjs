@@ -7,6 +7,29 @@ const { chromium } = require(require.resolve('playwright-core', { paths: [__dirn
 const audit = require('./tools/ui-review/audit.cjs');
 
 /**
+ * @param {number} cleared 测试存档预期通过的关卡数。
+ * @returns {void} 检查题签、挑战旗和通关印是否随进度同步，六关应在首屏内可见。
+ */
+function inspectRoads(cleared) {
+  const list = document.querySelector('.roadList');
+  const cards = [...list.querySelectorAll('.roadCard')];
+  if (document.querySelector('.journey .menuTitle small').textContent !== '已通关' + cleared + '/' + stages.length ||
+      cards.length !== stages.length || list.scrollHeight > list.clientHeight + 1)
+    throw Error('选关进度或首屏布局异常');
+  for (const [i, card] of cards.entries()) {
+    const badge = card.querySelector(i < cleared ? '.roadClear' : i === cleared ? '.roadChallenge' : '.roadLock');
+    const name = card.querySelector('.roadName');
+    if (!badge || card.disabled !== (i > cleared) || card.matches('[aria-current="step"]') !== (i === cleared) ||
+        name.textContent !== String(i + 1).padStart(2, '0') + stages[i].name)
+      throw Error(stages[i].name + ' 关印或挑战状态错误');
+    const bounds = card.getBoundingClientRect();
+    const mark = badge.getBoundingClientRect();
+    if (name.getBoundingClientRect().right > mark.left || mark.right > bounds.right || mark.bottom > bounds.bottom + 1)
+      throw Error(stages[i].name + ' 关名与徽记重叠或越界');
+  }
+}
+
+/**
  * @param {object} browser 临时 Chrome。@param {number} width CSS 宽度。@param {number} height CSS 高度。
  * @returns {Promise<void>} 验证选择与确认分离、存档恢复、关卡解锁和首通与复刷奖励。
  */
@@ -30,6 +53,7 @@ async function checkJourney(browser, width, height) {
   await page.goto(url.href);
   await page.evaluate(() => document.fonts.ready);
   await tap('wallet:0', 'nav:4');
+  await page.evaluate(inspectRoads, 0);
   assert.equal(await page.locator('.roadCard:disabled').count(), 5);
   await tap('stage:0', 'scout');
   assert.equal(await page.locator('.partyLoot > div').count(), 4);
@@ -74,7 +98,9 @@ async function checkJourney(browser, width, height) {
   await tap('nextRaid', 'scout');
   assert.match(await page.locator('.scoutInfo').innerText(), /月牙挑/);
   assert.ok(await page.locator('.scoutInfo').evaluate(el => el.scrollHeight <= el.clientHeight + 1));
-  await tap('close', 'stage:0');
+  await tap('close');
+  await page.evaluate(inspectRoads, 1);
+  await tap('stage:0');
   assert.equal(await page.locator('.partyLoot > div').count(), 3);
   await finish(true);
   assert.equal(await page.locator('.stageLoot > div').count(), 3);
@@ -89,6 +115,15 @@ async function checkJourney(browser, width, height) {
   assert.ok(await page.locator('.foesLeft').isVisible());
   await tap('nav:0');
   assert.equal(await page.evaluate(() => s.wins), 2);
+  // 仅在本次临时页内补齐通关进度。最后一关可重玩，不能出现第七关的挑战旗。
+  const total = await page.evaluate(() => {
+    s.cleared = stages.length;
+    navigate(4);
+    return stages.length;
+  });
+  await page.evaluate(inspectRoads, total);
+  await tap('stage:' + (total - 1));
+  assert.equal(await page.evaluate(() => stage), total - 1);
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width, height, '关卡、换位、替补、选兽、存档与战报验证通过');

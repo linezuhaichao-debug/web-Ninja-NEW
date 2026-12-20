@@ -1,41 +1,72 @@
-/* 07L 每关使用独立横幅，42 单位的外框九切，随可用高度均分六行。 */
+/* 07L 题签与底栏固定，六幅风景均分其余空间。矮屏优先保留 44px 热区。 */
 .journey {
-  position: absolute; inset: 7.59rem 1.48rem calc(var(--dockHeight) + 1.04rem);
-  display: grid; grid-template-rows: repeat(6, minmax(0,1fr)); align-items: center;
+  position: absolute; inset: 6.48rem 0 var(--dockHeight);
+  display: flex; flex-direction: column; isolation: isolate;
+}
+.journey .menuTitle {
+  width: 26.1rem; height: 10rem; padding: 0 0 1.52rem 2.06rem; font-size: 2.76rem; margin-bottom: -1.3rem;
+}
+.journey .menuTitle small { font-size: 2.18rem; color: var(--gold); }
+.roadList {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  flex: 1; gap: .57rem; padding: .28rem 0 1.2rem;
 }
 #app .journey .roadCard {
-  --rim: url(../assets/ui/road.frame.webp);
-  display: block; height: min(100%, 9.22rem); width: 100%; color: #160f10;
+  flex: 1; display: block; width: 36.9rem; color: var(--textInk);
+  filter: drop-shadow(0 .23rem .08rem #101328a8);
 }
-@container (aspect-ratio > 18 / 35) {
-  #app .journey .roadCard { height: min(100%, 8.22rem); }
-}
-#app .journey .roadCard:enabled:has(.roadMark) { --rim: url(../assets/ui/road.focus.webp); }
+/* 九切保留切角高光，锁定时只重映射框色和关印，仍能辨认每关的地标。 */
 .roadCard::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  border-image: var(--rim) 42 fill / 1.556rem;
+  border-image: url(../assets/ui/art.slot.webp) 104 / 1.62rem;
 }
 .roadCard .roadScene {
-  position: absolute; inset: .29rem; width: calc(100% - .58rem); height: calc(100% - .58rem);
+  position: absolute; inset: .3rem; width: calc(100% - .6rem); height: calc(100% - .6rem);
   object-fit: cover; object-position: 82% 50%;
-  clip-path: polygon(3% 0,97% 0,100% 16%,100% 84%,97% 100%,3% 100%,0 84%,0 16%);
+  clip-path: polygon(1rem 0,calc(100% - 1rem) 0,100% 1rem,100% calc(100% - 1rem),
+    calc(100% - 1rem) 100%,1rem 100%,0 calc(100% - 1rem),0 1rem);
 }
-.roadName, .roadClear, .roadCard .roadMark {
+.roadCard:disabled::after { filter: url(#rimSilver); }
+.roadCard:disabled .roadName b { filter: grayscale(1) sepia(.75) hue-rotate(174deg) saturate(2); }
+.roadCard:disabled .roadScene { filter: saturate(.78) brightness(.87); }
+#app .journey .roadCard[aria-current="step"] { flex-grow: 1.18; width: 38.65rem; }
+.roadCard[aria-current="step"]::after { border-image-width: 1.94rem; }
+.roadName, .roadClear, .roadChallenge, .roadLock {
   position: absolute; top: 50%; translate: 0 -50%; z-index: 1;
 }
 .roadName {
-  left: .54rem; width: 17.96rem; margin-top: .48rem;
-  background: url(../assets/ui/road.paper.webp) center/contain no-repeat;
-  font: 700 3.3rem/4.62rem var(--writing); -webkit-text-stroke: .06rem;
+  left: .58rem; width: 19.66rem; height: min(5.04rem, 84%);
+  display: flex; align-items: center; gap: .55rem; padding-left: .72rem;
+  background: url(../assets/ui/road.paper.webp) center/100% 100% no-repeat;
+  font: 700 2.98rem/1 var(--writing); -webkit-text-stroke: .05rem;
 }
-.roadCard .roadMark { width: 4.07rem; height: auto; right: 1.75rem; }
-.roadCard:disabled .roadMark { width: 3.37rem; right: 2.07rem; }
-.roadClear {
-  right: 2.67rem; margin-top: 1.55rem; width: 7.41rem; rotate: -.16rad;
+.roadName b {
+  display: grid; place-items: center; width: 3.39rem; height: 3.39rem;
+  background: url(../assets/ui/v10.combatseal.webp) center/contain no-repeat;
+  color: var(--paper); font: 700 max(12px,1.58rem)/1 var(--numbers); -webkit-text-stroke: 0;
+}
+.roadLock {
+  right: 1.48rem; width: 4.25rem; height: 4.25rem; padding: .81rem;
+  background: url(../assets/ui/hud.avatar.webp) center/contain no-repeat;
+}
+.roadClear, .roadChallenge {
+  right: 1.36rem; margin-top: .68rem; width: 7.04rem; rotate: -8deg;
   background: url(../assets/ui/road.clear.webp) center/contain no-repeat;
-  font: 700 1.81rem/2.92rem var(--writing); color: var(--paper); text-shadow: var(--outline);
+  font: 700 1.76rem/2.8rem var(--writing); color: var(--paper); text-shadow: var(--outline);
 }
-.roadClear img { position: absolute; right: -.82rem; top: -2.07rem; width: 3.4rem; height: auto; }
+.roadClear img { position: absolute; right: -.46rem; top: -1.9rem; width: 3.16rem; height: auto; }
+.roadChallenge {
+  background-image: url(../assets/ui/trim.tag.webp); background-size: 100% 100%;
+  margin-top: 1.45rem; font-size: 2.06rem; line-height: 3.06rem;
+}
+.roadChallenge img { position: absolute; bottom: 68%; left: 50%; translate: -50%; width: 4.25rem; height: auto; z-index: -1; }
+/* 宽屏的横幅较矮，收小右侧徽记，避免勾尖和刀柄伸到相邻关卡。 */
+@container (aspect-ratio > 3 / 5) {
+  .roadClear, .roadChallenge { scale: .84; transform-origin: right top; }
+  .roadClear { margin-top: .46rem; }
+  .roadChallenge { margin-top: 1.11rem; }
+  .roadName { font-size: 2.76rem; }
+}
 
 /* 07C 卷轴居中，优先保留确认键和四个出战位，首领图吸收短屏的高度差。 */
 #app.moon #overlay .veil:has(.partySheet) { background: url(../assets/ui/bg.summon.webp) center/cover; }

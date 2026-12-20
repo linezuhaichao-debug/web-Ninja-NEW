@@ -48,7 +48,7 @@ function collection() {
     )
     .join('');
   return `<div class="moonUI catalog ${isBag ? 'stock' : 'rosterCatalog'} ${isBag && bag ? 'materialPage' : ''}">
-    <h1>${tabs[page]}${count}</h1>
+    <h1 class="menuTitle">${tabs[page]}${count}</h1>
     ${isBag ? `<div class="stockFilters">${filters}</div>` : ''}
     <div class="collection ${isBag && !bag ? 'shelves' : 'scrollPaper'}">
       ${isBag ? (bag ? materials() : inventory()) : ids[page].map(rosterCard).join('')}

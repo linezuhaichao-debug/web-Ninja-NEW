@@ -4,21 +4,27 @@ const partyPositions = [...teamLanes.map((lane) => laneNames[lane]), '通灵兽'
 // 仅在调整页存在候选人，确认之前不改存档或计算战力。
 let memberChoice;
 
-/** @returns {string} 六关共用进度判断，已通关仍可重玩。 */
+/** @returns {string} 月隐之境选关页。仅首个未通关的关卡显示挑战旗，通关后仍可重玩。 */
 function battlePage() {
   const roads = stages.map(({ name }, i) => {
     const passed = i < s.cleared;
     const locked = i > s.cleared;
+    const current = i === s.cleared;
     const status = locked ? '未解锁' : passed ? '已通关' : '可挑战';
-    const badge = passed
-      ? `<span class="roadClear">已通关${piece('road.tick')}</span>`
-      : piece(locked ? 'trim.lock' : 'road.next', 'roadMark');
+    const number = i + 1;
+    const badge = locked ? `<span class="roadLock">${piece('trim.lock')}</span>`
+      : passed ? `<span class="roadClear">已通关${piece('road.tick')}</span>`
+      : `<span class="roadChallenge">挑战${piece('nav.battle')}</span>`;
     return `<button data-do="stage:${i}" class="roadCard" ${locked ? 'disabled' : ''}
-      aria-label="第${i + 1}关，${name}，${status}">
-      ${piece('road.scene' + (i + 1), 'roadScene')}<span class="roadName">${name}</span>${badge}
+      aria-label="第${number}关，${name}，${status}" ${current ? 'aria-current="step"' : ''}>
+      ${piece('road.scene' + number, 'roadScene')}
+      <span class="roadName"><b>${String(number).padStart(2, '0')}</b>${name}</span>${badge}
     </button>`;
   });
-  return `<section class="moonUI journey" aria-label="已通关 ${s.cleared} / ${stages.length}">${roads.join('')}</section>`;
+  return `<section class="moonUI journey">
+    <h1 class="menuTitle">月隐之境<small><span class="srOnly">已通关</span>${s.cleared}/${stages.length}</small></h1>
+    <div class="roadList scrollPaper">${roads.join('')}</div>
+  </section>`;
 }
 
 /**
