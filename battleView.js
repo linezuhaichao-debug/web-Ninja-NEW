@@ -372,12 +372,6 @@ function battlePainter(canvas, f) {
       ctx.lineWidth = 1.6;
       ctx.stroke();
     }
-    if (!silhouette && !u.enemy && u.hp && f.guard > f.time) {
-      ellipse(x, y - 49 * size, 43 * size, 60 * size, pigment.gold + '44');
-      ctx.strokeStyle = pigment.gold;
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-    }
     if (!silhouette && !u.enemy && u.hp && f.buff > f.time) {
       const tip = y - 77 * size;
       for (let i = 0; i < 2; i++) {
@@ -791,6 +785,15 @@ function battlePainter(canvas, f) {
     const age = red ? lotusImpactAge(f.awake.elapsed) : cinematic ? f.awake.elapsed - timing.hit : 0;
     const remaining = red ? AWAKEN_DURATION - AWAKEN_HIT - age : cinematic ? timing.duration - f.awake.elapsed : 0;
     const pan = boss ? Math.max(0, boss.x - 246) * easePhase(remaining, .04, .36) : 0;
+    const cutaway = cinematic && (f.awake.elapsed > 0.25 || (!red && reduced));
+    if (cutaway) {
+      for (const p of actors) {
+        p.x -= pan;
+        if (p.u === f.awake.cast.u) p.opacity *= 1 - easePhase(remaining, .02, .25);
+      }
+    }
+    // 取景和姿势确定后一次画完全队岩甲，近排的护壁也在远排人物、武器与预警之后。
+    if (f.guard > f.time) drawStoneArmor(ctx, actors, f, reduced);
     // 按脚底深度插入整行火阵，让前一层未命中的敌人自然遮住后方火浪。
     const rowY = area?.y ?? scene?.rowY;
     let pendingLine = area ? () => vfx.rainLine(area, rainAge, reduced) : scene?.rowY != null && scene.row;
@@ -799,23 +802,19 @@ function battlePainter(canvas, f) {
         pendingLine();
         pendingLine = null;
       }
-      if (cinematic && (f.awake.elapsed > 0.25 || (!red && reduced))) {
-        // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。演出时不在原地重复绘制施法者。
-        p.x -= pan;
-        if (p.u === f.awake.cast.u) p.opacity *= 1 - easePhase(remaining, .02, .25);
-        if (p.u.enemy && (p.u.hp || sceneHits.has(p.u))) {
-          const event = sceneHits.get(p.u);
-          targets.push({
-            x: p.x, y: p.y - 50 * p.size, size: p.size, armored: p.armored,
-            amount: event?.amount, crit: event?.crit, paint: (_, silhouette, age) => {
-              // 时停时独立采样受击并回到冻结姿势，不能推进真实动作、打断蓄力或提前派发攻击。
-              if (p.armored || red || reduced || !event || !(age >= 0 && age < .28)) return fighter(p,silhouette);
-              const weight = 1 - easePhase(age,0,.04) + easePhase(age,.18,.28);
-              fighter({...p,clip:'hurt',t:age,blend:{clip:p.clip,t:p.t,weight}},silhouette);
-            },
-          });
-          continue;
-        }
+      // 让真实敌人站在暗幕前，保留已经被这一刀击倒的目标。
+      if (cutaway && p.u.enemy && (p.u.hp || sceneHits.has(p.u))) {
+        const event = sceneHits.get(p.u);
+        targets.push({
+          x: p.x, y: p.y - 50 * p.size, size: p.size, armored: p.armored,
+          amount: event?.amount, crit: event?.crit, paint: (_, silhouette, age) => {
+            // 时停时独立采样受击并回到冻结姿势，不能推进真实动作、打断蓄力或提前派发攻击。
+            if (p.armored || red || reduced || !event || !(age >= 0 && age < .28)) return fighter(p,silhouette);
+            const weight = 1 - easePhase(age,0,.04) + easePhase(age,.18,.28);
+            fighter({...p,clip:'hurt',t:age,blend:{clip:p.clip,t:p.t,weight}},silhouette);
+          },
+        });
+        continue;
       }
       fighter(p);
     }

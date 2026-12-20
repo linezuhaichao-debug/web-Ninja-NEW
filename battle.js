@@ -259,6 +259,7 @@ function startFight(s, index, rng = Math.random) {
     bolts: 0,
     burns: 0,
     guard: 0,
+    guardSince: 0,
     buff: 0,
   };
   sendReinforcements(f);
@@ -482,7 +483,11 @@ function castImpact(f, cast) {
     // 保留原治疗量。治疗觉醒的攻击独立按 1 倍自身攻击或通灵兽威力计算。
     healParty(f, power * (pet ? 1 : 1.25) * amp * (big ? 3.4 : 1));
   }
-  if (id === 2) f.guard = f.time + (big ? 5 : 3);
+  if (id === 2) {
+    // 起阵与受击沿用同一演出时钟，换波时只推进画面，减伤到期仍按战斗时间判定。
+    f.guardSince = f.sceneTime;
+    f.guard = f.time + (big ? 5 : 3);
+  }
   if (id === 3)
     for (const v of targets) v.weakUntil = Math.max(v.weakUntil, f.time + (big ? 6 : 4));
   if (id === 5) f.buff = f.time + (big ? 6 : 4);
