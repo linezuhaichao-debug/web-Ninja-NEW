@@ -74,7 +74,11 @@
 .raid .memberHead strong {
   display: block; margin-left: .4rem; text-align: left; font: 700 2.35rem/1.12 var(--writing);
 }
-.raid .memberHead .vital { height: 1.44rem; margin: .44rem auto .3rem; }
+.raid .memberHead .vital {
+  height: 1.44rem; margin: .44rem auto .3rem; padding: .22rem;
+  border-image: url(../assets/ui/bar.ally.track.webp) 9 15 fill / .35rem .59rem;
+}
+.raid .memberHead .vital i { background: url(../assets/ui/bar.ally.hp.webp) center/115% 150% no-repeat; }
 .raid .memberSkill { display: grid; justify-items: center; gap: .17rem; font: 700 var(--caption)/1.1 var(--numbers); }
 .raid .memberSkill .skillIcon {
   position: relative; width: min(5.1rem,7.9cqh); padding: .31rem; background: none; box-shadow: none;

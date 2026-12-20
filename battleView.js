@@ -46,6 +46,13 @@ function battleSound(heavy, ring) {
 function battlePainter(canvas, f) {
   const ctx = canvas.getContext('2d'),
     reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // 用现有翡翠和金色调出亮绿，和查克拉的青蓝色区分。按编号给发饰、高盔和斗笠留空。
+  ctx.save();
+  ctx.fillStyle = pigment.jade; // 旧版 WebView 不识别混色表达式时保留翡翠绿。
+  ctx.fillStyle = `color-mix(in hsl, ${pigment.jade} 70%, ${pigment.gold})`;
+  const allyGreen = ctx.fillStyle;
+  ctx.restore();
+  const headClearance = [40, 39, 49, 46, 40, 45];
   let bridgeLine,
     height = 650,
     scale = 1,
@@ -274,16 +281,40 @@ function battlePainter(canvas, f) {
    * @param {number} sz 带朝向的横向比例 @param {number} sy 纵向比例
    * @param {string} clip 动作名 @param {number} t 战场采样相位
    * @param {number} opacity 不透明度 @param {object} [blend] 前一动作的混合姿势
-   * @returns {object} 武器骨在战场中的位置与朝向，供刀光和飞扇使用
+   * @returns {object} 武器在战场的位置与朝向，以及当前帧的头部骨骼。骨骼只在本次采样后立即读取。
    */
   function puppet(id, x, y, sz, sy, clip, t, opacity, blend) {
     ctx.save();
     ctx.globalAlpha *= opacity;
     ctx.translate(x, y);
     ctx.scale(sz, sy);
-    const { edge } = puppets.get(id)(ctx, clip, t, blend, undefined, reduced);
+    const { edge, head } = puppets.get(id)(ctx, clip, t, blend, undefined, reduced);
     ctx.restore();
-    return { x: x + edge.x * sz, y: y + edge.y * sy, c: edge.c, s: edge.s };
+    return { hand: { x: x + edge.x * sz, y: y + edge.y * sy, c: edge.c, s: edge.s }, head };
+  }
+  /**
+   * 人物全部绘制完再画头顶血条，避免前排的动作遮住后排血量。首领沿用顶部总血条。
+   * @param {object[]} actors 本帧已按景深排序的实战单位，不含分身。
+   * @returns {void}
+   */
+  function drawHealthBars(actors) {
+    const width = 40, height = 5, gap = 2;
+    const bars = actors.filter(p => p.u.hp && !p.boss && p.barX != null).sort((a, b) => b.barY - a.barY);
+    // 从低到高排布。两名角色近身时只抬高上方一条，不挪动人物，也不把位置写回下一帧。
+    for (let i = 0; i < bars.length; i++) {
+      const bar = bars[i], u = bar.u;
+      bar.barX = Math.max(1 + width / 2, Math.min(399 - width / 2, bar.barX));
+      for (let j = 0; j < i; j++) {
+        const other = bars[j];
+        if (Math.abs(bar.barX - other.barX) < width + gap)
+          bar.barY = Math.min(bar.barY, other.barY - height - gap);
+      }
+      const left = bar.barX - width / 2;
+      ctx.fillStyle = pigment.ink;
+      ctx.fillRect(left, bar.barY, width, height);
+      ctx.fillStyle = u.enemy ? pigment.red : allyGreen;
+      ctx.fillRect(left + 1, bar.barY + 1, (width - 2) * clamp01(u.hp / u.max), height - 2);
+    }
   }
   function transition(p) {
     const prev = history.get(p.u);
@@ -359,7 +390,13 @@ function battlePainter(canvas, f) {
         );
       }
     }
-    p.hand = puppet(u.id, x, y, size * side, size, clip, t, 1, p.blend);
+    const { hand, head } = puppet(u.id, x, y, size * side, size, clip, t, 1, p.blend);
+    p.hand = hand;
+    // 忍者前倾、腾空时取混合后的头骨位置，避免血条滞留在起跳点。
+    if (!u.enemy && u.hp) {
+      p.barX = x + head.x * size;
+      p.barY = y + (head.y - headClearance[u.id] * head.size) * size;
+    }
     if (clip === 'attack' && a.basic === 'fan' && !a.done) {
       const target = spot(a.target);
       clanFan(ctx,battleAtlas,u.id,p.hand,{x:target.x,y:target.y-52*target.size},f.time-a.hit);
@@ -367,12 +404,8 @@ function battlePainter(canvas, f) {
     if (!silhouette && u.enemy && u.hp && f.phase !== 'fall') {
       if (u.frozenUntil > f.time) vfx.spires(x, y, 31 * size, 1, inkPalette[7], true);
       const yy = y - 119 * size;
-      if (!p.boss) {
-        ctx.fillStyle = pigment.ink;
-        ctx.fillRect(x - 20, yy, 40, 5);
-        ctx.fillStyle = pigment.red;
-        ctx.fillRect(x - 19, yy + 1, (38 * u.hp) / u.max, 3);
-      }
+      p.barX = x;
+      p.barY = yy;
       if (u.broken > f.time || u.frozenUntil > f.time)
         label(u.broken > f.time ? '破防' : '冰封', x, yy - 11, 17, pigment.paper);
       const opening = bossOpening(u, f.time);
@@ -418,7 +451,7 @@ function battlePainter(canvas, f) {
     };
     if (!u.hp && !big) {
       const ghost = { ...caster, x: u.x, y: spot(u).y - (id === 2 ? 0 : 0.08 * height), t: castTime(t, hit, end, 0.93) };
-      ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68);
+      ghost.hand = puppet(id, ghost.x, ghost.y, ghost.size, ghost.size, 'skill', ghost.t, 0.68).hand;
       field(ghost);
     } else field(caster);
     if (t >= hit && id === 1) for (const p of allies) vfx.recovery(p, t - hit, reduced);
@@ -791,6 +824,7 @@ function battlePainter(canvas, f) {
     if (scene) scene.front();
     else if (awake && awake.cast.slot !== 3) showMove(awake.cast, awakeningTime(), actors);
     for (const e of fx) if (!e.amount) effect(e, actors);
+    if (!cinematic && f.phase === 'battle') drawHealthBars(actors);
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();
     // 在镜头震动和角色缩放之外合成，开场与收势透出原站位。伤害只由战斗时钟结算。

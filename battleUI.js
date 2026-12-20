@@ -82,7 +82,7 @@ function battleUI(f, onEnd) {
   function ally(u) {
     const portrait = battlePortrait(u.id);
     return `<div class="raidAlly" style="order:${row.indexOf(u.slot)}"><div class="headCoin">${portrait}</div>
-      <span>${names[u.id]}</span><div class="vital"><i></i></div></div>`;
+      <span>${names[u.id]}</span></div>`;
   }
   root.innerHTML = `<section class="raid" data-stage="${f.index}" style="--scene-y:${f.index * 20}%">
  <div class="duel"><canvas aria-label="三忍连携战场"></canvas>
@@ -113,8 +113,10 @@ function battleUI(f, onEnd) {
  </div>
  <div class="orders">
    <div class="raidTeam">${f.units.map(ally).join('')}</div>
-   ${btn('scrolls','<span>'+piece('skill.scroll')+'秘卷 <b>0</b></span>', 'bookKey')}
-   <div class="manaRow"><span class="srOnly">查克拉</span><div class="manaGauge"><i></i></div><b class="srOnly"></b></div>
+   <div class="manaRow">
+     <span class="srOnly">查克拉</span><div class="manaGauge"><i></i></div><b class="srOnly"></b>
+     ${btn('scrolls','<span>'+piece('skill.scroll')+'秘卷 <b>0</b></span>', 'bookKey')}
+   </div>
    <div class="reelBox" aria-label="战斗转盘">
      <div class="slotLane">${row.map((k) => `<div class="slotWindow">
        <div class="reelMask"><div class="reelTape">${cell(k)}</div></div>
@@ -129,7 +131,7 @@ function battleUI(f, onEnd) {
   const wrap = root.firstElementChild,
     find = (q) => wrap.querySelector(q);
   const painter = battlePainter(find('.duel canvas'), f);
-  const vitals = [...wrap.querySelectorAll('.vital i')];
+  const portraits = [...wrap.querySelectorAll('.raidAlly')];
   const windows = [...wrap.querySelectorAll('.slotWindow')].map((el) => ({
     el,
     tape: el.querySelector('.reelTape'),
@@ -140,7 +142,7 @@ function battleUI(f, onEnd) {
     title = button.firstElementChild,
     bank = button.querySelector('span b');
   const mana = find('.manaGauge i'),
-    counter = find('.manaRow b'),
+    counter = find('.manaRow > b'),
     message = find('.slotMessage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastSpin = null,
@@ -258,7 +260,8 @@ function battleUI(f, onEnd) {
     ready = f.chances;
     const full = !f.outro && f.activeTime < f.fullUntil;
     wrap.classList.toggle('fullChakra', full);
-    mana.style.transform = 'scaleX(' + (full ? 1 : clamp01(f.chakra / CHAKRA_MAX)) + ')';
+    // 只裁掉未蓄满的部分，保持左侧斜边与外框平行。
+    mana.style.clipPath = `inset(0 ${full ? 0 : 100 * (1 - clamp01(f.chakra / CHAKRA_MAX))}% 0 0)`;
     set(
       counter,
       full ? '100 / 100' : (Number.isInteger(f.chakra) ? f.chakra : f.chakra.toFixed(1)) + ' / 100',
@@ -289,11 +292,7 @@ function battleUI(f, onEnd) {
     if (f.transition) msg = '敌人进场后自动继续';
     // 金色指针标记出招顺序，完整提示留给读屏。
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
-    for (const u of f.units) {
-      const el = vitals[u.slot];
-      bar(el, u.hp / u.max);
-      el.closest('.raidAlly').classList.toggle('downed', !u.hp);
-    }
+    for (const u of f.units) portraits[u.slot].classList.toggle('downed', !u.hp);
   }
   /**
    * @param {HTMLElement} el 生命或韧性条的内芯。

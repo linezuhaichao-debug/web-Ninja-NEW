@@ -382,8 +382,17 @@ async function checkBattlePages(page, offline) {
     await page.locator('.duel').evaluate(async (el, embedded) => {
       // 取一帧真实投影的上下沿，按画布矩阵换算回 CSS 像素。不能只检查背景已加载。
       const canvas = el.querySelector('canvas');
-      const ctx = canvas.getContext('2d'), ellipse = ctx.ellipse;
-      const shadows = [];
+      const ctx = canvas.getContext('2d'), { ellipse, fillRect, clearRect } = ctx;
+      const shadows = [], bars = [];
+      // 只采集最后一帧的敌我血条。颜色在独立小画布读取，网页版的跨文件贴图不参与读回。
+      ctx.clearRect = function (...args) {
+        bars.length = 0;
+        return clearRect.apply(this, args);
+      };
+      ctx.fillRect = function (x, y, w, h) {
+        if (h === 3 && w > 0 && w <= 38) bars.push({ x, y, color: this.fillStyle });
+        return fillRect.call(this, x, y, w, h);
+      };
       ctx.ellipse = function (x, y, rx, ry, ...rest) {
         if (Math.abs(rx / ry - 37 / 7) < .001) {
           const matrix = ctx.getTransform();
@@ -395,8 +404,18 @@ async function checkBattlePages(page, offline) {
       try {
         await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       } finally {
-        ctx.ellipse = ellipse;
+        Object.assign(ctx, { ellipse, fillRect, clearRect });
       }
+      const sample = document.createElement('canvas').getContext('2d');
+      const allies = bars.filter(({ color }) => {
+        sample.fillStyle = color;
+        sample.fillRect(0, 0, 1, 1);
+        const [r, g, b] = sample.getImageData(0, 0, 1, 1).data;
+        return g > r && g > b;
+      });
+      if (allies.length !== 3 || bars.length < 5) throw Error('敌我头顶血条数量或颜色异常 ' + JSON.stringify(bars));
+      if (bars.some((a, i) => bars.slice(i + 1).some(b => Math.abs(a.x - b.x) < 40 && Math.abs(a.y - b.y) < 5)))
+        throw Error('头顶血条相互覆盖');
       const bgStyle = getComputedStyle(el);
       // 手册 bridgefield 原图中，第一排桥面木板从图高的 61.6% 开始。
       const top = parseFloat(bgStyle.backgroundPositionY);
@@ -418,14 +437,7 @@ async function checkBattlePages(page, offline) {
       }
     }, offline);
     await page.locator('.raid').evaluate(raid => {
-      // 以实机最终边界为准，防止血条用负边距藏进头像，以及秘卷名称退回读屏专用文字。
-      for (const portrait of raid.querySelectorAll('.enemyCoin,.headCoin')) {
-        const track = portrait.parentElement.querySelector('.foeHp,.vital');
-        if (track.getBoundingClientRect().left <= portrait.getBoundingClientRect().right)
-          throw Error('头像遮住生命条');
-        if (!parseFloat(getComputedStyle(track.firstElementChild).borderTopRightRadius))
-          throw Error('生命条内芯缺少圆头');
-      }
+      if (raid.querySelector('.raidTeam .vital')) throw Error('底部队伍重复显示血条');
       for (const selector of ['.bookKey span', '.spinKey span', '.waveBadge']) {
         const el = raid.querySelector(selector);
         if (!el.textContent.trim() || el.clientHeight < 12 || el.scrollWidth > el.clientWidth + 1)
@@ -433,12 +445,16 @@ async function checkBattlePages(page, offline) {
       }
       const rect = selector => raid.querySelector(selector).getBoundingClientRect();
       const key = rect('.spinKey'), deck = rect('.orders'), badge = rect('.waveBadge'), hp = rect('.foeHp');
+      if (hp.left <= rect('.enemyCoin').right || !parseFloat(getComputedStyle(raid.querySelector('.foeHp i')).borderTopRightRadius))
+        throw Error('敌方总血条被遮挡或内芯缺少圆头');
       if (Math.abs(key.width * 317 / 954 - key.height) > 1 || key.width > deck.width * .56 ||
           key.top <= rect('.reelBox').bottom || key.bottom > deck.bottom)
         throw Error('转动按钮变形、过大或超出底座');
       if (badge.bottom > hp.top || Math.abs(badge.right - hp.right) > 3)
         throw Error('波次未对齐生命条右上角');
       const mana = rect('.manaGauge'), book = rect('.bookKey span');
+      if (mana.top < rect('.raidTeam').bottom || Math.max(mana.bottom, rect('.bookKey').bottom) > rect('.reelBox').top)
+        throw Error('查克拉或秘卷与队员、转盘重叠');
       if (mana.right >= book.left || Math.abs(mana.top + mana.bottom - book.top - book.bottom) > 2)
         throw Error('秘卷没有独立排列在查克拉条右侧');
       if (rect('.manaRow b').width > 1 || rect('.slotMessage').width > 1 || raid.querySelector('.reelName'))
