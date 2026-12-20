@@ -43,15 +43,16 @@ const inariShow = (() => {
 
   /**
    * @param {CanvasRenderingContext2D} c 画布
-   * @param {object} f 本帧的召唤位置和时钟
-   * @returns {void} 绘制夜景、月轮与敌方焰阵后沿，保留角色及预警层
+   * @param {object} frame 本帧的召唤位置和时钟
+   * @returns {void} 普通技只画目标行的卷焰后沿，觉醒才叠加夜景、月轮和全场焰阵。
    */
   function back(c, frame) {
-    const { h, big, t, age, reduced, preview, x, y, size, inspect } = frame;
-    const q = easePhase(t, 0, big ? .42 : .24) * (1 - easePhase(age, .08, big ? .51 : .46));
+    if (!frame.big) return inariSweep.behind(c, frame);
+    const { h, t, age, reduced, preview, x, y, size, inspect } = frame;
+    const q = easePhase(t, 0, .42) * (1 - easePhase(age, .08, .51));
     c.save();
     // 以桥面为锚点，上路脚底在 70% 高处。独立审片时保留整段夜景，检查拆件时露出可切换的底色。
-    if (big && !inspect && gate.naturalWidth) {
+    if (!inspect && gate.naturalWidth) {
       c.save();
       c.globalAlpha *= preview ? 1 : q;
       c.drawImage(gate, -12, -h * .22, 424, h * 1.24);
@@ -59,18 +60,11 @@ const inariShow = (() => {
       c.fillRect(-12, -12, 424, h + 24);
       c.restore();
     }
-    if (big) inariBlaze(c, frame, false);
+    inariBlaze(c, frame, false);
     c.globalAlpha *= q;
-    if (!big && !preview && !reduced) {
-      c.fillStyle = ink + '54';
-      c.fillRect(-12, -12, 424, h + 24);
-    }
-    if (big) {
-      c.translate(x - 7, y - size * 84);
-      seal(c, size * (reduced ? 87 : 56 + 44 * easePhase(t, .14, .85)), reduced ? 0 : t * 1.53, 9);
-    }
+    c.translate(x - 7, y - size * 84);
+    seal(c, size * (reduced ? 87 : 56 + 44 * easePhase(t, .14, .85)), reduced ? 0 : t * 1.53, 9);
     c.restore();
-    if (!big) inariSweep.behind(c, frame);
   }
 
   /**

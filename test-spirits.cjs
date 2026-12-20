@@ -98,6 +98,17 @@ async function check(browser, width, height, reduced) {
       f.units.forEach((u) => (u.hp -= 50));
       modal = 'fight';
       raidAction = battleUI(f, () => {});
+      // file:// 网页版贴图不能读回像素，直接检查实战画布从入场到命中的整屏填色。
+      const canvas = document.querySelector('.duel canvas');
+      const ctx = canvas.getContext('2d');
+      const fill = ctx.fillRect.bind(ctx);
+      let veil = false;
+      ctx.fillRect = (x, y, w, h) => {
+        // 逻辑宽度固定为 400，画布取整后底边可能相差一个像素。
+        if (ctx.globalAlpha > 0 && x <= 0 && y <= 0 && x + w >= 400 && y + h >= 400 * canvas.height / canvas.width - 1)
+          veil = true;
+        fill(x, y, w, h);
+      };
       let time = 1;
       stepUI(time);
       const run = (n) => {
@@ -157,6 +168,7 @@ async function check(browser, width, height, reduced) {
       if (big && (f.time !== held || f.activeTime !== active || !inScene()))
         throw Error(id + ' 觉醒命中前战场时间推进');
       const backdrop = { 7: 0, 8: 'gate', 9: 1, 10: 2, 11: 3 };
+      if (veil !== big) throw Error(names[id] + (big ? '觉醒缺少暗幕' : '普通技能蒙黑了战场'));
       if (big ? views.size !== 1 || !views.has(backdrop[id]) : views.size !== 0)
         throw Error(id + ' 普通技或觉醒背景不符 ' + Array.from(views));
       if (arrivals.length < 15 || arrivals[0] > -70 || arrivals.at(-1) < 120 ||

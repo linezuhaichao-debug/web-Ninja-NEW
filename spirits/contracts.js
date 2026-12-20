@@ -37,18 +37,12 @@ const contractShows = (() => {
       },
       /** @param {CanvasRenderingContext2D} c 战场 @param {object} f 出招帧 @returns {void} 先于双方站位合成的场景与范围 */
       back(c, f) {
-        const { t, age, h, big, preview, inspect, reduced } = f;
-        if (!inspect) {
+        const { t, age, big, preview, inspect } = f;
+        // 只有觉醒切换专属场景，普通召唤从入场到收势都保留桥面原色。
+        if (big && !inspect) {
           c.save();
-          const fade = easePhase(t, -.38, big ? .36 : .21) * (1 - easePhase(age, .15, .55));
-          if (big) {
-            c.globalAlpha *= preview ? 1 : fade;
-            contractRealms.paint(c, f);
-          } else {
-            c.globalAlpha *= reduced || preview ? 0 : fade;
-            c.fillStyle = pigment.ink + '48';
-            c.fillRect(-10, -10, 420, h + 20);
-          }
+          if (!preview) c.globalAlpha *= easePhase(t, -.38, .36) * (1 - easePhase(age, .15, .55));
+          contractRealms.paint(c, f);
           c.restore();
         }
         // 契印在角色之前画，避开上路队友跑动时扬起的头发。
