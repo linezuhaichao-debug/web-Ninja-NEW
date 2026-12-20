@@ -438,7 +438,7 @@ async function checkBattlePages(page, offline) {
     }, offline);
     await page.locator('.raid').evaluate(raid => {
       if (raid.querySelector('.raidTeam,.raidAlly,.headCoin')) throw Error('操作区重复显示忍者队伍');
-      for (const selector of ['.bookKey span', '.spinKey span', '.waveBadge']) {
+      for (const selector of ['.spinKey span', '.waveBadge']) {
         const el = raid.querySelector(selector);
         if (!el.textContent.trim() || el.clientHeight < 12 || el.scrollWidth > el.clientWidth + 1)
           throw Error('战斗操作区文字缺失或被裁切 ' + selector);
@@ -452,19 +452,18 @@ async function checkBattlePages(page, offline) {
         throw Error('转动按钮变形、过大或超出底座');
       if (badge.bottom > hp.top || Math.abs(badge.right - hp.right) > 3)
         throw Error('波次未对齐生命条右上角');
-      const mana = rect('.manaGauge'), book = rect('.bookKey span');
-      if (Math.abs(mana.left - deck.left - (deck.right - book.right)) > 1 ||
-          Math.min(mana.top, book.top) < deck.top || Math.max(mana.bottom, book.bottom) > deck.top + deck.height * .21 ||
-          rect('.bookKey').bottom > rect('.reelBox').top)
-        throw Error('查克拉与秘卷未居中排在红弧上方或触摸区域遮挡转盘');
-      for (const selector of ['.manaGauge', '.manaGauge i']) {
-        const style = getComputedStyle(raid.querySelector(selector));
-        const radii = [style.borderTopLeftRadius, style.borderTopRightRadius, style.borderBottomLeftRadius, style.borderBottomRightRadius];
-        if (new Set(radii).size !== 1 || parseFloat(radii[0]) < rect(selector).height / 2 || style.clipPath !== 'none')
-          throw Error('查克拉槽与填充必须保留对称圆头 ' + selector);
+      const mana = rect('.manaGauge use'), seals = [...raid.querySelectorAll('.orders .tomeKey')];
+      if (raid.querySelector('.bookKey') || seals.length !== 4 || !seals[3].classList.contains('rareTome'))
+        throw Error('底板应有三枚秘卷和一枚禁术');
+      if (Math.abs(mana.left + mana.right - deck.left - deck.right) > 1 || mana.bottom >= rect('.reelBox').top ||
+          getComputedStyle(raid.querySelector('.manaFill use')).strokeLinecap !== 'round')
+        throw Error('查克拉弧槽未居中、压住转盘或内芯缺少圆头');
+      for (const [i, seal] of seals.entries()) {
+        const r = seal.getBoundingClientRect();
+        if (r.width < 44 || r.height < 44 || r.top >= deck.top || r.bottom >= mana.top ||
+            (i && r.left < seals[i - 1].getBoundingClientRect().right - .1))
+          throw Error('卷印应在柜顶独立可点且不压住查克拉槽');
       }
-      if (mana.right >= book.left || Math.abs(mana.top + mana.bottom - book.top - book.bottom) > 2)
-        throw Error('秘卷没有独立排列在查克拉条右侧');
       if (rect('.manaRow b').width > 1 || rect('.slotMessage').width > 1 || raid.querySelector('.reelName'))
         throw Error('查克拉数值、转盘说明或头像下方名称重复展示');
     });
@@ -488,10 +487,12 @@ async function checkBattlePages(page, offline) {
       assert.equal(await page.locator('#teamView').isVisible(), false);
       assert.equal(await page.locator('.decision .scrollRow').count(), 0);
       await click('resume');
-      await click('scrolls');
-      assert.equal(await page.locator('.emptyScrolls').isVisible(), true);
+      await click('tome:3');
+      const forbidden = await page.evaluate(() => FORBIDDEN_WAVE);
+      assert.equal(await page.locator('#tomeEffect').textContent(), `通过第 ${forbidden} 波后，可选择禁术。`);
       assert.equal(await page.locator('.decision [role=tab], .decision [data-do=retreat]').count(), 0);
       await click('resume');
+      assert.equal(await page.evaluate(() => document.activeElement.dataset.do), 'tome:3');
       await click('pause');
       assert.equal(await page.locator('#teamTab').getAttribute('aria-selected'), 'true');
       assert.equal(await page.locator('#teamView').isVisible(), true);

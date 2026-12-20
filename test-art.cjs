@@ -429,8 +429,14 @@ async function check(browser, width, height, reducedMotion) {
   assert.equal(await page.locator('.waveIntro').isVisible(), false);
   assert.equal(await page.evaluate(() => window.testFight.phase), 'battle');
   await checkWaveBar(2, false);
-  await view('scrolls');
-  assert.ok((await page.locator('.scrollEntry').count()) >= 1);
+  await view('tome:0');
+  const effect = await page.evaluate(() => scrollBook[window.testFight.scrolls[0]]);
+  assert.ok((await page.locator('#tomeTitle').innerText()).includes(effect[1]));
+  assert.ok((await page.locator('#tomeEffect').textContent()).includes(effect[2]));
+  const stopped = await snapshot();
+  await view('tome:3');
+  assert.match(await page.locator('#tomeTitle').innerText(), /未习得禁术/);
+  assert.deepEqual(await snapshot(), stopped, '切换卷印查看效果时必须保持暂停');
   await tap('resume');
   // Exercise the last strike, both result panels and the real retry button.
   for (const lost of [true, false]) {

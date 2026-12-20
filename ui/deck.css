@@ -1,7 +1,8 @@
 /* 08 · 柜体高度跟随战场，横向中心取自 1080 母稿。安全区内只延伸底色。 */
 .raid .orders {
   position: absolute; inset: auto 0 var(--lower); height: var(--dock); z-index: 3;
-  background: url(../assets/ui/art.deck.webp) center top/101.1% 103% no-repeat;
+  background: url(../assets/ui/v10.battleframe.webp) center bottom / 79% 32% no-repeat,
+              url(../assets/ui/art.deck.webp) center top / 101.1% 103% no-repeat;
 }
 .raid .orders::before, .raid .orders::after {
   content: ""; position: absolute; top: 19%; width: 8.33%; height: 38%;
@@ -9,43 +10,55 @@
 }
 .raid .orders::before { left: -.5%; }
 .raid .orders::after { right: -.5%; scale: -1 1; }
-/* 红弧上方只放查克拉和秘卷。按底板中心对齐，给两侧金饰留出相同空间。 */
-.raid .manaRow {
-  position: absolute; top: 13.7%; left: 50%; translate: -50% -50%; width: 62.5%; height: max(44px,3.1rem);
-  display: grid; grid-template: 100% / 1fr 8.6rem; align-items: center; gap: .75rem;
+/* 两枚漩涡扣对准底图的绳孔，整根槽和底板一起伸缩。扣子独立保持正圆。 */
+.raid .manaRow { position: absolute; inset: 0; pointer-events: none; }
+.raid .manaGauge { position: absolute; inset: 0 auto auto 0; width: 100%; height: 34%; }
+#app .raid .chakraSeal {
+  position: absolute; left: 8%; top: 26.65%; translate: -50% -50%;
+  width: 5.8%; height: auto; aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 0 0 .14rem #663010, 0 0 0 .3rem #ffcd55, 0 .1rem 0 .45rem #291626;
 }
-#app .raid .bookKey {
-  height: 100%; font: 700 max(14px,1.73rem)/1 var(--writing);
+#app .raid .chakraSeal:last-child { left: 92%; transform: scaleX(-1); }
+.raid.fullChakra .chakraSeal { filter: brightness(1.28) drop-shadow(0 0 .45rem #63edff); }
+
+/* 秘卷骑在柜顶，外侧两枚随拱形略下移。按钮与图案分别定尺寸，小屏保留 44px 热区。 */
+.raid .tomeRail { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+.raid .orders .tomeRail {
+  position: absolute; top: 2%; left: 15%; width: 70%; translate: 0 -50%;
+  --seal: min(4.8rem,calc(var(--dock) * .202));
 }
-.raid .bookKey span {
-  display: flex; align-items: center; justify-content: center; gap: .28rem;
-  width: 100%; height: min(2.82rem,calc(var(--dock) * .126));
-  background: url(../assets/ui/road.pill.webp) center/100% 100% no-repeat;
+.raid .orders .tomeKey:is(:first-child,:last-child) { translate: 0 calc(var(--dock) * .024); }
+#app .raid .tomeKey { position: relative; isolation: isolate; width: 100%; height: var(--seal); }
+.raid .tomeSeal {
+  display: grid; place-items: center; position: relative; width: var(--seal); aspect-ratio: 1; border-radius: 50%;
+  padding: calc(var(--seal) * .093); box-shadow: 0 0 0 .14rem #1e0d15, 0 .22rem 0 .12rem #5c250f;
+  background: linear-gradient(140deg,#9e5119 6%,#ffd54f 16%,#fff2cf 24%,#ffb52e 26% 42%,#af4a10 56%,#ffe381 78%,#ca6317);
 }
-.raid .bookKey b { font-family: var(--numbers); color: #ffdf51; }
-.raid .bookKey .uiPic { width: 2.05rem; height: 2.05rem; }
-/* 槽和内芯共用圆头。按实际宽度绘制分层高光，蓄力时两端始终保留相同内边距。 */
-.raid .manaGauge {
-  --rim: .15rem;
-  position: relative; height: 2rem; padding: var(--rim);
-  border-radius: 999px; border: max(1.5px,.16rem) solid #65efff;
-  background: #082441; box-shadow: 0 0 0 .14rem var(--ink);
+.raid .tomeSeal::before {
+  content: ""; position: absolute; inset: 6%; border-radius: inherit;
+  background: radial-gradient(circle at 50% 64%,#365e85,#112046 72%); box-shadow: inset 0 0 0 .14rem #111427;
 }
-.raid .manaGauge i {
-  display: block; width: 0; height: 100%; border-radius: inherit;
-  background: linear-gradient(#caffff 18%, #79faff 18% 52%, #00d5ed 52% 84%, #00a3cd 84%);
+.raid .rareTome .tomeSeal::before { background: #8a1624; }
+.raid .rareTome .tomeSeal::after {
+  content: ""; position: absolute; inset: 4%; z-index: -1;
+  transform: rotate(45deg); background: #b62320; border: .16rem solid var(--gold);
+  border-radius: 16%; box-shadow: 0 0 0 .14rem #32111e;
 }
-/* 刻度固定在整条槽的六等分处，隐藏重复纹理在两端的半根刻线。 */
-.raid .manaGauge::after {
-  content: ""; position: absolute; inset: var(--rim); clip-path: inset(0 5%);
-  background: linear-gradient(to right, transparent calc(50% - .07rem), #1e4867b3 0 calc(50% + .07rem), transparent 0)
-    center / calc(100% / 6) 100% repeat-x;
+.raid .tomeKey.vacant .tomeSeal { background: linear-gradient(145deg,#f2d392,#916534 58%,#e0be7e); }
+.raid .tomeKey.vacant .tomeSeal::before { background: #1c2c4a; }
+.raid .vacant .tomeSeal .uiPic { filter: grayscale(1) sepia(.5); opacity: .48; }
+.raid .vacant.rareTome .tomeSeal::before {
+  content: "禁"; display: grid; place-items: center; background: #571f2e;
+  font: 700 calc(var(--seal) * .59)/1 var(--writing); color: #f1ce87;
 }
-.fullChakra .manaGauge { border-color: var(--gold); filter: drop-shadow(0 0 .44rem #80ffff); }
+#app .raid .tomeSeal :is(.uiPic,.skillIcon) {
+  position: absolute; width: 82%; height: 82%; inset: 9%; object-fit: contain;
+}
+#app .raid .tomeSeal .skillIcon { padding: 0; background: none; overflow: hidden; border-radius: 50%; }
 
 /* 窗口保留方形。仅肖像滚带裁切，金框、连携箭头和当前指针不受遮罩影响。 */
 .raid .reelBox {
-  position: absolute; width: 84.17%; height: 29.6%; left: 50%; top: 43.25%; translate: -50% -50%;
+  position: absolute; width: 84.17%; height: 29%; left: 50%; top: 46%; translate: -50% -50%;
 }
 .raid .slotLane { height: 100%; display: grid; grid-template-columns: repeat(3,1fr); justify-items: center; }
 .raid .slotLane::before, .raid .slotLane::after {
@@ -75,7 +88,7 @@
 .raid .spent::before { inset: 2%; z-index: 2; background: url(../assets/ui/road.spent.webp) center/contain no-repeat; }
 /* 按 954×317 的原图等比缩放。字标和次数牌相对按钮定位，随金色底座一起缩小。 */
 #app .raid .spinKey {
-  position: absolute; left: 50%; top: 79.3%; translate: -50% -50%; width: 55%; aspect-ratio: 954/317;
+  position: absolute; left: 50%; top: 80.25%; translate: -50% -50%; width: 55%; aspect-ratio: 954/317;
   background: url(../assets/ui/art.spin.webp) center/contain no-repeat; color: var(--textInk);
 }
 #app .raid .spinKey:has(.srOnly)::after {

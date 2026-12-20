@@ -178,3 +178,30 @@
 #app .raid .emptyBook footer button {
   width: 92%; padding-bottom: 1.1rem; background-image: url(../assets/ui/art.spin.webp);
 }
+
+/* 从战斗底板查看一卷。图标与底板同序，切换时纸面和继续按钮都不跳动。 */
+#app .decision .tomeDetail {
+  width: 36rem; height: min(36rem,90%); padding: 4rem 3rem 2.1rem;
+  display: grid; grid-template-rows: 26% 20% 33% 21%; justify-items: center; align-items: center;
+  background: none; border-image: url(../assets/ui/art.page.webp) 15.9% 0 9.7% fill / 4.3rem 0 2.6rem;
+}
+.raid .tomeDetail .tomeRail { --seal: 5.3rem; width: 100%; }
+#app .tomeDetail .tomeKey[aria-pressed=true]::after {
+  content: ""; position: absolute; width: 1.9rem; height: 1.65rem; top: 96%;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
+}
+#app .tomeDetail #tomeTitle {
+  position: static; translate: none; width: 93%; padding-block: .48rem;
+  font-size: 2.68rem; background: url(../assets/ui/tome.long.webp) center / 100% 100% no-repeat;
+}
+#app .tomeDetail #tomeEffect {
+  width: 100%; font: 700 max(14px,1.82rem)/1.45 var(--numbers);
+}
+.raid #tomeEffect span { display: inline-block; max-width: 100%; text-wrap: balance; }
+.raid #tomeEffect b, .raid #tomeEffect strong { color: var(--lack); }
+.raid #tomeEffect strong { display: block; }
+#app .raid .tomeReturn {
+  width: 18rem; height: 100%; padding-bottom: .45rem;
+  background: url(../assets/ui/art.spin.webp) center/contain no-repeat;
+  font: 700 2.66rem/1 var(--writing); color: var(--textInk); text-shadow: none;
+}

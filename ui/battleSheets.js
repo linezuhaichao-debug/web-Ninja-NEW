@@ -1,31 +1,27 @@
 'use strict';
-const schoolIcons = {
-  火: '烈火斩',
-  雷: '落雷',
-  影: '蝶毒',
-  破: '不动阵',
-  血: '樱吹雪',
-  气: '明镜',
-  灵: '狐火',
-  御: '冰封',
-  风: '风切',
-  禁: '火鼓',
-};
-const scrollIcons = {
-  crit: '落雷',
-  echo: '风切',
-  flare: '火鼓',
-  luck: '狐火',
-  starlight: '灵雨',
-  trio: '不动阵',
-  finale: '烈火斩',
-  rebound: '明镜',
-};
-// 与手册 09R、10L/C 同源的独立切图。未单独绘制的秘卷沿用所属流派的技能图标。
+// 09R、10L/C 原画优先。同流派也可能同时选中，每卷各用一个图案，在底板与选卷页共用。
 const tomeImages = {
   fire: 'art.fire', bolt: 'art.bolt', guard: 'art.ice', sun: 'art.lotus',
   moon: 'art.luna', star: 'art.demon', fortune: 'tome.fortune',
+  echo: 'guide.mask', chain: 'v10.shuriken', crush: 'guide.burst', focus: 'road.energy',
+  crit: 'guide.spark', luck: 'symbol.star', double: 'road.swords',
 };
+const tomeSkills = {
+  shade: '蝶毒', flare: '火鼓', storm: '落雷', drain: '樱吹雪', pact: '狐火',
+  rush: '风切', nova: '冰封', starlight: '灵雨', trio: '不动阵', finale: '烈火斩', rebound: '明镜',
+};
+
+/** @param {string} key 已配置的秘卷或禁术 ID。@returns {string} 同一效果在所有入口使用的图标。 */
+function tomeIcon(key) {
+  return tomeImages[key] ? piece(tomeImages[key]) : skillIcon(tomeSkills[key]);
+}
+
+/** @param {object} f 当前战斗。@param {string} key 秘卷 ID。@returns {string} 需实时显示的叠加进度。 */
+function tomeProgress(f, key) {
+  if (key === 'fortune') return f.misses === 3 ? '下次必出三连' : `连续未中 ${f.misses} / 3`;
+  if (key === 'rebound') return f.waveAwoke ? '本波已返还' : '本波可返还';
+  return '';
+}
 // 09R 的水印只标注对应秘卷。其他条目留足空间显示各自的效果和进度。
 const learnedTomes = {
   fire: ['tome.flame', '普攻点燃目标。'],
@@ -41,13 +37,12 @@ const learnedTomes = {
  * @returns {string} 共用图标、卷名和完整数值说明。
  */
 function scrollRow(key, boss, progress = '') {
-  const [tag, name, desc] = scrollBook[key];
-  const icon = tomeImages[key] ? piece(tomeImages[key]) : skillIcon(scrollIcons[key] || schoolIcons[tag]);
+  const [, name, desc] = scrollBook[key];
   const counter = bossTraits[boss]?.counters.includes(key);
   // 选卷显示完整效果，已习得的转运突出实时进度，避免长说明挤出第四行。
   const [mark, summary] = (!boss && learnedTomes[key]) || [null, desc];
   const text = summary.replace(/(\d+(?:\.\d+)?%?)/g, '<b>$1</b>');
-  return `<span class="tomeArt">${icon}</span>
+  return `<span class="tomeArt">${tomeIcon(key)}</span>
     <span class="tomeText"><strong class="${name.length > 2 ? 'long' : ''}">${name}</strong>
       ${counter ? '<em>克制' + names[boss] + '</em>' : ''}
       <small title="${desc}">${text}${progress ? ' <b>' + progress + '</b>' : ''}</small></span>

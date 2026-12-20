@@ -2,9 +2,10 @@
 #app .raid {
   position: absolute; inset: 0; isolation: isolate; overflow: hidden; container-type: size;
   color: var(--paper); font: 700 var(--plain)/1.2 var(--numbers); background: #121d3c;
-  --dock: clamp(21.7rem,calc((100cqh - var(--upper) - var(--lower)) * .335),25.5rem);
+  --dock: clamp(22.5rem,calc((100cqh - var(--upper) - var(--lower)) * .35),26.5rem);
   --scrollH: min(58.67rem,calc((100cqh - var(--upper) - var(--lower)) * .843));
-  --fieldH: calc(100cqh - var(--dock) - var(--upper) - var(--lower));
+  /* 两排角色仍按同一个桥面锚点站立，给凸出柜顶的秘卷留出脚下空隙。 */
+  --fieldH: calc(100cqh - var(--dock) - var(--upper) - var(--lower) - .8rem);
 }
 #app .raid [hidden] { display: none !important; }
 #app .raid button {

@@ -107,10 +107,8 @@ function battleUI(f, onEnd) {
  </div>
  </div>
  <div class="orders">
-   <div class="manaRow">
-     <span class="srOnly">查克拉</span><div class="manaGauge"><i></i></div><b class="srOnly"></b>
-     ${btn('scrolls','<span>'+piece('skill.scroll')+'秘卷 <b>0</b></span>', 'bookKey')}
-   </div>
+   <div class="tomeRail" role="group" aria-label="本局秘卷与禁术"></div>
+   ${chakraRail()}
    <div class="reelBox" aria-label="战斗转盘">
      <div class="slotLane">${row.map((k) => `<div class="slotWindow">
        <div class="reelMask"><div class="reelTape">${cell(k)}</div></div>
@@ -134,11 +132,14 @@ function battleUI(f, onEnd) {
   const button = find('.spinKey'),
     title = button.firstElementChild,
     bank = button.querySelector('span b');
-  const mana = find('.manaGauge i'),
+  const mana = find('.manaFill'),
+    tomes = find('.orders .tomeRail'),
     counter = find('.manaRow > b'),
     message = find('.slotMessage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastSpin = null,
+    shownTomes = null,
+    tomeTrigger,
     ready = 0;
   const hud = Object.fromEntries(
     [
@@ -153,7 +154,6 @@ function battleUI(f, onEnd) {
       '.forecast',
       '.comboCount',
       '.comboCount b',
-      '.bookKey b',
       '.waveBadge strong',
       '.enemyCoin',
     ].map((k) => [k, find(k)]),
@@ -253,7 +253,7 @@ function battleUI(f, onEnd) {
     ready = f.chances;
     const full = !f.outro && f.activeTime < f.fullUntil;
     wrap.classList.toggle('fullChakra', full);
-    bar(mana, full ? 1 : f.chakra / CHAKRA_MAX);
+    setChakra(mana, full ? 1 : f.chakra / CHAKRA_MAX);
     set(
       counter,
       full ? '100 / 100' : (Number.isInteger(f.chakra) ? f.chakra : f.chakra.toFixed(1)) + ' / 100',
@@ -286,7 +286,7 @@ function battleUI(f, onEnd) {
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
   }
   /**
-   * @param {HTMLElement} el 生命、韧性或查克拉条的内芯。
+   * @param {HTMLElement} el 生命或韧性条的内芯。
    * @param {number} n 剩余比例，按轨道内部宽度计算，不缩放圆角和外框。
    * @returns {void}
    */
@@ -392,7 +392,11 @@ function battleUI(f, onEnd) {
         '<span class="srOnly">' + f.combo + '</span>';
     }
 
-    set(hud['.bookKey b'], f.scrolls.length);
+    // 仅在习得内容变化时替换节点，避免每帧重建图标、丢失键盘焦点。
+    if (shownTomes?.length !== f.scrolls.length || f.scrolls.some((key, i) => key !== shownTomes[i])) {
+      shownTomes = f.scrolls.slice();
+      tomes.innerHTML = tomeButtons(deckTomes(f));
+    }
     refreshReels();
   }
 
@@ -456,6 +460,10 @@ function battleUI(f, onEnd) {
     }
   }
   menu.addEventListener('keydown', (e) => {
+    if (paused === 'tome' && e.key === 'Escape') {
+      e.preventDefault();
+      action('resume');
+    }
     if (
       paused === 'pause' &&
       e.target.matches('[role="tab"]') &&
@@ -465,14 +473,25 @@ function battleUI(f, onEnd) {
       showTab(e.target.id === 'teamTab' ? 'rules' : 'team');
     }
   });
+  menu.addEventListener('click', e => {
+    if (e.target === menu && paused === 'tome') action('resume');
+  });
+  /** @param {number} index 底板印章序号。@returns {void} 暂停期间切换说明，退出回到原触发点。 */
+  function inspectTome(index) {
+    if (!Number.isInteger(index) || !tomeWaves[index]) return;
+    if (!paused) {
+      tomeTrigger = `.orders [data-do="tome:${index}"]`;
+      paused = 'tome';
+      find('.duel').inert = find('.orders').inert = true;
+    }
+    menu.innerHTML = tomeDetail(f, index);
+    menu.hidden = false;
+    menu.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  }
   /** @returns {void} 打开已习得秘卷，关闭时按当前阶段恢复战斗或回到选卷。 */
   function scrollMenu() {
-    const progress = {
-      fortune: f.misses === 3 ? '下次必出三连' : `连续未中 ${f.misses} / 3`,
-      rebound: f.waveAwoke ? '本波已返还' : '本波可返还',
-    };
     const body = f.scrolls.length
-      ? f.scrolls.map(k => `<div class="scrollEntry scrollRow">${scrollRow(k, undefined, progress[k])}</div>`).join('')
+      ? f.scrolls.map(k => `<div class="scrollEntry scrollRow">${scrollRow(k, undefined, tomeProgress(f, k))}</div>`).join('')
       : `<div class="emptyScrolls">${piece('recap.foxBook')}<strong>尚未习得秘卷</strong>
           <span>${f.phase === 'draft' ? '从三卷中任选一卷' : '击败本波敌人后可选一卷'}</span></div>`;
     openInspection(
@@ -498,9 +517,10 @@ function battleUI(f, onEnd) {
       }
       return;
     }
+    if (key === 'tome' && (!paused || paused === 'tome')) return inspectTome(i);
     if (paused) {
       if (key === 'inspect' && paused === 'pause') showTab(arg);
-      if (key === 'resume') closeSheet(paused === 'pause' ? '.raidPause' : '.bookKey');
+      if (key === 'resume') closeSheet(paused === 'tome' ? tomeTrigger : '.raidPause');
       if (key === 'retreat' && paused === 'pause') {
         stop();
         closeModal();
