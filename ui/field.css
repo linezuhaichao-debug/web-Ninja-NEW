@@ -215,6 +215,8 @@
 .raid.closeUp .duel > :not(canvas) { visibility: hidden; }
 /* 查克拉内芯会自行设置 SVG 的 visibility，整块底板退出布局才能一起隐藏。 */
 .raid.closeUp .orders { display: none; }
+/* 外阴影只覆盖画布外的背景，由战斗容器裁到全屏。顶部信息和底板在它上方。 */
+.raid.casting:not(.closeUp) .duel canvas { box-shadow: 0 0 0 100cqh var(--awakening-shade,transparent); }
 @container (aspect-ratio > 18/35) {
   .raid .waveIntro { width: 60%; }
   .raid .comboCount { height: min(6.9rem,calc(var(--fieldH) * .145)); }

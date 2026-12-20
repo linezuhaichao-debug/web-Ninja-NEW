@@ -1,6 +1,20 @@
 'use strict';
 
 /**
+ * @param {CanvasRenderingContext2D} c 已设置本帧淡入淡出透明度的画笔。
+ * @param {number} h 逻辑宽 400 的战场高度。
+ * @param {string} [shade] 墨色的两位十六进制透明度。
+ * @param {number} [bleed] 场景原有的四边出血量，单位为逻辑像素。
+ * @returns {void} 画布内按原顺序压暗，画布外延续同一层墨色，不改变角色坐标。
+ */
+function drawAwakeningShade(c, h, shade = 'ff', bleed = 0) {
+  c.fillStyle = pigment.ink + shade;
+  c.fillRect(-bleed, -bleed, 400 + 2 * bleed, h + 2 * bleed);
+  const alpha = Math.round(c.globalAlpha * parseInt(shade, 16));
+  c.canvas.style?.setProperty('--awakening-shade', pigment.ink + alpha.toString(16).padStart(2, '0'));
+}
+
+/**
  * 觉醒用的透明图集。部件按原稿留白分区，旋转和落点以部件中心为准。
  * @param {string} src 透明图集地址
  * @param {Object<string, number[]>} frames 每个部件的左上角和宽高，单位为原图像素

@@ -7,7 +7,7 @@
  */
 function createContractRealms(src) {
   const image = Object.assign(new Image(), { src });
-  const { ink, amber, gold, paper, mist, jade } = pigment;
+  const { amber, gold, paper, mist, jade } = pigment;
   // 取景中心各自靠近鼓面、石狛的眼睛、葫芦和风铃。短屏给雪岭上方的狛首留出更多空间。
   const views = {
     7:  { name: 'taiko', column: 0, x: .67, y: .50, shade: '4a' },
@@ -77,8 +77,7 @@ function createContractRealms(src) {
     const left = view.column * width + 2 + (width - 4 - w) * view.x;
     const top = 2 + (height - 4 - span) * view.y;
     c.drawImage(image, left, top, w, span, 0, 0, 400, h);
-    c.fillStyle = ink + view.shade;
-    c.fillRect(0, 0, 400, h);
+    drawAwakeningShade(c, h, view.shade);
     if (!reduced) atmosphere(c, frame);
   }
 

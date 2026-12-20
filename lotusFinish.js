@@ -48,8 +48,7 @@ function lotusFinish(c, player, t, h, reduced, skip, field, hidden) {
   const restore = easePhase(age, 0.38, AWAKEN_DURATION - AWAKEN_HIT);
   const tension = reduced ? 0 : easePhase(t, lotusRush.end - 0.08, lotusRush.end) - easePhase(age, 0.165, 0.42);
   c.globalAlpha *= (0.76 + 0.2 * tension) * (1 - restore);
-  c.fillStyle = pigment.ink;
-  c.fillRect(0, 0, 400, h);
+  drawAwakeningShade(c, h);
   c.restore();
   if (!targets.length) return;
 

@@ -419,6 +419,15 @@ async function check(browser, width, height, reducedMotion) {
   assert.equal(caster, 0);
   assert.equal(current, start);
   assert.deepEqual(await field.boundingBox(), normalBounds, '命中时不能改变敌人的站位参照');
+  // 画布外的暗幕要盖过上方安全区和下方露出的桥面，不能改变画布或界面的位置。
+  await field.evaluate(canvas => {
+    const style = getComputedStyle(canvas);
+    const spread = parseFloat(style.boxShadow.split(' ').at(-1));
+    const raid = canvas.closest('.raid').getBoundingClientRect(), box = canvas.getBoundingClientRect();
+    if (!(spread >= Math.max(box.top - raid.top, raid.bottom - box.bottom)) ||
+        !style.getPropertyValue('--awakening-shade').startsWith(pigment.ink))
+      throw Error('觉醒暗幕未覆盖整个战斗界面');
+  });
   await inspect(page, 'live awakening');
   await checkWaveBar(1, false);
   assert.equal(await page.evaluate(() => window.testFight.awakenings), 1);
@@ -427,6 +436,7 @@ async function check(browser, width, height, reducedMotion) {
   await page.waitForFunction(() => !window.testFight.awake);
   assert.ok(await deck.isVisible(), '收招后应恢复操作面板');
   assert.deepEqual(await field.boundingBox(), normalBounds, '收招后应恢复原战场尺寸');
+  assert.equal(await field.evaluate(canvas => getComputedStyle(canvas).boxShadow), 'none', '收招后不应残留暗幕');
   const choices = page.locator('.decision [role="dialog"] .choices');
   // 只转两次，单行技能与新版觉醒后由普攻收尾，固定种子实测还需约 49 秒。
   await page.waitForFunction(() => window.testFight.phase === 'fall', null, { timeout: 75000 });

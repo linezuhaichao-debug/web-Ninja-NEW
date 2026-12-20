@@ -134,8 +134,7 @@ function clanScene(c, atlas, player, id, elapsed, width, height, quiet, hidden, 
     c.save();
     const enter = background || quiet ? 1 : easePhase(elapsed, 0, 0.06);
     c.globalAlpha = fade * strength * enter;
-    c.fillStyle = pigment.ink;
-    c.fillRect(0, 0, 400, h);
+    drawAwakeningShade(c, h);
     if (sky > 0) {
       c.globalAlpha = clamp01(sky) * enter;
       clanLandscape(c, id, t, h, quiet);

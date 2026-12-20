@@ -56,8 +56,7 @@ const inariShow = (() => {
       c.save();
       c.globalAlpha *= preview ? 1 : q;
       c.drawImage(gate, -12, -h * .22, 424, h * 1.24);
-      c.fillStyle = ink + '70';
-      c.fillRect(-12, -12, 424, h + 24);
+      drawAwakeningShade(c, h, '70', 12);
       c.restore();
     }
     inariBlaze(c, frame, false);
