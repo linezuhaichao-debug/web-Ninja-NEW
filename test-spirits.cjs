@@ -132,8 +132,21 @@ async function check(browser, width, height, reduced) {
       const inScene = () => document.querySelector('.raid').classList.contains('casting');
       if (inScene() !== big) throw Error(id + ' 觉醒镜头状态不符');
       raidAction('pause');
-      run(36);
-      if (f.time !== held || poses.size !== poseCount || f.casts) throw Error('Cast advanced while paused');
+      // 普通技与觉醒中途查看当前通灵兽，切换图标后仍应回到同一只兽，保持两个时钟暂停。
+      const elapsed = f.awake?.elapsed;
+      const skills = document.querySelectorAll('#teamView .memberRow:last-child .abilityInfo button');
+      skills[Number(big)].click();
+      const sheet = document.querySelector('[data-modal="ability"]');
+      if (sheet.querySelector('.abilityEffect p').textContent !== abilityEffect(id, big) ||
+          sheet.querySelector('[aria-pressed="true"] strong').textContent !== (big ? finisher(id) : slotSkill(id)))
+        throw Error(id + ' 暂停时招式说明错误');
+      run(18);
+      sheet.querySelector('[aria-pressed="false"]').click();
+      sheet.querySelector('.sealClose').click();
+      run(18);
+      if (modal !== 'fight' || document.activeElement !== skills[Number(!big)] ||
+          f.time !== held || f.activeTime !== active || f.awake?.elapsed !== elapsed || poses.size !== poseCount || f.casts)
+        throw Error(id + ' 查看招式后未保持暂停状态');
       raidAction('resume');
       run(1);
       // 普通技有各自的蓄力时长，暂停回来先走到距本次命中约两帧处。

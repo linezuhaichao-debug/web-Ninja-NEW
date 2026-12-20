@@ -215,6 +215,54 @@ async function inspect(page, screen) {
   assert.deepEqual(failures, [], screen);
 }
 
+/**
+ * @param {object} page 已暂停的战斗页面。
+ * @returns {Promise<void>} 检查八个独立热区，实点忍者和通灵兽的招式，关闭后不应自动继续战斗。
+ */
+async function checkPauseSkills(page) {
+  const team = page.locator('#teamView');
+  const buttons = team.locator('.abilityInfo button');
+  const sheet = page.locator('[data-modal="ability"]');
+  const before = await team.evaluate(async panel => {
+    if (panel.scrollHeight > panel.clientHeight + 1 || panel.scrollWidth > panel.clientWidth + 1)
+      throw Error('暂停列表未能在首屏显示四名队员');
+    const f = window.testFight;
+    const ids = [...f.units.map(u => u.id), f.pet];
+    for (const [i, group] of panel.querySelectorAll('.abilityInfo').entries()) {
+      const id = ids[i];
+      const keys = group.querySelectorAll('button');
+      if (Number(group.dataset.actor) !== id || keys.length !== 2) throw Error('暂停列表队员或招式顺序错误');
+      for (const [index, key] of keys.entries()) {
+        const icon = key.querySelector('img');
+        await icon.decode();
+        const rect = icon.getBoundingClientRect();
+        if (key.dataset.do !== 'ability:' + index || !key.contains(document.elementFromPoint(
+            rect.left + rect.width / 2, rect.top + rect.height / 2)))
+          throw Error(names[id] + ' 招式图标不可点击');
+      }
+    }
+    return [f.time, f.activeTime, selected];
+  });
+  assert.equal(await buttons.count(), 8);
+  await buttons.nth(2).tap();
+  assert.match(await sheet.innerText(), /赤影的招式[\s\S]*200%/);
+  await sheet.locator('[data-do="ability:1"]').tap();
+  assert.match(await sheet.innerText(), /红莲一闪[\s\S]*400%/);
+  await page.keyboard.press('Escape');
+  assert.equal(await buttons.nth(3).evaluate(el => el === document.activeElement), true);
+  assert.equal(await team.locator('details[open]').count(), 0);
+  await team.locator('summary').first().tap();
+  await team.evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const top = await team.evaluate(el => el.scrollTop);
+  await buttons.last().tap();
+  assert.match(await sheet.innerText(), /稻荷狐的招式[\s\S]*九尾流火[\s\S]*200%/);
+  await page.touchscreen.tap(5, 5);
+  assert.equal(await team.locator('details[open]').count(), 1);
+  assert.equal(await team.evaluate(el => el.scrollTop), top);
+  assert.equal(await buttons.last().evaluate(el => el === document.activeElement), true);
+  assert.deepEqual(await page.evaluate(() => [testFight.time, testFight.activeTime, selected]), before);
+}
+
 async function check(browser, width, height, reducedMotion) {
   const page = await browser.newPage({
     viewport: { width, height },
@@ -320,6 +368,7 @@ async function check(browser, width, height, reducedMotion) {
   assert.equal(await page.locator('.waveInfo span').textContent(), '第 1 / 5 波');
   await checkWaveBar(1, false);
   await view('pause');
+  await checkPauseSkills(page);
   await view('inspect:rules');
   assert.match(await page.locator('#rulesView').textContent(), /前 3 波各选一卷，第 4 波结束后选禁术/);
   await tap('resume');

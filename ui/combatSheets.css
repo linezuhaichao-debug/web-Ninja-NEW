@@ -59,30 +59,49 @@
 }
 .raid .memberList { height: 100%; }
 #app .raid .memberRow {
+  --rowH: min(8.15rem,11.55cqh);
+  display: grid; grid-template-columns: 58% 42%; align-items: start;
   border-image: url(../assets/ui/trim.paper.webp) 52 fill / 1.93rem;
   background: none; box-shadow: none; margin-bottom: .5%; min-height: 24%; padding: .28rem 1.22rem;
 }
+/* 属性展开后占满整行。两个招式和摘要的点击区并排，展开时仍固定在行首。 */
+.raid .memberRow details { grid-area: 1 / 1 / 2 / -1; }
 .raid .memberRow summary {
-  display: grid; grid-template-columns: 24% 47% 23%; gap: 3%; place-items: center;
-  min-height: max(44px,min(7.75rem,11.55cqh)); list-style: none; cursor: pointer;
+  display: grid; grid-template-columns: 36% 60%; gap: 4%; place-items: center;
+  width: 56%; min-height: var(--rowH); list-style: none; cursor: pointer;
 }
 .raid .memberRow summary::-webkit-details-marker { display: none; }
 .raid .memberRow summary:active { filter: brightness(1.2); }
 .raid .memberArt { width: 100%; }
 .raid .memberArt.fallen { filter: grayscale(1) brightness(.65); }
 .raid .memberHead { width: 100%; font: 700 var(--plain)/1 var(--numbers); }
-.raid .memberHead span { display: block; }
+.raid .memberHead span { display: block; white-space: nowrap; }
+.raid .memberHead strong + span { margin-top: .6rem; color: var(--wine); }
 .raid .memberHead strong {
   display: block; margin-left: .4rem; text-align: left; font: 700 2.35rem/1.12 var(--writing);
 }
+.raid .memberHead strong::after {
+  content: ""; display: inline-block; vertical-align: middle; margin-left: .5rem; width: 1.24rem; height: 1.09rem;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
+}
+.raid details[open] .memberHead strong::after { rotate: 180deg; }
 .raid .memberHead .vital {
   height: 1.44rem; margin: .44rem auto .3rem; padding: .22rem;
   border-image: url(../assets/ui/bar.ally.track.webp) 9 15 fill / .35rem .59rem;
 }
 .raid .memberHead .vital i { background: url(../assets/ui/bar.ally.hp.webp) center/115% 150% no-repeat; }
-.raid .memberSkill { display: grid; justify-items: center; gap: .17rem; font: 700 var(--caption)/1.1 var(--numbers); }
-.raid .memberSkill .abilityFrame { width: min(5.1rem,7.9cqh); }
-.raid .moveInfo { text-align: left; padding: .6rem .3rem .9rem; border-top: 1px solid #c98742; }
+.raid .memberRow .abilityInfo { grid-area: 1 / 2; height: var(--rowH); }
+#app .raid .memberRow .abilityInfo button { height: 100%; align-content: center; gap: .26rem; }
+.raid .memberRow .abilityFrame { width: min(5.1rem,7.5cqh); }
+.raid .memberRow .abilityInfo small {
+  width: 6.1rem; margin: 0; padding-right: .67rem; font-size: var(--caption); line-height: 2rem;
+  text-shadow: 0 1px 2px var(--wine);
+}
+.raid .memberRow .abilityInfo strong { display: none; }
+.raid .moveInfo {
+  text-align: left; padding: .6rem .3rem .9rem; border-top: 1px solid #c98742;
+  color: var(--textInk); font: 700 var(--plain)/1.4 var(--numbers);
+}
 #app .raid .moveInfo p { margin-top: .45rem; color: inherit; font: inherit; }
 .raid .moveInfo b, .raid .tomeText b, .raid .ruleList p strong { color: var(--lack); }
 .raid #rulesView { top: 29%; container-type: size; }

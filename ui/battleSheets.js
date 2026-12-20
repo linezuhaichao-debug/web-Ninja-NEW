@@ -46,24 +46,23 @@ function scrollRow(key, boss, progress = '') {
 /**
  * @param {object} f 当前战斗。@param {number} id 图鉴编号。
  * @param {object} [u] 忍者的实时战斗数据。通灵兽无独立血量。
- * @returns {string} 暂停列表行，展开后可查看普通技能和觉醒说明。
+ * @returns {string} 左侧头像与属性可展开，右侧双技能按钮独立于 summary，点击不会折叠列表。
  */
 function memberRow(f, id, u) {
   const position = u ? laneNames[u.lane] : '通灵兽';
   const level = u ? `Lv.${s.roster[id].lv} · ${s.roster[id].star} 星` : `${s.pets[id].rank} 阶`;
   const stat = u ? `攻击 <b>${fmt(u.atk)}</b>` : `威力 <b>${fmt(f.value)}</b>`;
   const meter = u ? `<div class="vital"><i style="width:${clamp01(u.hp / u.max) * 100}%"></i></div>
-    <span>${u.hp ? fmt(u.hp) : '倒下'} / ${fmt(u.max)}</span>` : '<span>—</span>';
+    <span>${u.hp ? fmt(u.hp) : '倒下'} / ${fmt(u.max)}</span>` : `<span>${stat}</span>`;
   return `<li class="memberRow"><details>
     <summary>
       <div class="memberArt${u && !u.hp ? ' fallen' : ''}">${battlePortrait(id)}</div>
       <div class="memberHead"><strong>${names[id]}</strong>${meter}</div>
-      <div class="memberSkill"><span class="abilityFrame">${skillIcon(id)}</span><b>${slotSkill(id)}</b></div>
     </summary>
     <div class="moveInfo">${position}　${level}　${stat}
       <p><b>${slotSkill(id)}</b>　${abilityEffect(id, false)}</p>
       <p><b>觉醒技 · ${finisher(id)}</b>　${abilityEffect(id, true)}</p>
-    </div></details></li>`;
+    </div></details>${abilityCards(id)}</li>`;
 }
 
 /**

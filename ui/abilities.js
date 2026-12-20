@@ -35,27 +35,30 @@ function abilityEffect(id, big) {
 }
 
 /**
- * @param {number} id 角色编号。@param {number} [active] 弹窗内当前查看的下标，详情页省略。
- * @returns {string} 两个可独立点击的技能卡，锁定角色同样可以查阅。
+ * @param {number} id 角色编号。@param {number} [active] 弹窗内当前查看的下标，入口处省略。
+ * @returns {string} 详情和暂停列表共用的双技能入口。每组带自己的角色编号，独立于图鉴选中项。
  */
 function abilityCards(id, active) {
   const buttons = [slotSkill(id), finisher(id)].map((name, i) => {
     const state = active == null ? 'aria-haspopup="dialog"' : `aria-pressed="${i === active}"`;
-    return `<button data-do="ability:${i}" ${state}>
+    const type = i ? '觉醒技' : '技能';
+    return `<button data-do="ability:${i}" ${state} aria-label="${names[id]}的${type} · ${name}">
       <span class="abilityFrame">${skillIcon(id, i === 1)}</span>
-      <span><small>${i ? '觉醒技' : '技能'}</small><strong>${name}</strong></span>
+      <span><small>${type}</small><strong>${name}</strong></span>
     </button>`;
   });
-  return `<div class="abilityInfo" role="group" aria-label="查看招式效果">${buttons.join('')}</div>`;
+  return `<div class="abilityInfo" data-actor="${id}" role="group" aria-label="查看${names[id]}的招式效果">${buttons.join('')}</div>`;
 }
 
 /**
+ * @param {number} id 当前查看的角色编号。
  * @param {number} index 0 为技能，1 为觉醒技。
- * @returns {void} 切换只更新效果和选中态，保留立绘、页签及键盘焦点。
+ * @returns {void} 弹窗覆盖原页面，切换时只更新效果和选中态。战斗的暂停状态由原列表保持。
  */
-function inspectAbility(index) {
-  if (modal === 'detail') {
-    openSheet('ability', names[selected] + '的招式', abilityCards(selected, index) +
+function inspectAbility(id, index) {
+  if (modal !== 'ability') {
+    if (modal === 'fight') $('#overlay .raid').inert = true;
+    openSheet('ability', names[id] + '的招式', abilityCards(id, index) +
       '<div class="abilityEffect" aria-live="polite"></div>', 'account');
   }
   const sheet = $('[data-modal="ability"]');
@@ -63,16 +66,19 @@ function inspectAbility(index) {
   buttons.forEach((el, i) => el.setAttribute('aria-pressed', String(i === index)));
   const big = index === 1;
   const trigger = big ? '三连时施放，战场时间暂停' : '非三连时，按转盘顺序施放';
-  const effect = abilityEffect(selected, big).replace(/(\d+(?:\.\d+)?%?)/g, '<b>$1</b>');
+  const effect = abilityEffect(id, big).replace(/(\d+(?:\.\d+)?%?)/g, '<b>$1</b>');
   sheet.querySelector('.abilityEffect').innerHTML = `<strong>${trigger}</strong><p>${effect}</p>`;
   buttons[index].focus({ preventScroll: true });
 }
 
-/** @returns {void} 撤下招式弹窗，焦点返回当前所看的技能图标。 */
+/** @returns {void} 只关招式弹窗，保留原列表的展开项和滚动位置，焦点回到同一角色的当前招式。 */
 function closeAbility() {
-  const action = $('[data-modal="ability"] [aria-pressed="true"]').dataset.do;
-  $('#overlay .veil').remove();
-  modal = 'detail';
-  $('.profile').inert = false;
-  $('.profile [data-do="' + action + '"]').focus({ preventScroll: true });
+  const sheet = $('[data-modal="ability"]');
+  const id = sheet.querySelector('.abilityInfo').dataset.actor;
+  const action = sheet.querySelector('[aria-pressed="true"]').dataset.do;
+  sheet.closest('.veil').remove();
+  const source = $('#overlay .raid, #overlay .profile');
+  modal = source.classList.contains('raid') ? 'fight' : 'detail';
+  source.inert = false;
+  source.querySelector(`.abilityInfo[data-actor="${id}"] [data-do="${action}"]`).focus({ preventScroll: true });
 }

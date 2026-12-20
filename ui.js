@@ -256,6 +256,8 @@ document.addEventListener('click', (ev) => {
   const [action, arg] = b.dataset.do.split(':'),
     i = Number(arg);
   sound();
+  // 图鉴、暂停列表与招式弹窗共用同一个入口，不修改出战阵容或图鉴选中项。
+  if (action === 'ability') return inspectAbility(Number(b.closest('.abilityInfo').dataset.actor), i);
   if (modal === 'fight') return raidAction(action, i, arg);
   switch (action) {
     case 'nav':
@@ -358,9 +360,6 @@ document.addEventListener('click', (ev) => {
       break;
     case 'profile':
       changeProfileTab(i);
-      break;
-    case 'ability':
-      inspectAbility(i);
       break;
     case 'backProfile':
       returnProfile();
