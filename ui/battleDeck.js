@@ -22,6 +22,29 @@ function tomeButtons(slots, selected) {
 }
 
 /**
+ * @param {HTMLElement} rail 战斗底板的四枚卷印，不含详情弹窗里的切换按钮。
+ * @param {object} f 当前战斗 @param {Map<string, number>} times 各秘卷最近一次触发的场景秒数
+ * @param {boolean} reduced 减动模式只显示静态卷名和亮边。
+ * @returns {void} 使用战斗画笔的时钟，暂停或查看卷轴时停在同一帧。
+ */
+function lightTomes(rail, f, times, reduced) {
+  for (let i = 0; i < rail.children.length && i < f.scrolls.length; i++) {
+    const key = f.scrolls[i];
+    const el = rail.children[i];
+    const age = f.sceneTime - times.get(key);
+    const duration = ['rush', 'focus', 'fire'].includes(key) ? .36 : .65;
+    const active = age < duration && !f.awake && !f.transition;
+    if (!active) {
+      if (el.dataset.lit) delete el.dataset.lit;
+      continue;
+    }
+    if (!el.dataset.lit) el.dataset.lit = scrollBook[key][1];
+    el.style.setProperty('--flare', reduced ? 1 : 1 - easePhase(age, duration * .55, duration));
+    el.style.setProperty('--spread', reduced ? 1 : .78 + .35 * easePhase(age, 0, .22));
+  }
+}
+
+/**
  * @param {object} f 正在暂停的战斗。
  * @param {number} index 点击的秘卷位置。
  * @returns {string} 完整技能说明，含实时返还、保底状态和可切换的其他印章。

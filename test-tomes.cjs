@@ -1,0 +1,167 @@
+'use strict';
+// 先运行 node bundle.cjs。固定战斗时钟，记录实际画到战场上的禁术原画和底板卷名。
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }));
+
+/** @returns {Promise<number>} 脱机运行真实战斗画笔，返回通过判定的卷印种数。 */
+async function checkTomes() {
+  const signs = Object.entries(forbiddenArt.signs);
+  await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), ...signs.map(([, img]) => img.decode())]);
+  s.sound = false;
+  document.querySelector('#app').classList.remove('moon');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.style.filter = 'grayscale(1)';
+  let frame;
+  window.requestAnimationFrame = (callback) => { frame = callback; return 1; };
+  const f = startFight(initial(), 1, () => .95);
+  f.wave = FINAL_WAVE - 1;
+  f.enemies = [];
+  f.incoming = [];
+  sendReinforcements(f);
+  const boss = f.enemies[0], hero = f.units[1];
+  boss.x = 265;
+  for (const u of [...f.units, boss]) u.cd = Infinity;
+  modal = 'fight';
+  raidAction = battleUI(f, () => {});
+  const ctx = document.querySelector('.duel canvas').getContext('2d');
+  const painted = [], covered = new Set();
+  const draw = ctx.drawImage.bind(ctx);
+  ctx.drawImage = (source, ...args) => {
+    for (const [key, img] of signs) if (img === source) painted.push(key);
+    draw(source, ...args);
+  };
+  /** @param {...string} keys 习得顺序 @returns {void} 跳过上一组的余辉，不推进自动攻击。 */
+  function equip(...keys) {
+    f.time += 2;
+    f.scrolls = keys;
+    f.rng = () => .95;
+    f.lastCaster = null;
+    f.lastCast = -Infinity;
+    f.chakra = 10;
+  }
+  /** @param {...string} keys 这一帧预期亮起的全部卷印 @returns {void} 禁术群攻只能展开一幅主图。 */
+  function expect(...keys) {
+    painted.length = 0;
+    const before = [f.total, f.combo, f.chakra].join();
+    frame(0);
+    if (before !== [f.total, f.combo, f.chakra].join()) throw Error('画笔重复结算');
+    const lit = [...document.querySelectorAll('.orders [data-lit]')].map(el => el.dataset.lit).sort();
+    const wanted = keys.map(k => scrollBook[k][1]).sort();
+    if (lit.join() !== wanted.join()) throw Error('卷印应为 ' + wanted + '，实际为 ' + lit);
+    const crests = keys.filter(k => forbiddenArt.signs[k]);
+    if (painted.join() !== crests.join()) throw Error('禁术应为 ' + crests + '，实际为 ' + painted);
+    for (const k of keys) covered.add(k);
+  }
+  /** @param {number} combo 命中前的连击数 @returns {void} 按真实普攻路径派发命中事件。 */
+  function attack(combo) {
+    f.combo = combo;
+    f.lastHit = f.time;
+    hero.action = { target: boss, basic: 'close' };
+    impact(f, hero, hero.action);
+    hero.action = null;
+  }
+  const cast = () => castImpact(f, { u: hero, id: hero.id, slot: 1, target: boss, power: 1 });
+  equip('fire', 'bolt', 'focus', 'star');
+  f.strikes = 1;
+  attack(6);
+  expect('fire', 'bolt', 'focus');
+  stepFight(f, .23);
+  expect('fire', 'bolt', 'focus', 'star');
+  if (f.combo !== 7) throw Error('追击不应增加连击');
+  const frozen = f.sceneTime;
+  raidAction('tome', 3);
+  frame(1000);
+  frame(2000);
+  if (f.sceneTime !== frozen) throw Error('查看禁术时演出应暂停');
+  raidAction('resume');
+  expect('fire', 'bolt', 'focus', 'star');
+  f.time += .7;
+  expect();
+
+  equip('rush', 'crit', 'drain');
+  f.rng = () => 0;
+  hero.hp -= 30;
+  attack(7);
+  expect('rush', 'crit', 'drain');
+  equip('guard', 'crush');
+  hurt(f, boss, hero, 10, 'enemy');
+  boss.poise = boss.breakMax - 1;
+  hurt(f, hero, boss, 1, 'ult', 28);
+  expect('guard', 'crush');
+
+  equip('storm', 'flare', 'chain', 'sun');
+  f.bolts = f.burns = 2;
+  f.lastCaster = f.units[0];
+  f.lastCast = f.time;
+  const extra = { ...boss, x: 332, lane: 2 };
+  f.enemies.push(extra);
+  cast();
+  expect('storm', 'sun');
+  boss.tick = f.time + .1;
+  stepFight(f, .23);
+  expect('storm', 'sun', 'flare', 'chain');
+  f.enemies.pop();
+  equip('shade', 'echo', 'guard', 'moon');
+  cast();
+  expect('moon');
+  if (f.chakra !== 20) throw Error('水月回气应为 10');
+  stepFight(f, .29);
+  expect('moon', 'shade');
+  stepFight(f, .25);
+  expect('moon', 'shade', 'echo');
+  // 只经过切镜，不推进战斗时钟。退出后不能补画旧月轮和卷名。
+  f.banner = { cast: { u: hero, slot: 1, id: hero.id, target: boss, super: true }, elapsed: 0 };
+  advanceAwakening(f, BANNER_DURATION);
+  expect();
+  f.awake = null;
+  expect();
+
+  equip('double', 'finale', 'pact');
+  f.spin = { ...resolveIcons([3, 3, 1]), start: 0, index: 0, next: 0, slot: -1 };
+  for (let i = 0; i < 3; i++) {
+    f.activeTime = Math.max(2, f.spin.next);
+    f.time += 2;
+    spinStep(f);
+    if (i < 2) expect('double', 'pact');
+    else expect('finale');
+  }
+  f.spin = null;
+  equip('trio', 'luck', 'starlight');
+  settleReels(f, resolveIcons([0, 1, 2]));
+  expect('trio');
+  f.time++;
+  settleReels(f, resolveIcons([SLOT_STAR, 0, 2]));
+  expect('luck', 'starlight');
+  equip('nova', 'rebound', 'fortune');
+  f.waveAwoke = false;
+  f.misses = 3;
+  f.chances = 1;
+  startSpin(f);
+  settleReels(f, f.spin);
+  expect('nova', 'rebound', 'fortune');
+  if (covered.size !== Object.keys(scrollBook).length) throw Error('卷印覆盖不完整');
+  return covered.size;
+}
+
+(async () => {
+  const browser = await chromium.launch({ channel: 'chrome' });
+  try {
+    for (const [file, width, height, reducedMotion] of [
+      ['index.html', 390, 844, 'no-preference'],
+      ['NinjaWars.html', 360, 640, 'no-preference'],
+      ['NinjaWars.html', 360, 640, 'reduce'],
+    ]) {
+      const page = await browser.newPage({ viewport: { width, height }, offline: true, reducedMotion });
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(pathToFileURL(path.join(__dirname, file)).href);
+      const count = await page.evaluate(checkTomes);
+      assert.deepEqual(errors, []);
+      await page.close();
+      console.log(file, reducedMotion, count, '种卷印、禁术主图和追击时序通过');
+    }
+  } finally {
+    await browser.close();
+  }
+})();

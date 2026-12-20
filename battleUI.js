@@ -329,6 +329,7 @@ function battleUI(f, onEnd) {
       shownTomes = f.scrolls.slice();
       tomes.innerHTML = tomeButtons(f.scrolls);
     }
+    lightTomes(tomes, f, painter.tomeTimes, reduced);
     refreshReels();
   }
 

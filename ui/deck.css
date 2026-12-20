@@ -55,6 +55,23 @@
   position: absolute; width: 82%; height: 82%; inset: 9%; object-fit: contain;
 }
 
+/* 命中时从铜扣背面出锋，卷名压在下缘。动画仅读战场时钟，不改变按钮尺寸。 */
+#app .orders .tomeKey[data-lit]::before, #app .orders .tomeKey[data-lit]::after {
+  position: absolute; left: 50%; translate: -50% -50%; opacity: var(--flare); pointer-events: none;
+}
+#app .orders .tomeKey[data-lit]::before {
+  content: ""; z-index: -1; top: 50%; width: calc(var(--seal) * 1.52); aspect-ratio: 1;
+  scale: var(--spread); background: var(--gold);
+  clip-path: polygon(0 54%,20% 43%,6% 25%,29% 29%,22% 9%,41% 22%,55% 0,61% 23%,93% 4%,79% 36%,100% 31%,82% 52%,98% 69%,72% 68%,74% 92%,55% 80%,42% 100%,34% 75%,6% 87%,22% 62%);
+}
+#app .orders .tomeKey[data-lit]::after {
+  content: attr(data-lit); top: calc(50% + var(--seal) * .43); rotate: -5deg;
+  color: var(--paper); white-space: nowrap; font: 700 max(12px,1.52rem)/1.3 var(--writing);
+  background: var(--ink); padding: .08rem .8rem .12rem;
+  clip-path: polygon(2% 6%,100% 0,94% 30%,99% 26%,94% 86%,0 100%,6% 62%,0 66%,6% 28%);
+}
+#app .orders .rareTome[data-lit]::after { color: var(--gold); background: var(--wine); }
+
 /* 窗口保留方形。仅肖像滚带裁切，金框、连携箭头和当前指针不受遮罩影响。 */
 .raid .reelBox {
   position: absolute; width: 84.17%; height: 29%; left: 50%; top: 46%; translate: -50% -50%;

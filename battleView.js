@@ -83,6 +83,7 @@ function battlePainter(canvas, f) {
   observer.observe(canvas);
   const tau = Math.PI * 2;
   const vfx = inkEffects(ctx);
+  const tomes = createTomeEffects(ctx, f, reduced, puppet, swingTime, label);
   function ellipse(x, y, w, h, color) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -410,17 +411,7 @@ function battlePainter(canvas, f) {
       const opening = bossOpening(u, f.time);
       if (opening && u.frozenUntil <= f.time)
         label('◇ ' + opening.cue, Math.min(324, x), yy - 10, 16, pigment.gold);
-      if (u.burn > f.time)
-        for (let i = 0; i < 10; i++) {
-          const r = (f.time * 1.8 + i * 0.13) % 1;
-          ellipse(
-            x + Math.sin(i * 26 + r) * 23,
-            y - r * 50,
-            3 * (1 - r),
-            6 * (1 - r),
-            i % 2 ? pigment.red + 'c9' : pigment.gold + 'b3',
-          );
-        }
+      if (u.burn > f.time) tomes.burning(x, y, size);
     }
     ctx.restore();
   }
@@ -507,18 +498,7 @@ function battlePainter(canvas, f) {
       label('连 携', 327, height * 0.46 - t * 22, 26, pigment.gold);
       ctx.restore();
     }
-    const bolt = ['bolt', 'storm'].includes(e.kind);
     const strong = e.crit || ['link', 'ult', 'pet', 'storm', 'shadow', 'flame', 'awakening'].includes(e.kind);
-    const color =
-      e.kind === 'awakening'
-        ? pigment.gold
-        : bolt
-          ? pigment.sky
-          : ['flame', 'burn'].includes(e.kind)
-            ? pigment.red
-            : e.kind === 'pet'
-              ? pigment.gold
-              : tint(e.u?.id);
     ctx.save();
     const ninjaCut = e.kind === 'cut' && e.school < 6;
     const technique = ninjaCut || e.kind === 'pet' || e.kind === 'ult' || e.kind === 'awakening';
@@ -545,25 +525,14 @@ function battlePainter(canvas, f) {
           2,
         );
       }
-    } else if (!technique && e.type === 'hit' && t < 0.36) {
-      if (['shadow', 'link'].includes(e.kind))
-        puppet(
-          e.u.id,
-          x - 100,
-          y - 18 - (e.u.slot % 3) * 15,
-          1,
-          1,
-          'attack',
-          swingTime(0.29 + t),
-          0.66 - t * 1.65,
-        );
+    } else if (e.kind === 'enemy' && t < 0.36 && !f.scrolls.includes('guard')) {
       ctx.globalAlpha = 1 - t / 0.36;
-      const melee = e.basic === 'close' || e.basic === 'distant';
+      const color = tint(e.u.id);
       if (t < 0.1) {
         ctx.save();
         ctx.translate(x, cy);
         ctx.rotate(e.angle);
-        const k = (strong ? 0.8 : 0.55) * Math.min(1, size);
+        const k = 0.55 * Math.min(1, size);
         ctx.scale(k, k);
         const impact = [
           [-48, 16],
@@ -584,44 +553,22 @@ function battlePainter(canvas, f) {
         vfx.shape(impact, pigment.paper);
         ctx.restore();
       }
-      if (bolt) {
-        const pts = [[x + 11, cy]];
-        for (let j = 1; j <= 12; j++) pts.push([x + Math.sin(j * 47 + t * 39) * 20, cy - j * 25]);
-        stroke(pts, pigment.slate, 8);
-        stroke(pts, pigment.paper, 2.5);
-      }
       ctx.translate(x, cy);
-      if (melee) vfx.meleeImpact(e.school, size, t, e.basic === 'distant', reduced);
       ctx.rotate(e.angle);
-      const r = (e.kind === 'cut' || e.kind === 'enemy' ? 31 : strong ? 72 : 49) * Math.min(1, 0.45 + t * 11);
-      if (e.kind === 'flame') {
-        for (let i = 0; i < 17; i++) {
-          const k = ((i * 23) % 17) / 17,
-            dx = (k - 0.5) * 146,
-            dy = Math.sin(3 * k + 12 * t) * 14 - 96 * t;
-          ctx.fillStyle = i % 2 ? pigment.red : pigment.wine;
-          ctx.beginPath();
-          ctx.moveTo(dx - 14, dy + 25);
-          ctx.quadraticCurveTo(dx - 8, dy - 28, dx + 30, dy - 55 - k * 50);
-          ctx.quadraticCurveTo(dx, dy - 7, dx + 15, dy + 12);
-          ctx.fill();
-        }
-      }
-      if (!melee && e.kind !== 'burn') {
-        ctx.beginPath();
-        ctx.moveTo(-r, 20);
-        ctx.quadraticCurveTo(0, -29, r, -12);
-        ctx.quadraticCurveTo(4, -8, -r, 20);
-        ctx.fillStyle = color;
-        ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(-r, 20);
-        ctx.quadraticCurveTo(0, -20, r, -12);
-        ctx.strokeStyle = pigment.paper;
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-      for (let j = 0; j < (strong ? 8 : 4); j++) {
+      const r = 31 * Math.min(1, .45 + t * 11);
+      ctx.beginPath();
+      ctx.moveTo(-r, 20);
+      ctx.quadraticCurveTo(0, -29, r, -12);
+      ctx.quadraticCurveTo(4, -8, -r, 20);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-r, 20);
+      ctx.quadraticCurveTo(0, -20, r, -12);
+      ctx.strokeStyle = pigment.paper;
+      ctx.lineWidth = 3;
+      ctx.stroke();
+      for (let j = 0; j < 4; j++) {
         ctx.rotate(2.4);
         const d = (10 + t * 220) * (0.42 + (j % 5) * 0.21);
         ellipse(d, 0, 6 * (1 - t / 0.36), 1.5, j % 2 ? color : pigment.gold);
@@ -638,7 +585,7 @@ function battlePainter(canvas, f) {
       label(
         (heal ? '+' : bad ? '−' : '') + e.amount,
         Math.max(31, Math.min(365, x + e.offset)),
-        cy - 29 - 64 * Math.sqrt(t),
+        cy - 29 - 64 * Math.sqrt(t) - e.lift,
         sz,
         heal ? pigment.jade : bad ? pigment.amber : strong ? pigment.gold : pigment.paper,
         'Georgia,serif',
@@ -663,9 +610,16 @@ function battlePainter(canvas, f) {
       lastNote = f.awake.elapsed;
     }
     for (const e of f.events) {
+      // 觉醒接管命中演出，战斗时钟会停住。切镜期间不积攒待补播的卷印。
+      if (!cinematic) tomes.observe(e);
+      if (e.type === 'reels') continue;
+      if (e.type === 'tome') {
+        if (e.crest) fx.push({ ...e, pos: actor(e.u), at: f.sceneTime });
+        continue;
+      }
       if (e.type === 'awaken') {
-        // 之前的普攻跳字随切镜结束，避免时停把旧数字留在穿阵镜头里。
-        if (cinematic) fx = fx.filter((old) => !old.amount);
+        tomes.marks.clear();
+        if (cinematic) fx = fx.filter((old) => !old.amount && !old.crest && old.type !== 'break');
         if (!score) battleSound(true, true);
         continue;
       }
@@ -688,6 +642,11 @@ function battlePainter(canvas, f) {
         e.pos = actor(e.target || e.u);
         e.angle = (Math.random() - 0.5) * 2.7;
         e.offset = ((fx.length * 37) % 86) - 43;
+        // 同一目标的本体伤害、天火和雷暴可能同帧结算。分行显示，不能连成一个大数字。
+        if (e.amount) {
+          const row = fx.filter(old => old.amount && old.pos.u === e.pos.u && e.at - old.at < .16).length;
+          e.lift = 27 * (row % 3);
+        }
       }
       if (e.type === 'hit' && e.kind === 'link') {
         const last = fx.find((x) => x.callout && e.at - x.at < 0.56);
@@ -776,6 +735,7 @@ function battlePainter(canvas, f) {
           foes: castFoes(cast, actors), allies: actors.filter((p) => !p.u.enemy && p.u.hp),
         }));
     if (scene) scene.back();
+    if (!cinematic) for (const e of fx) if (e.crest) tomes.paint(e, effectTime(e), true);
     const targets = [];
     // 首领常驻画面最右端。切镜期间将全队取景一起左移，给受击后仰留出空间。
     // 只改当帧的绘制坐标，保留战斗距离和姿势混合用的历史坐标。
@@ -830,7 +790,8 @@ function battlePainter(canvas, f) {
       vfx.meleeSweep(p, f.time + recovery(action) - action.hit, reduced);
     }
     if (scene) scene.front();
-    for (const e of fx) if (!e.amount) effect(e, actors);
+    for (const e of fx) if (!e.amount && e.type !== 'tome') effect(e, actors);
+    if (!cinematic) for (const e of fx) tomes.paint(e, effectTime(e), false);
     if (!cinematic && f.phase === 'battle') drawHealthBars(actors);
     for (const e of fx) if (e.amount) effect(e, actors);
     ctx.restore();
@@ -858,5 +819,5 @@ function battlePainter(canvas, f) {
       ctx.restore();
     }
   }
-  return { draw, stop: () => observer.disconnect() };
+  return { draw, tomeTimes: tomes.marks, stop: () => observer.disconnect() };
 }

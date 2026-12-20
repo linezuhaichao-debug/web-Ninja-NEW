@@ -395,6 +395,8 @@ function settleReels(f, r) {
   if (r.triple) f.waveAwoke = true;
   r.trio = f.scrolls.includes('trio') && new Set(r.icons).size === 3;
   r.finale = !r.triple && f.scrolls.includes('finale');
+  // 保留结算时的星数与保底结果，翻牌或切入觉醒后无需从画面反推。
+  if (f.scrolls.length) f.events.push({ type: 'reels', result: r });
 }
 function spinStep(f) {
   const r = f.spin,
@@ -412,8 +414,9 @@ function spinStep(f) {
   const { hit, duration } = skillTiming(id);
   r.next = now + duration;
   const pair = !r.triple && r.icons.filter((i) => i === slot).length === 2;
+  const double = pair && f.scrolls.includes('double');
   const power =
-    (pair && f.scrolls.includes('double') ? 1.35 : 1) *
+    (double ? 1.35 : 1) *
     (r.trio ? 1.5 : 1) *
     (r.finale && r.slot === 2 ? 1.8 : 1);
   const u = slot === 3 ? living(f.units)[0] : f.units[slot];
@@ -425,6 +428,8 @@ function spinStep(f) {
     f.banner = { cast, elapsed: 0 };
     return;
   }
+  if (double) f.events.push({ type: 'tome', key: 'double' });
+  if (r.finale && r.slot === 2) f.events.push({ type: 'tome', key: 'finale' });
   f.events.push({ type: slot === 3 ? 'summon' : 'cast', id, title, u, target, cast, at: f.time });
   if (slot !== 3 && u.hp) {
     u.action = { start: f.time, target, ult: true, hit: f.time + hit, end: f.time + duration };
@@ -514,24 +519,35 @@ function castImpact(f, cast) {
   f.lastCast = f.time;
   f.lastCaster = u;
   if (has('shade') || (has('echo') && f.ninjaCasts % 2 === 0)) {
-    for (let i = 0; i < (has('echo') ? 2 : 1); i++)
-      f.queue.push({ at: f.time + 0.28 + i * 0.24, u, target: t, base: u.atk * 1.2, kind: 'shadow' });
+    for (let i = 0; i < (has('echo') ? 2 : 1); i++) {
+      const tome = !i && has('shade') ? 'shade' : 'echo';
+      f.queue.push({ at: f.time + 0.28 + i * 0.24, u, target: t, base: u.atk * 1.2, kind: 'shadow', tome });
+    }
   }
-  if (has('storm') && t) lightning(f, u, t);
+  if (has('storm') && t) lightning(f, u, t, 'storm');
   if (has('sun'))
     for (const v of living(f.enemies)) {
       kindle(f, u, v);
-      hurt(f, u, v, u.atk, 'flame');
+      hurt(f, u, v, u.atk, 'flame', 8, u.id, 'sun');
     }
-  if (has('moon')) gainChakra(f, 10);
+  if (has('moon')) {
+    const gain = 10;
+    gainChakra(f, gain);
+    f.events.push({ type: 'tome', key: 'moon', u, gain });
+  }
 }
 const living = (group) => group.filter((u) => u.hp > 0);
-function healParty(f, n, group = living(f.units)) {
+/**
+ * @param {object} f 当前战斗 @param {number} n 每人基础治疗量
+ * @param {object[]} group 受疗单位 @param {string} [tome] 治疗来源
+ * @returns {void} 只为实际恢复的生命派发跳字和秘卷反馈。
+ */
+function healParty(f, n, group = living(f.units), tome) {
   for (const u of group) {
     const amount = Math.min(u.max - u.hp, Math.ceil(n));
     if (amount > 0) {
       u.hp += amount;
-      f.events.push({ type: 'heal', u, amount });
+      f.events.push({ type: 'heal', u, amount, tome });
     }
   }
 }
@@ -539,9 +555,10 @@ function healParty(f, n, group = living(f.units)) {
  * @param {object} f 本局战斗 @param {object} u 攻击者 @param {object} target 命中目标
  * @param {number} base 基础伤害 @param {string} kind 命中类型
  * @param {number} force 基础削韧值 @param {number} school 实际出招者编号
+ * @param {string} [tome] 同种伤害的不同秘卷来源，仅用于演出，不改变弱点和连击判定。
  * @returns {void} 按命中前的状态计算伤害，按本次削韧后的状态决定是否触发受击动作。
  */
-function hurt(f, u, target, base, kind, force = 8, school = u.id) {
+function hurt(f, u, target, base, kind, force = 8, school = u.id, tome) {
   if (!target.hp) return;
   const opening = bossOpening(target, f.time);
   const has = (k) => f.scrolls.includes(k),
@@ -561,7 +578,7 @@ function hurt(f, u, target, base, kind, force = 8, school = u.id) {
   }
   // A reel skill may replace the basic action before the next paint.
   const basic = kind === 'cut' ? u.action.basic : undefined;
-  f.events.push({ type: 'hit', u, target, amount, kind, crit, school, basic });
+  f.events.push({ type: 'hit', u, target, amount, kind, crit, school, basic, tome });
   if (!enemy && target.hp && target.broken <= f.time) {
     target.poise += (opening ? opening.force(force, kind, target) : force) * (has('crush') ? 1.7 : 1);
     if (target.poise >= target.breakMax) {
@@ -591,13 +608,17 @@ function countBasicHit(f, u, target) {
   f.lastHit = f.time;
   if (f.combo % 8 === 0 && f.scrolls.includes('drain')) {
     const low = living(f.units).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
-    healParty(f, low.max * 0.12, [low]);
+    healParty(f, low.max * 0.12, [low], 'drain');
   }
   if (f.combo % 7 === 0 && f.scrolls.includes('star'))
-    f.queue.push({ at: f.time + 0.22, u, target, kind: 'shadow', base: u.atk, all: true });
+    f.queue.push({ at: f.time + 0.22, u, target, kind: 'shadow', base: u.atk, all: true, tome: 'star' });
 }
-function lightning(f, u, target) {
-  hurt(f, u, target, u.atk * 0.85, 'bolt');
+/**
+ * @param {object} f 战斗 @param {object} u 攻击者 @param {object} target 单体落雷目标
+ * @param {string} tome 本次落雷来自引雷或万雷 @returns {void} 两种来源共用雷暴计数。
+ */
+function lightning(f, u, target, tome = 'bolt') {
+  hurt(f, u, target, u.atk * 0.85, 'bolt', 8, u.id, tome);
   if (++f.bolts % 3 === 0 && f.scrolls.includes('storm'))
     for (const t of living(f.enemies)) hurt(f, u, t, u.atk * 1.6, 'storm');
 }
@@ -743,7 +764,7 @@ function stepFight(f, dt, auto = false, realDt = dt) {
   }
   for (const q of f.queue.filter((q) => q.at <= now)) {
     const t = q.target?.hp ? q.target : battleTarget(f.enemies, q.u);
-    if (t) for (const v of q.all ? living(f.enemies) : [t]) hurt(f, q.u, v, q.base, q.kind, 5);
+    if (t) for (const v of q.all ? living(f.enemies) : [t]) hurt(f, q.u, v, q.base, q.kind, 5, q.u.id, q.tome);
   }
   f.queue = f.queue.filter((q) => q.at > now);
   for (const u of [...f.units, ...f.enemies]) {
