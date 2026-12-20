@@ -169,12 +169,6 @@ const forbiddenArt = (() => {
     const frame = { h, t, back, still: reduced, open, x, y };
     c.save();
     c.globalAlpha *= 1 - easePhase(age, .46, forbiddenStage.duration);
-    if (back) {
-      c.save();
-      c.globalAlpha *= (reduced ? .5 : .52 + .44 * easePhase(t, 0, .06)) * (1 - easePhase(age, .33, .72));
-      forbiddenStage.skyfall(c, key, h, t, reduced);
-      c.restore();
-    }
     if (key === 'sun') sun(c, frame);
     if (key === 'moon') moon(c, frame, e.gain, label);
     if (key === 'star') star(c, frame);

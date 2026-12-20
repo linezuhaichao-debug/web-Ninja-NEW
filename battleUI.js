@@ -59,6 +59,7 @@ function battleUI(f, onEnd) {
    </div>
  </div>
  </div>
+ ${forbiddenStage.backdropArt()}
  <div class="orders">
    <div class="tomeRail" role="group" aria-label="本局秘卷与禁术"></div>
    ${chakraRail()}
@@ -77,6 +78,7 @@ function battleUI(f, onEnd) {
     find = (q) => wrap.querySelector(q);
   // 顶部信息层与常态战场共用定位，特写时隐藏但保留布局，给画布提供原站位。
   const painter = battlePainter(find('.duel canvas'), f, find('.raidHead'));
+  const sky = find('.forbiddenSky');
   const windows = [...wrap.querySelectorAll('.slotWindow')].map((el) => ({
     el,
     tape: el.querySelector('.reelTape'),
@@ -290,6 +292,7 @@ function battleUI(f, onEnd) {
       (r.finale && r.slot === 2 ? ' · 压轴' : '');
   }
   function refresh() {
+    forbiddenStage.backdrop(sky, f, painter.tomeTimes, reduced);
     if (f.outro && !wrap.inert) wrap.inert = true;
     refreshIntro();
     const { wave, name, solo, boss, hp, max, progress } = waveStatus(f);

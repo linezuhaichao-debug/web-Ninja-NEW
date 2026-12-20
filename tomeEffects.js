@@ -77,38 +77,35 @@ function createTomeEffects(c, f, reduced, puppet, swingTime, label) {
   const lightningCore = new Path2D('M0 0L17 -51L0 -40L35 -102L17 -95L69 -170L25 -99L40 -105L5 -45L20 -53Z');
   /**
    * @param {boolean} storm 万雷的群体落雷 @param {number} t 命中后秒数
-   * @returns {void} 雷道由有棱角的宽刃、纸白内芯和两股分叉组成，沿落点向上收短。
+   * @returns {void} 雷刃、白芯和分叉全程保持原形，消散只使用外层画笔的透明度。
    */
   function thunder(storm, t) {
     const color = storm ? violet : gold;
-    const reach = (storm ? 1.16 : .94) * (1 - easePhase(t, .09, .31));
-    if (reach > 0) {
-      c.save();
-      c.scale(storm ? -1 : 1, reach);
-      c.lineJoin = 'miter';
-      c.miterLimit = 3;
-      c.strokeStyle = ink;
-      c.lineWidth = 4;
-      c.stroke(lightningEdge);
-      c.fillStyle = color;
-      c.fill(lightningEdge);
-      c.fillStyle = paper;
-      c.fill(lightningCore);
-      for (const side of [-1, 1]) {
-        const x = side > 0 ? 10 : 28, y = side > 0 ? -43 : -96;
-        c.beginPath();
-        c.moveTo(x, y);
-        c.lineTo(x + side * 28, y - 21);
-        c.lineTo(x + side * 23, y - 11);
-        c.lineTo(x + side * 52, y - 36);
-        for (const [tone, w] of [[ink, 5], [color, 3.6], [paper, 1.4]]) {
-          c.lineWidth = w;
-          c.strokeStyle = tone;
-          c.stroke();
-        }
+    c.save();
+    c.scale(storm ? -1 : 1, storm ? 1.16 : .94);
+    c.lineJoin = 'miter';
+    c.miterLimit = 3;
+    c.strokeStyle = ink;
+    c.lineWidth = 4;
+    c.stroke(lightningEdge);
+    c.fillStyle = color;
+    c.fill(lightningEdge);
+    c.fillStyle = paper;
+    c.fill(lightningCore);
+    for (const side of [-1, 1]) {
+      const x = side > 0 ? 10 : 28, y = side > 0 ? -43 : -96;
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(x + side * 28, y - 21);
+      c.lineTo(x + side * 23, y - 11);
+      c.lineTo(x + side * 52, y - 36);
+      for (const [tone, w] of [[ink, 5], [color, 3.6], [paper, 1.4]]) {
+        c.lineWidth = w;
+        c.strokeStyle = tone;
+        c.stroke();
       }
-      c.restore();
     }
+    c.restore();
     glint(c, 0, 0, 33 * (1 - easePhase(t, .05, .19)), color, -.3);
     glint(c, 0, 0, 27 * (1 - easePhase(t, .06, .14)), color, .5);
     if (!reduced) burst(t, color, 8);

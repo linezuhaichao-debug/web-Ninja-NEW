@@ -5,10 +5,34 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, path.join(__dirname, '.test')] }));
 
+/** @returns {void} 比较两种落雷在起势与淡出阶段的实际路径、变换和透明度。 */
+function checkLightning() {
+  const ctx = document.createElement('canvas').getContext('2d');
+  const frames = [];
+  const stroke = ctx.stroke.bind(ctx);
+  ctx.stroke = path => {
+    if (path instanceof Path2D) {
+      frames.push({ path, matrix: ctx.getTransform().toString(), alpha: ctx.globalAlpha });
+      stroke(path);
+    } else stroke();
+  };
+  for (const reduced of [false, true]) {
+    const effects = createTomeEffects(ctx, { scrolls: ['bolt', 'storm'] }, reduced);
+    for (const kind of ['bolt', 'storm']) {
+      const event = { kind, pos: { x: 180, y: 220, size: 1 } };
+      frames.length = 0;
+      for (const t of [.08, .28, .38]) effects.paint(event, t, false);
+      const [a, b] = frames;
+      if (frames.length !== 2 || a.path !== b.path || a.matrix !== b.matrix || !(a.alpha > b.alpha && b.alpha > 0))
+        throw Error(kind + ' 应保持原形淡出');
+    }
+  }
+}
+
 /** @returns {Promise<number>} 脱机运行真实战斗画笔，返回通过判定的卷印种数。 */
 async function checkTomes() {
   const signs = Object.entries(forbiddenArt.signs);
-  await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), clanRealms.decode(),
+  await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(),
     ...signs.map(([, img]) => img.decode())]);
   s.sound = false;
   document.querySelector('#app').classList.remove('moon');
@@ -26,8 +50,13 @@ async function checkTomes() {
   modal = 'fight';
   raidAction = battleUI(f, () => {});
   const ctx = document.querySelector('.duel canvas').getContext('2d');
+  const sky = document.querySelector('.forbiddenSky'), backdrop = sky.querySelector('image');
+  const sheet = Object.assign(new Image(), { src: backdrop.href.baseVal });
+  await sheet.decode();
+  if (sheet.naturalWidth !== 1536 || sheet.naturalHeight !== 1024 || sheet.src === clanRealms.src)
+    throw Error('禁术三格图集错误');
   const painted = [], covered = new Set(), captions = new Set(), cues = [];
-  let realmCount, titleY;
+  let titleY;
   const sound = forbiddenStage.sound;
   forbiddenStage.sound = key => { cues.push(key); sound(key); };
   const fill = ctx.fillText.bind(ctx);
@@ -38,7 +67,7 @@ async function checkTomes() {
   };
   const draw = ctx.drawImage.bind(ctx);
   ctx.drawImage = (source, ...args) => {
-    if (source === clanRealms) realmCount++;
+    if (source === clanRealms && !f.awake) throw Error('禁术不能复用忍者觉醒背景');
     for (const [key, img] of signs) if (img === source) {
       if (args[2] < 100) throw Error('禁术主图过小 ' + key);
       painted.push(key);
@@ -57,7 +86,6 @@ async function checkTomes() {
   /** @param {...string} keys 这一帧预期亮起的全部卷印 @returns {void} 禁术群攻只能展开一幅主图。 */
   function expect(...keys) {
     painted.length = 0;
-    realmCount = 0;
     captions.clear();
     const before = [f.total, f.combo, f.chakra].join();
     frame(0);
@@ -67,7 +95,19 @@ async function checkTomes() {
     if (lit.join() !== wanted.join()) throw Error('卷印应为 ' + wanted + '，实际为 ' + lit);
     const crests = keys.filter(k => forbiddenArt.signs[k]);
     if (painted.join() !== crests.join()) throw Error('禁术应为 ' + crests + '，实际为 ' + painted);
-    if (realmCount !== crests.length || captions.has('禁') !== !!crests.length) throw Error('换景或落印次数错误');
+    if (captions.has('禁') !== !!crests.length || sky.hidden !== !crests.length)
+      throw Error('换景或落印次数错误');
+    if (crests.length) {
+      const game = document.querySelector('.raid').getBoundingClientRect(), bg = sky.getBoundingClientRect();
+      if (['left', 'top', 'right', 'bottom'].some(edge => Math.abs(game[edge] - bg[edge]) > .5))
+        throw Error('场景应延伸到安全区和转盘后方');
+      const art = backdrop.getBoundingClientRect();
+      const col = ['sun', 'moon', 'star'].indexOf(crests[0]);
+      const left = art.left + col * art.width / 3;
+      if (Math.abs(art.width / art.height - 1.5) > .001 || left > bg.left || left + art.width / 3 < bg.right ||
+          art.top > bg.top || art.bottom < bg.bottom)
+        throw Error('禁术场景跨格、变形或未铺满');
+    }
     if (crests.length && !(captions.has('术') && captions.has(scrollBook[crests[0]][1]))) throw Error('缺禁术招名');
     for (const k of keys) covered.add(k);
   }
@@ -180,10 +220,11 @@ async function checkTomes() {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(pathToFileURL(path.join(__dirname, file)).href);
+      await page.evaluate(checkLightning);
       const count = await page.evaluate(checkTomes);
       assert.deepEqual(errors, []);
       await page.close();
-      console.log(file, reducedMotion, count, '种卷印、禁术主图和追击时序通过');
+      console.log(file, reducedMotion, count, '种卷印、落雷淡出、禁术全屏背景和追击时序通过');
     }
   } finally {
     await browser.close();

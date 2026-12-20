@@ -51,6 +51,11 @@
   padding: 0; background: none; pointer-events: none;
 }
 .raid .duel canvas { z-index: 1; }
+/* 禁术覆盖整块游戏画面，画在桥面及其延长段之后，位于人物、提示与可点底板之下。 */
+.raid .forbiddenSky {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--ink);
+}
+.raid .forbiddenSky svg { display: block; }
 #app .raidHead {
   z-index: 2;
   /* 头像右缘再留一段空隙，目标名、血条和韧性条共用同一条起线。 */
