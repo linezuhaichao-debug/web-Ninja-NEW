@@ -45,8 +45,8 @@ function home() {
     prompts: ['prompt-ui', 'prompt-five', 'prompt-beasts', 'prompt-forbidden'],
     world: ['world-guide', 'world-play', 'world-art', 'world-view'],
     art: ['style', 'reference', 'typography', 'spec'],
-    motion: ['rigs', 'fox', 'timing', 'proofs'],
-    interface: ['screens', 'original', 'layers', 'ruler'],
+    motion: ['rigs', 'fox', 'poses', 'proofs'],
+    interface: ['screens', 'original', 'layers', 'kit'],
   };
   return `<div class="page home">
     <div class="hero"><div><span>晴岚月轮</span><h1>忍战设计手册</h1>

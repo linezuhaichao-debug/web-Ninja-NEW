@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>忍战 · 月下召集 ｜ 界面组件预览</title>
+<style>
+:root { --ink:#101328; --night:#252c4e; --paper:#fff2cf; --gold:#ffca47; --muted:#bed1e8; color-scheme:dark }
+* { box-sizing:border-box }
+[hidden] { display:none!important }
+body { margin:auto; max-width:1500px; padding:0 3vw 60px; color:var(--paper); background:var(--ink); font:15px/1.55 "Microsoft YaHei",sans-serif }
+button,a { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; text-decoration:none }
+a:focus-visible,button:focus-visible { outline:3px solid #65cfff; outline-offset:-3px }
+nav,.tools,#filters,#backgrounds,.caption,article[data-frame] div { display:flex; align-items:center; gap:6px; flex-wrap:wrap }
+nav { padding:14px 0; position:sticky; top:0; background:var(--ink); border-bottom:1px solid #384368; z-index:1 }
+nav a,.tools button,#close { display:inline-flex; align-items:center; min-height:44px; padding:8px 15px; border-radius:6px; background:var(--night) }
+nav a:hover,.tools button:hover,#close:hover { background:#394569 }
+nav a[aria-current=page],.tools button[aria-pressed=true] { background:var(--gold); color:var(--ink); font-weight:bold }
+.tools { padding:16px 0; justify-content:space-between; gap:12px }
+.tools button { font-size:14px; padding-inline:12px }
+h1 { font-size:21px; margin:0; white-space:nowrap }
+small,#count,#tip { color:var(--muted); font-size:14px; font-weight:normal }
+#count { margin-left:12px }
+#tip { margin:0 0 16px }
+section { display:grid; gap:14px; grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr)) }
+article { display:flex; flex-direction:column; background:var(--night); border-radius:8px; overflow:hidden }
+.preview { display:block; width:100%; background:#19203a; cursor:zoom-in }
+body[data-bg=light] article:not([data-frame]) .preview { background:var(--paper) }
+body[data-bg=grid] article:not([data-frame]) .preview { background:repeating-conic-gradient(#8a97ac 0 25%,#ced6de 0 50%) center/22px 22px }
+.preview img { display:block; width:100%; height:170px; padding:10px; object-fit:contain }
+.preview:hover { outline:2px solid var(--gold); outline-offset:-2px }
+[data-category=Scenes] img { height:245px }
+article div { padding:12px 14px; font-size:14px; overflow-wrap:anywhere }
+article p { margin:3px 0; color:var(--gold) }
+strong { font-size:16px }
+[data-category=Dialogs] { grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr)) }
+article[data-frame] img { height:clamp(260px,23vw,335px); padding:10px }
+article[data-frame] div { justify-content:space-between }
+dialog { width:max-content; max-width:94vw; max-height:94vh; border:none; border-radius:10px; padding:0; background:var(--night); color:inherit }
+dialog::backdrop { background:#020517db }
+body:has(dialog[open]) { overflow:hidden }
+.caption { justify-content:space-between; padding:8px 12px 8px 20px; gap:24px }
+.caption strong { overflow-wrap:anywhere }
+#close { background:var(--ink) }
+#large { display:block; max-width:92vw; max-height:calc(93vh - 132px); object-fit:contain; margin:auto; cursor:zoom-in }
+#large.actual { max-width:none; max-height:none; cursor:zoom-out }
+#common { max-width:68ch; margin:12px 20px 16px; color:var(--muted); overflow-wrap:anywhere }
+</style>
+</head>
+<body>
+<nav aria-label="组件分类"><!--navigation--></nav>
+<div class="tools">
+  <h1><span id="title"></span><span id="count"></span></h1>
+  <div id="backgrounds" role="group" aria-label="预览底色">
+    <button data-bg="ink" aria-pressed="true">墨蓝底</button>
+    <button data-bg="light">纸白底</button>
+    <button data-bg="grid">棋盘底</button>
+  </div>
+  <div id="filters" role="group" aria-label="按用途查看弹窗" hidden><!--filters--></div>
+</div>
+<p id="tip"></p>
+<main><!--panels--></main>
+<dialog aria-labelledby="caption">
+  <div class="caption"><strong id="caption"></strong><button id="close">关闭 ×</button></div>
+  <img id="large" alt="">
+  <p id="common" hidden></p>
+</dialog>
+<script>
+'use strict';
+const get = selector => document.querySelector(selector);
+const tabs = [...document.querySelectorAll('nav a')];
+const panels = [...document.querySelectorAll('[data-category]')];
+const cards = [...document.querySelectorAll('article[data-frame]')];
+const preview = get('dialog');
+const large = get('#large');
+
+/** @param {string} filter 用途名。@param {string} term 从 Wiki 带入的词。@returns {void} 页内筛选，不更换页面。 */
+function choose(filter, term = '') {
+  const matches = term ? cards.filter(card => card.textContent.includes(term)) : [];
+  for (const card of cards)
+    card.hidden = matches.length ? !matches.includes(card) : filter !== '全部' && card.dataset.group !== filter;
+  for (const button of document.querySelectorAll('[data-filter]'))
+    button.setAttribute('aria-pressed', String(!matches.length && button.dataset.filter === filter));
+  get('#count').textContent = cards.filter(card => !card.hidden).length + ' 种状态';
+  get('#tip').textContent = (matches.length ? '匹配「' + term + '」　' : '') +
+    '游戏实机截图，点击查看大图和共用同一底图的弹窗。';
+  window.scrollTo(0, 0);
+}
+
+/** @returns {void} 兼容原有分类书签。每次只展示所选栏目，避免滚动到临时拼装图或打开图片文件。 */
+function show() {
+  const [id, query] = location.hash.slice(1).split('?');
+  const tab = tabs.find(link => link.hash === '#' + id) || tabs[0];
+  const dialogs = tab.hash === '#Dialogs';
+  if (preview.open) preview.close();
+  for (const item of tabs) item.setAttribute('aria-current', item === tab ? 'page' : 'false');
+  for (const panel of panels) panel.hidden = '#' + panel.dataset.category !== tab.hash;
+  get('#title').textContent = tab.textContent;
+  get('#filters').hidden = !dialogs;
+  get('#backgrounds').hidden = dialogs;
+  if (dialogs) choose('全部', new URLSearchParams(query).get('find'));
+  else {
+    get('#count').textContent = get('section:not([hidden])').childElementCount + ' 张母图';
+    get('#tip').textContent = '点击查看原图。九切顺序为左、下、右、上。';
+  }
+  window.scrollTo(0, 0);
+}
+
+get('#filters').onclick = event => {
+  const filter = event.target.dataset.filter;
+  if (filter) choose(filter);
+};
+get('#backgrounds').onclick = event => {
+  if (!event.target.dataset.bg) return;
+  document.body.dataset.bg = event.target.dataset.bg;
+  for (const button of document.querySelectorAll('button[data-bg]'))
+    button.setAttribute('aria-pressed', String(button === event.target));
+};
+get('main').onclick = event => {
+  const card = event.target.closest('.preview')?.closest('article');
+  if (!card) return;
+  const image = card.querySelector('img');
+  large.src = image.src;
+  large.alt = image.alt;
+  get('#caption').textContent = image.alt;
+  const frame = card.dataset.frame;
+  get('#common').hidden = !frame;
+  if (frame) {
+    const shared = cards.filter(other => other !== card && other.dataset.frame === frame)
+      .map(other => other.querySelector('strong').textContent);
+    get('#common').textContent = '底图　' + frame + (shared.length ? '　·　共用弹窗　' + shared.join('、') : '');
+  }
+  preview.showModal();
+};
+get('#close').onclick = () => preview.close();
+preview.onclick = event => { if (event.target === preview) preview.close(); };
+large.onclick = () => large.classList.toggle('actual');
+preview.onclose = () => large.classList.remove('actual');
+window.addEventListener('hashchange', show);
+show();
+</script>
+</body>
+</html>

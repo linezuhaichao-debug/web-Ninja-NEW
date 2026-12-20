@@ -10,7 +10,7 @@
 
 ## 晴岚月轮 · 召集与养成
 
-[进入游戏](index.html)　·　[单文件离线版](NinjaWars.html)　·　[48 屏手册与实机对照](output/Moonrise-Review/index.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[背包调整前后对照](output/Moonrise-Inventory.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/README.md)
+[进入游戏](index.html)　·　[单文件离线版](NinjaWars.html)　·　[48 屏手册与实机对照](output/Moonrise-Review/index.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[背包调整前后对照](output/Moonrise-Inventory.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/index.html)
 
 召集、图鉴、养成、背包、补给、设置、关卡、出战小队与结算已接入原有存档。左侧吊牌可查概率、[玩法图解](output/Moonrise-Review/game/390/13L-extra.jpg)和最近 60 盘记录，点一盘可回看逐线奖励。右侧吊牌可领取每日补给和任务奖励。[领完每日补给](output/Moonrise-Review/game/390/13C-extra.jpg)后仍可点蓝色任务按钮，红点表示有奖励可领。顶栏余额用 K、M、B、T 缩写，点开查看完整数量。
 

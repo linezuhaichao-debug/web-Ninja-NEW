@@ -1,6 +1,8 @@
 # 忍战 · 月下召集　手机 UI 美术资源包 01
 
-[打开离线目录](index.html)　·　[手机拼装样张](Proof/phones.png)　·　[公共件复用](Proof/reuse.png)　·　[资源清单](Manifest/index.csv)
+[打开离线目录](index.html)　·　[弹窗复用](index.html#Dialogs)　·　[资源清单](Manifest/index.csv)
+
+「弹窗复用」按用途展示 Web 游戏的浮层实机。点击可查看共用底图的其他弹窗。全屏详情、战报和短提示见逐屏索引。更新游戏弹窗后，在仓库根目录运行 `node tools/ui-review/dialogs.cjs` 重拍，再运行 `node design/ui-kit/src/catalog.cjs` 和 `node tools/wiki/build.cjs`。截图与底图对应关系放在 `Proof/Dialogs/`。早期拼装样张和复用示意仍保留在 `Proof/`。
 
 本批交付 163 张独立 PNG。预览采用真实导出的控件，人物动作示意取自项目已有战斗骨骼。保留手机竖屏、正面九格召集、侧视战斗和单排三格。没有替换 Demo 的资源、界面或逻辑。没有制作场景、预制体、运行脚本或 TMP 字库。表中的 48 屏编号用于追溯用途，拼装样张只覆盖代表页面。
 

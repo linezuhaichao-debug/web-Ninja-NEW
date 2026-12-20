@@ -8,6 +8,7 @@ const root = path.resolve(__dirname, '../..');
 const { chromium } = require(require.resolve('playwright-core', { paths: [root, path.join(root, '.test')] }));
 const wiki = pathToFileURL(path.join(root, 'DesignWiki.html')).href;
 const checkSpine = require('./test-spine.cjs');
+const checkKit = require('./test-kit.cjs');
 
 /**
  * 在惰性模板里逐篇渲染，防止所有图集、录像和动作播放器同时启动。
@@ -114,6 +115,7 @@ async function check(browser) {
   await page.goto(wiki + '#world-guide');
   await page.locator('#chapters').waitFor();
   assert.ok(await page.locator('#chapters option').count() >= 18);
+  await checkKit(page, wiki);
   await checkSpine(page, wiki);
   assert.deepEqual(errors, []);
   console.log('离线目录、桌面布局、三册、96 张实机图、搜索、复制、放大通过。已核对本地链接', links.length);
@@ -121,6 +123,7 @@ async function check(browser) {
 
 (async () => {
   execFileSync(process.execPath, [path.join(__dirname, 'build.cjs'), '--check'], { stdio: 'inherit' });
+  execFileSync(process.execPath, [path.join(root, 'design/ui-kit/src/catalog.cjs'), '--check'], { stdio: 'inherit' });
   const browser = await chromium.launch({ channel: 'chrome' });
   try { await check(browser); }
   finally { await browser.close(); }

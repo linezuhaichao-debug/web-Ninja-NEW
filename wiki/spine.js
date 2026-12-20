@@ -78,7 +78,7 @@ function workflow(doc, role) {
       ${file('spine/awaken-' + role.id + '.json', '觉醒 JSON')}
       ${file('spine/' + atlas + '.atlas', '区域表')}
       ${file('assets/' + (beast ? 'beasts' : 'duel') + '.png', '纹理图集')}
-      <a href="#timing">实战时序表 →</a></div></details>`;
+    </div></details>`;
 }
 
 /** @param {object} doc 模板索引。@param {URLSearchParams} params 可收藏的角色编号及搜索命中。@returns {string} 单角色模板。 */

@@ -5,6 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const catalog = require('./catalog.cjs');
 const templates = require('./templates.cjs');
+const dialogs = require('../../design/ui-kit/src/dialogs.cjs');
 const root = path.resolve(__dirname, '../..');
 const match = 'design/ui-review/10-match';
 const read = file => fs.readFileSync(path.resolve(root, file), 'utf8').replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
@@ -130,6 +131,9 @@ function compile([id, title, src, summary = '', data]) {
     });
   } else if (id === 'art-book') {
     doc.keywords = read(src).split('<main>')[1].split('</main>')[0].replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
+  } else if (id === 'kit') {
+    doc.keywords = '弹窗复用 ' + Object.entries(dialogs).map(([group, rows]) =>
+      group + ' ' + rows.map(([, name]) => name).join(' ')).join(' ');
   }
   return doc;
 }

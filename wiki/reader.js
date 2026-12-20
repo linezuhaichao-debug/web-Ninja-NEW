@@ -134,7 +134,10 @@ function reader(doc, params) {
   const screen = params.get('screen');
   const valid = ['compare', 'layers', 'original'].includes(doc.id) &&
     wikiData.interface.find(d => d.id === 'screens').items.some(item => item.key === screen);
-  const src = escapeText(doc.src + (valid ? '#' + screen : ''));
+  const term = params.get('find');
+  const dialogs = doc.id === 'kit' && (params.get('panel') === 'Dialogs' || (term && doc.keywords.includes(term)));
+  const anchor = dialogs ? '#Dialogs' + (term ? '?find=' + encodeURIComponent(term) : '') : valid ? '#' + screen : '';
+  const src = escapeText(doc.src + anchor);
   const frame = /\.html(#|$)/.test(src);
   const prompts = doc.blocks || doc.src.endsWith('.txt');
   let body;
