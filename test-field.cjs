@@ -485,9 +485,10 @@ async function checkBattlePages(page, offline) {
       const frame = getComputedStyle(raid.querySelector('.waveBadge'));
       for (const pill of raid.querySelectorAll('.raidTools button b')) {
         const box = pill.getBoundingClientRect(), style = getComputedStyle(pill);
-        if (Math.abs(box.top - badge.top) > .5 || Math.abs(box.height - badge.height) > .5 ||
+        if (Math.abs(box.width - badge.width) > .5 || Math.abs(box.height - badge.height) > .5 ||
+            Math.abs(box.top - badge.top) > .5 ||
             style.borderImageSource === 'none' || style.borderImage !== frame.borderImage)
-          throw Error('暂停、波次、倍速与自动的胶囊应等高、对齐且两端弧度一致');
+          throw Error('暂停、波次、倍速与自动的胶囊应等宽等高、对齐且两端弧度一致');
       }
       const mana = rect('.manaGauge use'), seals = [...raid.querySelectorAll('.orders .tomeKey')];
       if (raid.querySelector('.bookKey') || seals.length !== 4 || !seals[3].classList.contains('rareTome'))

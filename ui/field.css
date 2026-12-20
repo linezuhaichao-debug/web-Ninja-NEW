@@ -59,13 +59,14 @@
   --meter-x: calc(var(--portrait-x) + var(--portrait-size) + .46rem);
 }
 #app .raidTools {
-  display: grid; align-items: center; justify-content: space-evenly;
-  grid-template-columns: 13% 1fr 13% 14%; gap: 2%; position: absolute; left: 2.5%; width: 95%;
+  display: flex; align-items: center; gap: 2%; position: absolute; left: 2.5%; width: 95%;
   top: 2.81rem; translate: 0 -50%; text-align: center; white-space: nowrap;
-  font: 700 max(14px,2.06rem)/1 var(--writing); text-shadow: var(--outline);
+  font: 700 max(14px,1.94rem)/1 var(--writing); text-shadow: var(--outline);
 }
-#app .raidTools button { width: 100%; pointer-events: auto; }
-#app .raidTools [data-do=speed] { grid-column: 3; }
+/* 四个胶囊沿用波次宽度，剩余空间留在两组之间，切换倍速和自动状态时不移位。 */
+#app .raidTools > :is(button,.waveBadge) { flex: 0 0 max(44px,5.8rem); }
+#app .raidTools button { pointer-events: auto; }
+#app .raidTools [data-do=speed] { margin-left: auto; }
 /* 胶囊原图高 78px，两端各取 39px 等比绘制，只拉伸中段。按钮仍保留 44px 触摸区。 */
 #app .raidTools :is(button b,.waveBadge) {
   --pill-height: 2.89rem;
@@ -73,16 +74,16 @@
   border-image: url(../assets/ui/road.pill.webp) 0 39 fill / 0 calc(var(--pill-height) / 2);
 }
 #app .raidTools button b {
-  width: 100%; gap: .34rem; color: var(--paper); font: inherit; text-shadow: inherit;
+  width: 100%; color: var(--paper); font: inherit; text-shadow: inherit;
 }
+/* 数字与楷体的字面偏下，单独上提文字，图标仍按胶囊中心定位。 */
+#app .raidTools :is(button:not(.raidPause) b,.waveBadge strong) { padding-bottom: .2rem; }
 #app .raidTools .raidPause b::after {
   content: ""; width: 2.1rem; height: 1.65rem; background: url(../assets/ui/road.pause.webp) center/contain no-repeat;
 }
-#app .raidTools .engaged b { color: #ffda51; font-size: max(12px,1.62rem); filter: drop-shadow(0 0 .3rem #ffb21c); }
-/* 波次靠工具栏第二列左侧，与暂停键居中对齐，右侧留给倍速和自动。 */
+#app .raidTools .engaged b { color: #ffda51; font-size: max(12px,1.54rem); filter: drop-shadow(0 0 .3rem #ffb21c); }
 .raid .waveBadge {
-  justify-self: start; min-width: 5.8rem; gap: .24rem;
-  font: 700 max(14px,1.72rem)/1 var(--numbers);
+  gap: .24rem; font: 700 max(13px,1.68rem)/1 var(--numbers);
 }
 .raid .waveBadge .uiPic { width: 1.55rem; height: 1.55rem; }
 #app .waveInfo {
