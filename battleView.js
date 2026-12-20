@@ -760,13 +760,6 @@ function battlePainter(canvas, f) {
       e.cast.target && (!f.outro || e.cast.hitOffset != null));
     const rainAge = rain && effectTime(rain) - emberTiming.hit;
     const area = rain && { x: 290, y: spot(rain.cast.target).y, width: 212, size: Math.min(1, height / 500) };
-    if (area && !reduced) {
-      ctx.save();
-      ctx.globalAlpha = 0.39 * easePhase(rainAge, -0.6, -0.245) * (1 - easePhase(rainAge, 0.12, 0.54));
-      ctx.fillStyle = pigment.ink;
-      ctx.fillRect(-10, -10, 420, height + 20);
-      ctx.restore();
-    }
     // 普通技能按转盘依次出手，横幅最后一段可预演觉醒入场。
     const summon = !cinematic && fx.find((e) => e.type === 'summon' && spiritShows[e.id] &&
       (!f.outro || e.cast.hitOffset != null));

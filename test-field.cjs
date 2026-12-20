@@ -211,6 +211,11 @@ const { chromium } = require(
           stepFight(f, 1 / 60);
           for (const e of f.events) if (e.type === 'hit') hits.push([n, e.kind, f.enemies.indexOf(e.target)]);
           painter.draw(1 / 60);
+          // 桥面由 CSS 延伸到画布外。命中时允许局部火花，但底边必须仍有透明区域。
+          if (count && n === Math.ceil(emberTiming.hit * 60)) {
+            const edge = ctx.getImageData(0, canvas.height - 1, canvas.width, 1).data;
+            if (!edge.some((value, i) => i % 4 === 3 && value === 0)) throw Error('焰雨阵蒙黑了整条战场底边');
+          }
           peakBlades = Math.max(peakBlades, blades);
           peakWaves = Math.max(peakWaves, waves);
           if (count && f.spin.index !== 1) throw Error('火阵收势前抢放下一招');
