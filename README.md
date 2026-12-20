@@ -10,7 +10,9 @@
 
 ## 晴岚月轮 · 召集与养成
 
-[进入游戏](index.html)　·　[单文件离线版](NinjaWars.html)　·　[48 屏手册与实机对照](output/Moonrise-Review/index.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[背包调整前后对照](output/Moonrise-Inventory.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/index.html)
+[进入游戏](index.html)　·　[48 屏手册与实机对照](output/Moonrise-Review/index.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[背包调整前后对照](output/Moonrise-Inventory.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/index.html)
+
+直接打开 `index.html` 即可本地试玩。需要单文件分享或运行离线版测试时，在仓库根目录执行 `node bundle.cjs` 生成 `NinjaWars.html`。Git 忽略这个文件。代码或素材更新后，按需重新打包。
 
 召集、图鉴、养成、背包、补给、设置、关卡、出战小队与结算已接入原有存档。左侧吊牌可查概率、[玩法图解](output/Moonrise-Review/game/390/13L-extra.jpg)和最近 60 盘记录，点一盘可回看逐线奖励。右侧吊牌可领取每日补给和任务奖励。[领完每日补给](output/Moonrise-Review/game/390/13C-extra.jpg)后仍可点蓝色任务按钮，红点表示有奖励可领。顶栏余额用 K、M、B、T 缩写，点开查看完整数量。
 
@@ -50,7 +52,7 @@
 
 [滑动对照原画和实机](Compare-03.html)　·　[直接进入游戏](https://linezuhaichao-debug.github.io/web-Ninja-NEW/)
 
-用浏览器打开 [index.html](index.html) 或单文件版 [NinjaWars.html](NinjaWars.html)。可对照[确认的原画](assets/master.png)与[双屏实机截图](output/Workshop-Preview.png)。双屏图按原图的 1254 × 1254 尺寸录制，左屏为首次打开，右屏用独立测试存档预设第五波赤鬼蓄力与赤影出刀的时点。正常战斗从第一波开始。
+用浏览器打开 [index.html](index.html)。可对照[确认的原画](assets/master.png)与[双屏实机截图](output/Workshop-Preview.png)。双屏图按原图的 1254 × 1254 尺寸录制，左屏为首次打开，右屏用独立测试存档预设第五波赤鬼蓄力与赤影出刀的时点。正常战斗从第一波开始。
 
 - [召集页](output/Workshop-Summon.png)首次打开默认选中 ×5，每次下拉消耗 5 张抽卡券。读取已有存档时默认选中 ×1。可以先点倍率键更改用量。按住红色摇杆向下拉，或聚焦摇杆后按方向键 ↓。
 - 左侧手里剑打开概率说明和转盘记录，右侧钱袋打开每日补给和任务奖励。点左上角头像可查看等级与战力。
