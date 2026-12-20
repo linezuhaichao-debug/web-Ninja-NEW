@@ -1,5 +1,5 @@
 'use strict';
-// 只转码 10-match 的独立切图。保留透明边、宽高和锚点，原画及 Unity 目录只读。
+// 转码 10-match 切图和主菜单背景。保留透明边和锚点，原画及 Unity 目录只读。
 const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require(
@@ -8,6 +8,8 @@ const { chromium } = require(
 const source = path.join(__dirname, 'design/ui-review/10-match');
 const target = path.join(__dirname, 'assets/ui');
 const sprites = new Map(require(path.join(source, 'sprites.json')).sprites.map((row) => [row.id, row]));
+// 主菜单有独立原画，重新打包时不能用旧图鉴和背包覆盖。详情与布阵继续使用手册原图。
+const menuScenes = ['collection', 'spirits', 'plaza', 'bag'];
 
 // 同组按原始 ID 收录。角色切图只绑定同一角色，沿用存档中的图鉴编号。
 const groups = {
@@ -30,7 +32,7 @@ const groups = {
   daily: 'plate icon cord shine',
   lever: 'socket axle arm guard ball stop',
   scene: 'duo logo pile eaves',
-  bg: 'summon collection profile river bag stage.01',
+  bg: 'summon profile river stage.01 ' + menuScenes.join(' '),
   nav: 'plinth fox summon bag battle',
   hud: 'wallet avatar settings plus',
   glyph: 'next gear sound expand',
@@ -52,6 +54,19 @@ const groups = {
 };
 
 /**
+ * @param {string} id 浏览器切图编号。
+ * @param {boolean} menu 是否为主菜单独立背景。
+ * @returns {string} 对应 PNG 原画的绝对路径。
+ */
+function sourceFile(id, menu) {
+  if (menu) return path.join(__dirname, 'design/moonrise/menu', id + '.png');
+  // 手册仅展示赤鬼，夜叉从项目已有的透明敌人图集取中间一格。
+  if (id === 'raiders') return path.join(__dirname, 'design/raiders.png');
+  const row = sprites.get(id);
+  return path.join(source, 'Unity/Assets', row.pack, row.category, row.file);
+}
+
+/**
  * 按清单输出浏览器纹理。每次只在内存里解码一张，避免大场景同时占用显存。
  * @returns {Promise<void>} 任意缺图或编码失败时中断打包。
  */
@@ -65,23 +80,21 @@ async function pack() {
     for (const [prefix, keys] of Object.entries(groups)) {
       for (const key of keys.split(' ')) {
         const id = prefix ? prefix + '.' + key : key;
-        // 手册仅展示赤鬼，夜叉从项目已有的透明敌人图集取中间一格。
-        const row = sprites.get(id);
-        const src = fs.readFileSync(id === 'raiders'
-          ? path.join(__dirname, 'design/raiders.png')
-          : path.join(source, 'Unity/Assets', row.pack, row.category, row.file));
-        const data = await page.evaluate(async (png) => {
+        const menu = prefix === 'bg' && menuScenes.includes(key);
+        const png = fs.readFileSync(sourceFile(id, menu)).toString('base64');
+        const data = await page.evaluate(async ({ png, menu }) => {
           const img = new Image();
           img.src = 'data:image/png;base64,' + png;
           await img.decode();
           const canvas = document.createElement('canvas');
-          canvas.width = img.width;
-          canvas.height = img.height;
-          canvas.getContext('2d').drawImage(img, 0, 0);
+          // 主菜单沿用 3:7 的整屏纹理规格，其他切图保留原始像素尺寸。
+          canvas.width = menu ? 1440 : img.width;
+          canvas.height = menu ? 3360 : img.height;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
           const url = canvas.toDataURL('image/webp', 0.91);
           if (!url.startsWith('data:image/webp;')) throw Error('当前浏览器不支持 WebP 编码');
           return url.split(',')[1];
-        }, src.toString('base64'));
+        }, { png, menu });
         const bytes = Buffer.from(data, 'base64');
         fs.writeFileSync(path.join(target, id + '.webp'), bytes);
         count++;

@@ -33,9 +33,10 @@ body #app.moon nav { bottom: var(--lower); }
   font: 700 var(--plain)/1.3 var(--numbers);
 }
 #app.moon main { inset-block: var(--upper) var(--lower); background: none; container-type: size; }
-#app.moon #scene { visibility: visible; background: url(../assets/ui/bg.summon.webp) center/cover; }
+/* 转盘与关卡列表共用广场。只让底图随视口铺满，短屏也保留树影和柜脚下的木台。 */
+#app.moon #scene { visibility: visible; background: url(../assets/ui/bg.plaza.webp) center/100% 100% no-repeat; }
 body[data-page="0"] #app.moon #scene { background-image: url(../assets/ui/bg.collection.webp); }
-body[data-page="1"] #app.moon #scene { background-image: url(../assets/ui/bg.profile.webp); }
+body[data-page="1"] #app.moon #scene { background-image: url(../assets/ui/bg.spirits.webp); }
 body[data-page="3"] #app.moon #scene { background-image: url(../assets/ui/bg.bag.webp); }
 #app.moon :is(main,nav) { --dockHeight: 10.74rem; }
 @container (aspect-ratio > 18/35) {
