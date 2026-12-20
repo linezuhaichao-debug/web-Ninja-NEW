@@ -66,15 +66,25 @@
 }
 #app .raidTools button { width: 100%; pointer-events: auto; }
 #app .raidTools [data-do=speed] { grid-column: 3; }
+/* 胶囊原图高 78px，两端各取 39px 等比绘制，只拉伸中段。按钮仍保留 44px 触摸区。 */
+#app .raidTools :is(button b,.waveBadge) {
+  --pill-height: 2.89rem;
+  display: flex; align-items: center; justify-content: center; height: var(--pill-height);
+  border-image: url(../assets/ui/road.pill.webp) 0 39 fill / 0 calc(var(--pill-height) / 2);
+}
 #app .raidTools button b {
-  display: flex; align-items: center; justify-content: center; gap: .34rem;
-  width: 100%; height: 2.89rem; background: url(../assets/ui/road.pill.webp) center/100% 100% no-repeat;
-  color: var(--paper); font: inherit; text-shadow: inherit;
+  width: 100%; gap: .34rem; color: var(--paper); font: inherit; text-shadow: inherit;
 }
 #app .raidTools .raidPause b::after {
   content: ""; width: 2.1rem; height: 1.65rem; background: url(../assets/ui/road.pause.webp) center/contain no-repeat;
 }
 #app .raidTools .engaged b { color: #ffda51; font-size: max(12px,1.62rem); filter: drop-shadow(0 0 .3rem #ffb21c); }
+/* 波次靠工具栏第二列左侧，与暂停键居中对齐，右侧留给倍速和自动。 */
+.raid .waveBadge {
+  justify-self: start; min-width: 5.8rem; gap: .24rem;
+  font: 700 max(14px,1.72rem)/1 var(--numbers);
+}
+.raid .waveBadge .uiPic { width: 1.55rem; height: 1.55rem; }
 #app .waveInfo {
   position: absolute; left: 11%; right: 7%; top: 4.5rem; height: 2.64rem;
   display: flex; align-items: center; justify-content: space-between; padding-left: calc(var(--meter-x) - 11%);
@@ -82,15 +92,6 @@
   text-shadow: var(--outline); white-space: nowrap;
 }
 #app .waveInfo .srOnly { left: 0; }
-/* 波次占用血条右上角，查看详细血量时让出同一位置。 */
-.raid .waveBadge {
-  position: absolute; right: 0; height: 2.36rem; min-width: 5.8rem;
-  display: flex; align-items: center; justify-content: center; gap: .24rem;
-  background: url(../assets/ui/road.pill.webp) center/100% 100% no-repeat;
-  font: 700 max(14px,1.72rem)/1 var(--numbers);
-}
-.raid .waveBadge .uiPic { width: 1.55rem; height: 1.55rem; }
-#app .raidHead:has(.foeHp:is(:hover,:focus)) .waveBadge { visibility: hidden; }
 #app .waveInfo b { font: 700 max(14px,1.91rem)/1 var(--writing); color: var(--paper); }
 #app .waveInfo :is(em,small) {
   color: var(--paper); margin-left: .6rem; font: 700 var(--caption)/1 var(--numbers); opacity: 0;
@@ -207,13 +208,13 @@
   font: 700 2.46rem/1 var(--writing); paint-order: stroke; -webkit-text-stroke: .48rem var(--ink);
 }
 .raid .awakeStrip strong { font-size: 3.12rem; color: #ffd641; }
-.raid.betweenWaves .raidHead > :not(.raidTools),
+.raid.betweenWaves :is(.raidHead > :not(.raidTools),.waveBadge),
 .raid:has(.waveIntro:not([hidden])) :is(.comboCount,.forecast) { visibility: hidden; }
 /* 觉醒时让画布占满战场，桥面跟随取景高度，顶部操作仍留在安全区内。 */
 .raid.casting .duel { height: 100%; --horizon: calc(100cqh * var(--bridge-line)); }
 .raid.casting .duel canvas { top: 0; height: 100%; }
 .raid.casting .orders { display: none; }
-.raid.casting .raidHead > :not(.raidTools,.castCue) { opacity: .64; }
+.raid.casting :is(.raidHead > :not(.raidTools,.castCue),.waveBadge) { opacity: .64; }
 /* 暂停中的预警与连击在收招后恢复，特写期间只保留招式名和效果。 */
 .raid.casting :is(.forecast,.comboCount) { visibility: hidden; }
 @container (aspect-ratio > 18/35) {
@@ -231,4 +232,4 @@
   transform-origin: 0 0; scale: .75;
   top: calc(var(--horizon) - var(--fieldH) * var(--bridge-line) * .75);
 }
-.raid:has(.draft,.emptyBook) :is(.raidHead > :not(.raidTools),.waveIntro,.awakeStrip,.comboCount) { visibility: hidden; }
+.raid:has(.draft,.emptyBook) :is(.raidHead > :not(.raidTools),.waveBadge,.waveIntro,.awakeStrip,.comboCount) { visibility: hidden; }

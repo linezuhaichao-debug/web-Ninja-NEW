@@ -477,8 +477,18 @@ async function checkBattlePages(page, offline) {
       if (Math.abs(key.width * 317 / 954 - key.height) > 1 || key.width > deck.width * .56 ||
           key.top <= rect('.reelBox').bottom || key.bottom > deck.bottom)
         throw Error('转动按钮变形、过大或超出底座');
-      if (badge.bottom > hp.top || Math.abs(badge.right - hp.right) > 3)
-        throw Error('波次未对齐生命条右上角');
+      const pause = rect('.raidPause'), speed = rect('.raidTools [data-do=speed]');
+      if (badge.left <= pause.right || badge.left - pause.right > raid.clientWidth * .03 ||
+          badge.right >= speed.left || badge.bottom > rect('.waveInfo').top)
+        throw Error('波次应紧靠暂停键右侧，不能遮挡倍速或敌方信息');
+      // 比较实际可见的胶囊，按钮的触摸区域高于图案。
+      const frame = getComputedStyle(raid.querySelector('.waveBadge'));
+      for (const pill of raid.querySelectorAll('.raidTools button b')) {
+        const box = pill.getBoundingClientRect(), style = getComputedStyle(pill);
+        if (Math.abs(box.top - badge.top) > .5 || Math.abs(box.height - badge.height) > .5 ||
+            style.borderImageSource === 'none' || style.borderImage !== frame.borderImage)
+          throw Error('暂停、波次、倍速与自动的胶囊应等高、对齐且两端弧度一致');
+      }
       const mana = rect('.manaGauge use'), seals = [...raid.querySelectorAll('.orders .tomeKey')];
       if (raid.querySelector('.bookKey') || seals.length !== 4 || !seals[3].classList.contains('rareTome'))
         throw Error('底板应有三枚秘卷和一枚禁术');

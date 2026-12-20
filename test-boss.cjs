@@ -47,7 +47,7 @@ async function checkBoss() {
       pose = null;
       frame(0);
       const title = document.querySelector('.waveTarget');
-      const limit = Math.min(...['.waveInfo small', '.waveBadge'].map(q => document.querySelector(q).getBoundingClientRect().left));
+      const limit = document.querySelector('.waveInfo small').getBoundingClientRect().left;
       if (!pose || title.getBoundingClientRect().right >= limit)
         throw Error(name + ' 未绘制或血条标题重叠');
       return { ...pose, title: title.textContent, alert: document.querySelector('.forecast').textContent };
@@ -75,6 +75,8 @@ async function checkBoss() {
         !broken.title.includes('增伤 ' + bonus + '%') || broken.alert) throw Error(name + ' 破防当帧错误');
     const meter = document.querySelector('.foeHp');
     meter.focus();
+    if (getComputedStyle(document.querySelector('.waveBadge')).visibility !== 'visible')
+      throw Error(name + ' 查看血量时波次消失');
     const detail = document.querySelector('.waveInfo small').getBoundingClientRect();
     if (detail.right > innerWidth || detail.left <= document.querySelector('.waveTarget').getBoundingClientRect().right)
       throw Error(name + ' 查看血量时状态与数值重叠');

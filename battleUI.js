@@ -35,6 +35,7 @@ function battleUI(f, onEnd) {
  <div class="raidHead">
    <div class="raidTools">
      ${btn('pause','<b aria-hidden="true"></b>','raidPause')}
+     <div class="waveBadge" aria-hidden="true">${piece('road.swords')}<strong></strong></div>
      <h2 class="srOnly">${stageInfo.name}</h2>
      ${btn('speed','<b>1×</b>')}
      ${btn('auto','<b>自动</b>')}
@@ -43,7 +44,6 @@ function battleUI(f, onEnd) {
      <span class="srOnly"></span>
      <div class="waveTarget"><b></b><i class="bossState"></i><strong class="breakBonus"></strong><em></em></div>
      <small></small>
-     <div class="waveBadge" aria-hidden="true">${piece('road.swords')}<strong></strong></div>
    </div>
    <div class="enemyCoin"></div><div class="rage" hidden>狂暴</div>
    <div class="foeHp" role="meter" tabindex="0" aria-valuemin="0"><i></i></div><div class="poise"><i></i></div>
