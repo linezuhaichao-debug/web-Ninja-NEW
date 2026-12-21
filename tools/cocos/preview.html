@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>转个忍者 · Cocos 本机试玩</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;display:grid;grid-template-rows:auto 1fr;height:100dvh;background:#131f33;color:#f6eacb;
+    font:14px system-ui,"Microsoft YaHei",sans-serif;overflow:hidden}
+  nav,main{display:flex;align-items:center;justify-content:center}
+  nav{gap:10px;padding:8px;flex-wrap:wrap}
+  button{height:44px;padding:0 12px;border:1px solid #58677a;border-radius:8px;background:#20324e;color:inherit;
+    font:inherit;cursor:pointer}
+  button[aria-pressed=true]{background:#f5ca77;color:#142136}
+  main{position:relative;min-height:0}
+  iframe{position:absolute;border:0;box-shadow:0 10px 45px #0006}
+</style>
+<nav aria-label="预览尺寸">
+  <strong>转个忍者</strong>
+  <button aria-pressed="true">390 × 844</button>
+  <button aria-pressed="false">360 × 640</button>
+</nav>
+<main><iframe width="390" height="844" src="index.html" title="转个忍者游戏" allow="autoplay"></iframe></main>
+<script>
+  const stage = document.querySelector('main');
+  const game = document.querySelector('iframe');
+  const sizes = document.querySelectorAll('button');
+  /** 缩小整个视口，不改变 Creator 内部的逻辑坐标。 */
+  function fit() {
+    const scale = Math.min(stage.clientWidth / game.width, stage.clientHeight / game.height, 1);
+    game.style.transform = 'scale(' + scale + ')';
+  }
+  sizes.forEach(button => button.onclick = () => {
+    if (button.getAttribute('aria-pressed') === 'true') return;
+    sizes.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    [game.width, game.height] = button.textContent.split(' × ');
+    fit();
+    game.contentWindow.location.reload();
+  });
+  new ResizeObserver(fit).observe(stage);
+</script>
+</html>
