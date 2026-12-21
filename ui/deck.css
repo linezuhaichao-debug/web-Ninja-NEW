@@ -1,0 +1,122 @@
+/* 08 · 柜体高度跟随战场，横向中心取自 1080 母稿。安全区内只延伸底色。 */
+.raid .orders {
+  position: absolute; inset: auto 0 var(--lower); height: var(--dock); z-index: 3;
+  background: url(../assets/ui/v10.battleframe.webp) center bottom / 79% 32% no-repeat,
+              url(../assets/ui/art.deck.webp) center top / 101.1% 103% no-repeat;
+}
+.raid .orders::before, .raid .orders::after {
+  content: ""; position: absolute; top: 19%; width: 8.33%; height: 38%;
+  background: url(../assets/ui/art.tassel.webp) center top/contain no-repeat;
+}
+.raid .orders::before { left: -.5%; }
+.raid .orders::after { right: -.5%; scale: -1 1; }
+/* 两枚漩涡扣对准底图的绳孔，整根槽和底板一起伸缩。扣子独立保持正圆。 */
+.raid .manaRow { position: absolute; inset: 0; pointer-events: none; }
+.raid .manaGauge { position: absolute; inset: 0 auto auto 0; width: 100%; height: 34%; }
+#app .raid .chakraSeal {
+  position: absolute; left: 8%; top: 26.65%; translate: -50% -50%;
+  width: 5.8%; height: auto; aspect-ratio: 1; border-radius: 50%;
+  box-shadow: 0 0 0 .14rem #663010, 0 0 0 .3rem #ffcd55, 0 .1rem 0 .45rem #291626;
+}
+#app .raid .chakraSeal:last-child { left: 92%; transform: scaleX(-1); }
+.raid.fullChakra .chakraSeal { filter: brightness(1.28) drop-shadow(0 0 .45rem #63edff); }
+
+/* 秘卷骑在柜顶，外侧两枚随拱形略下移。按钮与图案分别定尺寸，小屏保留 44px 热区。 */
+.raid .tomeRail { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; }
+.raid .orders .tomeRail {
+  position: absolute; top: 2%; left: 15%; width: 70%; translate: 0 -50%;
+  --seal: min(4.8rem,calc(var(--dock) * .202));
+}
+.raid .orders .tomeKey:is(:first-child,:last-child) { translate: 0 calc(var(--dock) * .024); }
+#app .raid .tomeKey { position: relative; isolation: isolate; width: 100%; height: var(--seal); }
+.raid .tomeSeal {
+  display: grid; place-items: center; position: relative; width: var(--seal); aspect-ratio: 1; border-radius: 50%;
+  padding: calc(var(--seal) * .093); box-shadow: 0 0 0 .14rem #1e0d15, 0 .22rem 0 .12rem #5c250f;
+  background: linear-gradient(140deg,#9e5119 6%,#ffd54f 16%,#fff2cf 24%,#ffb52e 26% 42%,#af4a10 56%,#ffe381 78%,#ca6317);
+}
+.raid .tomeSeal::before {
+  content: ""; position: absolute; inset: 6%; border-radius: inherit;
+  background: radial-gradient(circle at 50% 64%,#365e85,#112046 72%); box-shadow: inset 0 0 0 .14rem #111427;
+}
+.raid .rareTome .tomeSeal::before { background: #8a1624; }
+.raid .rareTome .tomeSeal::after {
+  content: ""; position: absolute; inset: 4%; z-index: -1;
+  transform: rotate(45deg); background: #b62320; border: .16rem solid var(--gold);
+  border-radius: 16%; box-shadow: 0 0 0 .14rem #32111e;
+}
+.raid .tomeKey.vacant .tomeSeal { background: linear-gradient(145deg,#f2d392,#916534 58%,#e0be7e); }
+.raid .tomeKey.vacant .tomeSeal::before { background: #1c2c4a; }
+.raid .vacant .tomeSeal .uiPic { filter: grayscale(1) sepia(.5); opacity: .48; }
+.raid .vacant.rareTome .tomeSeal::before {
+  content: "禁"; display: grid; place-items: center; background: #571f2e;
+  font: 700 calc(var(--seal) * .59)/1 var(--writing); color: #f1ce87;
+}
+#app .raid .tomeSeal .uiPic {
+  position: absolute; width: 82%; height: 82%; inset: 9%; object-fit: contain;
+}
+
+/* 命中时从铜扣背面出锋，卷名压在下缘。动画仅读战场时钟，不改变按钮尺寸。 */
+#app .orders .tomeKey[data-lit]::before, #app .orders .tomeKey[data-lit]::after {
+  position: absolute; left: 50%; translate: -50% -50%; opacity: var(--flare); pointer-events: none;
+}
+#app .orders .tomeKey[data-lit]::before {
+  content: ""; z-index: -1; top: 50%; width: calc(var(--seal) * 1.52); aspect-ratio: 1;
+  scale: var(--spread); background: var(--gold);
+  clip-path: polygon(0 54%,20% 43%,6% 25%,29% 29%,22% 9%,41% 22%,55% 0,61% 23%,93% 4%,79% 36%,100% 31%,82% 52%,98% 69%,72% 68%,74% 92%,55% 80%,42% 100%,34% 75%,6% 87%,22% 62%);
+}
+#app .orders .tomeKey[data-lit]::after {
+  content: attr(data-lit); top: calc(50% + var(--seal) * .43); rotate: -5deg;
+  color: var(--paper); white-space: nowrap; font: 700 max(12px,1.52rem)/1.3 var(--writing);
+  background: var(--ink); padding: .08rem .8rem .12rem;
+  clip-path: polygon(2% 6%,100% 0,94% 30%,99% 26%,94% 86%,0 100%,6% 62%,0 66%,6% 28%);
+}
+#app .orders .rareTome[data-lit]::after { color: var(--gold); background: var(--wine); }
+
+/* 窗口保留方形。仅肖像滚带裁切，金框、连携箭头和当前指针不受遮罩影响。 */
+.raid .reelBox {
+  position: absolute; width: 84.17%; height: 29%; left: 50%; top: 46%; translate: -50% -50%;
+}
+.raid .slotLane { height: 100%; display: grid; grid-template-columns: repeat(3,1fr); justify-items: center; }
+.raid .slotLane::before, .raid .slotLane::after {
+  content: ""; position: absolute; width: 1.63rem; height: 100%; left: 33.33%; translate: -50%;
+  background: url(../assets/ui/detail.chain.webp) center/contain no-repeat;
+}
+.raid .slotLane::after { left: 66.67%; }
+.raid .slotWindow { position: relative; height: 100%; aspect-ratio: 1; min-height: 0; }
+.raid .slotWindow::before, .raid .slotWindow::after {
+  content: ""; position: absolute; inset: 0; background: url(../assets/ui/art.slot.webp) center/contain no-repeat; z-index: 1;
+}
+.raid .slotWindow::before { inset: 5%; background: #121d3c; z-index: 0; border-radius: 17%; }
+.raid .reelMask, .raid .skillFace { position: absolute; inset: 5.5%; overflow: hidden; border-radius: 13%; }
+.raid .reelTape { height: 100%; }
+.raid .slotFace { width: 100%; height: 100%; overflow: hidden; }
+#app .raid .slotFace .uiFace { width: 100%; height: 100%; object-fit: cover; }
+.raid .slotFace.joker { background: #ffedb0; }
+.raid .slotWindow:has(.skillFace:not([hidden])) .reelTape { visibility: hidden; }
+#app .raid .skillFace .skillIcon { border-radius: inherit; }
+.raid .litReel { filter: drop-shadow(0 0 .45rem #ffc828); }
+.raid .litReel:not(.spent) .skillFace::after {
+  content: ""; position: absolute; left: 33%; top: -8%; width: 34%; height: 34%; z-index: 2;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
+}
+.raid .litReel .skillFace { overflow: visible; }
+.raid .spent .skillFace, .raid .spent::after { filter: grayscale(1) brightness(.8); }
+.raid .spent::before { inset: 2%; z-index: 2; background: url(../assets/ui/road.spent.webp) center/contain no-repeat; }
+/* 按 954×317 的原图等比缩放。字标和次数牌相对按钮定位，随金色底座一起缩小。 */
+#app .raid .spinKey {
+  position: absolute; left: 50%; top: 80.25%; translate: -50% -50%; width: 55%; aspect-ratio: 954/317;
+  background: url(../assets/ui/art.spin.webp) center/contain no-repeat; color: var(--textInk);
+}
+#app .raid .spinKey:has(.srOnly)::after {
+  content: ""; position: absolute; width: 42%; height: 42%; top: 8%;
+  background: url(../assets/ui/battle.spinword.webp) center/contain no-repeat;
+}
+#app .raid .spinKey strong:not(.srOnly) {
+  position: absolute; top: 10%; font: 700 2.58rem/1 var(--writing); color: var(--textInk); text-shadow: none;
+}
+#app .raid .spinKey span {
+  position: absolute; display: grid; place-items: center; top: 50%; width: 26%; height: 23%;
+  background: url(../assets/ui/detail.counter.webp) center/contain no-repeat;
+  color: var(--paper); text-shadow: none; font: 700 max(12px,1.4rem)/1 var(--numbers);
+}
+#app .raid .spinKey:disabled { filter: saturate(.55) brightness(.88); }

@@ -1,6 +1,8 @@
 'use strict';
 const BASE_STAR_PERCENT = 20,
   LUCK_STAR_PERCENT = 30;
+const COMBO_WINDOW = 2.5;
+const BREAK_DURATION = 2.45;
 function reelStarPercent(f) {
   return f.scrolls.includes('luck') ? LUCK_STAR_PERCENT : BASE_STAR_PERCENT;
 }
@@ -14,7 +16,7 @@ const scrollBook = {
   echo: ['影', '回响', '分身追击两次，未学分身时每 2 次忍者技能召唤分身。'],
   chain: ['影', '瞬身', '不同忍者在 3 秒内接力施放技能，追加双倍追击。'],
   crush: ['破', '碎甲', '削韧提高 70%，破防时额外增伤 40%。'],
-  drain: ['血', '噬魂', '每 8 连击为生命比例最低者回复 12% 生命。'],
+  drain: ['血', '噬魂', '普攻每 8 连击，为生命比例最低者回复 12% 生命。'],
   focus: ['气', '聚气', '每次普攻额外获得 4 点公共查克拉。'],
   crit: ['破', '心眼', '暴击率提高 25%，暴击伤害增至 200%。'],
   pact: ['灵', '兽契', '摇中通灵兽时威力提高 50%，返还 15 点查克拉。'],
@@ -30,7 +32,7 @@ const scrollBook = {
   double: ['影', '双生', '双连时，重复头像的两次技能威力提高 35%。'],
   sun: ['禁', '红莲天火', '每次忍者技能召唤火雨，攻击全场并点燃。'],
   moon: ['禁', '镜花水月', '每次释放忍者技能，恢复 10 点公共查克拉。'],
-  star: ['禁', '百鬼夜行', '每 7 连击召唤分身，追击全场。'],
+  star: ['禁', '百鬼夜行', '普攻每 7 连击召唤分身，追击全场。'],
 };
 // Combat reel positions are formation slots. Slot 3 is the pet, unlike the collection board.
 const SLOT_STAR = 4,
@@ -38,13 +40,86 @@ const SLOT_STAR = 4,
   SKILL_REVEAL = 0.68,
   AWAKEN_DURATION = 2,
   AWAKEN_HIT = 1.31,
+  // 赤影的战场演出独立计时，延长停刀时同步顺延命中与收势。
+  LOTUS_HIT = 1.41,
+  LOTUS_DURATION = 2.5,
   SKILL_HIT = 0.38,
   SKILL_DURATION = 0.82,
   CHAKRA_MAX = 100,
   BASIC_GAIN = 12.5;
+// 焰雨阵落掌后，火浪展开并退净用 0.40 秒，留刃 0.45 秒，淡出 0.20 秒，下一格再接招。
+const emberTiming = { hit: 0.62, duration: 1.67 };
+// 通灵兽从落定起计时，画外入场仍使用揭晓末段。收势完成后再让下一格出手。
+const spiritTiming = { hit: 0.60, duration: 1.28 };
+const defaultTiming = { hit: SKILL_HIT, duration: SKILL_DURATION };
+/**
+ * @param {number} id 出招的忍者或通灵兽编号
+ * @returns {{hit:number,duration:number}} 单次技能的命中秒数和完整时长，转盘和战场共用。
+ */
+function skillTiming(id) {
+  if (id >= 7 && id <= 11) return spiritTiming;
+  return id === 0 ? emberTiming : defaultTiming;
+}
+// 横幅结束后冻结战场。伤害、治疗与收招都按觉醒演出的实秒触发。
+const ninjaFinishes = [
+  { hit: LOTUS_HIT, duration: LOTUS_DURATION },
+  { hit: 2.30, duration: 3.40 }, // 雪樱，两道扇风合拢
+  { hit: 1.80, duration: 3.00 }, // 岩藏，落锤后地裂抵达
+  { hit: 2.10, duration: 3.00 }, // 夜蝶，交叉痕闭合
+  { hit: 1.50, duration: 2.40 }, // 雷牙，俯冲贯穿
+  { hit: 2.45, duration: 3.45 }, // 空山，三镜归一
+];
+const spiritFinishTiming = { hit: AWAKEN_HIT, duration: AWAKEN_DURATION };
+/** @param {number} id 施法者编号 @returns {{hit:number,duration:number}} 从横幅结束起算的实秒。 */
+function awakeningTiming(id) {
+  return ninjaFinishes[id] ?? spiritFinishTiming;
+}
 const reelStops = [0.46, 0.72, 0.98];
 const awakenNames = ['红莲一闪', '千樱乱舞', '山河崩', '幻蝶夜宴', '天雷绝闪', '万镜归一'];
-const spiritFinish = ['炎虎焚世', '九尾流火', '霜天狼啸', '苍岚回春', '金羽裂空'];
+const spiritFinish = ['祭鼓焚天', '九尾流火', '狛神裂冰', '仙瓢回春', '枫岚双镰'];
+// 秘卷只决定追击来源或削韧倍率。弱点读实际攻击阶段和命中类型，沿用同一套破防结算。
+const bossTraits = {
+  6: {
+    move: '崩山锤',
+    hint: '举棒蓄力时削韧翻倍，破防可打断全体重击。',
+    counters: ['crush'],
+    open: (u, now) => u.action?.all && !u.action.done && now >= u.action.start && now < u.action.hit,
+    force: (value) => value * 2,
+    damage: 1,
+    cue: '削韧翻倍',
+  },
+  [nightBoss]: {
+    move: '月牙挑',
+    hint: '全体上挑后现身 1.2 秒，受到的伤害提高 35%，分身或接力追击可直接破防。',
+    counters: ['shade', 'echo', 'chain', 'star'],
+    open: (u, now) => now < u.exposedUntil,
+    force: (value, kind, u) => (kind === 'shadow' || kind === 'link' ? u.breakMax : value),
+    damage: 1.35,
+    cue: '现身 · 追击破防',
+  },
+};
+
+/**
+ * @param {object} u 战斗单位
+ * @param {number} now 战斗秒数，觉醒时停期间不推进
+ * @returns {boolean} 首领韧性未耗尽时免疫受击动作和击退，冰封仍独立结算。
+ */
+function hasBossArmor(u, now) {
+  return !!u?.boss && u.hp > 0 && u.broken <= now;
+}
+/** @param {object} f 本局战斗 @returns {number} 破防期间后续命中的增伤百分比。 */
+function breakBonus(f) {
+  return f.scrolls.includes('crush') ? 90 : 50;
+}
+/**
+ * @param {object} u 受击者，只有存活且未破防的首领才有弱点
+ * @param {number} now 战斗秒数，暂停和选卷期间不推进
+ * @returns {object|null} 当前可利用的弱点，供伤害和界面共用
+ */
+function bossOpening(u, now) {
+  const trait = hasBossArmor(u, now) && bossTraits[u.id];
+  return trait && trait.open(u, now) ? trait : null;
+}
 // Each formation shares a health pool. Only the last wave uses the stage boss.
 const waves = [
   { name: '山道伏兵', count: 6, limit: 2, hp: 2300 },
@@ -54,7 +129,8 @@ const waves = [
   { name: '决战', count: 1, limit: 1, hp: 5400 },
 ];
 const FINAL_WAVE = waves.length;
-const FORBIDDEN_WAVE = 3;
+// 前三波各选一卷普通秘卷，进入首领战前才出现禁术。
+const FORBIDDEN_WAVE = FINAL_WAVE - 1;
 const WAVE_INTRO_DURATION = 1.1;
 const REINFORCEMENT_DELAY = 0.25,
   ENTRY_INTERVAL = 0.55;
@@ -90,6 +166,47 @@ function waveStatus(f) {
     progress: Math.floor((100 * (max - hp)) / max),
   };
 }
+// 槽位决定转盘顺序，行号按战场从上到下编号。两者不能互换。
+const teamLanes = [1, 2, 0];
+const laneNames = ['上路', '中路', '下路'];
+
+/**
+ * @param {object[]} group 对方已进场的单位列表，可能含倒地者
+ * @param {object|null} source 攻击者。通灵兽传 null，没有固定行，从我方一侧选敌。
+ * @param {object} locked 仍符合优先规则时，保持前摇的落点，避免敌人移动导致弹道换行。
+ * @returns {object|undefined} 同行优先，否则选人数最多的一行。并列时优先最近者，等距保留出场顺序。
+ */
+function battleTarget(group, source, locked) {
+  const count = [0, 0, 0];
+  for (const v of group) if (v.hp > 0) count[v.lane]++;
+  const own = source?.lane;
+  const most = Math.max(...count);
+  let chosen, nearest = Infinity;
+  for (const v of group) {
+    if (v.hp <= 0 || (count[own] ? v.lane !== own : count[v.lane] !== most)) continue;
+    if (v === locked) return v;
+    const distance = Math.abs(v.x - (source?.x ?? 0));
+    if (distance < nearest) {
+      chosen = v;
+      nearest = distance;
+    }
+  }
+  return chosen;
+}
+
+/**
+ * @param {object} f 战斗 @param {object} cast 当前技能或觉醒
+ * @returns {object|undefined} 起手、前摇和结算共用的目标。通灵兽不借用代放者的站位。
+ */
+function aimCast(f, cast) {
+  const pet = cast.slot === 3;
+  const target = battleTarget(f.enemies, pet ? null : cast.u, cast.target);
+  cast.target = target;
+  if (!pet && cast.u.action?.ult && target) cast.u.action.target = target;
+  if (f.spin) f.spin.lane = target?.lane;
+  return target;
+}
+
 function startFight(s, index, rng = Math.random) {
   const f = {
     index,
@@ -110,7 +227,7 @@ function startFight(s, index, rng = Math.random) {
     units: s.team.map((id, slot) => ({
       ...stats(s, id),
       slot,
-      lane: [1, 2, 0][slot],
+      lane: teamLanes[slot],
       action: null,
       x: [83, 39, 23][slot],
       cd: 0.65 + slot * 0.39,
@@ -142,9 +259,8 @@ function startFight(s, index, rng = Math.random) {
     bolts: 0,
     burns: 0,
     guard: 0,
+    guardSince: 0,
     buff: 0,
-    weak: 0,
-    freeze: 0,
   };
   sendReinforcements(f);
   return f;
@@ -157,6 +273,7 @@ function sendReinforcements(f) {
     hp = waveHealth(f.index, w),
     stage = stages[f.index];
   f.waveAwoke = false;
+  f.combo = 0;
   f.waveStart = f.time;
   f.nextSpawn = null;
   for (let slot = 0; slot < count; slot++) {
@@ -173,6 +290,8 @@ function sendReinforcements(f) {
       poise: 0,
       broken: 0,
       burn: 0,
+      weakUntil: 0,
+      frozenUntil: 0,
       action: null,
       attacks: 0,
     };
@@ -276,6 +395,8 @@ function settleReels(f, r) {
   if (r.triple) f.waveAwoke = true;
   r.trio = f.scrolls.includes('trio') && new Set(r.icons).size === 3;
   r.finale = !r.triple && f.scrolls.includes('finale');
+  // 保留结算时的星数与保底结果，翻牌或切入觉醒后无需从画面反推。
+  if (f.scrolls.length) f.events.push({ type: 'reels', result: r });
 }
 function spinStep(f) {
   const r = f.spin,
@@ -290,157 +411,214 @@ function spinStep(f) {
   const slot = r.icons[r.index],
     id = slotId(f, slot);
   r.slot = r.index++;
-  r.next = now + SKILL_DURATION;
+  const { hit, duration } = skillTiming(id);
+  r.next = now + duration;
   const pair = !r.triple && r.icons.filter((i) => i === slot).length === 2;
+  const double = pair && f.scrolls.includes('double');
   const power =
-    (pair && f.scrolls.includes('double') ? 1.35 : 1) *
+    (double ? 1.35 : 1) *
     (r.trio ? 1.5 : 1) *
     (r.finale && r.slot === 2 ? 1.8 : 1);
   const u = slot === 3 ? living(f.units)[0] : f.units[slot];
-  const target = living(f.enemies)[0];
   const title = slotSkill(id);
-  const cast = { slot, id, u, power, target, super: r.triple, impactAt: now + SKILL_HIT };
+  const cast = { slot, id, u, power, super: r.triple, impactAt: now + hit };
+  const target = aimCast(f, cast);
   if (r.triple) {
     // The reel announces the cast. Everyone keeps fighting during the reveal.
     f.banner = { cast, elapsed: 0 };
     return;
   }
+  if (double) f.events.push({ type: 'tome', key: 'double' });
+  if (r.finale && r.slot === 2) f.events.push({ type: 'tome', key: 'finale' });
   f.events.push({ type: slot === 3 ? 'summon' : 'cast', id, title, u, target, cast, at: f.time });
   if (slot !== 3 && u.hp) {
-    u.action = { start: f.time, target, ult: true, hit: f.time + SKILL_HIT, end: f.time + SKILL_DURATION };
-    u.cd = Math.max(u.cd, f.time + SKILL_DURATION + 0.05);
+    u.action = { start: f.time, target, ult: true, hit: f.time + hit, end: f.time + duration };
+    u.cd = Math.max(u.cd, f.time + duration + 0.05);
   }
   // Keep the cast separate from melee. A fallen ally still answers its portrait as a spirit.
   f.pending = cast;
 }
-function freezeEnemies(f, seconds) {
-  f.freeze = f.time + seconds;
-  for (const e of f.enemies) {
+/**
+ * @param {object} f 战斗 @param {number} seconds 持续秒数
+ * @param {object[]} targets 本次实际命中的敌人。后续增援不继承冰封。
+ * @returns {void} 只打断受冰封者的蓄力，重复施放不会缩短已有控制时间。
+ */
+function freezeEnemies(f, seconds, targets = living(f.enemies)) {
+  for (const e of targets) {
+    e.frozenUntil = Math.max(e.frozenUntil, f.time + seconds);
     e.action = null;
-    e.cd = f.freeze + 0.1;
+    e.cd = e.frozenUntil + 0.1;
   }
 }
+
+/**
+ * @param {number} id 出招者编号。
+ * @param {boolean} big 是否为觉醒技。
+ * @param {object} [target] 命中前的目标。图鉴省略时，雷牙按未触发斩杀增伤计算。
+ * @returns {number} 单个目标的伤害倍率，不含秘卷与临时增益。
+ */
+function skillFactor(id, big, target) {
+  if (id === 1 || id === 10) return big ? 1 : 0;
+  const scale = big ? 2 : 1;
+  if (id === 0) return scale * 2;
+  if (id === 3) return scale * 1.4;
+  if (id === 4) return scale * (target && target.hp <= target.max / 2 ? 2.8 : 1.8);
+  return scale;
+}
+
+/**
+ * @param {object} f 当前战斗 @param {object} cast 已到命中帧的技能或觉醒
+ * @returns {void} 同一批在场目标共用伤害、控制和演出。治疗与队伍增益独立结算。
+ */
 function castImpact(f, cast) {
   cast.hitOffset = f.extraTime;
   const { slot, id, u, super: big } = cast;
-  if (!big && slot !== 3 && u.action?.ult) u.action.hitOffset = f.extraTime;
+  const pet = slot === 3;
+  const healer = id === 1 || id === 10;
   const has = (k) => f.scrolls.includes(k);
-  const t = cast.target?.hp ? cast.target : living(f.enemies)[0];
-  const amp = big ? 3.4 * (has('nova') ? 1.4 : 1) : cast.power,
-    atk = u.atk * amp;
+  if (!big && !pet && u.action?.ult) u.action.hitOffset = f.extraTime;
+  const t = aimCast(f, cast);
+  const targets = living(f.enemies).filter((v) => big || (!healer && v.lane === t?.lane));
+  cast.targets = targets;
+  const power = pet ? f.value * (has('pact') ? 1.5 : 1) : u.atk;
+  const amp = big ? (has('nova') ? 1.4 : 1) : cast.power ?? 1;
   f.casts++;
-  if (big) {
-    f.awakenings++;
-    // One combined impact per target, including the signature effect of the matching portrait.
-    const party = f.units.reduce((sum, v) => sum + v.atk, 0);
-    const bonus = slot === 3 ? f.value * (has('pact') ? 1.5 : 1) : u.atk * [2, 0, 1, 1.4, 2.8, 1][id];
-    for (const v of living(f.enemies)) {
-      hurt(f, u, v, (party * 2.7 + bonus) * amp, 'awakening', 92, id);
-      if (v.hp) {
-        v.slam = f.sceneTime;
-        v.pushedUntil = f.time + 0.26;
-        v.pushedTo = v.x + (v.boss ? 15 : 36);
-      }
+  if (big) f.awakenings++;
+  if (healer) {
+    // 保留原治疗量。治疗觉醒的攻击独立按 1 倍自身攻击或通灵兽威力计算。
+    healParty(f, power * (pet ? 1 : 1.25) * amp * (big ? 3.4 : 1));
+  }
+  if (id === 2) {
+    // 起阵与受击沿用同一演出时钟，换波时只推进画面，减伤到期仍按战斗时间判定。
+    f.guardSince = f.sceneTime;
+    f.guard = f.time + (big ? 5 : 3);
+  }
+  if (id === 3)
+    for (const v of targets) v.weakUntil = Math.max(v.weakUntil, f.time + (big ? 6 : 4));
+  if (id === 5) f.buff = f.time + (big ? 6 : 4);
+  if (id === 9) freezeEnemies(f, big ? 4.5 : 3, targets);
+  if (id === 11) gainChakra(f, big ? 55 : 35);
+  if (pet && has('pact')) gainChakra(f, 15);
+
+  const kind = big ? 'awakening' : pet ? 'pet' : 'ult';
+  const force = big ? 92 : pet ? 22 : 28;
+  const base = power * amp;
+  for (const v of targets) {
+    hurt(f, u, v, base * skillFactor(id, big, v), kind, force, id);
+    // 本次觉醒也可能刚好打空韧性，须在扣血、削韧后再决定击退。
+    if (big && v.hp && !hasBossArmor(v, f.time)) {
+      v.slam = f.sceneTime;
+      v.pushedUntil = v.boss ? Math.min(v.broken, f.time + 0.26) : f.time + 0.26;
+      v.pushedTo = v.x + (v.boss ? 15 : 36);
     }
-    if (id === 1 || id === 10)
-      healParty(f, (id === 1 ? u.atk * 1.25 : f.value * (has('pact') ? 1.5 : 1)) * amp);
-    if (id === 2) f.guard = f.time + 5;
-    if (id === 3) f.weak = f.time + 6;
-    if (id === 5) f.buff = f.time + 6;
-    if (id === 9) freezeEnemies(f, 4.5);
-    if (id === 11) gainChakra(f, 55);
-    if (slot === 3 && has('pact')) gainChakra(f, 15);
-    return;
   }
-  if (slot === 3) {
-    const value = f.value * amp * (has('pact') ? 1.5 : 1);
-    if (has('pact')) gainChakra(f, 15);
-    if (id === 9) freezeEnemies(f, 3);
-    if (id === 11) gainChakra(f, 35);
-    if (id === 10) healParty(f, value);
-    else for (const v of living(f.enemies)) hurt(f, u, v, value, 'pet', 22, id);
-    return;
-  }
+  if (big || pet) return;
   f.ninjaCasts = (f.ninjaCasts || 0) + 1;
-  if (id === 1) healParty(f, atk * 1.25);
-  if (id === 2) f.guard = f.time + 3;
-  if (id === 3) f.weak = f.time + 4;
-  if (id === 5) f.buff = f.time + 4;
-  if (id !== 1)
-    for (const v of living(f.enemies))
-      hurt(f, u, v, atk * [2, 0, 1, 1.4, v.hp <= v.max / 2 ? 2.8 : 1.8, 1][id], 'ult', 28);
   if (f.lastCaster !== u && f.time - f.lastCast <= 3)
     f.queue.push({ at: f.time + 0.22, u, target: t, base: u.atk * (has('chain') ? 2 : 1), kind: 'link' });
   f.lastCast = f.time;
   f.lastCaster = u;
   if (has('shade') || (has('echo') && f.ninjaCasts % 2 === 0)) {
-    for (let i = 0; i < (has('echo') ? 2 : 1); i++)
-      f.queue.push({ at: f.time + 0.28 + i * 0.24, u, target: t, base: u.atk * 1.2, kind: 'shadow' });
+    for (let i = 0; i < (has('echo') ? 2 : 1); i++) {
+      const tome = !i && has('shade') ? 'shade' : 'echo';
+      f.queue.push({ at: f.time + 0.28 + i * 0.24, u, target: t, base: u.atk * 1.2, kind: 'shadow', tome });
+    }
   }
-  if (has('storm')) lightning(f, u, t);
+  if (has('storm') && t) lightning(f, u, t, 'storm');
   if (has('sun'))
     for (const v of living(f.enemies)) {
       kindle(f, u, v);
-      hurt(f, u, v, u.atk, 'flame');
+      hurt(f, u, v, u.atk, 'flame', 8, u.id, 'sun');
     }
-  if (has('moon')) gainChakra(f, 10);
+  if (has('moon')) {
+    const gain = 10;
+    gainChakra(f, gain);
+    f.events.push({ type: 'tome', key: 'moon', u, gain });
+  }
 }
 const living = (group) => group.filter((u) => u.hp > 0);
-function healParty(f, n, group = living(f.units)) {
+/**
+ * @param {object} f 当前战斗 @param {number} n 每人基础治疗量
+ * @param {object[]} group 受疗单位 @param {string} [tome] 治疗来源
+ * @returns {void} 只为实际恢复的生命派发跳字和秘卷反馈。
+ */
+function healParty(f, n, group = living(f.units), tome) {
   for (const u of group) {
     const amount = Math.min(u.max - u.hp, Math.ceil(n));
     if (amount > 0) {
       u.hp += amount;
-      f.events.push({ type: 'heal', u, amount });
+      f.events.push({ type: 'heal', u, amount, tome });
     }
   }
 }
-function hurt(f, u, target, base, kind, force = 8, school = u.id) {
+/**
+ * @param {object} f 本局战斗 @param {object} u 攻击者 @param {object} target 命中目标
+ * @param {number} base 基础伤害 @param {string} kind 命中类型
+ * @param {number} force 基础削韧值 @param {number} school 实际出招者编号
+ * @param {string} [tome] 同种伤害的不同秘卷来源，仅用于演出，不改变弱点和连击判定。
+ * @returns {void} 按命中前的状态计算伤害，按本次削韧后的状态决定是否触发受击动作。
+ */
+function hurt(f, u, target, base, kind, force = 8, school = u.id, tome) {
   if (!target.hp) return;
+  const opening = bossOpening(target, f.time);
   const has = (k) => f.scrolls.includes(k),
     enemy = u.enemy;
   const crit = !enemy && f.rng() < 0.1 + (has('crit') ? 0.25 : 0);
   let factor = enemy
     ? (f.guard > f.time ? 0.35 : 1) * (has('guard') ? 0.78 : 1)
     : (f.buff > f.time ? 1.35 : 1) *
-      (f.weak > f.time ? 1.45 : 1) *
-      (target.broken > f.time ? (has('crush') ? 1.9 : 1.5) : 1) *
+      (target.weakUntil > f.time ? 1.45 : 1) *
+      (target.broken > f.time ? 1 + breakBonus(f) / 100 : 1) *
       (crit ? (has('crit') ? 2 : 1.6) : 1);
-  const amount = Math.min(target.hp, Math.max(1, Math.round(base * factor)));
+  const amount = Math.min(target.hp, Math.max(1, Math.round(base * factor * (opening?.damage ?? 1))));
   target.hp -= amount;
-  target.hurt = f.sceneTime;
   if (!target.hp) {
     target.dead = f.sceneTime;
     target.action = null;
   }
   // A reel skill may replace the basic action before the next paint.
   const basic = kind === 'cut' ? u.action.basic : undefined;
-  f.events.push({ type: 'hit', u, target, amount, kind, crit, school, basic });
-  if (enemy) return;
-  f.total += amount;
-  f.combo = f.time - f.lastHit > 2.5 ? 1 : f.combo + 1;
-  f.record = Math.max(f.record, f.combo);
-  f.lastHit = f.time;
-  if (target.hp && target.broken <= f.time) {
-    target.poise += force * (has('crush') ? 1.7 : 1);
+  f.events.push({ type: 'hit', u, target, amount, kind, crit, school, basic, tome });
+  if (!enemy && target.hp && target.broken <= f.time) {
+    target.poise += (opening ? opening.force(force, kind, target) : force) * (has('crush') ? 1.7 : 1);
     if (target.poise >= target.breakMax) {
-      target.broken = f.time + 2.45;
+      target.broken = f.time + BREAK_DURATION;
       target.poise = 0;
       target.action = null;
       target.cd = target.broken + 0.3;
       f.events.push({ type: 'break', target });
     }
   }
-  if (target.wave === FINAL_WAVE && target.hp <= target.max * 0.5) f.enraged = true;
-  if (f.combo % 8 === 0 && has('drain')) {
-    const low = living(f.units).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
-    healParty(f, low.max * 0.12, [low]);
+  if (!hasBossArmor(target, f.time)) target.hurt = f.sceneTime;
+  if (!enemy) {
+    f.total += amount;
+    if (target.wave === FINAL_WAVE && target.hp <= target.max * 0.5) f.enraged = true;
   }
-  if (f.combo % 7 === 0 && has('star'))
-    f.queue.push({ at: f.time + 0.22, u, target, kind: 'shadow', base: u.atk, all: true });
 }
-function lightning(f, u, target) {
-  hurt(f, u, target, u.atk * 0.85, 'bolt');
+/**
+ * 全队共用普攻连击。仅在普攻实际命中时结算一次，秘卷的多目标追击不能再触发秘卷。
+ * @param {object} f 战斗状态，计时随战斗暂停。
+ * @param {object} u 出手的忍者。
+ * @param {object} target 本次命中的敌人。
+ * @returns {void}
+ */
+function countBasicHit(f, u, target) {
+  f.combo = f.time - f.lastHit > COMBO_WINDOW ? 1 : f.combo + 1;
+  f.record = Math.max(f.record, f.combo);
+  f.lastHit = f.time;
+  if (f.combo % 8 === 0 && f.scrolls.includes('drain')) {
+    const low = living(f.units).sort((a, b) => a.hp / a.max - b.hp / b.max)[0];
+    healParty(f, low.max * 0.12, [low], 'drain');
+  }
+  if (f.combo % 7 === 0 && f.scrolls.includes('star'))
+    f.queue.push({ at: f.time + 0.22, u, target, kind: 'shadow', base: u.atk, all: true, tome: 'star' });
+}
+/**
+ * @param {object} f 战斗 @param {object} u 攻击者 @param {object} target 单体落雷目标
+ * @param {string} tome 本次落雷来自引雷或万雷 @returns {void} 两种来源共用雷暴计数。
+ */
+function lightning(f, u, target, tome = 'bolt') {
+  hurt(f, u, target, u.atk * 0.85, 'bolt', 8, u.id, tome);
   if (++f.bolts % 3 === 0 && f.scrolls.includes('storm'))
     for (const t of living(f.enemies)) hurt(f, u, t, u.atk * 1.6, 'storm');
 }
@@ -450,22 +628,33 @@ function kindle(f, u, t) {
   t.source = u;
 }
 function impact(f, u, a) {
-  const t = a.target.hp ? a.target : living(u.enemy ? f.units : f.enemies)[0],
+  const t = a.target?.hp ? a.target : battleTarget(u.enemy ? f.units : f.enemies, u),
     has = (k) => f.scrolls.includes(k);
   if (!t) return;
   a.target = t;
   if (u.enemy) {
+    // 只在上挑实际命中后开放真身，冰封或破防打断的前摇不会留下空窗口。
+    if (u.boss && u.id === nightBoss && a.all) u.exposedUntil = a.hit + 1.2;
     const dmg = stages[f.index].atk * (0.65 + 0.35 * (u.wave / FINAL_WAVE)) * (u.boss ? 1 : 0.42) * (a.all ? 0.7 : 1);
     for (const target of a.all ? living(f.units) : [t]) hurt(f, u, target, dmg, 'enemy');
     return;
   }
   hurt(f, u, t, u.atk, 'cut');
+  countBasicHit(f, u, t);
   gainChakra(f, BASIC_GAIN + (has('focus') ? 4 : 0));
   if (has('fire') || has('flare')) kindle(f, u, t);
   if (has('bolt') && ++f.strikes % (t.burn > f.time ? 2 : 4) === 0) lightning(f, u, t);
 }
-// In double speed the arena advances twice per real second. The banner and
-// cast retain their authored durations, without stopping attacks or cooldowns.
+/** @param {object} f 当前战斗 @returns {boolean} 是否由忍者专属镜头接管绘制和音效。 */
+function ninjaPlaying(f) {
+  return f.awake?.cast.id < 6;
+}
+/** @param {object} f 当前战斗 @returns {boolean} 是否使用红莲一闪的独立命中拍 */
+function lotusPlaying(f) {
+  return f.awake?.cast.id === 0;
+}
+
+/** @param {object} f 当前战斗 @param {number} elapsed 现实秒数，倍速不改变觉醒命中拍。@returns {void} */
 function advanceAwakening(f, elapsed) {
   if (f.banner) {
     f.banner.elapsed += elapsed;
@@ -480,15 +669,17 @@ function advanceAwakening(f, elapsed) {
   }
   const a = f.awake;
   if (!a) return;
+  const { hit, duration } = awakeningTiming(a.cast.id);
   a.elapsed += elapsed;
   if (!a.landed) {
-    if (!a.cast.target?.hp) a.cast.target = living(f.enemies)[0];
-    if (a.elapsed >= AWAKEN_HIT) {
+    if (!a.cast.target?.hp) aimCast(f, a.cast);
+    if (a.elapsed >= hit) {
       a.landed = true;
       castImpact(f, a.cast);
     }
   }
-  if (a.elapsed >= AWAKEN_DURATION) {
+  // 每位角色的收势长度不同。容忍逐帧累加的浮点误差，避免多暂停一帧。
+  if (a.elapsed >= duration - 1e-9) {
     f.awake = null;
     f.spin = null;
   }
@@ -502,22 +693,20 @@ function advanceLine(f, dt) {
   const allies = living(f.units),
     foes = living(f.enemies);
   if (!allies.length || !foes.length) return;
-  const lead = allies[0];
-  // Close ranks if the vanguard falls. Reach is measured from the current
-  // formation, so a stagger or a fresh column actually moves the line.
+  // 保持阵线间距。前排倒下时队友依次前移，但每人的行号保持不变。
   const front = Math.max(146, Math.min(182, ...foes.map((e) => e.x - (e.boss ? 104 : 82))));
   allies.forEach((u, i) => {
     u.moving = false;
-    if (!u.action && !(f.awake?.cast.u === u && f.awake.cast.slot !== 3))
-      approach(u, front - [0, 45, 85][i], 128, dt);
+    if (!u.action) approach(u, front - [0, 45, 85][i], 128, dt);
   });
+  const leadX = Math.max(...allies.map((u) => u.x));
   const lanes = [0, 0, 0];
   for (const e of foes) {
     e.moving = false;
-    const contact = lead.x + (e.boss ? 104 : 78) + (e.lane === 1 ? 0 : 19);
+    const contact = leadX + (e.boss ? 104 : 78) + (e.lane === 1 ? 0 : 19);
     const x = Math.min(364, Math.max(contact, lanes[e.lane]));
     if (f.time < e.pushedUntil) approach(e, Math.min(366, e.pushedTo), 148, dt);
-    else if (!(e.broken > f.time || f.freeze > f.time || e.action))
+    else if (!(e.broken > f.time || e.frozenUntil > f.time || e.action))
       approach(e, x, e.boss ? 67 : 94 + (e.slot % 3) * 7, dt);
     lanes[e.lane] = e.x + (e.boss ? 89 : 56);
   }
@@ -552,26 +741,34 @@ function stepFight(f, dt, auto = false, realDt = dt) {
     return;
   }
   if (f.phase !== 'battle' || f.over) return;
+  // 忍者和通灵兽共用时停。横幅期间照常交战，正式出招后只走演出时钟。
+  if (f.awake) {
+    advanceAwakening(f, realDt);
+    // 收势后再处理清场、补位或结算，防止最后一击提前切走镜头。
+    if (!f.awake) updateFront(f);
+    return;
+  }
   f.time += dt;
   const now = f.time;
   f.activeTime += dt;
   advanceLine(f, dt);
-  if (now - f.lastHit > 2.5) f.combo = 0;
+  if (now - f.lastHit > COMBO_WINDOW) f.combo = 0;
   advanceAwakening(f, realDt);
+  if (f.awake) return;
   if (auto && !f.spin && f.chances) startSpin(f);
   spinStep(f);
+  if (f.pending && f.activeTime < f.pending.impactAt) aimCast(f, f.pending);
   if (f.pending && f.activeTime >= f.pending.impactAt) {
     castImpact(f, f.pending);
     f.pending = null;
   }
   for (const q of f.queue.filter((q) => q.at <= now)) {
-    const t = q.target.hp ? q.target : living(f.enemies)[0];
-    if (t) for (const v of q.all ? living(f.enemies) : [t]) hurt(f, q.u, v, q.base, q.kind, 5);
+    const t = q.target?.hp ? q.target : battleTarget(f.enemies, q.u);
+    if (t) for (const v of q.all ? living(f.enemies) : [t]) hurt(f, q.u, v, q.base, q.kind, 5, q.u.id, q.tome);
   }
   f.queue = f.queue.filter((q) => q.at > now);
   for (const u of [...f.units, ...f.enemies]) {
     if (!u.hp) continue;
-    if (f.awake && f.awake.cast.slot !== 3 && f.awake.cast.u === u) continue;
     if (u.enemy && !f.units.some((v) => v.hp)) break;
     if (u.enemy && u.burn > now && u.tick <= now) {
       u.tick += 0.8;
@@ -583,8 +780,8 @@ function stepFight(f, dt, auto = false, realDt = dt) {
     if (!u.hp || !targets.length) continue;
     if (u.action) {
       const a = u.action;
-      if (!a.done && !a.target.hp) {
-        a.target = targets[0];
+      if (!a.done && !a.target?.hp) {
+        a.target = battleTarget(targets, u);
         if (!a.ult) a.basic = basicForm(u, a.target);
       }
       if (now >= a.hit && !a.done) {
@@ -593,18 +790,17 @@ function stepFight(f, dt, auto = false, realDt = dt) {
         if (!a.ult) impact(f, u, a);
       }
       if (now >= a.end) u.action = null;
-    } else if (now >= u.cd && (!u.enemy || now >= f.freeze)) {
+    } else if (now >= u.cd && (!u.enemy || now >= u.frozenUntil)) {
       const foe = u.enemy;
-      const target = foe
-        ? targets[0]
-        : targets.reduce((a, b) =>
-            b.x + (b.lane === u.lane ? 0 : 35) < a.x + (a.lane === u.lane ? 0 : 35) ? b : a,
-          );
-      const distance = Math.abs(u.x - target.x);
-      if (foe && distance > (u.boss ? 117 : 114)) continue;
-      if (!foe && distance > 232) continue;
+      const target = battleTarget(targets, u);
+      // 敌人到达我方阵线即可向选中的后排突进。站位仍留在本侧，攻击距离不改变选敌优先级。
+      const reach = foe ? (u.boss ? 117 : 114) : 232;
+      const line = foe ? Math.max(...targets.map((v) => v.x)) : target.x;
+      if (Math.abs(u.x - line) > reach) continue;
       const basic = basicForm(u, target);
-      const all = foe && ++u.attacks % (u.id === nightBoss ? 2 : 3) === 0;
+      if (foe) u.attacks++;
+      // 面具兵每次都只普攻，首领按各自的重击间隔释放技能。
+      const all = foe && u.boss && u.attacks % (u.id === nightBoss ? 2 : 3) === 0;
       const delay = foe ? (all ? 1.18 : 0.78) : 0.29;
       u.action = { start: now, target, all, basic, hit: now + delay, end: now + delay + 0.37 };
       u.moving = false;
@@ -625,9 +821,8 @@ function beginOutro(f, lost) {
   f.lost = lost;
   f.phase = 'clear';
   f.outro = { start: f.time, titleAt: f.time + DOWN_DURATION, elapsed: 0 };
-  // Finish the stroke that landed. No further casts, attacks or reinforcements.
-  if (!f.awake?.landed || lost) f.spin = f.awake = null;
-  f.banner = f.pending = null;
+  // 觉醒必定收势后才进入结算。清掉尚未出手的转盘和横幅。
+  f.spin = f.awake = f.banner = f.pending = null;
   f.queue.length = 0;
   for (const u of [...f.units, ...f.enemies]) {
     u.moving = false;
@@ -648,7 +843,6 @@ function advanceOutro(f, realDt) {
     f.time = o.titleAt + (fall - FINAL_SLOW_TIME);
     if (before < o.titleAt) f.events.push({ type: 'finish', at: o.titleAt + f.extraTime });
   }
-  if (f.awake) advanceAwakening(f, f.time - before);
   for (const u of [...f.units, ...f.enemies]) {
     if (u.action && f.time >= u.action.end) u.action = null;
   }
@@ -679,5 +873,7 @@ function updateFront(f) {
     healParty(f, u.max * (u.hp ? 0.18 : 0.28), [u]);
   }
   f.phase = 'fall';
-  f.fadeUntil = f.extraTime + DOWN_DURATION;
+  // 已命中的演出会随倒地时钟继续播放。等留刃淡出再选秘卷，未命中的招式仍留给下一波。
+  const remaining = f.spin?.index && !f.spin.triple && !f.pending ? f.spin.next - f.activeTime : 0;
+  f.fadeUntil = f.extraTime + Math.max(DOWN_DURATION, remaining);
 }

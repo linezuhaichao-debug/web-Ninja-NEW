@@ -226,7 +226,7 @@ const panels = (() => {
     return `<i class="${kind} ${cls}" aria-hidden="true" style="background-position:${x}% ${y}%"></i>`;
   }
   const badge = (cell, cls = 'icon') => sprite('badge', cell, 4, cls);
-  const portrait = (id) => sprite('portraitInk', id, 3, 'item');
+  const portrait = (id, cls = 'item') => sprite('portraitInk', id, 3, cls);
   const grip = svg('0 0 100 100',
     disc(50, 50, 50, ink) + disc(50, 50, 47, paper) + disc(50, 50, 44, wine) +
     path('M6 49A44 44 0 0 1 93 42L80 51 65 44 43 64 27 58 11 68Z', red) +

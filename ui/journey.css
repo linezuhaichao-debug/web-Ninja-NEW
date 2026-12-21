@@ -1,0 +1,194 @@
+/* 07L 题签与底栏固定，六幅风景均分其余空间。矮屏优先保留 44px 热区。 */
+.journey {
+  position: absolute; inset: 6.48rem 0 var(--dockHeight);
+  display: flex; flex-direction: column; isolation: isolate;
+}
+.journey .menuTitle {
+  width: 26.1rem; height: 10rem; padding: 0 0 1.52rem 2.06rem; font-size: 2.76rem; margin-bottom: -1.3rem;
+}
+.journey .menuTitle small { font-size: 2.18rem; color: var(--gold); }
+.roadList {
+  position: relative; display: flex; flex-direction: column; align-items: center;
+  flex: 1; gap: .57rem; padding: .28rem 0 1.2rem;
+}
+#app .journey .roadCard {
+  flex: 1; display: block; width: 36.9rem; color: var(--textInk);
+  filter: drop-shadow(0 .23rem .08rem #101328a8);
+}
+/* 九切保留切角高光，锁定时只重映射框色和关印，仍能辨认每关的地标。 */
+.roadCard::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  border-image: url(../assets/ui/art.slot.webp) 104 / 1.62rem;
+}
+.roadCard .roadScene {
+  position: absolute; inset: .3rem; width: calc(100% - .6rem); height: calc(100% - .6rem);
+  object-fit: cover; object-position: 82% 50%;
+  clip-path: polygon(1rem 0,calc(100% - 1rem) 0,100% 1rem,100% calc(100% - 1rem),
+    calc(100% - 1rem) 100%,1rem 100%,0 calc(100% - 1rem),0 1rem);
+}
+.roadCard:disabled::after { filter: url(#rimSilver); }
+.roadCard:disabled .roadName b { filter: grayscale(1) sepia(.75) hue-rotate(174deg) saturate(2); }
+.roadCard:disabled .roadScene { filter: saturate(.78) brightness(.87); }
+#app .journey .roadCard[aria-current="step"] { flex-grow: 1.18; width: 38.65rem; }
+.roadCard[aria-current="step"]::after { border-image-width: 1.94rem; }
+.roadName, .roadClear, .roadChallenge, .roadLock {
+  position: absolute; top: 50%; translate: 0 -50%; z-index: 1;
+}
+.roadName {
+  left: .58rem; width: 19.66rem; height: min(5.04rem, 84%);
+  display: flex; align-items: center; gap: .55rem; padding-left: .72rem;
+  background: url(../assets/ui/road.paper.webp) center/100% 100% no-repeat;
+  font: 700 2.98rem/1 var(--writing); -webkit-text-stroke: .05rem;
+}
+.roadName b {
+  display: grid; place-items: center; width: 3.39rem; height: 3.39rem;
+  background: url(../assets/ui/v10.combatseal.webp) center/contain no-repeat;
+  color: var(--paper); font: 700 max(12px,1.58rem)/1 var(--numbers); -webkit-text-stroke: 0;
+}
+.roadLock {
+  right: 1.48rem; width: 4.25rem; height: 4.25rem; padding: .81rem;
+  background: url(../assets/ui/hud.avatar.webp) center/contain no-repeat;
+}
+.roadClear, .roadChallenge {
+  right: 1.36rem; margin-top: .68rem; width: 7.04rem; rotate: -8deg;
+  background: url(../assets/ui/road.clear.webp) center/contain no-repeat;
+  font: 700 1.76rem/2.8rem var(--writing); color: var(--paper); text-shadow: var(--outline);
+}
+.roadClear img { position: absolute; right: -.46rem; top: -1.9rem; width: 3.16rem; height: auto; }
+.roadChallenge {
+  background-image: url(../assets/ui/trim.tag.webp); background-size: 100% 100%;
+  margin-top: 1.45rem; font-size: 2.06rem; line-height: 3.06rem;
+}
+.roadChallenge img { position: absolute; bottom: 68%; left: 50%; translate: -50%; width: 4.25rem; height: auto; z-index: -1; }
+/* 宽屏的横幅较矮，收小右侧徽记，避免勾尖和刀柄伸到相邻关卡。 */
+@container (aspect-ratio > 3 / 5) {
+  .roadClear, .roadChallenge { scale: .84; transform-origin: right top; }
+  .roadClear { margin-top: .46rem; }
+  .roadChallenge { margin-top: 1.11rem; }
+  .roadName { font-size: 2.76rem; }
+}
+
+/* 07C 卷轴居中，优先保留确认键和四个出战位，首领图吸收短屏的高度差。 */
+#app.moon #overlay .veil:has(.partySheet) { background: url(../assets/ui/bg.summon.webp) center/cover; }
+#overlay .partySheet {
+  --frame: url(../assets/ui/v10.partyroll.webp);
+  --cutTop: 13%; --cutBottom: 12%; --rimTop: 9.1rem; --rimBottom: 8.41rem;
+  --cap: 9.67rem; --foot: 5.3rem; --side: 3.4rem; --titleY: 6.52rem; --titleSize: 3.95rem; --exitX: 2.18rem;
+  width: 38.37rem; height: 69.48rem;
+}
+@container (aspect-ratio <= 18 / 35) {
+  #overlay .partySheet { height: 72.59rem; top: 2.26rem; --foot: 5.5rem; }
+}
+#overlay .partySheet .sheetHeading { background: url(../assets/ui/road.brush.webp) center/contain no-repeat; line-height: 5.35rem; }
+#overlay .partySheet .sheetInside { display: grid; grid-template-rows: minmax(0,1fr) 3.62rem 3.36rem 11rem 3.47rem 10.88rem 6.61rem; gap: 0; }
+#app .partySheet .scout {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 1rem;
+  color: var(--paper); text-shadow: var(--outline); background: var(--ink);
+}
+.scout > img { position: absolute; inset: 0; object-fit: cover; object-position: 54% 40%; }
+.nightRaider {
+  position: absolute; width: 86%; aspect-ratio: 1; top: -16%; right: 0;
+  background: url(../assets/ui/raiders.webp) center top/300% auto no-repeat;
+}
+.scout > strong {
+  position: absolute; top: .56rem; left: 1.35rem; width: 5.2rem; height: 9.21rem;
+  background: url(../assets/ui/road.seal.webp) center/contain no-repeat; writing-mode: vertical-rl;
+  font: 700 2.93rem/5.2rem var(--writing); rotate: .09rad; color: white;
+}
+.scoutMark {
+  position: absolute; bottom: .6rem; right: .65rem; border: .15rem solid var(--gold);
+  background: #101328cc; border-radius: 50%; width: 2.7rem; font: 700 1.92rem/2.45rem var(--numbers);
+}
+.scoutInfo { display: none; }
+.scout[aria-expanded="true"] .scoutInfo {
+  display: grid; align-content: center; position: absolute; inset: 0;
+  background: #09132cde; padding: .6rem 1.3rem; font-size: var(--plain); line-height: 1.32; gap: .2rem;
+}
+.scoutInfo b { color: var(--gold); font: 700 2.15rem var(--writing); }
+#overlay .partySheet h3 {
+  margin: 0; display: grid; place-items: center; font: 700 2.7rem/1 var(--writing); color: var(--textInk);
+  background: url(../assets/ui/road.clouds.webp) center/31.37rem auto no-repeat;
+}
+.partyPower {
+  display: flex; justify-content: center; align-items: center; gap: .68rem;
+  color: white; font: 700 2.18rem var(--writing); text-shadow: var(--outline);
+  background: url(../assets/ui/road.power.webp) center/21.15rem auto no-repeat;
+}
+.partyPower img { width: 2.63rem; height: auto; }
+.partyPower b { font: 700 2.63rem var(--numbers); color: #ffec5d; }
+.partyMembers, .partyLoot { display: flex; justify-content: space-around; align-items: center; margin-inline: -.78rem; }
+.partyMembers button { flex-direction: column; font: 700 2.04rem var(--writing); gap: .12rem; }
+.partyMembers button::after { content: ""; width: 4.67rem; height: 1px; background: #963223b3; }
+.partyMembers .itemFrame { width: 7.12rem; }
+.partyLoot { margin: 0; font-size: max(12px,1.58rem); }
+.partyLoot > div { width: 23%; display: grid; position: relative; justify-items: center; gap: .2rem; }
+.partyLoot .itemFrame { width: 5.82rem; margin-bottom: .83rem; }
+.firstDrop {
+  z-index: 1; position: absolute; top: -.16rem; left: .14rem; color: var(--paper); background: var(--wine);
+  font: 700 max(12px,1.28rem)/1.16 var(--writing); padding: .08rem .52rem .15rem .26rem;
+  clip-path: polygon(0 0,100% 0,90% 100%,0 100%);
+}
+.partyLoot b {
+  position: absolute; bottom: 2.28rem; right: .34rem; color: var(--ink); font-size: 1.75rem;
+  paint-order: stroke fill; -webkit-text-stroke: .41rem var(--paper);
+}
+#app .partySheet .primary { justify-self: center; width: 27.24rem; height: 6.55rem; font-size: 4.3rem; }
+
+/* 07R / 16L 两列选择，位置签、出战章与勾选分别表示当前阵容和候选状态。 */
+#overlay .heroPickSheet, #overlay .petPickSheet {
+  --cutTop: 24.8%; --cutBottom: 12%; --rimTop: 17.92rem; --rimBottom: 8.67rem;
+  --frame: url(../assets/ui/v10.partyedit.webp);
+  --cap: 8.04rem; --side: 3.37rem; --foot: 1rem; --titleY: 4.11rem; --titleSize: 3.44rem; --exitX: 1.36rem;
+  height: 61.48rem; width: 37.48rem;
+}
+#overlay .petPickSheet {
+  --frame: url(../assets/ui/v10.petselect.webp); --rimTop: 16.9rem; --cutBottom: 16.6%; --rimBottom: 11.28rem;
+  --cap: 14.4rem; --side: 3.65rem; --foot: 1.6rem; --titleY: 10.81rem; --titleSize: 3.59rem; --exitX: 3.34rem;
+  width: 38.96rem;
+}
+#overlay [data-modal="swap"] .sheetInside { gap: .51rem; }
+.pickGrid {
+  display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .67rem 2.14rem; grid-auto-rows: 13.33rem;
+  padding: .18rem; flex: 1; scrollbar-width: thin;
+}
+.petPickSheet .pickGrid { grid-auto-rows: 17.85rem; gap: 1.44rem 1.61rem; scroll-snap-type: y proximity; scrollbar-width: none; }
+#app .memberCard { display: block; width: 100%; scroll-snap-align: start; }
+.memberCard[aria-pressed="true"] .characterPlaque { filter: drop-shadow(0 0 .32rem var(--gold)); }
+.petPickSheet .paperTrack { top: 15.44rem; bottom: 9.81rem; right: 3.08rem; }
+#app .petPickSheet .memberCard:last-child:nth-child(odd) { grid-column: span 2; width: 47%; justify-self: center; }
+.petPickSheet .characterPlaque { bottom: 16%; }
+.memberCard .cardLine {
+  position: absolute; inset: auto 4.6% 4.6%; border-radius: 0 0 2.2rem 2.2rem;
+  border-top: .13rem solid var(--tier); background: #141424f5; height: 3.04rem;
+  display: flex; align-items: center; justify-content: space-evenly; padding: 0 .88rem .43rem;
+  font: 700 1.85rem/1 var(--writing); white-space: nowrap; color: white;
+}
+.memberCard .cardLine strong { position: relative; bottom: .08rem; min-width: 30%; }
+.memberCard .cardLine::before, .memberCard .cardLine::after {
+  content: ""; width: .48rem; aspect-ratio: 1; background: var(--tier); rotate: 45deg;
+}
+.pickTag {
+  position: absolute; top: .6rem; left: .28rem; z-index: 2; color: white; font: 700 1.66rem/2.7rem var(--writing);
+  background: url(../assets/ui/trim.tag.webp) center/contain no-repeat; width: 5.56rem;
+}
+.memberCard .pickCheck { width: 3.76rem; height: auto; z-index: 2; position: absolute; }
+.memberCard .pickCheck { right: .08rem; top: .08rem; display: none; }
+.petPickSheet .pickCheck { top: .2rem; right: .2rem; }
+.memberCard[aria-pressed="true"] .pickCheck { display: block; }
+.memberCard .starBar { position: absolute; inset: auto 0 .21rem; height: 2.11rem; }
+.memberCard .starBar img { max-width: 14%; }
+.pickState {
+  display: flex; align-items: center; justify-content: space-evenly; height: 3.85rem; flex: none;
+  background: url(../assets/ui/trim.formation.webp) center/100% 100% no-repeat; font-size: var(--caption);
+}
+.pickState b { color: var(--lack); }
+.pickState strong { background: url(../assets/ui/trim.position.webp) center/contain no-repeat; width: 5.4rem; line-height: 2.37rem; color: white; }
+#app .heroPickSheet .primary { width: 19rem; height: 5rem; font-size: 2.89rem; }
+#app .petPickSheet .primary { width: 27rem; height: 6.57rem; }
+/* 宽屏浏览器仍然以竖屏为准，保留首领脸部与打开情报时的全部行高。 */
+@container (aspect-ratio > 7 / 12) {
+  #overlay .partySheet .sheetInside { grid-template-rows: minmax(0,1fr) 3.24rem 3.13rem 9.98rem 3.12rem 9.33rem 6.61rem; }
+  .partyMembers .itemFrame { width: 6.85rem; }
+  .partyLoot .itemFrame { margin-bottom: .67rem; }
+  .scout .nightRaider { top: -24%; width: 78%; }
+}

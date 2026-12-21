@@ -1,0 +1,202 @@
+/* 14L 掌心、徽标和加载条按安全区定位。等待真实 load 事件，不用计时器延长展示。 */
+#app #opening {
+  background: url(../assets/ui/bg.summon.webp) center/cover; display: block;
+  padding: 0; overflow: hidden;
+}
+#opening .coverArt {
+  position: absolute; top: calc(var(--upper) + var(--liveH) * .396); left: 49.63%;
+  translate: -50% -50%; width: 50.15rem; height: calc(var(--liveH) - 17rem);
+  background: url(../assets/ui/v10.palm.webp) center/contain no-repeat;
+}
+#opening .coverLogo {
+  position: absolute; inset: calc(100% - var(--lower) - 29.037rem) -.26rem auto;
+  height: 19.56rem; background: url(../assets/ui/scene.logo.webp) center/contain no-repeat;
+}
+#app #opening small {
+  display: block; left: 0; width: 100%; bottom: calc(var(--lower) + 7.33rem); translate: 0 50%;
+  color: white; background: none; border: none; padding: 0;
+  text-align: center; font: 700 2.7rem var(--writing);
+}
+#opening .loadTrack {
+  position: absolute; left: 3.78rem; width: 32.44rem; height: 2.7rem;
+  bottom: calc(var(--lower) + 1.67rem);
+  border-image: url(../assets/ui/bar.load.track.webp) 28% 2.4% fill / .55rem .78rem;
+}
+.loadTrack::before {
+  content: ""; display: block; width: 61%; height: 100%;
+  border-image: url(../assets/ui/bar.load.progress.webp) 28% 2.4% fill / .55rem .78rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loadTrack::before { animation: loadingProgress 1.4s ease-out alternate infinite; }
+  @keyframes loadingProgress { from { width: 10%; } to { width: 90%; } }
+}
+
+#app.moon header { height: max(50px,6.444rem); padding: 0 .148rem 0 .185rem; gap: 0; z-index: 3; }
+#app.moon header .player { width: 5.89rem; min-width: 44px; grid-template-columns: 100%; z-index: 1; }
+#app.moon header .coinFace { width: 100%; }
+#app.moon header .settings { width: max(44px,5.33rem); }
+#app.moon .gearRim {
+  width: 4.32rem; aspect-ratio: 1; border: 0; box-shadow: none;
+  background: url(../assets/ui/hud.settings.webp) center/contain no-repeat;
+}
+#app.moon .gearRim .cog { width: 66%; translate: 0 -3%; }
+#app.moon .resources { position: relative; overflow: visible; gap: 0; grid-template-columns: 287fr 248fr 233fr; }
+#app.moon .resources::before {
+  content: ""; position: absolute; inset: 1.3rem -.37rem auto -3.78rem; height: 4.15rem; z-index: -1;
+  background: url(../assets/ui/hud.wallet.webp) center/100% 100% no-repeat;
+}
+#app.moon .walletPlate {
+  height: 3.9rem; background: none; padding: 0 .22rem 0 .47rem; border: 0; box-shadow: none; gap: .08rem;
+}
+#app.moon .currency:last-child .walletPlate { padding-right: .68rem; }
+#app.moon .walletPlate .tender { width: max(19px,2.74rem); margin: 0; filter: none; }
+#app.moon .walletPlate .addCoin { width: max(12px,2.15rem); height: auto; background: none; box-shadow: none; }
+#app.moon .balance {
+  font: 700 max(12px,1.55rem)/1 var(--numbers); letter-spacing: -.04rem;
+  color: white; text-align: center;
+}
+#app.moon .currency.longBalance .walletPlate { padding: 0 .19rem; }
+#app.moon .currency.longBalance:last-child .walletPlate { padding-right: .49rem; }
+#app.moon .longBalance .tender { width: max(19px,2.22rem); }
+#app.moon .longBalance .addCoin { width: max(12px,1.52rem); }
+#app.moon .longBalance .balance { font-size: max(12px,1.35rem); }
+body #app.moon nav {
+  --iconY: 5.815rem; --labelY: 1.74rem;
+  z-index: 3; height: var(--dockHeight); padding: 0; background: none;
+}
+#app.moon nav::before {
+  content: ""; position: absolute; inset: -1.074rem -.926rem calc(-.444rem - var(--lower)); pointer-events: none;
+  border-image: url(../assets/ui/nav.plinth.webp) 39% 0 26% fill / 4.31rem 0 2.87rem;
+  display: block; clip-path: none; transform: none;
+}
+#app.moon nav button { justify-content: center; padding: 0; min-height: 44px; }
+#app.moon nav .tabArt {
+  position: absolute; height: auto; width: 6.22rem; aspect-ratio: 1;
+  bottom: var(--iconY); translate: 0 50%;
+}
+#app.moon nav .chosen .tabArt { width: 7rem; bottom: calc(var(--iconY) + .3rem); filter: drop-shadow(0 0 .25rem #fff931) drop-shadow(0 0 .63rem #ffea34); }
+#app.moon nav .tabTitle {
+  position: absolute; display: grid; place-items: center; margin: 0; padding: 0;
+  bottom: var(--labelY); translate: 0 50%; width: 6rem; height: 2.89rem;
+  font: 700 max(16px,2.037rem)/1 var(--writing); text-shadow: var(--outline);
+}
+#app.moon nav [data-do="nav:1"] .tabTitle { width: 7.11rem; }
+#app.moon nav .chosen .tabTitle { font-size: max(17px,2.29rem); color: #fff586; box-shadow: 0 0 0 .15rem #fff28a,0 0 .7rem #ffdf1d; }
+/* 红点跟随图标选中、按压和安全区位移，不受底栏留白影响。 */
+#app.moon nav .growthDot { top: 5%; right: 2%; }
+@container (aspect-ratio > 18/35) {
+  body #app.moon nav { --iconY: 6rem; --labelY: 2.22rem; }
+}
+#app.moon :is(header,nav) button:active :is(.tabArt,.gearRim,.coinFace,.addCoin) { scale: .92; }
+
+/* 个人资料和设置共用带蝴蝶结的窄窗。 */
+#overlay .accountSheet {
+  --frame: url(../assets/ui/art.profilebox.webp);
+  --cutTop: 27%; --cutBottom: 22%; --rimTop: 13.4rem; --rimBottom: 10.9rem;
+  --cap: 12.1rem; --foot: 8.3rem; --titleY: 8.16rem; --titleSize: 3.05rem;
+  --exitX: 1.96rem; --seal: 4.41rem; --side: 3.33rem;
+  width: 39.33rem; height: 43.56rem;
+}
+#overlay .accountSheet .sheetInside { justify-content: start; gap: 1.2rem; }
+#overlay [data-modal="player"] .sheetInside { gap: 1.84rem; }
+#overlay [data-modal="player"] { --cap: 11.62rem; --foot: 7.38rem; }
+#overlay [data-modal="settings"] .sheetHeading { padding-left: 3.33rem; }
+#overlay [data-modal="settings"] .sheetHeading::before {
+  content: ""; display: block; position: absolute; inset: 0 auto 0 7.1rem; width: 2.59rem;
+  background: url(../assets/ui/glyph.gear.webp) center/contain no-repeat;
+}
+.playerCard { display: flex; align-items: center; justify-content: start; gap: 0; }
+.playerCard .coinFace { width: 15.07rem; }
+.playerCard strong { font: 700 3.3rem var(--writing); }
+.playerCard div div {
+  display: flex; align-items: center; gap: 1.2rem; margin: 1.12rem 0 .32rem;
+  width: 14.33rem; border-radius: 2rem; background: #efc58380; border: 1px solid #a67643;
+  font-size: 2.32rem;
+}
+.playerCard div span {
+  background: #6d4123; color: white; border-radius: 2rem;
+  padding: .62rem .96rem; font: 700 1.75rem var(--writing);
+}
+.settingRow, .quest, .grantList > div {
+  display: flex; align-items: center; justify-content: space-around;
+  border: 1px solid #975f36; background: #ffe6b658; box-shadow: inset 0 0 0 1px #fff8dc;
+  border-radius: 1.2rem; padding: .55rem;
+}
+.settingRow { font: 700 2.08rem var(--writing); margin: 0 1.07rem; min-height: 7.55rem; }
+#overlay [data-modal="settings"] { --cap: 14.07rem; --foot: 6.33rem; }
+#overlay [data-modal="settings"] p {
+  border-top: 1px solid #91623c80; margin: 1rem 2.92rem 0; padding-top: 1.95rem;
+  font-weight: 700;
+}
+.settingRow > img { width: 3.8rem; }
+#app .settingRow .blueKey { margin: 0; font-size: 2.1rem; }
+.soundSwitch {
+  width: 12rem; height: 5rem; padding-right: 3.5rem;
+  color: white; text-shadow: var(--outline); font: 700 max(14px,1.84rem) var(--writing);
+  background: url(../assets/ui/btn.switch.on.webp) center/contain no-repeat;
+}
+.soundSwitch img { position: absolute; right: .2rem; width: 4.2rem; }
+.soundSwitch[aria-checked="false"] { background-image: url(../assets/ui/btn.switch.off.webp); padding: 0 0 0 3.5rem; }
+.soundSwitch[aria-checked="false"] img { left: .2rem; }
+#overlay .walletSheet {
+  --frame: url(../assets/ui/art.walletbox.webp);
+  --cutTop: 23.5%; --cutBottom: 13%; --rimTop: 11.78rem; --rimBottom: 6.52rem;
+  --cap: 9.78rem; --foot: 2.1rem; --titleY: 5.85rem; --exitX: 1.15rem;
+  --titleSize: 3.96rem; --seal: 4.11rem; --side: 2.85rem;
+  width: 39.185rem; height: 47.37rem;
+}
+#overlay .walletSheet .sealClose { top: 5.18rem; }
+.walletSheet .sheetInside { justify-content: start; gap: .58rem; }
+.walletSheet .treasure { width: 24.74rem; height: 13.63rem; margin: 0 auto -.66rem; flex: none; }
+#overlay .walletSheet p { font-size: max(14px,1.74rem); margin: .32rem 0 0; font-weight: 700; }
+#app .walletSheet .go { margin-top: .52rem; font-size: 3.15rem; }
+.holding {
+  display: flex; align-items: center; justify-content: center; gap: 1.4rem;
+  height: 5.04rem; flex: none; background: url(../assets/ui/art.label.webp) center/auto 100% no-repeat;
+  font: 700 max(14px,1.86rem) var(--writing);
+}
+.holding b { color: var(--wine); font: 700 max(15px,2.67rem) var(--numbers); min-width: 10.41rem; }
+.holding.longAmount { background-size: 100% 100%; gap: .6rem; font-size: var(--plain); }
+.longAmount b { font-size: var(--plain); }
+#app .mint, #app .exchange { width: 26.22rem; height: 5.96rem; }
+#app .mint, #app .walletSheet [data-do="recharge"] { font-size: 2.86rem; }
+#app .mint { --skin: url(../assets/ui/trim.heal.webp); }
+#app .exchange { --skin: url(../assets/ui/trim.yellow.webp); }
+
+/* 抽卡券沿用原钱包底板。缩短票券插画，给数量、报价和两个操作各留一行。 */
+.walletSheet:has(.ticketQuantity) .sheetInside { justify-content: space-evenly; gap: .35rem; }
+.walletSheet:has(.ticketQuantity) .treasure { height: 11.1rem; margin-bottom: -.32rem; }
+.ticketQuantity {
+  display: grid; align-items: center; grid-template-columns: 5.55rem 1fr 5.55rem 8.65rem;
+  gap: .44rem; margin: 0 .75rem;
+}
+.ticketQuantity :is(.stepDown,.stepUp) {
+  display: grid; place-items: center; height: 5.55rem; padding: 0;
+  background: url(../assets/ui/art.token.webp) center/91% auto no-repeat;
+}
+.ticketQuantity :is(.stepDown,.stepUp)::before, .ticketQuantity .stepUp::after {
+  content: ""; grid-area: 1/1; width: 2.18rem; height: .53rem; background: var(--textInk); border-radius: .15rem;
+}
+.ticketQuantity .stepUp::after { rotate: 90deg; }
+#app .ticketQuantity button:disabled { filter: grayscale(1); opacity: .58; }
+#app .ticketQuantity .blueKey { width: 100%; height: 5.18rem; font-size: 2.08rem; }
+.ticketQuantity input {
+  width: 100%; min-width: 0; height: 5.4rem; min-height: 44px; padding: 0 .65rem .28rem;
+  border: 0; background: url(../assets/ui/trim.ticket.webp) center/100% 100% no-repeat;
+  color: var(--textInk); font: 700 max(16px,2.56rem) var(--numbers); text-align: center; user-select: text;
+}
+.ticketQuantity input:focus-visible { outline: .22rem solid var(--slate); outline-offset: -.3rem; border-radius: .6rem; }
+.ticketQuantity input[aria-invalid="true"] { color: var(--lack); }
+.ticketPrice, .ticketPrice span { display: flex; align-items: center; justify-content: center; }
+.ticketPrice { grid-column: 1/-1; gap: 2.1rem; min-height: 3.6rem; font-size: max(14px,1.8rem); white-space: nowrap; }
+.ticketPrice .currencyArt { width: 2.65rem; height: 2.65rem; margin: 0 .25rem; }
+.ticketPrice b { font: 700 2.15rem var(--numbers); }
+.ticketPrice .ticketTotal { color: var(--wine); }
+.ticketActions { display: grid; grid-template-columns: 2fr 3fr; gap: .5rem; margin: 0 .85rem; }
+#app .ticketActions .uiButton { width: 100%; height: 5.95rem; font-size: max(16px,2.28rem); }
+/* 长数字用完整张数和红玉总额，不用顶栏的缩写。最大按钮移到报价右侧。 */
+.ticketQuantity.largeOrder { grid-template-columns: 5.55rem 1fr 5.55rem; }
+.largeOrder input { font-size: max(16px,1.9rem); }
+.largeOrder .ticketPrice { grid-row: 2; grid-column: 1/3; flex-direction: column; gap: 0; }
+.largeOrder .ticketPrice b { font-size: max(14px,1.74rem); }
+#app .largeOrder .blueKey { grid-row: 2; grid-column: 3; font-size: max(14px,1.75rem); }

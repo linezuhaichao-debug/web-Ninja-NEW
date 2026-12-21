@@ -1,0 +1,224 @@
+/* 09 · 暂停与已习得秘卷。遮罩覆盖整个屏幕，弹窗留在安全区内。 */
+.raid .decision {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center;
+  padding-block: var(--upper) var(--lower); background: #080e27a0; color: var(--textInk);
+}
+#app .decision .raidSheet {
+  position: relative; width: 39.7rem; height: min(65.78rem,100%); border: 0; box-shadow: none;
+  text-align: center; background: url(../assets/ui/v10.pauseframe.webp) center/100% 100% no-repeat;
+  text-shadow: none; font: 700 var(--plain)/1.22 var(--numbers);
+}
+#app .raidSheet h2, .inspectTitle span, .raidSheet footer, .raid .inspectTabs {
+  position: absolute; left: 50%; translate: -50% -50%; width: 82%; top: 14.35%;
+  color: var(--textInk); text-shadow: none; font: 700 3.76rem/1 var(--writing);
+}
+.raid .inspectTitle span {
+  top: 20%; width: 52%; height: 4.5%; display: grid; place-items: center;
+  background: url(../assets/ui/guide.stagePlate.webp) center/100% 100% no-repeat;
+  color: var(--paper); font: 700 max(12px,1.72rem)/1 var(--writing);
+}
+.raid .inspectTabs, .raid .raidSheet footer {
+  display: flex; align-items: center; justify-content: center; top: 25.65%; height: 6.2%;
+  font-size: max(16px,2.56rem);
+}
+.raid .pause .inspectTitle span { height: 5%; }
+/* 09L/C 两个 430 单位的点击区固定不动。底图分别按 410×98、454×122 排版，
+   左边只翻转切图，让金色尾尖朝外，字和焦点框都不受镜像影响。 */
+.raid .inspectTabs { width: 83.42%; padding-inline: 1.6%; height: 8.33%; min-height: 44px; }
+#app .raid .inspectTabs button {
+  isolation: isolate; width: 50%; height: 100%; overflow: visible; border-radius: 0;
+  font-size: max(16px,2.19rem);
+}
+#app .raid .inspectTabs button::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: 50% 3.95% auto auto; translate: 0 -50%; width: 95.35%; aspect-ratio: 820/196;
+  background: url(../assets/ui/guide.tabOff.webp) center/contain no-repeat;
+}
+#app .raid .inspectTabs [aria-selected=true] {
+  z-index: 1; font-size: max(17px,2.52rem); padding-bottom: .18rem;
+}
+#app .raid .inspectTabs [aria-selected=true]::before {
+  top: calc(50% + .19rem); right: -3.72%; width: 105.58%; aspect-ratio: 908/244;
+  background-image: url(../assets/ui/guide.tabOn.webp);
+}
+#app .raid .inspectTabs button:first-child::before { scale: -1 1; right: auto; left: 3.95%; }
+#app .raid .inspectTabs button:first-child[aria-selected=true]::before { left: -3.72%; }
+/* 焦点沿页签外轮廓发光，键盘切换时不再多一层矩形描边。 */
+#app .raid .inspectTabs button:focus-visible { outline: none; }
+#app .raid .inspectTabs button:focus-visible::before { filter: drop-shadow(0 0 .22rem #ca6204); }
+.raid .raidSheet footer { top: 92%; height: 8%; gap: 1%; width: 82%; font-size: 3.01rem; }
+#app .raidSheet footer button {
+  width: 54%; height: 100%; background: url(../assets/ui/art.goldedge.webp) center/100% 100% no-repeat;
+}
+#app .raidSheet footer [data-do=retreat] {
+  width: 45%; background-image: url(../assets/ui/v10.ivorykey.webp);
+}
+.raid .inspectBody, .raid .choices {
+  position: absolute; inset: 30% 7.5% 13%; overflow: auto; overscroll-behavior: contain;
+  scrollbar-color: #a27138 transparent; scrollbar-width: thin; touch-action: pan-y;
+}
+.raid .memberList { height: 100%; }
+#app .raid .memberRow {
+  --rowH: min(8.15rem,11.55cqh);
+  display: grid; grid-template-columns: 58% 42%; align-items: start;
+  border-image: url(../assets/ui/trim.paper.webp) 52 fill / 1.93rem;
+  background: none; box-shadow: none; margin-bottom: .5%; min-height: 24%; padding: .28rem 1.22rem;
+}
+/* 属性展开后占满整行。两个招式和摘要的点击区并排，展开时仍固定在行首。 */
+.raid .memberRow details { grid-area: 1 / 1 / 2 / -1; }
+.raid .memberRow summary {
+  display: grid; grid-template-columns: 36% 60%; gap: 4%; place-items: center;
+  width: 56%; min-height: var(--rowH); list-style: none; cursor: pointer;
+}
+.raid .memberRow summary::-webkit-details-marker { display: none; }
+.raid .memberRow summary:active { filter: brightness(1.2); }
+.raid .memberArt { width: 100%; }
+.raid .memberArt.fallen { filter: grayscale(1) brightness(.65); }
+.raid .memberHead { width: 100%; font: 700 var(--plain)/1 var(--numbers); }
+.raid .memberHead span { display: block; white-space: nowrap; }
+.raid .memberHead strong + span { margin-top: .6rem; color: var(--wine); }
+.raid .memberHead strong {
+  display: block; margin-left: .4rem; text-align: left; font: 700 2.35rem/1.12 var(--writing);
+}
+.raid .memberHead strong::after {
+  content: ""; display: inline-block; vertical-align: middle; margin-left: .5rem; width: 1.24rem; height: 1.09rem;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
+}
+.raid details[open] .memberHead strong::after { rotate: 180deg; }
+.raid .memberHead .vital {
+  height: 1.44rem; margin: .44rem auto .3rem; padding: .22rem;
+  border-image: url(../assets/ui/bar.ally.track.webp) 9 15 fill / .35rem .59rem;
+}
+.raid .memberHead .vital i { background: url(../assets/ui/bar.ally.hp.webp) center/115% 150% no-repeat; }
+.raid .memberRow .abilityInfo { grid-area: 1 / 2; height: var(--rowH); }
+#app .raid .memberRow .abilityInfo button { height: 100%; align-content: center; gap: .26rem; }
+.raid .memberRow .abilityFrame { width: min(5.1rem,7.5cqh); }
+.raid .memberRow .abilityInfo small {
+  width: 6.1rem; margin: 0; padding-right: .67rem; font-size: var(--caption); line-height: 2rem;
+  text-shadow: 0 1px 2px var(--wine);
+}
+.raid .memberRow .abilityInfo strong { display: none; }
+.raid .moveInfo {
+  text-align: left; padding: .6rem .3rem .9rem; border-top: 1px solid #c98742;
+  color: var(--textInk); font: 700 var(--plain)/1.4 var(--numbers);
+}
+#app .raid .moveInfo p { margin-top: .45rem; color: inherit; font: inherit; }
+.raid .moveInfo b, .raid .tomeText b, .raid .ruleList p strong { color: var(--lack); }
+.raid #rulesView { top: 29%; container-type: size; }
+#app .raid .ruleList li {
+  border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
+  text-align: left; padding: .1rem 1.25rem .74rem; color: inherit; font: inherit;
+}
+/* 首屏三个图解平分可视区。文字按实际行数排，插图用剩余高度，小屏可随列表滚动。 */
+#app .raid .ruleList li:has(.ruleDemo) {
+  display: grid; grid-template-rows: auto auto minmax(3rem,1fr); height: calc(100cqh / 3); min-height: min-content;
+}
+#app .raid .ruleList li > b {
+  display: flex; align-items: center; margin: 0 -1.25rem; padding: 0 0 .32rem 4.36rem; aspect-ratio: 1776/196;
+  color: var(--paper); font: 700 2.18rem/1 var(--writing);
+  background: url(../assets/ui/guide.section.webp) center/contain no-repeat;
+}
+#app .raid .ruleList li > b.long { font-size: max(14px,1.65rem); }
+#app .raid .ruleList p { color: inherit; font: inherit; line-height: 1.16; text-wrap: balance; }
+.raid .ruleDemo { display: flex; align-items: center; justify-content: space-evenly; min-height: 0; margin-top: .31rem; }
+.raid .ruleDemo > * { width: auto; height: 100%; aspect-ratio: 1; min-width: 0; }
+.raid .ruleDemo .ruleMask { width: 13%; }
+.raid .ruleDemo .ruleSpark { width: 6%; }
+.raid .ruleDemo > .ruleArrow { width: 10%; }
+.raid .ruleResult { position: relative; }
+.raid .ruleResult .ruleAlert { position: absolute; top: -18%; right: -11%; width: 40%; height: 40%; }
+.raid .ruleAwake { display: grid; place-items: center; background: url(../assets/ui/guide.flare.webp) center/contain no-repeat; }
+#app .raid .ruleAwake .uiFace {
+  width: 88%; height: 88%; object-fit: cover;
+  clip-path: polygon(0 38%,22% 28%,15% 10%,41% 13%,59% 0,65% 12%,96% 7%,91% 42%,100% 54%,87% 81%,88% 96%,60% 92%,44% 100%,18% 90%,0 90%,10% 66%);
+}
+.raid .ruleDemo .nightRaider { background-size: 410% auto; }
+.raid .raidStats { padding: 1rem; }
+
+/* 10 · 选卷与图鉴共用卷轴排版，三选一时保留右侧箭头。 */
+#app .decision :is(.draft,.emptyBook) {
+  align-self: end; width: 40rem; height: var(--scrollH); margin-bottom: 1.4rem;
+  background-image: url(../assets/ui/v10.spellframe.webp); outline: none;
+}
+#app .decision .forbidden { background-image: url(../assets/ui/v10.bloodframe.webp); }
+#app .raidSheet #draftTitle { top: 17%; font-size: 4.1rem; }
+#app .forbidden #draftTitle { color: #ffde64; text-shadow: var(--outline); }
+.raid .choices { inset: 24% 6.8% 16%; }
+#app .raid .scrollRow {
+  display: grid; grid-template-columns: 32% minmax(0,1fr) 9%; align-items: center;
+  justify-items: center; padding: .42rem .9rem; min-height: 31.7%; margin-bottom: 1.65%;
+  box-shadow: none; color: inherit; text-align: left; font: inherit;
+  background: url(../assets/ui/tome.paper.webp) center/100% 100% no-repeat;
+}
+.raid .tomeArt { width: 100%; height: min(9.3rem,13.4cqh); display: grid; place-items: center; }
+.raid .tomeArt .uiPic { min-height: 0; }
+.raid .tomeText { width: 100%; padding-left: .47rem; }
+.raid .tomeText strong {
+  display: inline-grid; place-items: center; background: url(../assets/ui/tome.short.webp) center/100% 100% no-repeat;
+  width: 9.4rem; height: 3.02rem; font: 700 2.16rem/1 var(--writing);
+}
+.raid .tomeText strong.long { width: 12.1rem; background-image: url(../assets/ui/tome.long.webp); }
+.raid .tomeText em { display: inline-block; color: var(--lack); margin-left: .25rem; font: 700 var(--caption)/1 var(--writing); }
+#app .raid .scrollRow small {
+  display: block; margin-top: .35rem; color: inherit; font: 700 var(--plain)/1.17 var(--numbers); text-wrap: pretty;
+}
+.raid .scrollRow .pickArrow { height: 3.4rem; width: 2.35rem; }
+#app .raidSheet .ownedScrolls {
+  position: absolute; bottom: 4.1%; left: 50%; translate: -50%; height: 9%; width: 74%;
+  background: url(../assets/ui/tome.learned.webp) center/100% 85% no-repeat;
+  color: var(--paper); font: 700 max(12px,1.65rem)/1 var(--writing); white-space: nowrap;
+}
+#app .raidSheet .ownedScrolls.compact { font-size: var(--caption); }
+.raid .scrolls .inspectBody { top: 24%; }
+#app .raid .scrollEntry { grid-template-columns: 32% minmax(0,1fr); min-height: 23.6%; }
+#app .raid .scrollEntry:has(.tomeMark) { grid-template-columns: 32% minmax(0,1fr) 19%; }
+.raid .scrollEntry .tomeMark { width: 91%; height: 62%; }
+.raid .scrollEntry:has(.tomeMark) small { font-size: max(14px,1.76rem); }
+.raid .scrollEntry .tomeArt { height: min(8.62rem,12cqh); }
+#app .raid .scrolls footer button { width: 78%; }
+.raid .emptyBook .inspectTitle { display: none; }
+.raid .emptyBook .inspectBody { inset: 12% 8% 24%; }
+.raid .emptyScrolls { height: 100%; display: grid; grid-template-rows: 68% 20% 12%; align-items: center; }
+.raid .emptyScrolls strong {
+  display: grid; place-items: center; height: 100%; font: 700 3.65rem/1 var(--writing); color: var(--paper);
+  background: url(../assets/ui/recap.emptyInk.webp) center/contain no-repeat;
+}
+.raid .emptyScrolls span { display: flex; justify-content: space-evenly; align-items: center; font-size: 1.94rem; }
+.raid .emptyScrolls span::before, .raid .emptyScrolls span::after {
+  content: ""; width: 9%; height: 1rem; background: url(../assets/ui/recap.dash.webp) center/contain no-repeat;
+}
+.raid .emptyBook footer { top: 85%; height: 17.6%; font-size: 4.05rem; }
+#app .raid .emptyBook footer button {
+  width: 92%; padding-bottom: 1.1rem; background-image: url(../assets/ui/art.spin.webp);
+}
+
+/* 卷印下方留出指针位置。墨底和金键按切图原比例排版，只有说明区分配剩余高度。 */
+#app .decision .tomeDetail {
+  width: 36rem; height: min(36rem,90%); padding: 5rem 3rem 4rem;
+  display: grid; grid-template-rows: auto auto 1fr auto; place-items: center;
+  background: none; border-image: url(../assets/ui/art.page.webp) 15.9% 0 9.7% fill / 4.3rem 0 2.6rem;
+}
+.raid .tomeDetail .tomeRail { --seal: 5.3rem; width: 100%; padding-bottom: 2.15rem; }
+#app .tomeDetail .tomeKey[aria-pressed=true]::after {
+  content: ""; position: absolute; width: 1.9rem; height: 1.65rem; top: 96%;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
+}
+#app .tomeDetail #tomeTitle {
+  position: static; translate: none; display: grid; place-items: center; width: 100%; aspect-ratio: 1772/340;
+  background: url(../assets/ui/recap.emptyInk.webp) center/contain no-repeat;
+  font: 700 3.25rem/1 var(--brush); color: var(--paper); text-shadow: 0 .12rem var(--ink);
+  paint-order: stroke fill; -webkit-text-stroke: .18rem var(--ink);
+}
+#app .tomeDetail #tomeEffect {
+  width: 100%; font: 700 max(14px,1.82rem)/1.45 var(--numbers);
+}
+.raid #tomeEffect span { display: inline-block; max-width: 100%; text-wrap: balance; }
+.raid #tomeEffect b, .raid #tomeEffect strong { color: var(--lack); }
+.raid #tomeEffect strong { display: block; }
+#app .raid .tomeReturn {
+  /* 扣除金键下沿的厚度和「斗」字右侧留白，让字面居中于亮面。 */
+  width: 23rem; aspect-ratio: 995/240; padding: 0 0 .65rem .08em;
+  background: url(../assets/ui/art.cta.webp) center/contain no-repeat;
+  font: 700 3.4rem/1 var(--brush); color: var(--textInk); text-shadow: 0 .09rem var(--paper);
+  paint-order: stroke fill; -webkit-text-stroke: .12rem var(--paper);
+}

@@ -1,68 +1,18 @@
 'use strict';
-const schoolIcons = {
-  火: '烈火斩',
-  雷: '落雷',
-  影: '蝶毒',
-  破: '不动阵',
-  血: '樱吹雪',
-  气: '明镜',
-  灵: '狐火',
-  御: '冰封',
-  风: '破空',
-  禁: '焚天啸',
-};
-const scrollIcons = {
-  moon: '明镜',
-  star: '蝶毒',
-  crit: '落雷',
-  echo: '破空',
-  flare: '焚天啸',
-  luck: '狐火',
-  starlight: '灵雨',
-  trio: '不动阵',
-  finale: '烈火斩',
-  rebound: '明镜',
-  fortune: '焚天啸',
-};
-function scrollRow(k) {
-  const [tag, name, desc] = scrollBook[k];
-  return (
-    skillIcon(scrollIcons[k] || schoolIcons[tag]) +
-    '<span><strong>' +
-    tag +
-    ' · ' +
-    name +
-    '</strong><small>' +
-    desc +
-    '</small></span>'
-  );
-}
-// Roster, reel and skill overlays share the same workshop portrait.
+/** @param {number} id 图鉴编号。@returns {string} 手册战斗头像，未收录或已换角色的通灵兽取游戏图集。 */
 function battlePortrait(id) {
-  return art(id);
+  if (id === nightBoss) return '<span class="nightRaider uiFace"></span>';
+  // 手册 07、10、11 是旧版虎、龙、鹰，不能按同一格号套在现有通灵兽上。
+  if (id === 7 || id === 10 || id === 11) return itemImage(id);
+  return piece('face.' + String(id).padStart(2, '0'), 'uiFace');
 }
-// A short statement of the outcome stays beside the action, away from the reels.
-function castSummary(id, big) {
-  switch (id) {
-    case 1:
-    case 10:
-      return big ? '伤敌并治疗全队' : '治疗全队';
-    case 2:
-      return big ? '全队减伤 5 秒' : '全队减伤 3 秒';
-    case 3:
-      return big ? '敌人易伤 6 秒' : '敌人易伤 4 秒';
-    case 4:
-      return big ? '重创全体敌人' : '半血以下增伤';
-    case 5:
-      return big ? '全队增攻 6 秒' : '全队增攻 4 秒';
-    case 9:
-      return big ? '全体冰封 4.5 秒' : '全体冰封 3 秒';
-    case 11:
-      return big ? '查克拉 +55' : '查克拉 +35';
-    default:
-      return big ? '重创全体敌人' : '攻击全体敌人';
-  }
-}
+// 按阵位从后到前显示，转盘和暂停图解共用同一顺序。
+const battleOrder = [2, 0, 1];
+
+/**
+ * @param {object} f 已建立的本局状态。@param {Function} onEnd 结算回调。
+ * @returns {Function} 当前战斗的操作分发函数。
+ */
 function battleUI(f, onEnd) {
   const stageInfo = stages[f.index],
     root = $('#overlay');
@@ -72,76 +22,80 @@ function battleUI(f, onEnd) {
     speed = 1,
     last = 0,
     frame;
-  // Read the party from back to front on the deck. Combat slots keep their IDs.
-  const row=[2,0,1];
-  function cell(k) {
-    if (k === SLOT_STAR) return '<div class="slotFace joker">' + star + '<b>万能星</b></div>';
+  const row = battleOrder;
+  /** @param {number} k 转盘格号。@param {boolean} awake 是否亮出觉醒面。@returns {string} 一格滚带。 */
+  function cell(k, awake = false) {
+    if (k === SLOT_STAR) return '<div class="slotFace joker">' + piece('symbol.star') + '<b class="srOnly">万能星</b></div>';
     const id = slotId(f, k);
-    return '<div class="slotFace">' + battlePortrait(id) + '<b class="srOnly">' + names[id] + '</b></div>';
-  }
-  function ally(u) {
-    const portrait = battlePortrait(u.id);
-    return `<div class="raidAlly" style="order:${row.indexOf(u.slot)}"><div class="headCoin">${portrait}</div>
-      <span class="srOnly">${names[u.id]}</span><div class="vital"><i></i></div></div>`;
+    const face = awake && id === 0 ? piece('battle.fightingface', 'uiFace') : battlePortrait(id);
+    return '<div class="slotFace">' + face + '<b class="srOnly">' + names[id] + '</b></div>';
   }
   root.innerHTML = `<section class="raid" data-stage="${f.index}" style="--scene-y:${f.index * 20}%">
  <div class="duel"><canvas aria-label="三忍连携战场"></canvas>
  <div class="raidHead">
    <div class="raidTools">
      ${btn('pause','<b aria-hidden="true"></b>','raidPause')}
-     <h2><span>${stageInfo.name}</span></h2>
-     <div class="waveBadge">${panels.badge(7,'swords')}<strong></strong></div>
+     <div class="waveBadge" aria-hidden="true">${piece('road.swords')}<strong></strong></div>
+     <h2 class="srOnly">${stageInfo.name}</h2>
      ${btn('speed','<b>1×</b>')}
      ${btn('auto','<b>自动</b>')}
    </div>
-   <div class="waveInfo"><span class="srOnly"></span><div class="waveTarget"><b></b><em></em></div><small></small></div>
-   <div class="enemyCoin"></div>
+   <div class="waveInfo">
+     <span class="srOnly"></span>
+     <div class="waveTarget"><b></b><i class="bossState"></i><strong class="breakBonus"></strong><em></em></div>
+     <small></small>
+   </div>
+   <div class="enemyCoin"></div><div class="rage" hidden>狂暴</div>
    <div class="foeHp" role="meter" tabindex="0" aria-valuemin="0"><i></i></div><div class="poise"><i></i></div>
-   <div class="forecast" role="status"></div>
-   <div class="castCue" role="status" hidden><b></b><span></span></div>
+   <div class="forecast" role="alert" aria-label="${names[stageInfo.boss]}施放${bossTraits[stageInfo.boss].move}"><b></b></div>
+   <div class="castCue" role="status" aria-atomic="true" hidden><b></b><i aria-hidden="true"></i><span></span></div>
  </div>
- <div class="comboCount"><b></b> 连击</div>
+ <div class="comboCount"><b></b>${piece('battle.combo')}<span class="srOnly">连击</span></div>
+ <div class="awakeStrip" hidden></div>
  <div class="waveIntro" role="status" aria-atomic="true" hidden>
    <div class="waveStroke">
-     <div class="waveHeading"><b></b><strong></strong></div>
-     <div class="waveLearned"></div>
+     <div class="waveHeading srOnly"><b></b><strong></strong></div>
+     <div class="waveLearned srOnly"></div>
    </div>
  </div>
  </div>
+ ${forbiddenStage.backdropArt()}
  <div class="orders">
-   <div class="raidTeam">${f.units.map(ally).join('')}</div>
-   ${btn('scrolls',workshop.swirl+'<span class="srOnly">秘卷 <b>0</b></span>', 'bookKey')}
-   <div class="manaRow"><span class="srOnly">查克拉</span><div class="manaGauge"><i></i></div><b class="srOnly"></b></div>
+   <div class="tomeRail" role="group" aria-label="本局秘卷与禁术"></div>
+   ${chakraRail()}
    <div class="reelBox" aria-label="战斗转盘">
-     <div class="slotLane">${row.map((k) => '<div class="slotWindow"><div class="reelTape">' + cell(k) + '</div><div class="skillFace" hidden></div></div>').join('')}
+     <div class="slotLane">${row.map((k) => `<div class="slotWindow">
+       <div class="reelMask"><div class="reelTape">${cell(k)}</div></div>
+       <div class="skillFace" hidden></div></div>`).join('')}
        <div class="awakeStrip" hidden></div>
      </div>
    </div>
-   <div class="slotMessage"></div>
-   ${btn('battleSpin', '<strong>转动</strong><span>'+panels.badge(10,'fare')+'<b></b></span>', 'spinKey')}
+   <div class="slotMessage srOnly" role="status"></div>
+   ${btn('battleSpin', '<strong>转动</strong><span><b></b></span>', 'spinKey')}
  </div>
  <div class="decision" hidden></div></section>`;
   const wrap = root.firstElementChild,
     find = (q) => wrap.querySelector(q);
-  find('.slotMessage').setAttribute('role', 'status');
-  find('.forecast').setAttribute('role', 'status');
-  const painter = battlePainter(find('.duel canvas'), f);
-  const vitals = [...wrap.querySelectorAll('.vital i')];
+  // 顶部信息层与常态战场共用定位，特写时隐藏但保留布局，给画布提供原站位。
+  const painter = battlePainter(find('.duel canvas'), f, find('.raidHead'));
+  const sky = find('.forbiddenSky');
   const windows = [...wrap.querySelectorAll('.slotWindow')].map((el) => ({
     el,
-    tape: el.firstElementChild,
+    tape: el.querySelector('.reelTape'),
     face: el.lastElementChild,
   }));
-  const lane = find('.slotLane'),
-    strip = find('.awakeStrip');
+  const strip = find('.awakeStrip');
   const button = find('.spinKey'),
     title = button.firstElementChild,
     bank = button.querySelector('span b');
-  const mana = find('.manaGauge i'),
-    counter = find('.manaRow b'),
+  const mana = find('.manaFill'),
+    tomes = find('.orders .tomeRail'),
+    counter = find('.manaRow > b'),
     message = find('.slotMessage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let lastSpin = null,
+    shownTomes = null,
+    tomeTrigger,
     ready = 0;
   const hud = Object.fromEntries(
     [
@@ -153,17 +107,18 @@ function battleUI(f, onEnd) {
       '.foeHp i',
       '.poise',
       '.poise i',
-      '.forecast',
+      '.bossState',
+      '.breakBonus',
+      '.rage',
       '.comboCount',
       '.comboCount b',
-      '.bookKey b',
       '.waveBadge strong',
       '.enemyCoin',
     ].map((k) => [k, find(k)]),
   );
   const intro = find('.waveIntro'),
     menu = find('.decision'),
-    cue = find('.castCue');
+    refreshCues = battleCues(wrap, f);
 
   find('.raidPause').setAttribute('aria-label', '暂停');
   // The face changes edge-on. Sampling the battle clock keeps the flip in sync
@@ -178,7 +133,7 @@ function battleUI(f, onEnd) {
     el.style.transform = reduced || !angle ? '' : 'perspective(35rem) rotateX(' + angle + 'deg)';
   }
   function resetFaces() {
-    lane.style.transform = '';
+    strip.style.transform = '';
     strip.hidden = true;
     for (const [i, { el, face, tape }] of windows.entries()) {
       if (tape.children.length > 1) {
@@ -190,6 +145,7 @@ function battleUI(f, onEnd) {
       face.hidden = true;
     }
   }
+  /** @returns {void} 同步滚带、翻牌、当前指针和能量，不推进战斗计时。 */
   function refreshReels() {
     const r = f.spin,
       elapsed = r ? f.activeTime - r.start : 0;
@@ -205,16 +161,14 @@ function battleUI(f, onEnd) {
         if (!r.triple) {
           const id = slotId(f, r.icons[i]),
             skill = slotSkill(id);
-          face.innerHTML = skillIcon(skill) + battlePortrait(id) + '<b>' + skill + '</b>';
+          face.innerHTML = skillIcon(id) + '<b class="srOnly">' + names[id] + ' · ' + skill + '</b>';
         }
       });
       if (r.triple) {
         const id = slotId(f, r.icons[0]);
         strip.innerHTML =
-          battlePortrait(id) +
-          '<div><span>' +
-          names[id] +
-          ' · 觉醒</span><strong>' +
+          (id === 0 ? piece('art.strip') : battlePortrait(id)) +
+          '<div><span>觉醒 · </span><strong>' +
           finisher(id) +
           '</strong></div>';
       }
@@ -226,7 +180,7 @@ function battleUI(f, onEnd) {
           const v = reduced ? 0 : 1 - (1 - progress) ** 1.65;
           tape.style.transform = 'translateY(' + -100 * v * (tape.children.length - 1) + '%)';
         } else if (!el.classList.contains('stopped')) {
-          tape.innerHTML = cell(r.raw[i]);
+          tape.innerHTML = cell(r.raw[i], r.triple);
           tape.style.transform = 'none';
           el.classList.add('stopped');
           sound(0);
@@ -240,8 +194,9 @@ function battleUI(f, onEnd) {
       });
       if (f.banner || f.awake) {
         const t = f.awake ? 1 : f.banner.elapsed / BANNER_DURATION;
-        flip(lane, strip, clamp01((t - 0.13) / 0.32));
-        strip.style.setProperty('--shine', (reduced ? 120 : -40 + 175 * clamp01((t - 0.4) / 0.5)) + '%');
+        // 觉醒过场在战场上展开。三格仍保留实际摇出的结果。
+        if (f.awake) strip.hidden = true;
+        else flip(strip, strip, clamp01((t - 0.13) / 0.32));
       }
     } else if (lastSpin) {
       resetFaces();
@@ -255,15 +210,15 @@ function battleUI(f, onEnd) {
     ready = f.chances;
     const full = !f.outro && f.activeTime < f.fullUntil;
     wrap.classList.toggle('fullChakra', full);
-    bar(mana, full ? 1 : f.chakra / CHAKRA_MAX);
+    setChakra(mana, full ? 1 : f.chakra / CHAKRA_MAX);
     set(
       counter,
       full ? '100 / 100' : (Number.isInteger(f.chakra) ? f.chakra : f.chakra.toFixed(1)) + ' / 100',
     );
     set(bank, '×' + f.chances);
-    const state = rolling ? '转动中' : !r ? '转 动' : r.triple ? '觉醒中' : r.index ? '施放中' : '结印中';
+    const state = rolling ? '转动中' : !r ? '转动' : r.triple ? '觉醒中' : r.index ? '施放中' : '结印中';
     set(title, f.transition ? '待 战' : state);
-    title.classList.toggle('srOnly', !f.transition && !r);
+    title.classList.toggle('srOnly', !f.transition && state === '转动');
     let msg = f.chances ? '点击转动 · 三个相同头像触发觉醒' : '普攻击中积攒查克拉 · 满条获得一次转动';
     if (full && !r) msg = '查克拉已满 · 转动次数 +1';
     if (!r && f.scrolls.includes('fortune'))
@@ -276,9 +231,7 @@ function battleUI(f, onEnd) {
         if (r.refund) msg += ' · 回轮 +1 次';
         if (r.starGain) msg += ' · 追星 +' + r.starGain;
       } else if (r.index) {
-        msg = names[slotId(f, r.icons[r.slot])] + '  ·  第 ' + r.index + ' / 3 招';
-        if (r.trio) msg += ' · 三才';
-        if (r.finale && r.slot === 2) msg += ' · 压轴';
+        msg = names[slotId(f, r.icons[r.slot])] + '  ·  ' + moveOrder(r);
       } else if (r.starGain) msg = '追星 · 查克拉 +' + r.starGain;
       else
         msg = r.raw.includes(SLOT_STAR)
@@ -286,61 +239,78 @@ function battleUI(f, onEnd) {
           : '结印完成';
     }
     if (f.transition) msg = '敌人进场后自动继续';
-    message.classList.toggle('srOnly', !r && !full && !f.outro && !f.scrolls.includes('fortune'));
+    // 金色指针标记出招顺序，完整提示留给读屏。
     set(message, f.outro ? `最高 ${f.record} 连击　累计伤害 ${fmt(f.total)}` : msg);
-    for (const u of f.units) {
-      const el = vitals[u.slot];
-      bar(el, u.hp / u.max);
-      el.closest('.raidAlly').classList.toggle('downed', !u.hp);
-    }
   }
+  /**
+   * @param {HTMLElement} el 生命或韧性条的内芯。
+   * @param {number} n 剩余比例，按轨道内部宽度计算，不缩放圆角和外框。
+   * @returns {void}
+   */
   function bar(el, n) {
-    el.style.transform = 'scaleX(' + clamp01(n) + ')';
+    el.style.width = clamp01(n) * 100 + '%';
   }
   function set(el, v) {
     if (el.textContent !== String(v)) el.textContent = v;
   }
+  /** @returns {void} 按战场时钟显示波次，暂停或切到后台时停在原帧。 */
   function refreshIntro() {
-    if (!f.transition) {
+    // 第一波没有换波等待，沿用战场时钟展示书法字，不冻结普攻或转盘。
+    const arriving = f.wave === 1 && f.phase === 'battle' && !f.spins && f.sceneTime < WAVE_INTRO_DURATION;
+    if (!arriving && !f.transition) {
       if (!intro.hidden) {
         intro.hidden = true;
         wrap.classList.remove('betweenWaves');
       }
       return;
     }
-    const { wave, elapsed } = f.transition;
+    const wave = f.transition?.wave ?? 1, elapsed = f.transition?.elapsed ?? f.sceneTime;
     if (intro.hidden) {
       const boss = wave === FINAL_WAVE;
-      wrap.classList.add('betweenWaves');
-      intro.classList.toggle('bossIntro', boss);
+      wrap.classList.toggle('betweenWaves', !!f.transition);
       set(find('.waveHeading b'), `第 ${wave} 波`);
       set(find('.waveHeading strong'), (boss ? '首领 · ' : '') + waveName(f.index, wave));
-      set(find('.waveLearned'), '习得「' + scrollBook[f.scrolls.at(-1)][1] + '」');
+      find('.waveStroke').querySelector('img')?.remove();
+      find('.waveStroke').insertAdjacentHTML('afterbegin', piece(boss ? 'battle.boss' : 'battle.wave' + wave));
+      const learned = f.transition && f.scrolls.at(-1);
+      set(find('.waveLearned'), learned ? '习得「' + scrollBook[learned][1] + '」' : '');
       intro.hidden = false;
     }
     if (reduced) return;
-    // Draw the ink stroke left-to-right. Sample the same clock as the
-    // spawn gate so pausing or hiding the page also holds the ink.
     const t = elapsed / WAVE_INTRO_DURATION;
     const reveal = easePhase(t, 0, 0.18);
     const leave = easePhase(t, 0.82, 1);
     intro.style.clipPath = `inset(0 ${(1 - reveal) * 100}% 0 ${leave * 100}%)`;
     intro.firstElementChild.style.transform = `translateX(${(reveal + leave - 1) * 18}px)`;
   }
+  /**
+   * @param {object} r 已进入施法阶段的转盘
+   * @returns {string} 当前招式在三格中的顺序及叠加的秘卷提示。
+   */
+  function moveOrder(r) {
+    return '第 ' + r.index + ' / 3 招' + (r.trio ? ' · 三才' : '') +
+      (r.finale && r.slot === 2 ? ' · 压轴' : '');
+  }
   function refresh() {
+    forbiddenStage.backdrop(sky, f, painter.tomeTimes, reduced);
     if (f.outro && !wrap.inert) wrap.inert = true;
     refreshIntro();
     const { wave, name, solo, boss, hp, max, progress } = waveStatus(f);
-    const foes = living(f.enemies);
     const health = fmt(hp) + ' / ' + fmt(max);
     set(hud['.waveInfo span'], `第 ${wave} / ${FINAL_WAVE} 波`);
+    // 用战斗时钟向上取整到十分之一秒，觉醒时停期间不消耗破防时间。
+    const broken = boss?.hp && !hasBossArmor(boss, f.time);
+    const state = broken ? '破防 ' + (Math.ceil((boss.broken - f.time) * 10) / 10).toFixed(1) + '秒' : '霸体';
     set(hud['.waveInfo b'], name);
+    set(hud['.bossState'], boss?.hp ? state : '');
+    set(hud['.breakBonus'], broken ? '增伤 ' + breakBonus(f) + '%' : '');
+    hud['.rage'].hidden = !boss?.hp || !f.enraged;
     set(hud['.waveInfo em'], solo ? '' : health);
     set(hud['.waveInfo small'], solo ? health : '守关 ' + progress + '%');
     const meter = hud['.foeHp'];
+    set(hud['.waveBadge strong'], (f.transition?.wave ?? wave) + '/' + FINAL_WAVE);
     if (meter.dataset.wave !== String(wave)) {
-      set(hud['.waveBadge strong'],wave + '/' + FINAL_WAVE);
-      hud['.enemyCoin'].innerHTML = solo ? battlePortrait(stageInfo.boss) : panels.badge(7);
+      hud['.enemyCoin'].innerHTML = solo ? battlePortrait(stageInfo.boss) : piece('road.mask', 'uiFace');
       meter.dataset.wave = wave;
       meter.setAttribute('aria-label', name + (solo ? '生命' : '本波总生命'));
       meter.setAttribute('aria-valuemax', max);
@@ -348,109 +318,37 @@ function battleUI(f, onEnd) {
     if (meter.getAttribute('aria-valuenow') !== String(hp)) meter.setAttribute('aria-valuenow', hp);
     bar(hud['.foeHp i'], hp / max);
     hud['.poise'].hidden = !solo;
-    const broken = foes.some((v) => v.broken > f.time);
-    if (solo) bar(hud['.poise i'], !boss?.hp || boss.broken > f.time ? 0 : 1 - boss.poise / boss.breakMax);
-    const windup =
-      foes.find((e) => e.action?.all && !e.action.done) || foes.find((e) => e.action && !e.action.done);
-    const r = f.spin;
-    cue.hidden = !!f.transition || !r?.index || !!f.banner;
-    if (!cue.hidden) {
-      const id = slotId(f, r.icons[r.slot]);
-      set(cue.firstElementChild, r.triple ? finisher(id) : slotSkill(id));
-      set(cue.lastElementChild, castSummary(id, r.triple));
-      cue.style.setProperty('--move', castColors[id]);
-    }
-    let alert = windup
-      ? windup.action.all
-        ? '全体重击'
-        : '前排遇袭'
-      : broken
-        ? '破防 · 伤害提升'
-        : f.freeze > f.time
-          ? '冰封'
-          : boss
-            ? '韧性耗尽触发破防'
-            : foes.length + ' 名敌人' + (f.incoming.length ? ' · 援军 ' + f.incoming.length + ' 名' : '');
-    if (f.enraged) alert += '　狂暴';
-    if (f.guard > f.time) alert += '　减伤';
-    if (f.buff > f.time) alert += '　强攻';
-    if (f.weak > f.time) alert += '　蝶毒';
-    set(hud['.forecast'], hp && f.phase === 'battle' ? alert : '');
-    hud['.forecast'].classList.toggle('heavy', alert==='全体重击' && !!hp && f.phase==='battle');
-    hud['.forecast'].classList.toggle('extended', alert.length>6);
-    hud['.forecast'].classList.toggle('warn', !!windup && f.phase === 'battle');
+    if (solo) bar(hud['.poise i'], !boss?.hp || broken ? 0 : 1 - boss.poise / boss.breakMax);
+    refreshCues(boss);
     hud['.comboCount'].hidden = f.combo < 2;
-    set(hud['.comboCount b'], f.combo);
-    hud['.comboCount'].classList.toggle('dozen', f.combo===12);
+    const digits = hud['.comboCount b'];
+    if (f.combo >= 2 && digits.dataset.count !== String(f.combo)) {
+      digits.dataset.count = f.combo;
+      digits.innerHTML = Array.from(String(f.combo), n => piece('battle.digit' + n)).join('') +
+        '<span class="srOnly">' + f.combo + '</span>';
+    }
 
-    set(hud['.bookKey b'], f.scrolls.length);
+    // 仅在习得内容变化时替换节点，避免每帧重建图标、丢失键盘焦点。
+    if (shownTomes?.length !== f.scrolls.length || f.scrolls.some((key, i) => key !== shownTomes[i])) {
+      shownTomes = f.scrolls.slice();
+      tomes.innerHTML = tomeButtons(f.scrolls);
+    }
+    lightTomes(tomes, f, painter.tomeTimes, reduced);
     refreshReels();
   }
 
-  function memberRow(id, u) {
-    const position = u ? ['前排', '中排', '后排'][u.slot] : '通灵兽';
-    const level = u ? `Lv.${s.roster[id].lv} · ${s.roster[id].star} 星` : `${s.pets[id].rank} 阶`;
-    const stat = u ? `攻击 <b>${fmt(u.atk)}</b>` : `威力 <b>${fmt(f.value)}</b>`;
-    const brief = {
-      2: '全场伤害，全队减伤 65% 持续 3 秒',
-      3: '伤害 140%，敌方易伤 45% 持续 4 秒',
-      4: '伤害 180%，半血以下升至 280%',
-      5: '全场伤害，全队增攻 35% 持续 4 秒',
-      11: '全场伤害，获得 35 点查克拉',
-    };
-    const skill = brief[id] || (u ? heroes[id][3] : petInfo(id)[2]);
-    const extra = {
-      1: '，治疗全队',
-      2: '，全队减伤 65% 持续 5 秒',
-      3: '，敌方易伤 45% 持续 6 秒',
-      5: '，全队增攻 35% 持续 6 秒',
-      9: '，冰封 4.5 秒',
-      10: '，治疗全队',
-      11: '，获得 55 点查克拉',
-    };
-    return `<li class="memberRow">
-      <div class="memberTop">
-        <div class="memberArt${u && !u.hp ? ' fallen' : ''}">${battlePortrait(id)}<span>${position}</span></div>
-        <div class="memberHead">
-          <div><strong>${names[id]}</strong>${u ? '<small>' + heroes[id][1] + '</small>' : ''}
-            <span>${level}</span><span>${stat}</span></div>
-          ${u ? `<div class="memberHP"><span>${u.hp ? '生命' : '倒下'}</span><i><i style="width:${(100 * u.hp) / u.max}%"></i></i>${fmt(u.hp)} / ${fmt(u.max)}</div>` : ''}
-        </div>
-      </div>
-      <div class="moveInfo"><span>技能</span><b>${slotSkill(id)}</b><div>${skill}</div></div>
-      <div class="moveInfo ultimate"><span>觉醒</span><b>${finisher(id)}</b><div>重创全场${extra[id] || ''}</div></div>
-    </li>`;
-  }
-  function battleRules() {
-    const starRate = reelStarPercent(f);
-    const rules = [
-      [
-        '普攻蓄力',
-        `命中 +${BASIC_GAIN + (f.scrolls.includes('focus') ? 4 : 0)} 查克拉，满 ${CHAKRA_MAX} 点转一次。`,
-      ],
-      ['自动转动', '开启后有次数就转，次数可跨波保留。'],
-      ['连续迎敌', '前 4 波为普通敌人，第 5 波首领单独登场。击倒小怪后，援军陆续进场。击退一波自动回血。'],
-      ['本波血量', '红条显示本波剩余生命，含尚未进场的敌人。守关百分比表示本波已打掉的血量。'],
-      ['秘卷三选一', `前 ${FINAL_WAVE - 1} 波结束后各选一卷。第 ${FORBIDDEN_WAVE} 波结束后可选禁术。`],
-      ['技能顺序', '从左到右出招，重复连放，倒下由分身代打。'],
-      ['万能星', '复制最左边的头像，三颗星由前排觉醒。'],
-      ['三连觉醒', '三个相同头像让对应忍者或通灵兽在战场出招，命中时重创全场。'],
-      ['每格概率', `万能星 ${starRate}%，四种头像各 ${(100 - starRate) / 4}%。`],
-    ];
-    return `<ol class="ruleList">${rules
-      .map(([name, text], i) => `<li><span>0${i + 1}</span><div><b>${name}</b><div>${text}</div></div></li>`)
-      .join('')}</ol>
-      <div class="raidStats">本局转动 ${f.spins} 次　觉醒 ${f.awakenings} 次</div>`;
-  }
+  /** @returns {void} 在两波之间选择秘卷，返回此页时保留同一组三个选项。 */
   function showDraft() {
-    const wave = f.scrolls.length + 1;
+    paused = false;
+    const forbidden = f.scrolls.length + 1 === FORBIDDEN_WAVE;
+    const learned = f.scrolls.map(k => scrollBook[k][1]).join(' · ') || '暂无';
     find('.duel').inert = find('.orders').inert = true;
-    menu.innerHTML = `<div class="raidSheet" role="dialog" aria-modal="true" aria-labelledby="draftTitle" aria-describedby="draftHint" tabindex="-1">
-      <div class="kicker">第 ${wave} 波　◆　${stageInfo.name}</div>
-      <h2 id="draftTitle">${wave === FORBIDDEN_WAVE ? '禁术现世' : '秘卷三选一'}</h2>
-      <p id="draftHint">战斗已暂停，选好秘卷后迎接下一波</p>
-      <div class="choices">${f.options.map((k) => btn('learn:' + k, scrollRow(k), 'scrollRow')).join('')}</div>
-      <div class="ownedScrolls">已习得　${f.scrolls.map((k) => scrollBook[k][1]).join(' · ') || '暂无'}</div>
+    menu.innerHTML = `<div class="raidSheet draft${forbidden ? ' forbidden' : ''}" role="dialog" aria-modal="true"
+      aria-labelledby="draftTitle" aria-describedby="draftHint" tabindex="-1">
+      <h2 id="draftTitle">${forbidden ? '禁术现世' : '秘卷三选一'}</h2>
+      <p id="draftHint" class="srOnly">战斗已暂停，选好秘卷后迎接下一波</p>
+      <div class="choices">${f.options.map(k => btn('learn:' + k, scrollRow(k, stageInfo.boss), 'scrollRow')).join('')}</div>
+      ${btn('scrolls', '已习得　' + learned, 'ownedScrolls' + (learned.length > 12 ? ' compact' : ''))}
     </div>`;
     menu.hidden = false;
     menu.firstElementChild.focus({ preventScroll: true });
@@ -466,10 +364,10 @@ function battleUI(f, onEnd) {
   function openInspection(kind, title, info, content) {
     paused = kind;
     find('.duel').inert = find('.orders').inert = true;
-    menu.innerHTML = `<div class="raidSheet inspection ${kind}" role="dialog" aria-modal="true" aria-label="${title}">
+    menu.innerHTML = `<div class="raidSheet inspection ${kind}${kind === 'scrolls' && !f.scrolls.length ? ' emptyBook' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
       <div class="inspectTitle"><h2>${title}</h2><span>${info}</span></div>
       ${content}
-      <footer>${kind === 'pause' ? btn('retreat', '撤退', 'action') : ''}${btn('resume', '继续战斗', 'action red')}</footer>
+      <footer>${kind === 'pause' ? btn('retreat', '撤退') : ''}${btn('resume', f.phase === 'draft' ? '返回选卷' : '继续战斗')}</footer>
     </div>`;
     menu.hidden = false;
     find('.inspection [aria-selected="true"], .inspection [data-do="resume"]').focus({ preventScroll: true });
@@ -478,15 +376,15 @@ function battleUI(f, onEnd) {
     openInspection(
       'pause',
       '战斗暂停',
-      `${stageInfo.name} · 第 ${f.transition?.wave ?? f.wave} / ${FINAL_WAVE} 波`,
+      `${stageInfo.name} · 第${f.transition?.wave ?? f.wave}/${FINAL_WAVE}波`,
       `<div class="inspectTabs" role="tablist" aria-label="战斗信息">
         <button role="tab" id="teamTab" data-do="inspect:team" aria-controls="teamView" aria-selected="true">忍者列表</button>
         <button role="tab" id="rulesTab" data-do="inspect:rules" aria-controls="rulesView" aria-selected="false" tabindex="-1">战斗说明</button>
       </div>
       <div class="inspectBody" role="tabpanel" id="teamView" aria-labelledby="teamTab" tabindex="0">
-        <ul class="memberList">${f.units.map((u) => memberRow(u.id, u)).join('')}${memberRow(f.pet)}</ul>
+        <ul class="memberList">${f.units.map((u) => memberRow(f, u.id, u)).join('')}${memberRow(f, f.pet)}</ul>
       </div>
-      <div class="inspectBody" role="tabpanel" id="rulesView" aria-labelledby="rulesTab" tabindex="0" hidden>${battleRules()}</div>`,
+      <div class="inspectBody" role="tabpanel" id="rulesView" aria-labelledby="rulesTab" tabindex="0" hidden>${battleRules(f)}</div>`,
     );
   }
   function showTab(key) {
@@ -499,6 +397,10 @@ function battleUI(f, onEnd) {
     }
   }
   menu.addEventListener('keydown', (e) => {
+    if (paused === 'tome' && e.key === 'Escape') {
+      e.preventDefault();
+      action('resume');
+    }
     if (
       paused === 'pause' &&
       e.target.matches('[role="tab"]') &&
@@ -508,19 +410,27 @@ function battleUI(f, onEnd) {
       showTab(e.target.id === 'teamTab' ? 'rules' : 'team');
     }
   });
+  menu.addEventListener('click', e => {
+    if (e.target === menu && paused === 'tome') action('resume');
+  });
+  /** @param {number} index 底板印章序号。@returns {void} 暂停期间切换说明，退出回到原触发点。 */
+  function inspectTome(index) {
+    if (!Number.isInteger(index) || !tomeWaves[index]) return;
+    if (!paused) {
+      tomeTrigger = `.orders [data-do="tome:${index}"]`;
+      paused = 'tome';
+      find('.duel').inert = find('.orders').inert = true;
+    }
+    menu.innerHTML = tomeDetail(f, index);
+    menu.hidden = false;
+    menu.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+  }
+  /** @returns {void} 打开已习得秘卷，关闭时按当前阶段恢复战斗或回到选卷。 */
   function scrollMenu() {
-    const progress = {
-      fortune: f.misses === 3 ? '下次必出三连' : `连续未中 ${f.misses} / 3`,
-      rebound: f.waveAwoke ? '本波已返还' : '本波可返还',
-    };
     const body = f.scrolls.length
-      ? f.scrolls
-          .map(
-            (k) => `<div class="scrollEntry"><div class="scrollRow">${scrollRow(k)}</div>
-          ${progress[k] ? '<small>' + progress[k] + '</small>' : ''}</div>`,
-          )
-          .join('')
-      : `<div class="emptyScrolls">${art(scrollId)}<strong>尚未习得秘卷</strong>击败本波敌人后，可从三卷中选择一卷。</div>`;
+      ? f.scrolls.map(k => `<div class="scrollEntry scrollRow">${scrollRow(k, undefined, tomeProgress(f, k))}</div>`).join('')
+      : `<div class="emptyScrolls">${piece('recap.foxBook')}<strong>尚未习得秘卷</strong>
+          <span>${f.phase === 'draft' ? '从三卷中任选一卷' : '击败本波敌人后可选一卷'}</span></div>`;
     openInspection(
       'scrolls',
       '本局秘卷',
@@ -535,16 +445,19 @@ function battleUI(f, onEnd) {
   function action(key, i, arg) {
     if (f.outro) return;
     if (f.phase === 'draft') {
-      if (key === 'learn' && chooseScroll(f, arg)) {
+      if (key === 'scrolls' && !paused) scrollMenu();
+      if (key === 'resume' && paused === 'scrolls') showDraft();
+      if (!paused && key === 'learn' && chooseScroll(f, arg)) {
         sound(3);
         refresh();
         closeSheet('.raidPause');
       }
       return;
     }
+    if (key === 'tome' && (!paused || paused === 'tome')) return inspectTome(i);
     if (paused) {
       if (key === 'inspect' && paused === 'pause') showTab(arg);
-      if (key === 'resume') closeSheet(paused === 'pause' ? '.raidPause' : '.bookKey');
+      if (key === 'resume') closeSheet(paused === 'tome' ? tomeTrigger : '.raidPause');
       if (key === 'retreat' && paused === 'pause') {
         stop();
         closeModal();
@@ -579,7 +492,8 @@ function battleUI(f, onEnd) {
         seconds -= slice;
         if (f.phase === 'draft' || f.over) break;
       }
-      painter.draw(f.outro ? dt : f.sceneTime - before);
+      const closeUp = painter.draw(f.outro ? dt : f.sceneTime - before);
+      wrap.classList.toggle('closeUp', closeUp);
       refresh();
       if (f.phase === 'draft') showDraft();
       if (f.over) {

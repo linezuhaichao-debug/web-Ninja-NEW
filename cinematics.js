@@ -17,14 +17,23 @@ const easePhase = (t, a, b) => {
   const v = clamp01((t - a) / (b - a));
   return v * v * (3 - 2 * v);
 };
-// Weapon tip relative to the grip in each region of combat.png.
-const bladeOffsets = { 0: [51, -1], 2: [58, -3], 3: [45, -7], 4: [61, 0] };
+// Weapon tip relative to the grip in each region of duel.png.
+const bladeOffsets = { 0: [50, -5.5], 2: [47, 0], 3: [32, -9], 4: [47, 0] };
+/**
+ * @param {number} id 角色编号 @param {string} clip 动作名
+ * @returns {number[]|undefined} 碰撞画面与拖尾共用的武器局部坐标。岩藏短锤取末端方钉下缘。
+ */
+function bladeTipOffset(id, clip) {
+  if (id === 0 && clip === 'awaken') return [61, -11];
+  if (id === 2 && clip === 'attack') return [39, 9];
+  return bladeOffsets[id];
+}
 const bladeWindows = { attack: [0.2 / 0.66, 0.35 / 0.66], skill: [0.68, 1.18], awaken: [1.05, 1.52] };
 const bladePaths = new Map();
 function bladePath(id, clip) {
   const key = id + clip;
   if (bladePaths.has(key)) return bladePaths.get(key);
-  const [dx, dy] = bladeOffsets[id];
+  const [dx, dy] = bladeTipOffset(id, clip);
   const [start, end] = bladeWindows[clip];
   const sample = createPuppet(id, null);
   const path = [];
@@ -168,44 +177,20 @@ function inkEffects(c) {
   }
   // Sample the edge bone, not a generic arc. The ink stays behind the
   // descending tip and stops at the bottom even as the wrist pulls back.
+  /**
+   * @param {object} p 角色、手部世界坐标和普攻进度
+   * @param {number} t 距命中的秒数 @param {boolean} reduced 减少动态效果
+   * @returns {void} 赤影的烈火斩沿实际刀尖展开，其他刀刃使用通用拖尾。
+   */
   function meleeSweep(p, t, reduced) {
+    if (p.u.id === 0) return emberSlash(c, p, t, reduced);
     if (t < -0.09 || t >= 0.145) return;
     bladeInk(p, 'attack', easePhase(t, 0.045, 0.145), reduced);
-  }
-  // The near sword in the panel is longer than the generic rig. Draw the
-  // glint at its actual point of contact, then leave it there as the arm recoils.
-  function inkSpark(t,reduced) {
-    if(t>=.24) return;
-    c.save();
-    c.globalAlpha *= 1-easePhase(t,.07,.24);
-    const radius=(reduced ? 38 : 72)*(1+.15*easePhase(t,0,.12));
-    for(const [size,color] of [[1,pigment.gold],[.83,pigment.paper],[.66,'#fff']]){
-      c.beginPath();
-      for(let i=0;i<28;i++){
-        const a=2*Math.PI*i/28-.14;
-        const r=radius*size*(i%2 ? .14 : [.88,.24,.51,.26,.77,.28,1][(i/2)%7]);
-        c.lineTo(r*Math.cos(a)*.62,r*Math.sin(a));
-      }
-      c.closePath();c.fillStyle=color;c.fill();
-    }
-    c.restore();
   }
   function bladeInk(p, clip, fade, reduced) {
     const id = p.u.id;
     const [begin, end] = bladeWindows[clip];
     if (p.t <= begin || fade >= 1) return;
-    if (p.hand?.tx!=null) {
-      const {x,y,tx,ty}=p.hand;
-      c.save();
-      c.translate(tx,ty);
-      c.rotate(Math.atan2(ty-y,tx-x));
-      c.globalAlpha*=(1-fade)*.92;
-      const n=Math.hypot(tx-x,ty-y);
-      shape([[2,0],[-n*.38,-3],[-n,0],[-n*.4,4]],pigment.gold);
-      shape([[2,0],[-n*.4,-1],[-n,0],[-n*.38,2]],pigment.paper);
-      c.restore();
-      return;
-    }
     const track = bladePath(id, clip);
     const finish = Math.round(clamp01((p.t - begin) / (end - begin)) * (track.length - 1));
     const start = Math.round(finish * fade);
@@ -435,7 +420,7 @@ function inkEffects(c) {
   const flame = new Path2D(
     'M0 0 Q-21 -2 -15 -29 Q-10 -21 -8 -21 C-11 -37 4 -39 1 -60 Q18 -42 9 -26 L17 -34 Q24 -4 0 0Z',
   );
-  function ignite(x, y, scale, lean, fox) {
+  function ignite(x, y, scale, lean) {
     c.save();
     c.translate(x, y);
     c.rotate(lean);
@@ -443,7 +428,7 @@ function inkEffects(c) {
     c.lineWidth = 2;
     c.strokeStyle = wine;
     c.stroke(flame);
-    for (const fill of fox ? [wine, red, paper] : [red, gold, paper]) {
+    for (const fill of [red, gold, paper]) {
       c.fillStyle = fill;
       c.fill(flame);
       c.scale(0.63, 0.68);
@@ -453,6 +438,8 @@ function inkEffects(c) {
   // One cause and one result per cast. Bursts are emitted by damage events,
   // never by a second scan for nearby enemies after the hit.
   function castHit(id, x, y, size, t, big, reduced) {
+    if (id === 0 && !big) return emberContact(c, x, y, size, t, reduced);
+    if (id >= 7 && spiritShows[id]?.contact) return spiritShows[id].contact(c, x, y, size, t, big, reduced);
     const p = clamp01(t / (big ? 0.48 : 0.37));
     if (p >= 1) return;
     const pal = inkPalette[styleFor[id]];
@@ -462,72 +449,22 @@ function inkEffects(c) {
     c.globalAlpha *= 1 - easePhase(p, 0.42, 1);
     c.translate(x, y);
     c.scale(r, r);
-    if (id === 0 || id === 8) {
+    if (id === 0) {
       // Flame rises from the struck target after the cut.
-      const fox = id === 8;
       const rise = reduced ? 0 : p * 17;
-      ignite(-14, 28 - rise, 0.56 * k, fox ? -0.36 : 0.35, fox);
-      ignite(13, 26 - rise, 0.65 * k, 0.48, fox);
-      ignite(-3, 31 - rise, 1.02 * k, fox ? 0 : 0.42, fox);
+      ignite(-14, 28 - rise, 0.56 * k, 0.35);
+      ignite(13, 26 - rise, 0.65 * k, 0.48);
+      ignite(-3, 31 - rise, 1.02 * k, 0.42);
     } else if (id === 1 || id === 3) {
       flower(0, 0, 29 * k, reduced ? 0 : p * 0.52, pal, id === 3);
     } else if (id === 2) {
       spires(0, (48 * size) / r, 42, k, pal, false);
-    } else if (id === 9) {
-      // The persistent ice is drawn by the fighter, at the feet.
-      c.scale(k, k);
-      for (let arm = 0; arm < 6; arm++) {
-        c.rotate(fullTurn / 6);
-        for (const [edge, width] of [
-          [pigment.slate, 5],
-          [paper, 2],
-        ]) {
-          line(
-            [
-              [0, 0],
-              [0, -23],
-            ],
-            edge,
-            width,
-          );
-          line(
-            [
-              [-7, -18],
-              [0, -12],
-              [7, -18],
-            ],
-            edge,
-            width,
-          );
-        }
-      }
     } else if (id === 4) {
       bolt(0, 25, 135 + 40 * k, reduced ? 0 : Math.min(t, 0.12), pal, 3.8);
     } else if (id === 5) {
       ring(0, 0, 40 * k, pal[1], 3);
       ring(0, 0, 34 * k, paper, 1.5);
       rays(0, 0, 64, k * 0.77, pal, 10);
-    } else if (id === 7 || id === 11) {
-      // Three curved claws vs. two straight feather edges.
-      c.rotate(id === 7 ? -0.95 : 0.58);
-      for (let i = 0; i < (id === 7 ? 3 : 2); i++) {
-        const h = (i === 1 ? 62 : 49) * k,
-          off = (i - 1) * 14;
-        const bend = id === 7 ? 19 : 0;
-        for (let j = 0; j < 3; j++) {
-          const w = [13, 9, 3][j];
-          c.fillStyle = [ink, id === 7 ? red : gold, paper][j];
-          c.beginPath();
-          c.moveTo(-h, off);
-          c.quadraticCurveTo(0, off - bend - w, h, off);
-          c.quadraticCurveTo(-8, off - bend + w, -h, off);
-          c.fill();
-        }
-      }
-    } else if (id === 10) {
-      c.scale(k, 0.56 * k);
-      ring(0, 0, 46, jade, 5, -2.8, 1.6);
-      ring(0, 0, 37, paper, 2, 0.1, 3.7);
     }
     c.restore();
   }
@@ -548,81 +485,6 @@ function inkEffects(c) {
     ring(0, 0, 18 + progress * 6, pigment.paper, 1.5, -2.2, 1.3);
     c.restore();
   }
-  function ninjaMove(id, from, foes, allies, v, big, reduced) {
-    const pal = inkPalette[styleFor[id]];
-    const { x, y } = from.hand;
-    const phase = reduced ? 0 : v;
-    const q = easePhase(v, 0.57, 1);
-    const reach = from.size * (big ? 100 : 74);
-    c.save();
-    c.globalAlpha *= easePhase(v, 0.12, 0.53) * (1 - easePhase(v, 1.04, 1.33));
-    if (id === 3) flower(x, y, 17, phase, pal, true);
-    if (id === 0 || id === 3 || id === 4)
-      bladeInk(from, big ? 'awaken' : 'skill', easePhase(v, 1.12, 1.38), reduced);
-    if (id === 1) flower(x, y, 21, phase, pal);
-    if (id === 5) seal(x, y, (big ? 47 : 32) * from.size, phase, pal);
-    if (id === 4) bolt(x, y, 28 + q * 62, phase, pal, 1.7);
-    if (id === 2 && v > 0.8) {
-      c.save();
-      c.translate(from.x + 48 * from.size, from.y);
-      c.scale(1, 0.23);
-      ring(0, 0, reach * q, pigment.gold, 4);
-      c.restore();
-    }
-    if (q > 0) {
-      const amount = reduced ? 1 : q;
-      if (id === 1)
-        for (const p of allies) {
-          const px = x + (p.x - x) * amount;
-          const py = y + (p.y - 54 * p.size - y) * amount - Math.sin(amount * Math.PI) * 32;
-          flower(px, py, 13, phase * 2, pal);
-        }
-      if (id !== 1 || big)
-        for (const p of foes) {
-          const tx = p.x,
-            ty = p.y - p.size * 51;
-          const ex = x + (tx - x) * amount,
-            ey = y + (ty - y) * amount;
-          if (id === 3 || id === 1)
-            flower(ex, ey - Math.sin(amount * Math.PI) * 14, 16, phase, pal, id === 3);
-          else if (id === 2 && v > 0.84) {
-            const start = from.x + 43 * from.size;
-            const crack = [
-              [start, from.y],
-              [(start + tx) / 2, from.y + (p.y - from.y) * 0.6],
-              [start + (tx - start) * amount, from.y + (p.y - from.y) * amount],
-            ];
-            line(crack, pigment.ink, 6);
-            line(crack, pigment.amber, 2);
-          } else if (id === 4 && v > 0.78) bolt(tx, ty - 160 * (1 - amount), 60, phase, pal, 2);
-          else if (id === 0 && v < 1) {
-            c.save();
-            c.translate(ex, ey - 18 * Math.sin(Math.PI * amount));
-            c.rotate(Math.atan2(ty - y - 18 * Math.PI * Math.cos(Math.PI * amount), tx - x));
-            crescent(-25, 0, big ? 39 : 30, 0.37, 0.81, pal, 0.74);
-            c.restore();
-          } else if (id === 5) {
-            line(
-              [
-                [x, y],
-                [ex, ey],
-              ],
-              pal[1],
-              big ? 5 : 3,
-            );
-            line(
-              [
-                [x, y],
-                [ex, ey],
-              ],
-              paper,
-              1.5,
-            );
-          }
-        }
-    }
-    c.restore();
-  }
   return {
     oval,
     line,
@@ -632,14 +494,14 @@ function inkEffects(c) {
     seal,
     crescent,
     meleeSweep,
-    inkSpark,
     meleeImpact,
     flower,
     bolt,
     spires,
     rays,
     castHit,
+    rainLine: (area, t, reduced) => emberImpact(c, area, t, reduced),
     recovery,
-    ninjaMove,
+    emberMove: (from, phase, reduced) => emberCast(c, from, phase, reduced),
   };
 }

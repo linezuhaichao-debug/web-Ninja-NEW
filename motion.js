@@ -122,7 +122,7 @@ function animateFigure(canvas, id, manualImage) {
   });
 }
 const portraitSheets = {
-  legends: 'assets/heroes.png',
-  wanderers: 'assets/wanderers.png',
-  spirits: 'assets/spirits.png',
+  moonlegends: 'assets/moonlegends.png',
+  moonwanderers: 'assets/moonwanderers.png',
+  moonspirits: 'assets/moonspirits.png',
 };

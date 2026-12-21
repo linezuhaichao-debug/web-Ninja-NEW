@@ -1,0 +1,124 @@
+/* 02R、06L 共用标题与页签，数值按每 27 个原稿单位对应 1rem 换算。 */
+.stockFilters {
+  position: absolute; top: 7.7rem; left: 0; right: 0; display: flex;
+  justify-content: center; gap: .3rem; z-index: 1;
+}
+.stockFilters button {
+  width: 15.26rem; height: 5.48rem; padding: 0 0 .32rem; gap: .74rem;
+  font: 700 2.18rem/1 var(--writing); color: var(--textInk);
+  background: url(../assets/ui/trim.tabSilver.webp) center/contain no-repeat;
+}
+.stockFilters button:first-child { gap: 1.65rem; padding-right: 1.45rem; }
+.stockFilters button[aria-pressed="true"] { background-image: url(../assets/ui/trim.tabGold.webp); }
+.stockFilters .uiPic { width: 2.81rem; height: 2.81rem; }
+
+/* 宽屏窗口仍保持竖屏构图。向上收拢檐牌，并把省下的间距均分给两层货架。 */
+.stock { --lift: clamp(0rem,calc((71.11rem - 100cqh) * .2),1.42rem); }
+.stock:not(.materialPage) h1 { transform: translateY(calc(var(--lift) * -.68)); }
+.stock:not(.materialPage) .stockFilters { top: calc(7.7rem - var(--lift)); }
+
+/* 两层各占可用高度的一半。只拉伸木架中段，标题、角码、图标和名签保持原比例。 */
+.shelves {
+  --step: calc((100cqh - var(--dockHeight) - 21.59rem + var(--lift) * 1.85) / 2);
+  position: absolute; top: calc(13.445rem - var(--lift)); left: .37rem; right: .37rem;
+  display: grid; grid-auto-rows: var(--step); grid-template-columns: minmax(0, 1fr);
+}
+.rack {
+  --headroom: 2.86rem;
+  --size: min(11.296rem, calc((var(--step) - var(--headroom) - 2.25rem) * .782));
+  --center: max(calc(var(--step) / 2 - .02rem),calc(var(--headroom) + var(--size) * .629));
+  position: relative; margin-bottom: .333rem;
+  border-image: url(../assets/ui/v10.bagrack.webp) 26% 0 12% fill / 4.22rem 0 1.94rem;
+}
+.rack h3 {
+  position: absolute; top: 2.296rem; translate: 0 -50%; margin: 0; width: 100%; text-align: center;
+  font: 700 1.852rem/1 var(--writing); color: #fff9e9; text-shadow: var(--outline);
+}
+.rackTrack {
+  position: absolute; inset-inline: .8rem; height: calc(var(--size) * 1.35);
+  top: calc(var(--center) - var(--size) * .629);
+  display: flex; align-items: stretch; overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; scroll-snap-type: x mandatory;
+}
+.rackTrack p { margin: auto; color: var(--textInk); }
+.stockGrid {
+  display: flex; align-items: start; justify-content: center; gap: calc(11.74rem - var(--size));
+  flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; padding-top: calc(var(--size) * .036);
+}
+#app .stockTile {
+  --dotY: calc(var(--size) * -.03);
+  display: block; position: relative; flex: none; width: var(--size); height: calc(var(--size) * 1.27);
+  padding: 0; background: none; color: #fff9e9; border-radius: 1rem;
+}
+.stockTile::before {
+  content: ""; position: absolute; inset: 22% 2.6% 0; border-radius: 1rem;
+  background: #291b2c; border: .16rem solid var(--ink);
+}
+.stockTile strong {
+  position: absolute; inset: auto 0 0; line-height: 1; height: 28%; display: grid; place-items: center;
+  font: 700 max(14px,min(1.78rem,calc(var(--size) * .174)))/1 var(--writing); white-space: nowrap;
+}
+/* 红点藏在货架为头像预留的上沿内，强化等级在两排货架上始终对齐。 */
+#app .stockTile .growthDot { top: var(--dotY); right: 0; }
+.stockTile .levelTag { top: calc(var(--dotY) + var(--dotSize) + .15rem); }
+
+/* 多页时让出翻页热区。货架自身的高度与位置不随页数变化。 */
+.shelves:has(.paged) .rack { --headroom: max(40px,3.62rem); }
+#app .shelfArrow {
+  position: absolute; top: min(0px,calc(var(--headroom) - 44px)); width: 5.8rem; height: max(44px,3.62rem); padding-top: .56rem; z-index: 1;
+}
+.shelfArrow[data-do="shelf:-1"] { left: 1.39rem; }
+.shelfArrow[data-do="shelf:1"] { right: 1.39rem; }
+.shelfArrow img { width: 2rem; height: 2rem; }
+.shelfArrow:first-of-type img { transform: scaleX(-1); }
+
+.stockTile .gearSquare { position: absolute; top: 0; }
+
+/* 06L 屋檐、立柱和底梁固定，长列表只在纸面内滚动。 */
+.materialPage::before {
+  content: ""; position: absolute; z-index: -1; inset: -1.52rem -.666rem .56rem;
+  border-image: url(../assets/ui/art.stage.webp) 19.4% 0 10% fill / 12.06rem 0 6.22rem;
+}
+.materialPage h1 { background: none; padding: 0 0 .82rem; font-size: 3.33rem; }
+/* 以纸面实际高度分配三组间距。名签和组签先留足空间，多出的碎片行在纸面内滚动。 */
+.materialPage .collection {
+  position: absolute; inset: 13.905rem 3.7rem 3.46rem; scrollbar-width: none; container-type: size;
+}
+.materialsBook {
+  --faceSize: clamp(4.7rem,calc((100cqh - 15.8rem) / 3),6.5rem);
+  display: flex; flex-direction: column; height: 100%;
+  color: var(--textInk); text-align: center;
+}
+.materialsBook section { display: flex; flex-direction: column; flex: 1 0 auto; }
+.materialsBook section h3 { margin-left: .815rem; }
+.materialsBook h3, .slotGroup h3 {
+  position: relative; margin: 0; width: 13.11rem; color: #fff9e9; font: 700 1.74rem/3rem var(--writing);
+  text-shadow: var(--outline); text-align: center;
+  background: url(../assets/ui/trim.slate.webp) center/contain no-repeat;
+}
+.materialsBook h3::after {
+  content: ""; position: absolute; top: 50%; left: 98%; width: 17.4rem; border-top: .1rem solid #ab7c4e99;
+}
+.supplies, .shardList {
+  flex: 1 0 auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center;
+  gap: .85rem; padding-block: .28rem .52rem;
+}
+.supplyCell, .shardCell {
+  display: grid; grid-template-columns: 44% 1fr; align-items: center; justify-items: center;
+}
+.materialsBook .itemFrame { width: var(--faceSize); }
+.shardList:not(.petShards) { grid-template-columns: repeat(4,minmax(0,1fr)); column-gap: 0; }
+.shardList:not(.petShards) .shardCell { grid-template-columns: 1fr; gap: .3rem; }
+
+/* 名称与库存始终居中对齐，数量两侧的菱形收边呼应组签，位数增加时先收短饰线。 */
+.materialLabel { width: 100%; min-width: 0; white-space: nowrap; }
+.materialLabel strong { display: block; font: 700 max(13px,1.59rem)/1.2 var(--writing); }
+.materialLabel b {
+  display: flex; align-items: center; justify-content: center; gap: .28rem; margin: .12rem auto 0;
+  width: 88%; color: var(--wine); font: 700 max(14px,1.78rem)/1.1 var(--numbers);
+}
+.materialLabel b::before, .materialLabel b::after {
+  content: ""; flex: 1; height: .5rem; background: var(--paperLine);
+  clip-path: polygon(0 50%,calc(100% - .5rem) 40%,calc(100% - .25rem) 0,100% 50%,calc(100% - .25rem) 100%,calc(100% - .5rem) 60%);
+}
+.materialLabel b::after { transform: scaleX(-1); }

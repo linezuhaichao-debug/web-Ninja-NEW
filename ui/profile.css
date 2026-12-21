@@ -1,0 +1,189 @@
+/* 属性纸及页签固定在安全区下沿，纸面的上下装饰不随高度拉伸。 */
+.dossier { position: relative; flex: none; --paperHeight: 29.96rem; height: calc(var(--paperHeight) + 6.704rem); }
+@container (aspect-ratio > 18/35) {
+  .heroPage .dossier { --paperHeight: 29.37rem; }
+}
+.heroPage[data-tab="3"] .dossier { --paperHeight: 31.26rem; }
+.infoPaper {
+  display: flex; flex-direction: column; height: var(--paperHeight); padding: 4.65rem 3.75rem .82rem; gap: .38rem;
+  align-items: stretch; justify-content: space-evenly;
+  border-image: url(../assets/ui/art.page.webp) 15.9% 0 9.7% fill / 4.74rem 0 2.89rem;
+}
+.paperTabs {
+  display: flex; justify-content: center; align-items: center; gap: .28rem; height: 6.65rem;
+  position: relative; isolation: isolate;
+}
+.paperTabs::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 0 calc(-1 * var(--lower));
+  border-top: .37rem solid #071927; box-shadow: inset 0 .15rem #469b98;
+  background: url(../assets/ui/nav.plinth.webp) center 61%/172% 256%;
+}
+#app .paperTabs button {
+  width: 9.1rem; height: 6.2rem; padding-bottom: .68rem;
+  background: url(../assets/ui/tab.four.idle.webp) center/contain no-repeat;
+  font: 700 2.55rem/1 var(--writing); color: white; text-shadow: var(--outline);
+}
+#app .paperTabs button[aria-pressed="true"] {
+  color: var(--textInk); text-shadow: none;
+  filter: drop-shadow(0 0 .5rem var(--gold));
+}
+#app .heroPage .paperTabs button[aria-pressed="true"] {
+  background: url(../assets/ui/mini.sun.webp) center/100% 5.45rem no-repeat;
+}
+.heroStats { display: grid; gap: .47rem; }
+.heroStats > div, .mountedStats, .spiritValue {
+  display: flex; align-items: center; gap: 1.2rem; font: 700 2.34rem/1 var(--writing);
+}
+.heroStats > div {
+  height: 3.92rem; border-radius: .8rem; background: #c57b4626; padding: 0 2rem; gap: 2.8rem;
+}
+.heroStats b, .mountedStats b, .spiritValue b {
+  font: 700 3.05rem/1 var(--numbers); margin-left: auto; color: var(--wine);
+}
+.statPic { width: 3.2rem; height: 3.2rem; }
+/* 角色详情、锁定预览和招式弹窗共用两枚技能卡，四字觉醒名保持一行。 */
+.abilityInfo {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .38rem;
+}
+#app .abilityInfo button {
+  display: grid; grid-template-columns: 42% 58%; place-items: center;
+  padding: .9rem .5rem .9rem .82rem; color: var(--textInk);
+  background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
+}
+.abilityFrame { position: relative; display: block; width: 100%; aspect-ratio: 1; }
+.abilityFrame::after {
+  position: absolute; content: ''; inset: -3%; pointer-events: none;
+  background: url(../assets/ui/detail.skillFrame.webp) center/100% 100% no-repeat;
+}
+.abilityFrame .skillIcon { position: absolute; inset: 0; border-radius: 17%; }
+.abilityInfo small {
+  display: block; margin: 0 auto .32rem; width: 7.7rem; padding-right: .65rem;
+  font: 700 max(12px,1.56rem)/2.38rem var(--writing); color: white;
+  background: url(../assets/ui/detail.skillBrush.webp) center/100% 100% no-repeat;
+}
+.abilityInfo button:first-child small { filter: hue-rotate(185deg); }
+.abilityInfo strong { display: block; font: 700 max(14px,1.91rem)/1.1 var(--writing); white-space: nowrap; }
+#overlay [data-modal="ability"] .sheetInside { gap: 1.95rem; justify-content: center; }
+#app .abilityInfo button[aria-pressed="true"]::after {
+  content: ""; position: absolute; top: 94%; width: 2rem; height: 1.85rem;
+  background: url(../assets/ui/road.cursor.webp) center/contain no-repeat;
+}
+.abilityEffect { min-height: 10.25rem; }
+.abilityEffect strong {
+  display: block; font: 700 max(14px,1.94rem)/1.25 var(--writing);
+  padding-bottom: .6rem; margin-bottom: .62rem; border-bottom: 1px solid var(--paperLine);
+}
+#overlay .abilityEffect p { text-wrap: pretty; text-align: left; padding: 0 .68rem; }
+.abilityEffect b { color: var(--lack); }
+.changeList { padding-bottom: .4rem; border-bottom: 1px solid var(--paperLine); }
+.changeRow {
+  display: grid; grid-template-columns: 33% 16% 17% 22% 12%; align-items: center;
+  text-align: center; font-size: 2.35rem; line-height: 1.1; height: 2.96rem;
+}
+.heroPage .changeRow { background: #a7572726; border-radius: .7rem; }
+.heroPage .changeRow:first-child { background: url(../assets/ui/trim.statRow.webp) center/100% 100%; }
+.heroPage .changeRow + .changeRow { margin-top: .14rem; }
+.starChange { display: grid; grid-template-columns: minmax(0,1fr) 2.85rem minmax(0,1fr); align-items: center; height: 3.28rem; }
+.starChange .starBar { height: 2.6rem; }
+.infoPaper:has(.expenseName) { gap: .18rem; }
+.infoPaper:has(.expenseName) .changeList { border: none; padding: 0; }
+.expenseName {
+  margin: 0; display: grid; place-items: center; color: var(--paper); text-shadow: var(--outline);
+  background: url(../assets/ui/trim.strip.webp) center/contain no-repeat,
+    linear-gradient(var(--paperLine),var(--paperLine)) center/100% 1px no-repeat;
+  font: 700 1.74rem/2.04rem var(--writing);
+}
+.changeRow > span { display: flex; align-items: center; justify-content: center; gap: .72rem; font-family: var(--writing); }
+.changeRow > .uiPic, .changeRow .statPic { width: 2.65rem; height: 2.65rem; justify-self: center; }
+.heroPage .changeRow span:first-child { font-size: 2rem; }
+.heroPage .materialCosts > div { background: none; }
+.changeRow > strong, .changeRow span:last-child { color: var(--enough); }
+.atLimit .changeRow { grid-template-columns: 58% 42%; }
+.atLimit .changeRow > :nth-child(n+3) { display: none; }
+.materialCosts { display: flex; justify-content: space-between; gap: .55rem; }
+.materialCosts > div {
+  display: flex; align-items: center; gap: .42rem; flex: 1; min-width: 0; padding: .36rem;
+  background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
+}
+#app .materialCosts > div > :is(.itemFrame,.uiPic) { width: 4.8rem; height: 4.8rem; flex: none; }
+.materialCosts > div > span { font-size: var(--caption); min-width: 0; }
+.materialCosts .quantity { display: block; letter-spacing: -.035em; }
+.growthCap { font: 700 3rem var(--writing); text-align: center; color: var(--wine); }
+.lockedSeal .uiPic { width: 2rem; height: 2rem; }
+.lockedSeal { display: flex; align-items: center; justify-content: center; gap: .65rem; text-align: center; color: var(--paper); font: 700 2.45rem/6.5rem var(--writing); background: var(--night); }
+.lockedPage .heroStats { grid-template-columns: 1fr 1fr; }
+.lockedPage .heroStats > div { padding: .32rem; gap: .4rem; font-size: 1.87rem; }
+
+.spiritPage .dossier {
+  height: 38.52rem; display: flex; flex-direction: column-reverse;
+  isolation: isolate;
+  padding: 4.48rem 3.35rem 2.72rem;
+}
+.spiritPage .dossier::before {
+  content: ""; position: absolute; inset: 0 -.148rem; z-index: -1;
+  border-image: url(../assets/ui/v10.petfloor.webp) 33% 0 9.5% fill / 12.07rem 0 3.48rem;
+}
+@container (aspect-ratio > 18/35) {
+  .spiritPage .dossier { height: 36.89rem; }
+}
+.spiritPage .paperTabs { gap: 0; flex: none; }
+.spiritPage .paperTabs::before { content: none; }
+#app .spiritPage .paperTabs button {
+  width: 16.7rem; background-image: url(../assets/ui/detail.petOff.webp);
+  padding-bottom: .3rem; font-size: 3rem;
+}
+#app .spiritPage .paperTabs button[aria-pressed="true"] {
+  background-image: url(../assets/ui/detail.petOn.webp); filter: none; z-index: 1;
+}
+.spiritPage .infoPaper { border-image: none; flex: 1; padding: 1.36rem 0 0; justify-content: space-between; }
+.spiritValue { justify-content: center; font-size: 3.1rem; }
+.spiritValue > img { width: 6.815rem; height: auto; }
+.spiritDigits { display: inline-flex; height: 4.37rem; justify-content: center; }
+.spiritDigits img { width: auto; height: 100%; margin-inline: -.06em; }
+.spiritPage .changeRow .spiritDigits { height: 3.11rem; vertical-align: middle; }
+.spiritPage .changeRow:first-child .spiritDigits { height: 4rem; }
+.spiritPage .changeRow:first-child > .uiPic { width: 3.8rem; height: 3.8rem; }
+.spiritPage .changeRow > span img { width: 10.52rem; height: auto; }
+.spiritPage .changeRow:first-child > span img { width: 6.22rem; }
+.spiritPage .changeRow:first-child { border-bottom: 1px solid #be955777; }
+.spiritPage .changeList { border: 0; padding: 0; }
+.spiritPage .changeList:not(.atLimit) .changeRow:first-child { grid-template-columns: 6.22rem 4.45rem 3.8rem 4.45rem; padding-left: 8.35rem; justify-content: start; }
+.spiritPage.lockedPage .spiritDigits { height: 3.33rem; }
+.spiritPage.lockedPage .spiritValue > img { width: 5.82rem; }
+.spiritPage .changeRow { height: 4.31rem; font-size: 2.58rem; }
+.spiritPage .changeList:not(.atLimit) .changeRow { grid-template-columns: 39% 23% 10% 28%; }
+.spiritPage .changeRow b, .spiritPage .changeRow strong { color: var(--wine); font-size: 3.12rem; }
+.spiritPage .changeList:not(.atLimit) .changeRow > span:last-child { display: none; }
+.spiritPage.lockedPage .infoPaper { padding-top: .01rem; }
+.spiritPage .lockedSeal {
+  align-self: center; font: 700 1.75rem/2.85rem var(--writing); width: 13.6rem;
+  background: url(../assets/ui/trim.edge.webp) center/contain no-repeat;
+}
+.spiritPage.lockedPage .spiritValue { line-height: 1; }
+.heroPage[data-tab="3"] .infoPaper {
+  border-image: url(../assets/ui/v10.equipfloor.webp) 37.4% 0 7.7% fill / 11.15rem 0 2.3rem;
+  padding: 4.33rem 1.55rem 1.46rem;
+  justify-content: start;
+}
+.mountedStats { justify-content: center; gap: .72rem; font-size: 2rem; height: 3.4rem; }
+.mountedStats b { margin: 0; }
+.mountedStats i { height: 2rem; width: 1px; background: var(--paperLine); margin: 0 .55rem; }
+.infoPaper h3 { text-align: center; margin: 0; color: white; text-shadow: var(--outline); font: 700 3.52rem/4rem var(--writing); }
+.mountSlots { display: flex; justify-content: space-between; flex: 1; min-height: 0; gap: 1.14rem; }
+.mountSlot {
+  flex: 1; min-width: 0; background: url(../assets/ui/mount.paper.webp) center/100% 100%;
+}
+.mountSlot.filled { container-type: size; }
+/* 空槽与已装备槽都以外层纸框为准，内层忍具缩放时不挤压强化等级。 */
+#app .mountSlot .growthDot { top: .35rem; right: .65rem; }
+.mountSlot .gearSquare {
+  --size: min(94cqw,calc(100cqh - 3rem));
+  position: absolute; top: 2%; width: var(--size);
+}
+.mountSlot > .uiPic { position: absolute; top: 3%; height: 82%; width: 83%; }
+.mountSlot:not(.filled) .uiPic { width: 35%; }
+.mountSlot strong {
+  position: absolute; bottom: .1rem; width: 87%; color: var(--paper); font: 700 max(14px,1.94rem)/3.2rem var(--writing);
+  background: url(../assets/ui/mount.nameLong.webp) center/100% 100% no-repeat;
+}
+.mountSlot:not(.filled) strong { width: 80%; background-image: url(../assets/ui/mount.name.webp); }

@@ -1,0 +1,133 @@
+/* 手册的 1080 单位画布，立绘定位使用纸面上方的实际高度。 */
+#overlay .profile {
+  overflow: hidden; padding-block: var(--upper) var(--lower); background: url(../assets/ui/bg.profile.webp) center/cover;
+  color: var(--textInk);
+}
+#overlay .spiritPage { background-image: url(../assets/ui/bg.river.webp); }
+#overlay .heroPage:is(.viewing,[data-tab="3"]) { background-image: url(../assets/ui/bg.summon.webp); }
+.portraitScene { position: relative; min-height: 0; flex: 1; container-type: size; }
+#overlay .profile .figure {
+  position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  height: auto; width: min(154%,128cqh); max-width: none; max-height: none;
+  filter: drop-shadow(.1rem .32rem .12rem #10132866);
+}
+#overlay .spiritPage .figure {
+  width: min(121%,107cqh); left: 54%; top: 54%; transform: translate(-50%,-50%);
+}
+#overlay .heroPage[data-tab="3"] .figure { width: min(118%,102cqh); }
+/* 03、05、16 的三种构图共用同一个立绘层，切页时只显示对应切片。 */
+.characterArt > img { display: none; position: absolute; object-fit: contain; translate: -50% -50%; }
+.heroPage:not(.viewing,[data-tab="3"]) .heroBust {
+  display: block; width: min(45.704rem,calc((100cqh + 1.333rem) / .99));
+  height: auto; left: 48.611%; bottom: -4.82rem; translate: -50% 0;
+}
+.heroPage[data-tab="3"]:not(.viewing) .equippedPose {
+  display: block; width: min(42.074rem,calc((100cqh + 4.63rem) / 1.112));
+  height: auto; left: 50.46%; bottom: -5.56rem; translate: -50% 0;
+}
+.spiritPage:not(.viewing) .foxRest {
+  display: block; left: 54.07%; top: calc(50% + 1.296rem); width: 39.78rem; height: calc(100% - 10.48rem);
+}
+.viewing .fullHero {
+  display: block; left: 49.72%; top: calc(50% + 2rem); width: 45.33rem; height: calc(100% - 5.37rem);
+}
+.viewing .fullFox {
+  display: block; left: 52.59%; top: calc(100% - min(41.96rem,59cqh)); width: 42.26rem; height: min(53.07rem,88cqh);
+}
+/* 轻触全屏原画可查看原有动态收藏，再次轻触恢复。点击区不覆盖返回、缩放按钮。 */
+.poseToggle { display: none; }
+.viewing .poseToggle { display: block; position: absolute; inset: 7rem 0 0; width: 100%; }
+.viewing .portraitScene:has(.figure) .characterArt img { display: none; }
+.viewing .portraitScene:has(.poseToggle) .figure { pointer-events: none; }
+
+/* 雪樱的发饰和空山的斗笠在立绘原格内留白较多，只调整半身构图。 */
+#overlay .heroPage:not(.viewing)[data-id="1"] .figure { top: -19%; left: 45%; }
+#overlay .heroPage:not(.viewing)[data-id="5"] .figure { top: -12%; }
+.heroPage:not(.viewing,[data-tab="3"]) .portraitScene::before,
+.heroPage:not(.viewing,[data-tab="3"]) .portraitScene::after {
+  content: ""; position: absolute; bottom: 12.45rem; left: 3.33rem; width: 5.19rem; height: 4.74rem;
+  background: url(../assets/ui/detail.maple.webp) center/contain no-repeat; rotate: .12rad; translate: -50% 50%;
+}
+.heroPage:not(.viewing,[data-tab="3"]) .portraitScene::after { bottom: .11rem; left: 37.41rem; width: 6rem; rotate: -.6rad; }
+.heroPage:not(.viewing,[data-tab="3"]) .portraitLabel::before,
+.heroPage:not(.viewing,[data-tab="3"]) .portraitLabel::after {
+  content: ""; position: absolute; top: 11.67rem; left: 4rem; width: 4.52rem; height: 4.13rem; translate: -50% -50%;
+  rotate: -.5rad; background: url(../assets/ui/detail.maple.webp) center/contain no-repeat;
+}
+.heroPage:not(.viewing,[data-tab="3"]) .portraitLabel::after { top: 19.26rem; left: 33.67rem; width: 2.78rem; rotate: .53rad; }
+.spiritPage .portraitScene::before {
+  content: ""; position: absolute; top: calc(100% - 5.037rem); left: 50%; translate: -50% -50%; width: 52.963rem; height: 16.37rem;
+  background: url(../assets/ui/art.rockbase.webp) center/contain no-repeat;
+}
+.portraitBar {
+  position: absolute; inset: var(--upper) .70rem auto 1.24rem; height: 6.67rem; z-index: 1;
+  display: flex; justify-content: space-between; align-items: center;
+}
+#app .portraitBar button {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center;
+  width: 6.7rem; height: 5.5rem; min-height: 44px; min-width: 44px; cursor: pointer;
+  background: url(../assets/ui/mount.back.webp) center/contain no-repeat;
+}
+#app .portraitBar button img { width: 3.55rem; }
+#app .portraitBar .viewFigure {
+  width: 5.85rem; background: url(../assets/ui/mount.zoom.webp) center/4.74rem auto no-repeat;
+}
+#app .portraitBar .viewFigure img { width: 2.96rem; }
+/* 全屏时释放整个详情区，避免通灵兽面板的 flex 布局占用立绘高度。 */
+#overlay .profile.viewing :is(.portraitLabel,.dossier) { display: none; }
+#overlay .heroPage.viewing .figure {
+  top: 49%; width: 124%; height: 98%; transform: translate(-50%,-50%); object-position: center;
+}
+.heroPage.viewing::after {
+  content: ""; position: absolute; inset: auto -2.48rem calc(var(--lower) - 3.81rem); height: 13.40rem;
+  background: url(../assets/ui/art.moon.webp) center top/6.56rem auto no-repeat,
+    url(../assets/ui/scene.eaves.webp) center bottom/100% auto no-repeat;
+  pointer-events: none;
+}
+#overlay .spiritPage.viewing .figure { top: auto; bottom: 6.8rem; width: 130%; translate: 0; transform: translateX(-50%); }
+.spiritPage.viewing .portraitScene::before {
+  top: calc(100% - 23.04rem); left: -9.37rem; translate: none; width: 58.7rem; height: 18.15rem;
+}
+.spiritPage.lockedPage:not(.viewing) .portraitScene::before { width: 45.85rem; top: calc(100% - 4.04rem); }
+.portraitLabel { position: absolute; inset: 0; pointer-events: none; }
+.qualityGem { position: absolute; width: 2.85rem; height: 2.85rem; }
+.heroLabels > b { position: relative; }
+.heroLabels .qualityGem { top: .38rem; right: -.93rem; }
+.nameScroll .qualityGem { bottom: -.4rem; left: calc(50% - 1.425rem); }
+.heroPage .nameScroll .qualityGem { bottom: -.75rem; }
+.nameInk {
+  position: absolute; bottom: -.77rem; left: -.3rem;
+  background: url(../assets/ui/detail.identity.webp) center/100% 100% no-repeat;
+  width: 14rem; text-align: center; font: 700 4.6rem/7.1rem var(--writing); color: white;
+}
+/* 高星忍者的星条会延伸到右侧枫叶上，层级置于装饰之前。 */
+.heroLabels { position: absolute; z-index: 1; bottom: -.22rem; left: 11.296rem; color: white; }
+.heroLabels > b {
+  display: block; width: 9.3rem; margin-left: .69rem; text-align: center; font: 700 2.23rem/3.67rem var(--writing);
+  background: url(../assets/ui/detail.tag.webp) center/100% 100% no-repeat;
+}
+.heroLabels > div { display: flex; align-items: center; border-radius: .8rem; background: #171f38ee; padding-right: .75rem; }
+.heroLabels strong {
+  width: 9.6rem; text-align: center; font: 700 2.37rem/3.35rem var(--numbers); color: var(--wine);
+  background: url(../assets/ui/detail.level.webp) center/contain no-repeat;
+}
+.heroLabels .starBar { height: 2.38rem; max-width: 17.4rem; }
+.nameScroll {
+  position: absolute; writing-mode: vertical-rl; top: 6.7rem; left: 1.9rem;
+  background: url(../assets/ui/trim.name.webp) center/100% 100% no-repeat;
+  height: 15.65rem; font: 700 2.8rem/5.2rem var(--writing); letter-spacing: .28rem; text-align: center;
+}
+.heroPage .nameScroll {
+  background: none; color: white; text-shadow: var(--outline); left: 1.26rem; height: 13rem; top: 5.13rem; isolation: isolate;
+}
+.heroPage .nameScroll::before {
+  content: ""; position: absolute; top: 50%; left: 50%; width: 15rem; height: 5.7rem; z-index: -1;
+  background: url(../assets/ui/art.redpaint.webp) center/100% 100%; rotate: -83deg; translate: -50% -50%;
+}
+.heroPage .nameScroll::after {
+  position: absolute; content: ""; width: 3rem; height: 3.15rem; top: .3rem; left: 1.05rem;
+  background: url(../assets/ui/art.moon.webp) center/contain no-repeat;
+}
+.spiritPage .portraitLabel .starBar {
+  position: absolute; inset: auto 0 -.13rem; height: 3.15rem; filter: drop-shadow(0 .15rem .16rem #101328);
+}

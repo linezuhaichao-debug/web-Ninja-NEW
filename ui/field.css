@@ -1,0 +1,241 @@
+/* 08 · 画布只画单位与特效。上下安全区不参与路线高度、桥面定位和转盘缩放。 */
+#app .raid {
+  position: absolute; inset: 0; isolation: isolate; overflow: hidden; container-type: size;
+  color: var(--paper); font: 700 var(--plain)/1.2 var(--numbers); background: #121d3c;
+  --dock: clamp(22.5rem,calc((100cqh - var(--upper) - var(--lower)) * .35),26.5rem);
+  --scrollH: min(58.67rem,calc((100cqh - var(--upper) - var(--lower)) * .843));
+  /* 两排角色仍按同一个桥面锚点站立，给凸出柜顶的秘卷留出脚下空隙。 */
+  --fieldH: calc(100cqh - var(--dock) - var(--upper) - var(--lower) - .8rem);
+}
+#app .raid [hidden] { display: none !important; }
+#app .raid button {
+  display: grid; grid-template-columns: 100%; place-items: center; min-width: 44px; min-height: 44px;
+  padding: 0; background: none; border: 0; box-shadow: none; color: inherit; font: inherit;
+}
+#app .raid button::before, #app .raid button::after { content: none; }
+#app .raid button:hover { scale: 1; }
+/* 采用亮度反馈，按住 44px 的页签时也保留完整触摸范围。 */
+#app .raid button:enabled:active { scale: 1; filter: brightness(1.17); }
+#app .raid :focus-visible { outline: 2px solid #27ddff; outline-offset: -2px; }
+#app .raid :is(h2,ul,ol,p) { padding: 0; margin: 0; list-style: none; }
+#app .raid [inert] * { animation-play-state: paused; }
+
+/* bridgefield 的第一块木板在图高的 61.6%。把它钉在战场的 --bridge-line，
+   图片向上裁切，底部延续同一幅画到弧形柜体下方。战斗画布读取同一变量。 */
+.raid .duel {
+  --bridge-line: .715;
+  --horizon: calc(var(--upper) + var(--fieldH) * var(--bridge-line));
+  --bgH: max(71rem,calc(var(--horizon) / .616));
+  --bgY: calc(var(--horizon) - var(--bgH) * .616);
+  position: absolute; inset: 0 0 auto; height: calc(var(--upper) + var(--fieldH));
+  background: url(../assets/ui/v10.bridgefield.webp) center var(--bgY)/100% var(--bgH) no-repeat;
+}
+.raid .duel::after {
+  content: ""; position: absolute; top: 100%; left: 0; width: 100%; height: 8rem;
+  background: inherit; background-blend-mode: inherit; background-position: center calc(var(--bgY) - var(--upper) - var(--fieldH));
+}
+/* 各关远景衔接到桥栏顶部。只给背景中的木板叠环境色，人物和伤害数字不变色。 */
+.raid[data-stage="1"] { --light: color-mix(in srgb, var(--paper), var(--amber) 18%); }
+.raid[data-stage="2"] { --light: color-mix(in srgb, var(--mist), var(--paper) 33%); }
+.raid[data-stage="3"] { --light: color-mix(in srgb, var(--amber), var(--paper) 35%); }
+.raid[data-stage="4"] { --light: color-mix(in srgb, var(--violet), var(--mist) 40%); }
+.raid[data-stage="5"] { --light: color-mix(in srgb, var(--paper), var(--amber) 31%); }
+.raid:not([data-stage="0"]) .duel { background-color: var(--light); background-blend-mode: multiply; }
+.raid:not([data-stage="0"]) .duel::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: max(1rem,calc(var(--horizon) - var(--bgH) * .087));
+  background-position: center var(--scene-y); background-size: 233% 600%; background-repeat: no-repeat;
+  mask-image: linear-gradient(black 93%, transparent);
+}
+.raid .duel canvas, #app .raidHead {
+  position: absolute; top: var(--upper); left: 0; width: 100%; height: var(--fieldH);
+  padding: 0; background: none; pointer-events: none;
+}
+.raid .duel canvas { z-index: 1; }
+/* 禁术覆盖整块游戏画面，画在桥面及其延长段之后，位于人物、提示与可点底板之下。 */
+.raid .forbiddenSky {
+  position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--ink);
+}
+.raid .forbiddenSky svg { display: block; }
+#app .raidHead {
+  z-index: 2;
+  /* 头像右缘再留一段空隙，目标名、血条和韧性条共用同一条起线。 */
+  --portrait-x: 4.4%;
+  --portrait-size: 5.59rem;
+  --meter-x: calc(var(--portrait-x) + var(--portrait-size) + .46rem);
+}
+#app .raidTools {
+  display: flex; align-items: center; gap: 2%; position: absolute; left: 2.5%; width: 95%;
+  top: 2.81rem; translate: 0 -50%; text-align: center; white-space: nowrap;
+  font: 700 max(14px,1.94rem)/1 var(--writing); text-shadow: var(--outline);
+}
+/* 四个胶囊沿用波次宽度，剩余空间留在两组之间，切换倍速和自动状态时不移位。 */
+#app .raidTools > :is(button,.waveBadge) { flex: 0 0 max(44px,5.8rem); }
+#app .raidTools button { pointer-events: auto; }
+#app .raidTools [data-do=speed] { margin-left: auto; }
+/* 胶囊原图高 78px，两端各取 39px 等比绘制，只拉伸中段。按钮仍保留 44px 触摸区。 */
+#app .raidTools :is(button b,.waveBadge) {
+  --pill-height: 2.89rem;
+  display: flex; align-items: center; justify-content: center; height: var(--pill-height);
+  border-image: url(../assets/ui/road.pill.webp) 0 39 fill / 0 calc(var(--pill-height) / 2);
+}
+#app .raidTools button b {
+  width: 100%; color: var(--paper); font: inherit; text-shadow: inherit;
+}
+/* 数字与楷体的字面偏下，单独上提文字，图标仍按胶囊中心定位。 */
+#app .raidTools :is(button:not(.raidPause) b,.waveBadge strong) { padding-bottom: .2rem; }
+#app .raidTools .raidPause b::after {
+  content: ""; width: 2.1rem; height: 1.65rem; background: url(../assets/ui/road.pause.webp) center/contain no-repeat;
+}
+#app .raidTools .engaged b { color: #ffda51; font-size: max(12px,1.54rem); filter: drop-shadow(0 0 .3rem #ffb21c); }
+.raid .waveBadge {
+  gap: .24rem; font: 700 max(13px,1.68rem)/1 var(--numbers);
+}
+.raid .waveBadge .uiPic { width: 1.55rem; height: 1.55rem; }
+#app .waveInfo {
+  position: absolute; left: 11%; right: 7%; top: 4.5rem; height: 2.64rem;
+  display: flex; align-items: center; justify-content: space-between; padding-left: calc(var(--meter-x) - 11%);
+  background: linear-gradient(90deg,#0b1935eb,#0b1935bd 29%,transparent 68%); border-radius: .7rem;
+  text-shadow: var(--outline); white-space: nowrap;
+}
+#app .waveInfo .srOnly { left: 0; }
+#app .waveInfo b { font: 700 max(14px,1.91rem)/1 var(--writing); color: var(--paper); }
+#app .waveInfo :is(em,small) {
+  color: var(--paper); margin-left: .6rem; font: 700 var(--caption)/1 var(--numbers); opacity: 0;
+}
+#app .raidHead:has(.foeHp:is(:hover,:focus)) .waveInfo { background: #0b1935bd; padding-right: .45rem; }
+#app .raidHead:has(.foeHp:is(:hover,:focus)) .waveInfo :is(em,small) { opacity: 1; }
+.raid .foeHp, .raid .poise {
+  position: absolute; left: var(--meter-x); right: 6.6%; top: 7.03rem; height: 1.74rem; padding: .22rem;
+  border-image: url(../assets/ui/bar.enemy.track.webp) 15 21 fill / .55rem .77rem;
+}
+.raid .foeHp { pointer-events: auto; }
+.raid .poise { top: 8.9rem; height: .75rem; padding: .1rem; border-image-width: .24rem .34rem; }
+/* 固定九宫格金边。内芯只取原图中段的高光，由实际剩余宽度生成圆头，残血也不压扁端帽。 */
+.raid :is(.foeHp,.poise,.vital) > i {
+  display: block; height: 100%; border-radius: 99px;
+  background: url(../assets/ui/bar.enemy.hp.webp) center/115% 133.33% no-repeat;
+}
+.raid .poise > i { background-image: url(../assets/ui/bar.enemy.guard.webp); }
+.raid :is(.enemyCoin,.memberArt,.ruleFace,.castCue i) {
+  display: grid; place-items: center; aspect-ratio: 1;
+  background: url(../assets/ui/hud.avatar.webp) center/contain no-repeat;
+}
+.raid .enemyCoin { position: absolute; left: var(--portrait-x); top: 4.38rem; width: var(--portrait-size); }
+#app .raid :is(.enemyCoin,.memberArt,.ruleFace,.castCue i) .uiFace {
+  position: static; width: 82%; height: 82%; object-fit: cover; border-radius: 50%; translate: 0 -2%;
+}
+#app .raid .enemyCoin .nightRaider { background-size: 410% auto; }
+/* 狂暴只在头像下沿标一次，增伤和剩余破防时间同处一行。 */
+.raid .rage {
+  position: absolute; top: 8.32rem; left: calc(var(--portrait-x) + .5rem); width: calc(var(--portrait-size) - 1rem);
+  padding: .14rem 0 .18rem; text-align: center; color: var(--paper); background: var(--wine);
+  font: 700 max(12px,1.48rem)/1 var(--copy); clip-path: polygon(8% 0,100% 0,92% 100%,0 100%);
+}
+.raid .waveTarget { display: flex; align-items: center; }
+.raid .bossState:not(:empty) {
+  margin-left: .64rem; padding-left: .66rem; border-left: .12rem solid var(--mist);
+  font: 700 max(12px,1.56rem)/1 var(--numbers); color: var(--paper); text-shadow: var(--outline);
+}
+.raid .breakBonus:not(:empty) {
+  margin-left: .55rem; padding: .21rem .62rem; background: var(--gold); color: var(--ink);
+  clip-path: polygon(6% 0,100% 0,94% 100%,0 100%); font: 700 var(--caption)/1 var(--numbers);
+}
+/* 按住血条时让出增伤标签的位置，窄屏也能读到五位数生命值。 */
+#app .raidHead:has(.foeHp:is(:hover,:focus)) .breakBonus { display: none; }
+
+/* 波次、连击和来袭共用中间的留白。连击数字按实际连击逐位拼，预警文字读敌方动作。 */
+.raid .waveIntro, .raid .comboCount, .raid .awakeStrip {
+  position: absolute; z-index: 2; pointer-events: none; translate: -50% -50%;
+}
+.raid .waveIntro { width: 66%; left: 50%; top: calc(var(--upper) + var(--fieldH) * .431); }
+.raid .waveStroke .uiPic { height: auto; }
+.raid .comboCount {
+  display: flex; align-items: center; translate: 0 -50%; height: min(7.5rem,calc(var(--fieldH) * .18));
+  top: calc(var(--upper) + max(18.9rem,var(--fieldH) * .445)); left: 2%; max-width: 40%;
+}
+.raid .comboCount b { display: flex; min-width: 0; height: 100%; }
+.raid .comboCount .uiPic { min-width: 0; width: auto; max-width: 100%; }
+.raid .comboCount b .uiPic + .uiPic { margin-left: -1.3rem; }
+.raid .comboCount > .uiPic { height: 65%; margin-left: -.8rem; max-width: 54%; }
+/* 提示固定在血条和连击之间，换招不挪动连击。左右两笔都向画面中心收尖。 */
+.raid .castCue, #app .raid .forecast {
+  position: absolute; top: max(10.48rem,23%); height: 5.08rem;
+  white-space: nowrap; pointer-events: none; isolation: isolate;
+}
+.raid .castCue {
+  left: 1.3%; width: max-content; min-width: 15.65rem;
+  display: grid; align-content: center; justify-items: start; gap: .08rem;
+  padding: 0 3rem .2rem 5.85rem;
+}
+.raid .castCue::before {
+  content: ""; position: absolute; z-index: -1; inset: -.04rem -.2rem -.24rem 0;
+  background: url(../assets/ui/road.brush.webp) center/100% 100% no-repeat;
+}
+.raid .castCue::after {
+  content: ""; position: absolute; z-index: -1; left: 12%; right: 13%; bottom: 0; height: .29rem;
+  background: var(--move); clip-path: polygon(0 0,100% 0,55% 100%,0 75%);
+}
+.raid .castCue i { position: absolute; left: .16rem; top: 0; height: 100%; }
+.raid .castCue b {
+  color: var(--gold); font: 700 2.29rem/1 var(--brush); text-shadow: 0 .14rem var(--ink);
+}
+.raid .castCue > span { color: var(--paper); font: 700 var(--caption)/1.1 var(--numbers); }
+#app .raid .forecast {
+  right: 0; width: 17.25rem; display: grid; place-items: center; padding-left: 2.35rem;
+  background: none; color: var(--paper);
+}
+#app .raid .forecast::before {
+  content: ""; position: absolute; z-index: -1; inset: -.45rem -.6rem -.31rem -1.75rem; scale: -1 -1;
+  background: url(../assets/ui/detail.skillBrush.webp) center/100% 100% no-repeat;
+}
+#app .raid .forecast b {
+  position: relative; padding-bottom: .48rem; font: 700 2.45rem/1 var(--brush);
+  text-shadow: 0 .15rem var(--wine);
+}
+#app .raid .forecast b::before {
+  content: "!"; display: inline-block; margin-right: .48rem; color: var(--gold);
+  font: 700 3rem/1 var(--numbers); transform: skewX(-12deg);
+}
+/* 蓄力进度来自实际命中帧，预警本身不闪烁、不弹跳。 */
+#app .raid .forecast b::after {
+  content: ""; position: absolute; inset: auto 0 0 0; height: .28rem; transform: skewX(-30deg);
+  background: linear-gradient(90deg,var(--gold) calc(var(--charge) * 100%),var(--ink) 0);
+}
+#app .raid .forecast:has(b:empty), .raid:has(.awakeStrip:not([hidden])) :is(.forecast,.comboCount) { visibility: hidden; }
+.raid .awakeStrip {
+  top: calc(var(--upper) + var(--fieldH) * .365); left: 50%; width: 108%; height: min(11.5rem,calc(var(--fieldH) * .25));
+  rotate: -5deg; background: #8f2323 url(../assets/ui/fx.cast.speed.webp) center/cover;
+  border-block: .28rem solid var(--ink); box-shadow: 0 0 0 .15rem var(--paper); overflow: hidden;
+}
+.raid .awakeStrip > img:not(.uiFace) { object-fit: cover; }
+#app .raid .awakeStrip .uiFace { width: 48%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+.raid .awakeStrip div {
+  position: absolute; right: 7%; bottom: 10%; color: white; text-shadow: var(--outline); text-align: right;
+  font: 700 2.46rem/1 var(--writing); paint-order: stroke; -webkit-text-stroke: .48rem var(--ink);
+}
+.raid .awakeStrip strong { font-size: 3.12rem; color: #ffd641; }
+.raid.betweenWaves :is(.raidHead > :not(.raidTools),.waveBadge),
+.raid:has(.waveIntro:not([hidden])) :is(.comboCount,.forecast) { visibility: hidden; }
+/* 只有专属背景特写占满屏幕。桥面和信息层保持原尺寸，转回敌阵的第一帧即恢复操作。 */
+.raid.closeUp .duel canvas { top: 0; height: 100cqh; }
+.raid.closeUp .duel > :not(canvas) { visibility: hidden; }
+/* 查克拉内芯会自行设置 SVG 的 visibility，整块底板退出布局才能一起隐藏。 */
+.raid.closeUp .orders { display: none; }
+/* 外阴影只覆盖画布外的背景，由战斗容器裁到全屏。顶部信息和底板在它上方。 */
+.raid.casting:not(.closeUp) .duel canvas { box-shadow: 0 0 0 100cqh var(--awakening-shade,transparent); }
+@container (aspect-ratio > 18/35) {
+  .raid .waveIntro { width: 60%; }
+  .raid .comboCount { height: min(6.9rem,calc(var(--fieldH) * .145)); }
+}
+
+/* 10 · 选卷时缩小静止的实机画布。人物、桥面和投影一起平移，避免血条或波次字压在卷轴上。 */
+.raid:has(.draft,.emptyBook) .duel {
+  --glimpse: calc(100cqh - var(--upper) - var(--lower) - var(--scrollH) - 1.6rem);
+  --horizon: calc(var(--upper) + var(--glimpse) - var(--fieldH) * .07);
+}
+.raid:has(.draft,.emptyBook) .duel::before { height: calc(var(--horizon) * .76); }
+.raid:has(.draft,.emptyBook) .duel canvas {
+  transform-origin: 0 0; scale: .75;
+  top: calc(var(--horizon) - var(--fieldH) * var(--bridge-line) * .75);
+}
+.raid:has(.draft,.emptyBook) :is(.raidHead > :not(.raidTools),.waveBadge,.waveIntro,.awakeStrip,.comboCount) { visibility: hidden; }

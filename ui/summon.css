@@ -1,0 +1,92 @@
+/* 柜体按 780 的量尺保留瓦檐和底座，只改变中间的盘面高度。 */
+.shrine {
+  --well: 22.15rem; --shelf: 12.67rem;
+  --cabHeight: calc(10.89rem + var(--well) + var(--shelf));
+  position: absolute; inset: 0 0 var(--dockHeight);
+}
+@container (aspect-ratio > 18/35) {
+  .shrine { --well: 20.56rem; --shelf: 11.81rem; }
+}
+/* 原图 1170×792，试装稿可见矩形为 (9,95) 到 (1161,697)。瓦檐遮住下缘。 */
+.summonCast {
+  --cast: clamp(21rem,calc((var(--liveH) - var(--dockHeight) - var(--cabHeight) - 2.44rem) / .467),44.815rem);
+  position: absolute; bottom: calc(var(--cabHeight) - 3.296rem); left: 50%; translate: -50% 0;
+  width: var(--cast); aspect-ratio: 1152 / 602; overflow: hidden;
+}
+.summonCast img { position: absolute; inset: -15.78% auto auto -.78%; width: 101.56%; height: auto; }
+.summonCast::before, .summonCast::after {
+  content: ""; position: absolute; z-index: 1; bottom: calc(1.63rem + var(--cast) * .304);
+  left: calc(50% + 4.9rem); width: 1.5rem; height: 2.33rem;
+  background: #ffea33; clip-path: polygon(50% 0,63% 37%,100% 50%,63% 62%,50% 100%,37% 62%,0 50%,37% 37%);
+}
+.summonCast::after { scale: .56; left: calc(50% + 6.88rem); bottom: calc(1.63rem + var(--cast) * .351); }
+#app.moon .machine {
+  inset: auto 0 0; height: var(--cabHeight); background: none; overflow: visible;
+}
+#app.moon .machine::before {
+  content: ""; position: absolute; inset: -.5rem -1.79rem -.185rem;
+  border-image: url(../assets/ui/cabinet.clean.webp) 26.15% 0 32.82% fill
+    / 11.39rem 0 calc(var(--shelf) + .185rem);
+}
+#app.moon .windows {
+  inset: 10.89rem 8.15rem auto 7.85rem; height: var(--well);
+  overflow: hidden; border-radius: .8rem; background: #a56221;
+}
+#app.moon .windows .reel { width: calc(100% / 3); }
+#app.moon .windows .face {
+  height: calc(100% / 3); background: url(../assets/ui/cell.webp) center/105% 106% no-repeat;
+}
+#app.moon .windows .reelArt { display: block; width: 101%; height: 110%; translate: none; filter: drop-shadow(0 .11rem .04rem #91420c80); }
+#app.moon .controls { inset: auto 0 0; height: var(--shelf); }
+#app.moon .controls .rates {
+  inset: 29.9% 6.92rem auto 7.035rem; transform: translateY(-50%);
+  gap: .24rem; height: max(44px,5.1rem);
+}
+#app.moon .ratePlate {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 4.30rem;
+  color: var(--textInk); font: 700 max(16px,2.18rem)/1 var(--numbers); padding-bottom: .45rem;
+  background: url(../assets/ui/trim.ticket.webp) center/100% 100% no-repeat;
+}
+#app.moon [aria-pressed="true"] .ratePlate {
+  background-image: url(../assets/ui/trim.ticketOn.webp); font-size: max(15px,1.95rem); letter-spacing: -.07rem;
+}
+.ratePlate .uiPic { width: 1.56rem; }
+#app.moon .controls .cost {
+  inset: 48.7% 12rem auto; height: 42.2%; display: flex; justify-content: center;
+  align-items: center; padding: 0; background: none; border: 0; box-shadow: none; transform: none;
+}
+#app.moon .cost b { color: var(--textInk); font: 700 2.45rem/1 var(--numbers); }
+#app.moon .cost .fare { width: 4.85rem; }
+#app.moon .machine .pendant { inset: 8.275rem auto auto .65rem; width: 6.9rem; height: 8.2rem; }
+#app.moon .machine [data-do="daily"] { left: auto; right: .65rem; }
+#app.moon .pendant::before { display: none; }
+.pendant svg {
+  position: absolute; bottom: -.12rem; width: 7.05rem; transform-origin: 65% 8%;
+  transition: transform .14s ease-out;
+}
+[data-do="daily"] svg { transform-origin: 31% 8%; }
+.pendant .shine { opacity: 0; }
+.pendant:active .shine { opacity: .9; }
+.cabinetLamp { position: absolute; left: 1rem; top: 15.7rem; width: 6.1rem; height: auto; }
+#app.moon .machine .lever {
+  inset: calc(10.89rem + var(--well) - 13.00rem) .73rem auto auto; width: 6.72rem; height: 19.6rem;
+  --travel: calc(var(--pull) * 13.36rem); scale: 1;
+}
+#app.moon.rolling .lever { --pull: 1; }
+.lever img { position: absolute; width: auto; height: auto; }
+.lever .leverBase { width: 6.6rem; top: 7.96rem; }
+.lever .leverArrow { width: 3.11rem; top: 15.93rem; }
+.lever .pullStop { width: 3.18rem; top: 11.8rem; left: -1.2rem; }
+.lever .pullAxle, .lever .pullGuard { width: 3.32rem; top: 9.12rem; left: 1.42rem; }
+.lever .pullArm {
+  top: 5.13rem; left: 1.7rem; width: 3.2rem; transform-origin: 40% 107%;
+  transform: scaleY(calc(1 - var(--pull) * 1.66));
+}
+#app.moon .machine .grip {
+  width: 6.6rem; height: 6.3rem; top: calc(3.20rem + var(--travel)); left: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #app.moon .pendant:active svg { transform: rotate(5deg) scale(.94); }
+  #app.moon .pendant[data-do="daily"]:active svg { transform: rotate(-5deg) scale(.94); }
+  .lever:not(.dragging) .pullArm { transition: transform .24s; }
+}

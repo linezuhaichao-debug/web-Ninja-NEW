@@ -1,0 +1,70 @@
+/* 角色橙档使用原金框。橙色物品用朱红、金黄的暖色切面，避开通用的灰蓝叠色。 */
+:is(.itemFrame,.characterPlaque,.qualityGem).q0, .rarityList .q0 { --tier: color-mix(in srgb,white 80%,var(--mist)); }
+:is(.portraitFrame,.qualityGem).q4 { --tier: var(--gold); }
+.itemFrame.q4:not(.portraitFrame), .rarityList .q4 {
+  --tier: color-mix(in srgb,var(--gold) 62%,var(--red));
+  --glaze: color-mix(in srgb,var(--red) 84%,var(--gold));
+  --shade: color-mix(in srgb,var(--red) 55%,var(--wine));
+  --metal: var(--gold);
+}
+.stoneArt svg { display: block; width: 100%; height: 100%; }
+.scrollSquare, .stoneSquare { --tier: var(--mist); }
+.itemFrame, .characterPlaque, .qualityGem {
+  --glaze: color-mix(in srgb,var(--tier) 72%,var(--slate));
+  --shade: color-mix(in srgb,var(--tier) 43%,var(--night));
+}
+.itemFrame {
+  /* 旧版 comic.css 的同名容器叠了圆角底板、内阴影和外阴影，切角以外必须透明。 */
+  background: none; box-shadow: none; border-radius: 0;
+  position: relative; display: grid; place-items: center; isolation: isolate; width: 100%; aspect-ratio: 1;
+}
+.itemFrame > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.itemFrame > svg:first-child { z-index: -1; }
+.itemFrame > svg:last-of-type { z-index: 1; }
+#app .itemFrame > .uiGear {
+  position: absolute; width: 83%; height: 83%; filter: drop-shadow(0 .16rem .09rem #10132899);
+}
+/* 火焰和金甲本身偏暖，用收紧的接触影保住剪影。 */
+#app .gearSquare.q4 > .uiGear {
+  filter: drop-shadow(.08rem .13rem .05rem var(--ink)) drop-shadow(0 0 .09rem var(--wine));
+}
+#app .itemFrame.ranked > .uiGear { width: 77%; height: 70.5%; top: 6.6%; }
+/* 队员、奖池与装备穿戴者共用金属框。品质滤镜只施加到金属框，图鉴绘马保留木色。 */
+#app .portraitFrame > .portraitBorder {
+  position: absolute; z-index: 2; inset: -1%; width: 102%; height: 102%; object-fit: fill;
+}
+.portraitFrame.q0 > .portraitBorder { filter: url(#rimSilver); }
+.portraitFrame.q1 > .portraitBorder { filter: url(#rimJade); }
+.portraitFrame.q2 > .portraitBorder { filter: url(#rimSky); }
+.portraitFrame.q3 > .portraitBorder { filter: url(#rimViolet); }
+#app .portraitFrame > .uiFace {
+  position: absolute; inset: 4.5%; width: 91%; height: 91%; border-radius: 14%; object-fit: cover;
+}
+#app .shardSquare > .uiFace {
+  position: absolute; width: 84%; height: 84%; object-fit: cover; border-radius: 0;
+  clip-path: polygon(9% 0,91% 0,100% 9%,100% 89%,91% 98%,9% 98%,0 89%,0 9%);
+}
+.itemFrame .shardSeal {
+  position: absolute; z-index: 2; width: 37%; height: auto; left: -2%; bottom: -1%;
+  filter: drop-shadow(.08rem .13rem .05rem var(--ink));
+}
+.itemFrame .starBar {
+  position: absolute; inset: auto 15% 11.2%; height: 12%; gap: .6%; z-index: 2;
+}
+.itemFrame .starBar .unlit { opacity: .65; filter: grayscale(1) brightness(.95); }
+.itemFrame :is(.coinFace,.copies), .levelTag { position: absolute; z-index: 2; }
+.itemFrame .coinFace { width: 37%; left: -4%; top: -3.5%; }
+.levelTag {
+  top: 8%; right: 7%; color: var(--gold); font: 700 max(12px,calc(var(--size,8rem) * .196))/1 var(--numbers);
+  -webkit-text-stroke: .22rem var(--ink); paint-order: stroke fill; text-shadow: 0 .13rem var(--ink);
+}
+.gearSquare.q4 .levelTag { color: var(--paper); -webkit-text-stroke-width: .28rem; }
+.itemFrame .copies {
+  left: 3%; top: 5%; font: 700 max(12px,calc(var(--size,8rem) * .15))/1 var(--numbers);
+  background: var(--night); box-shadow: 0 .1rem var(--ink), inset 0 0 0 1px var(--tier);
+  color: white; border-radius: .52rem; padding: .25rem .38rem;
+}
+.itemFrame .copies.many {
+  left: -1%; padding-inline: .22rem; font-size: var(--caption); letter-spacing: -.04em;
+}
+.itemFrame .copies.many ~ .levelTag { right: 4%; }

@@ -126,7 +126,6 @@ nav button,
 .cost span:first-child,
 .wheelHint,
 nav button,
-.raidAlly,
 .manaRow b,
 .spinKey span,
 .spinKey strong,
@@ -163,7 +162,6 @@ nav button,
 .currency,
 .settings,
 .raidTools button,
-.bookKey,
 .profileBar button,
 .close,
 .inspectTabs button {
@@ -238,27 +236,8 @@ nav button,
 .memberArt span {
   background: var(--ink);
 }
-.fullChakra .manaGauge {
-  box-shadow: none;
-  border-color: var(--gold);
-}
 .manaRow b {
   white-space: nowrap;
-}
-.comboCount {
-  background: var(--ink);
-  clip-path: var(--cut);
-  padding: 0.18rem 1rem;
-}
-.comboCount b {
-  text-shadow: none;
-}
-.comboCount:empty {
-  display: none;
-}
-.forecast.warn:before {
-  content: '! ';
-  color: var(--gold);
 }
 .profile .calligraphy > span {
   font-size: max(14px, 1.54rem);
@@ -457,8 +436,7 @@ button:enabled:active {
   background: var(--paper);
 }
 i.item,
-.figure,
-.skillIcon i {
+.figure {
   filter: url(#print);
   mix-blend-mode: normal;
 }
@@ -548,14 +526,6 @@ i.item,
   background: var(--night);
   box-shadow: none;
 }
-.skillIcon,
-.skillIcon i {
-  border-radius: 0;
-  box-shadow: none;
-}
-.skillIcon {
-  background: var(--gold);
-}
 .backdrop,
 .decision:not([hidden]) {
   backdrop-filter: none;
@@ -620,138 +590,6 @@ i.item,
   background: var(--night);
 }
 
-/* Combat stays on the 400-unit stage. Reserve the gold corner for the live cell. */
-.raidHead {
-  padding-bottom: 0.6rem;
-}
-.forecast {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin: 0;
-  white-space: nowrap;
-  font: bold max(14px, 1.5rem) var(--copy);
-  clip-path: var(--cut);
-}
-.forecast.warn {
-  background: var(--wine);
-  color: var(--paper);
-}
-.foeHp,
-.manaGauge,
-.poise,
-.vital {
-  background: var(--ink);
-  border-color: var(--mist);
-}
-.foeHp i {
-  background: var(--red);
-}
-.poise i,
-.fullChakra .manaGauge i {
-  background: var(--gold);
-}
-.vital i,
-.memberHP i i {
-  background: var(--jade);
-}
-.manaGauge i {
-  background: var(--sky);
-  box-shadow: none;
-}
-.manaRow span {
-  color: var(--sky);
-}
-.reelBox,
-.slotLane,
-.slotWindow,
-.spinKey,
-.awakeStrip:not([hidden]) {
-  border-radius: 0;
-  box-shadow: none;
-}
-.reelBox {
-  background: var(--wine);
-  border: 2px solid var(--gold);
-}
-.reelLights {
-  background: radial-gradient(circle, var(--gold) 0 3px, transparent 3.5px) left center/8.333% 100%;
-}
-.slotLane {
-  background: var(--ink);
-}
-.slotWindow:after {
-  box-shadow: none;
-}
-.slotFace b,
-.skillFace b,
-.litReel b {
-  color: var(--paper);
-  padding: 0;
-  background: var(--ink);
-  font: bold max(14px, 1.6rem)/1.4 var(--copy);
-  text-shadow: none;
-}
-.litReel:after {
-  box-shadow: inset 0 0 0 3px var(--gold);
-  background: linear-gradient(225deg, var(--gold) 0 12%, transparent 12.3%);
-}
-.litReel b {
-  background: var(--gold);
-  color: var(--ink);
-}
-.litReel .skillIcon,
-.hasSpin .reelLights {
-  filter: none;
-}
-.spent .skillFace {
-  filter: none;
-  background: var(--ink);
-}
-.spent .skillIcon,
-.spent .art {
-  opacity: 0.4;
-}
-.spent .skillFace b {
-  color: var(--mist);
-}
-.spent:after {
-  z-index: 3;
-  bottom: max(20px, 2.24rem);
-  background: linear-gradient(-40deg, transparent 47%, var(--mist) 47.2% 51%, transparent 51.2%);
-}
-.slotWindow:has(.skillFace:not([hidden])) .reelTape {
-  visibility: hidden;
-}
-.awakeStrip:not([hidden]),
-.jackpot .orders {
-  background: repeating-conic-gradient(
-    from 12deg at 28% 53%,
-    var(--wine) 0 8deg,
-    var(--red) 8.1deg 9deg,
-    var(--wine) 9.1deg 16deg
-  );
-  box-shadow: none;
-}
-.awakeStrip:after {
-  box-shadow: none;
-  border-color: var(--gold);
-}
-.spinKey,
-.spinKey:enabled {
-  animation: none;
-  background: var(--wine);
-  border-color: var(--gold);
-  box-shadow: inset 0 -4px var(--red);
-}
-.spinKey:disabled {
-  background: var(--night);
-  box-shadow: none;
-}
-.spinKey:disabled > * {
-  color: var(--mist);
-}
 @media (max-width: 380px), (max-height: 700px) {
   .player .art {
     display: none;
@@ -796,21 +634,7 @@ i.item,
   nav .chosen .icon {
     width: 3.85rem;
   }
-  .raidTools h2 {
-    font-size: 2rem;
-  }
-  .waveInfo b {
-    font-size: 1.7rem;
-  }
-  .raidTools button {
-    padding: 0 0.65rem;
-  }
-  .bookKey {
-    padding: 0 0.55rem;
-  }
-  .slotMessage {
-    font-size: 13px;
-  }
+
 }
 @media (prefers-reduced-motion: reduce) {
   #motes,
@@ -822,152 +646,6 @@ i.item,
   }
 }
 
-.waveTarget em {
-  font-family: var(--copy);
-  font-style: normal;
-  font-weight: bold;
-  color: var(--mist);
-}
-.waveTarget em:empty {
-  display: none;
-}
-.betweenWaves .raidHead > :not(.raidTools),
-.betweenWaves .comboCount {
-  display: none;
-}
-.betweenWaves .orders * {
-  animation-play-state: paused !important;
-}
-.waveIntro {
-  position: absolute;
-  z-index: 2;
-  left: 0;
-  right: 0;
-  top: 32%;
-  transform: translateY(-50%);
-  pointer-events: none;
-  text-align: center;
-  --stroke: var(--ink);
-  --seal: var(--wine);
-}
-.waveIntro.bossIntro {
-  --stroke: var(--wine);
-  --seal: var(--ink);
-}
-.waveStroke {
-  position: relative;
-  isolation: isolate;
-  padding: 1.45rem 0 1.6rem;
-}
-.waveStroke::before,
-.waveStroke::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-}
-.waveStroke::before {
-  background: var(--gold);
-  clip-path: polygon(0 13%, 31% 4%, 94% 1%, 58% 9%, 12% 17%, 12% 91%, 100% 83%, 72% 93%, 2% 99%, 12% 91%, 12% 17%);
-}
-.waveStroke::after {
-  background: var(--stroke);
-  clip-path: polygon(0 15%, 81% 3%, 76% 7%, 100% 5%, 95% 15%, 100% 14%,
-    90% 32%, 98% 30%, 94% 39%, 100% 44%, 97% 73%, 88% 80%, 100% 84%,
-    16% 94%, 24% 89%, 0 92%, 6% 78%, 0 79%, 9% 60%, 2% 61%, 4% 37%, 0 31%, 10% 23%);
-}
-.waveHeading,
-.waveLearned {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 1.1rem;
-}
-.waveHeading b {
-  background: var(--seal);
-  color: var(--paper);
-  clip-path: var(--cut);
-  padding: 0.35rem 1.1rem;
-  font: max(17px, 1.96rem)/1.15 var(--brush);
-}
-.waveHeading strong {
-  font: max(26px, 3.25rem)/1.16 var(--brush);
-  letter-spacing: 0.12em;
-  color: var(--gold);
-}
-.waveLearned {
-  margin-top: 0.32rem;
-  font: 700 max(14px, 1.42rem)/1.4 var(--copy);
-  color: var(--paper);
-}
-.waveLearned::before,
-.waveLearned::after {
-  content: '';
-  width: 0.6rem;
-  height: 0.6rem;
-  background: var(--gold);
-  transform: rotate(45deg);
-}
-/* Keep the warning above the fighters. */
-.raid .forecast {
-  padding: 2px 9px;
-  top: calc(100% + 2.25rem);
-  font-size: max(12px, 1.4rem);
-  max-width: 100%;
-  text-align: center;
-}
-.raidHead:has(.poise:not([hidden])) .forecast {
-  margin-top: 0.7rem;
-}
-.raid .castCue:not([hidden]) {
-  position: absolute;
-  top: 100%;
-  left: 1.4rem;
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  border-left: 3px solid var(--move);
-  padding: 0.15rem 1.35rem 0.25rem 0.6rem;
-  background: var(--ink);
-  color: var(--paper);
-  font: bold max(12px, 1.35rem)/1.6 var(--copy);
-  clip-path: polygon(0 0,100% 0,calc(100% - 0.8rem) 100%,0 100%);
-}
-.raid .castCue b {
-  font: max(16px, 1.87rem)/1.2 var(--brush);
-  color: var(--move);
-}
-.raidHead:has(.castCue:not([hidden])) .forecast {
-  left: auto;
-  right: 0;
-  transform: none;
-  max-width: 46%;
-  white-space: normal;
-  text-wrap: balance;
-}
-.raid .comboCount {
-  top: 1rem;
-  left: auto;
-  right: 14.4rem;
-  font-size: max(12px, 1.3rem);
-  padding: 0 3px;
-  line-height: max(30px, 3rem);
-  transform: none;
-}
-.raid .comboCount b {
-  font-size: max(18px, 2rem);
-}
-.raid [inert] *,
-.raid [inert] *::before,
-.raid [inert] *::after {
-  animation-play-state: paused !important;
-}
-.raid .manaGauge i {
-  transition: none;
-}
-.raid .choices button {
-  width: 100%;
-}
 .battleResult .raidStats {
   margin: 0.9rem 0 1.35rem;
   background: var(--night);
@@ -1356,292 +1034,9 @@ body:not([data-page='2']) .book {
   bottom: calc(var(--footbar) + .5rem);
 }
 
-/* Side-on bridge. The distant half ends at y=792 in the square painting.
-   Rescale the near planks separately to keep all three existing lanes on deck. */
+/* 图集引用与变量保持在同级样式表，保证直接打开 index.html 也从根目录解析路径。 */
 :root { --regions: url(assets/stages.png); }
-.raid {
-  --dock: clamp(26.8rem, 39%, 36rem);
-  background: var(--grove) center bottom / 100% 170% no-repeat;
-}
-.duel {
-  bottom: calc(var(--dock) - 2rem);
-  background: var(--grove) center top / 100% 89% no-repeat var(--night);
-}
-.duel:after {
-  /* Continue the bridge under the arched corners of the control deck. */
-  bottom: -5rem;
-  background: var(--grove) center bottom / 100% 271.43% no-repeat;
-}
-.raid:not([data-stage='0']) .duel:before {
-  content: '';
-  position: absolute;
-  inset: 0 0 44%;
-  background: var(--regions) center var(--scene-y) / 233% 600% no-repeat;
-  border-bottom: .5rem solid var(--cedar);
-}
-.raid .raidHead {
-  padding: .35rem 1.2rem .5rem;
-  background: linear-gradient(#101328e8 0%, #101328a8 88%, transparent);
-}
-.raidTools h2 {
-  text-align: center;
-  font-size: 2.24rem;
-  letter-spacing: .09rem;
-  padding-left: 0;
-}
-.raidTools button, .raidTeam .bookKey, .raidTools button.engaged {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 .8rem;
-  color: var(--paper);
-  border: none;
-  border-radius: 1rem;
-  background: none;
-  box-shadow: none;
-  isolation: isolate;
-}
-.raidTools button:before, .raidTeam .bookKey:before {
-  content: '';
-  position: absolute;
-  inset: 9% 1px;
-  z-index: -1;
-  border: 2px solid var(--gold);
-  border-radius: 1.4rem;
-  box-shadow: var(--gilt);
-  background: var(--night);
-}
-.raidTools .engaged:before, .raidTeam .bookKey:before { background: var(--lacquer); }
-.raidTools .engaged:after { bottom: 8px; right: 8px; }
-.waveInfo { margin: .05rem .25rem .36rem; line-height: 2rem; }
-.waveInfo .waveTarget em { color: var(--paper); }
-.waveInfo b { color: var(--honey); }
-.foeHp, .poise, .manaGauge, .vital {
-  transform: none;
-  border: 1px solid var(--gold);
-  border-radius: 1rem;
-  background: var(--ink);
-  box-shadow: 0 0 0 1px var(--cedar);
-}
-.foeHp { height: 1.35rem; }
-.foeHp i, .manaGauge i, .vital i { border-radius: 1rem; }
-.foeHp i { background: var(--red); box-shadow: inset 0 2px var(--amber), inset 0 -2px var(--wine); }
-.poise { height: .57rem; border: none; }
-.raid .forecast {
-  top: calc(100% + 2rem);
-  right: .9rem;
-  left: auto;
-  transform: none;
-  color: var(--paper);
-  background: var(--ink);
-  font: bold max(13px, 1.44rem)/1.55 var(--copy);
-  border-radius: .7rem;
-  clip-path: none;
-}
-.raid .forecast.warn {
-  background: var(--wine);
-  border: 2px solid var(--paper);
-  box-shadow: var(--keyline);
-  color: var(--paper);
-  font-size: max(14px, 1.66rem);
-  font-weight: 900;
-  line-height: 1.3;
-  padding: .4rem .85rem;
-  rotate: -3deg;
-}
-.raid .forecast.warn:after {
-  content: '';
-  position: absolute;
-  bottom: -1.1rem;
-  left: 62%;
-  border: .6rem solid transparent;
-  border-top: .65rem solid var(--paper);
-}
-.raid .forecast.warn:before {
-  content: '⚠ ';
-  color: var(--honey);
-}
-.raid .comboCount {
-  left: .9rem;
-  right: auto;
-  top: max(12.5rem, 25%);
-  font: max(17px, 1.94rem)/1.1 var(--brush);
-  padding: .25rem 1.45rem .4rem;
-  color: var(--paper);
-  transform: rotate(-8deg);
-  background: var(--ink);
-  clip-path: polygon(0 35%,14% 24%,8% 8%,29% 11%,35% 1%,93% 5%,89% 21%,100% 15%,94% 62%,100% 73%,82% 82%,87% 97%,14% 93%,2% 100%,10% 71%,1% 78%);
-}
-.raid .comboCount b {
-  font: italic 1000 max(25px, 3.3rem)/1.07 Arial;
-  color: var(--gold);
-  letter-spacing: -.13rem;
-}
-.raidHead:has(.castCue:not([hidden])) + .comboCount { visibility: hidden; }
-.raid .castCue:not([hidden]) { border-radius: .5rem; }
-.raid .orders {
-  padding: 0;
-  grid-template-rows: 5.2% 14.8% 8% 34.5% 9% 24% 4.5%;
-  border: 0;
-  background: none;
-  box-shadow: none;
-  isolation: isolate;
-}
-.raid .orders:before, .raid .orders:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: var(--deck) center / 100% 100%;
-  z-index: -1;
-}
-/* Fit the upper plaque and button plinth separately to leave a live status line. */
-.raid .orders:before {
-  clip-path: polygon(0 17.5%, 3% 13.5%, 6% 10.7%, 10% 8.6%, 10% 6.9%,
-    12% 4.1%, 16% 1.8%, 20% 1.6%, 23% 3%, 24% 4.1%, 34% 2%, 46% .65%,
-    54% .65%, 66% 2%, 76% 4.1%, 77% 3%, 80% 1.6%, 84% 1.8%, 88% 4.1%,
-    90% 6.9%, 90% 8.6%, 94% 10.7%, 97% 13.5%, 100% 17.5%, 100% 64%, 0 64%);
-  background-size: 100% 113%;
-  background-position-y: top;
-}
-.raid .orders:after { top: 63.8%; background-size: 100% 244%; background-position-y: bottom; }
-.raidTeam { grid-row: 2; margin-inline: 8%; gap: .64rem; }
-.raid .orders > .manaRow {
-  grid-row: 3;
-  margin-inline: 9%;
-  background: var(--night);
-  border-radius: 1.5rem;
-  padding: .25rem .8rem;
-  transform: translateY(-.3rem);
-}
-.raid .orders > .reelBox { grid-row: 4; }
-.raid .orders > .slotMessage { grid-row: 5; }
-.raid .orders > .spinKey { grid-row: 6; }
-.raid .raidAlly { min-width: 0; }
-.raid .raidAlly .art { width: 3.3rem; }
-.raidAlly {
-  font: bold max(12px,1.4rem) var(--copy);
-  gap: .4rem;
-}
-.raidAlly .art { width: 3.6rem; border: 2px solid var(--gold); box-shadow: var(--keyline); }
-.raidAlly .vital { height: .76rem; border-color: var(--ink); }
-.raidTeam .bookKey { gap: .2rem; font: bold max(13px,1.48rem) var(--copy); }
-.raidTeam .bookKey b { color: var(--gold); }
-.manaRow { margin-inline: 1rem; align-self: center; }
-.manaRow span { color: var(--paper); font: bold max(13px,1.45rem) var(--copy); }
-.manaRow b { color: var(--sky); }
-.manaGauge {
-  height: 1.68rem;
-  border-color: var(--sky);
-  padding: 2px;
-  transform: skewX(-12deg);
-  border-radius: .6rem;
-}
-.manaGauge i {
-  background: color-mix(in srgb, var(--jade) 50%, var(--sky));
-  box-shadow: inset 0 2px #fff2cf99, inset 0 -2px #10132844;
-}
-.manaGauge:after { background: repeating-linear-gradient(90deg, transparent 0 calc(12.5% - 2px), var(--ink) calc(12.5% - 2px) 12.5%); }
-.raid .reelBox {
-  width: 81%;
-  justify-self: center;
-  max-height: none;
-  padding: .45rem 0;
-  background: none;
-  border: none;
-  grid-template-rows: 100%;
-  box-shadow: none;
-}
-.raid .reelBox:before, .raid .reelBox:after, .reelLights { display: none; }
-.raid .slotLane {
-  gap: 2.1rem;
-  padding: 0;
-  background: none;
-}
-.raid .slotLane:before, .raid .slotLane:after {
-  content: '»';
-  position: absolute;
-  left: calc(33.333% - .35rem);
-  top: 50%;
-  transform: translate(-50%,-54%);
-  font: 1000 3rem/1 Arial;
-  color: var(--honey);
-  text-shadow: 1px 2px var(--cedar);
-}
-.raid .slotLane:after { left: calc(66.666% + .35rem); }
-.raid .slotWindow {
-  background: var(--paper);
-  border-radius: 1.25rem;
-  box-shadow: 0 0 0 2px var(--cedar), 0 4px var(--cedar);
-  border: .36rem solid var(--gold);
-}
-.raid .slotWindow:after {
-  z-index: 3;
-  box-shadow: inset 0 0 0 1px var(--cedar);
-  border-radius: .85rem;
-}
-.raid .slotWindow.litReel {
-  border-color: var(--paper);
-  box-shadow: 0 0 0 .4rem var(--gold);
-}
-.raid .litReel:after {
-  box-shadow: inset 0 0 0 3px var(--gold);
-}
-.raid .spent { border-color: var(--bronze); }
-.slotFace .art { background: var(--ink); padding-bottom: 1.5rem; }
-.slotFace.joker { background: var(--paper); }
-.slotFace .wild { height: 78%; margin-bottom: 1.85rem; }
-.slotFace b, .skillFace b {
-  background: #101328ee;
-  line-height: 1.3;
-  font-size: max(14px, 1.56rem);
-}
-.raid .slotMessage {
-  font: bold max(13px,1.43rem) var(--copy);
-  color: var(--paper);
-  background: var(--cedar);
-  width: fit-content;
-  max-width: 100%;
-  padding: .15rem 1rem;
-  justify-self: center;
-  border-radius: 1rem;
-}
-.raid .spinKey, .raid .spinKey:enabled {
-  width: 75%;
-  height: 100%;
-  max-height: none;
-  border: none;
-  border-radius: 25% 25% 15% 15% / 59% 59% 35% 35%;
-  padding: 0 0 1.4rem;
-  flex-direction: column;
-  gap: .15rem;
-  /* Register the movable key over the matching socket on the control deck. */
-  background: var(--deck) center 92% / 133.3333% 369%;
-  box-shadow: none;
-  color: var(--cedar);
-  text-shadow: 0 1px var(--honey);
-}
-.raid .spinKey strong { font: max(24px, 3.15rem)/1 var(--brush); color: var(--cedar); }
-.raid .spinKey span {
-  padding: .05rem 1.15rem;
-  color: var(--paper);
-  background: var(--wine);
-  font: 800 max(12px,1.4rem)/1.25 var(--copy);
-  border: none;
-  border-radius: 1rem;
-  text-shadow: none;
-}
-.raid .spinKey:disabled { filter: saturate(.4) brightness(.88); }
-.raid .spinKey:disabled span { background: var(--night); }
-.raid .spinKey:enabled:active { transform: translateY(3px); }
-@media (max-height: 710px) {
-  .raid .spinKey, .raid .spinKey:enabled { padding-bottom: .7rem; }
-  .raid .spinKey strong { font-size: 23px; }
-  .raid .raidAlly .art { width: 3.1rem; }
-  .raid .raidAlly { gap: .25rem; }
-  .raid .raidTeam { margin-inline: 6.5%; }
-  .raid .raidTeam .bookKey { font-size: 12px; padding-inline: .6rem; }
-}
-.raid .awakeStrip:not([hidden]) { border-radius: 1rem; border: .2rem solid var(--gold); }
+.raid:not([data-stage="0"]) .duel::before { background-image: var(--regions); }
 
 /* Brass fittings, lacquer keys and the carved wood frame are shared by
    inventory, formation, level selection, profile and battle sheets. */
@@ -1691,7 +1086,7 @@ body:not([data-page='2']) .book { padding-bottom: .25rem; }
   background: var(--wood);
 }
 .collection .tile:not(.locked) strong { text-shadow: 1px 1px var(--ink); }
-.tile .art, .pick .art, .itemFrame .art, .candidate .art, .gearSlot .art, .slotPlus, .skillIcon, .skillIcon i,
+.tile .art, .pick .art, .itemFrame .art, .candidate .art, .gearSlot .art, .slotPlus,
 .ingredient .art, .bagItemMeta, .tierOdds > div, .stageLoot, .enemyStrip, .odds .preview .art {
   border-radius: .85rem;
 }
@@ -1747,13 +1142,6 @@ body:not([data-page='2']) .book { padding-bottom: .25rem; }
 .content p, .skillLine p, .ruleList li, .scrollRow small { color: var(--paper); }
 .odds .symbols { gap: .4rem; }
 .symbols > div { border-radius: .85rem; }
-.profile .skillIcon i, .raid .skillIcon i, .tile i.item, .gearSlot i.item, .content i.item, .smithArt i.item {
+.tile i.item, .gearSlot i.item, .content i.item, .smithArt i.item {
   filter: none;
 }
-.raid .castCue:not([hidden]) { z-index: 1; }
-.raidHead:has(.castCue:not([hidden])) .forecast { top: calc(100% + 2.6rem); }
-.raid .slotWindow .skillIcon { border-radius: 0; }
-.raid .slotWindow .skillIcon i { border-radius: 0; }
-.memberArt { min-height: 4.85rem; }
-.memberArt span { line-height: 1.1; padding: .1rem 0; }
-.memberArt .art { width: 100%; }

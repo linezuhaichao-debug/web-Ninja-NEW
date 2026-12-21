@@ -1,0 +1,175 @@
+/* 13 系列的背景是去除转盘符号、顶栏和导航图标的净台，避免与卷轴标题重叠。 */
+#app.moon .veil:has(.suppliesSheet) {
+  background:
+    url(../assets/ui/pool.cord.webp) 4.7rem calc(var(--upper) + .63rem)/3.07rem auto,
+    url(../assets/ui/pool.icon.webp) 3.85rem calc(var(--upper) + 5.96rem)/3.33rem auto,
+    url(../assets/ui/pool.plate.webp) 2.81rem calc(var(--upper) + 4.19rem)/5.44rem auto,
+    url(../assets/ui/nav.plinth.webp) -1.15rem calc(var(--upper) + var(--liveH) - 8.22rem)/42.3rem auto,
+    url(../assets/ui/cabinet.clean.webp) -2.74rem calc(var(--upper) + 13.67rem)/45.48rem auto,
+    url(../assets/ui/scene.duo.webp) 1.98rem calc(var(--upper) - 5.76rem)/36.71rem auto,
+    url(../assets/ui/bg.summon.webp) center/cover;
+  background-repeat: no-repeat;
+}
+#overlay .suppliesSheet {
+  /* 纸面从 274 开始，1412 个单位划分可变中段，顶部与底部不拉伸。 */
+  --pitch: calc((var(--liveH) * .858 - 12.63rem) / 1412);
+  --frame: url(../assets/ui/art.chance.webp);
+  --cutTop: 21%; --cutBottom: 16%; --rimTop: 14rem; --rimBottom: 10.65rem;
+  --cap: 10.15rem; --foot: 3.65rem; --titleY: 5.33rem; --titleSize: 4.44rem;
+  --side: 3.1rem; --exitX: 1.48rem; --seal: 4.11rem;
+  width: 39.85rem; height: 85.8%; top: 5.5%;
+}
+#overlay .suppliesSheet .sheetHeading { padding-left: 1.04rem; }
+#overlay .suppliesSheet .sheetInside { gap: 0; }
+#overlay [data-modal="daily"] { --side: 3.7rem; }
+.luckyFox {
+  position: absolute; top: calc(var(--cap) - 9 * var(--pitch)); left: 0; width: 100%; height: calc(747 * var(--pitch));
+  background: url(../assets/ui/art.welcome.webp) center/contain no-repeat;
+}
+.luckyFox span { position: absolute; left: 50%; top: 71%; translate: -50% -50%; color: #ffe6a0; font: 700 3.52rem var(--writing); }
+#overlay [data-modal="daily"] p {
+  position: absolute; left: 0; width: 100%; top: calc(var(--cap) + 790 * var(--pitch)); translate: 0 -50%;
+  font-weight: 700; font-size: max(14px,1.7rem); background: linear-gradient(#ffedcc,#ffedcc) center/24rem 100% no-repeat,
+    linear-gradient(#91623c80,#91623c80) center/30.37rem 1px no-repeat;
+}
+.grantList {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: .78rem;
+  position: absolute; inset: calc(var(--cap) + 839 * var(--pitch)) var(--side) auto;
+}
+.grantList > div { flex-direction: column; height: calc(351 * var(--pitch)); font: 700 1.93rem/1 var(--writing); }
+.grantList .uiPic { height: 7.26rem; min-height: 0; }
+.grantList b { color: var(--wine); font: 700 2.37rem/1 var(--numbers); }
+#app .suppliesSheet .twinKeys {
+  position: absolute; top: calc(var(--cap) + 1324 * var(--pitch)); translate: -50% -50%; left: 51%;
+  width: 31.74rem; gap: .38rem;
+}
+#app .suppliesSheet .blueKey { font-size: 1.85rem; height: 5rem; }
+#app .suppliesSheet .blueKey img { width: 1.93rem; }
+#app .suppliesSheet .blueKey .growthDot { top: -.12rem; }
+#app .suppliesSheet .sunKey { --skin: url(../assets/ui/art.summoncta.webp); flex: 1.71; height: 6.04rem; font-size: 2.7rem; }
+#app .suppliesSheet .sunKey img { width: 3.37rem; height: auto; }
+#overlay [data-modal="tasks"] {
+  --side: 3.11rem; --cap: calc(10.15rem + 66 * var(--pitch)); --foot: 2.9rem;
+}
+.questList { flex: 1; display: grid; gap: calc(19 * var(--pitch)); grid-auto-rows: minmax(max(64px,7.4rem,228 * var(--pitch)),auto); align-content: start; }
+.quest { gap: .35rem; padding: .25rem .89rem .25rem .29rem; min-width: 0; }
+.quest .questArt { width: min(7.7rem,calc(207 * var(--pitch))); height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 1.11rem; flex: none; }
+.quest > div { flex: 1; min-width: 0; }
+.quest strong { display: block; font: 700 2.11rem/1.04 var(--writing); }
+.quest span { font-size: max(12px,1.53rem); }
+.quest > span {
+  width: 5.78rem; border-left: 1px solid #95603f66; line-height: .95;
+  font-size: 1.96rem; margin-right: .26rem;
+}
+.quest > span img { height: 5rem; margin: -.25rem 0 -.11rem; }
+.questMeter {
+  position: relative; isolation: isolate; margin: 0 auto; height: 1.82rem; width: min(10.37rem,100%);
+  color: white; text-shadow: var(--outline); font-size: max(12px,1.59rem); line-height: 1.82rem;
+  background: url(../assets/ui/bar.ally.track.webp) center/100% 100%;
+}
+.questMeter::before {
+  content: ""; position: absolute; z-index: -1; inset: 0; width: var(--progress);
+  background: url(../assets/ui/bar.ally.hp.webp) center/100% 100%;
+}
+#app .quest .smallGold { width: 7.04rem; height: 100%; background-size: contain; font-size: max(14px,1.87rem); margin: 0; }
+#app .quest .smallGold:disabled { --skin: url(../assets/ui/mini.sky.webp); font-size: max(14px,1.74rem); color: white; text-shadow: var(--outline); }
+
+/* 概率表与示例牌共用纸内滚动区，继续下滑可查看各个奖池的真实权重。 */
+#overlay [data-modal="pool"] { --titleSize: 3.55rem; --side: 3.66rem; --foot: calc(2.48rem + 83 * var(--pitch)); }
+#app .poolKeys {
+  position: absolute; bottom: -.15rem; left: 50%; translate: -50%;
+  display: flex; align-items: center; width: 32.51rem; gap: .4rem;
+}
+#app .poolKeys .blueKey { width: 13.33rem; height: 5.48rem; font-size: 2rem; }
+#app .poolKeys .blueKey img { width: 2.8rem; height: auto; }
+#app .journalKey {
+  --skin: url(../assets/ui/art.summoncta.webp); width: 18.78rem; height: 6.33rem; font-size: 2.73rem; gap: .4rem;
+}
+#app .journalKey img { width: 2.76rem; height: auto; }
+.chances { position: relative; flex: 1; scrollbar-width: none; }
+#overlay .suppliesSheet .paperTrack { right: 2.88rem; bottom: 6.44rem; }
+.chanceSummary { min-height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; padding-bottom: 1rem; }
+@container (aspect-ratio > 7/12) {
+  .chances { --pitch: calc((var(--liveH) * .858 - 13.56rem) / 1412); }
+  #overlay .chances .hitChances b { font-size: 2.62rem; }
+  #overlay .chances .symbolChances b { font-size: 2.19rem; }
+}
+#overlay .symbolChances .badge { width: min(7.44rem,calc(213 * var(--pitch))); margin-bottom: .37rem; }
+#overlay .chances .symbolChances, #overlay .chances .exampleLines { gap: .28rem; }
+#overlay .chances .exampleLines > div { font-size: max(12px,1.59rem); }
+.symbolChances, .exampleLines, .hitChances, .rarityList, .itemChances {
+  display: grid; grid-template-columns: repeat(4,1fr); gap: .33rem;
+}
+.chanceSummary > div > div, .itemChances > div {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; font-size: var(--plain); line-height: 1.12;
+}
+.symbolChances { min-height: calc(354 * var(--pitch)); }
+.chances .symbolChances > div { font: 700 1.85rem/1.08 var(--writing); }
+.chances h3 { width: 21rem; margin: 0 auto; color: var(--textInk); font: 700 1.82rem/calc(86 * var(--pitch)) var(--writing); }
+.chances .hitChances + h3 { width: 18rem; margin: calc(15 * var(--pitch)) auto; }
+.symbolChances img, .hitChances div, .rarityList div {
+  border-radius: .75rem; background: #fff4da; border: 1px solid #976f4e; box-shadow: inset 0 0 0 1px #fff9e9;
+}
+.chances b { color: var(--wine); font: 700 2.56rem/1 var(--numbers); }
+.exampleLines { grid-template-columns: repeat(3,1fr); min-height: calc(322 * var(--pitch)); }
+#overlay .exampleLines .mini { width: min(8.85rem,calc(244 * var(--pitch))); margin: .14rem 0 .36rem; }
+.hitChances { grid-template-columns: 1.28fr 1fr; margin-top: calc(24 * var(--pitch)); }
+.chances .hitChances div { height: calc(158 * var(--pitch)); background: #977e633c; font: 700 1.81rem/1.1 var(--writing); }
+.chances .hitChances div:first-child { background: #ff745a43; color: var(--wine); }
+.chances .hitChances b { font-size: 2.92rem; }
+.hitChances div + div b { color: var(--ink); }
+.rarityList { grid-template-columns: repeat(5,1fr); }
+.chances .rarityList div { overflow: hidden; font-size: 2rem; height: calc(150 * var(--pitch)); justify-content: space-between; padding-bottom: .27rem; }
+.rarityList span { display: block; width: 100%; background: var(--tier); font: 700 1.74rem/calc(68 * var(--pitch)) var(--writing); }
+
+/* 图解中的星星、盘面连线和奖池图标均与抽取时共用。 */
+.drawGuide { padding: .63rem 0; }
+.drawGuide,.poolLegend,.prizePool { font-size: var(--plain); }
+.chances :is(.drawGuide,.prizePool) h3 { line-height: 3.2rem; width: 22rem; font-size: 2rem; }
+.ruleIcons, .spinExample, .poolRate { display: flex; align-items: center; justify-content: center; gap: .75rem; }
+.ruleIcons { margin: .8rem auto .37rem; }
+.ruleIcons > span {
+  display: flex; justify-content: space-evenly; align-items: center; width: 13rem; height: 4.8rem;
+  border-radius: .72rem; background: #fff4da; border: 1px solid var(--paperLine);
+  font: 700 2.28rem var(--writing);
+}
+.ruleIcons > img { width: 2.62rem; height: auto; }
+#app .ruleIcons .badge { width: 4rem; height: auto; }
+.drawGuide h3:nth-of-type(2), .prizePool { margin-top: 1.33rem; }
+.spinExample { margin: 1rem auto .57rem; gap: 1.21rem; }
+#overlay .spinExample .mini { width: 9.46rem; margin: 0; }
+.spinExample > div + div { display: grid; gap: .42rem; }
+.spinExample span { display: flex; align-items: center; justify-content: center; font-size: 1.86rem; }
+.spinExample span .uiPic { width: 3.96rem; height: auto; }
+.spinExample b { font-size: 2.11rem; }
+.spinExample small { font-size: var(--caption); }
+.poolLegend, .poolTip { color: #76442a; font-size: max(14px,1.53rem); }
+.poolLegend { padding: .73rem 0; border-block: 1px solid var(--paperLine); }
+.poolRate { margin: .56rem auto; }
+#app .poolRate .badge { width: 3rem; height: auto; }
+.poolRate b { font-size: 2.12rem; }
+#app .itemChances { grid-template-columns: repeat(3,1fr); gap: .94rem .47rem; }
+#app .itemChances > div { font-size: var(--plain); gap: .18rem; }
+#app .itemChances b { font-size: 1.94rem; }
+.itemChances .itemFrame { width: 7.82rem; }
+.itemChances:not(.gearChances):has(> div:nth-child(5):last-child) > div:nth-last-child(-n+2) { translate: 52% 0; }
+
+/* 每档一对武器和护具。同品质并排显示，滚到底能同时看到五档。 */
+.prizePool:has(.gearChances) {
+  height: 100%; display: flex; flex-direction: column; justify-content: space-between; padding: .34rem 0 1.16rem;
+}
+.prizePool:has(.gearChances) .poolRate { margin: .32rem auto; }
+.gearChances + .poolTip { margin: .45rem auto .36rem; }
+#app .gearChances {
+  flex: 1; container-type: size; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(5,1fr);
+  gap: .46rem 1.08rem; padding-inline: .41rem;
+}
+#app .gearChances > div {
+  display: grid; grid-template-columns: auto 7.92rem; grid-template-rows: 1fr 1fr;
+  align-items: end; gap: .14rem .38rem; white-space: nowrap;
+}
+.gearChances .itemFrame { grid-row: span 2; width: min(6.69rem,calc(20cqh - .51rem)); align-self: center; }
+.gearChances b { align-self: start; }
+.gearChances > div > span:not(.itemFrame) { font: 700 max(12px,1.56rem)/1.22 var(--writing); }
+.poolTip { margin: .75rem auto 1.44rem; }

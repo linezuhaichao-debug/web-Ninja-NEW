@@ -1,0 +1,179 @@
+#overlay .pickerSheet {
+  --frame: url(../assets/ui/v10.geardialog.webp);
+  --cutTop: 24.8%; --cutBottom: 12%; --rimTop: 15.52rem; --rimBottom: 7.48rem;
+  --cap: 10.7rem; --foot: 3.7rem; --titleY: 7.04rem; --side: 2.67rem; --exitX: 1.37rem; --titleSize: 3.96rem;
+  width: 37.48rem; height: 60.74rem;
+}
+#overlay .pickerSheet .sheetInside { gap: .05rem; }
+/* 两个组签加三条忍具时正好露出完整的第三行。窄屏只补足六个按钮的最小热区。 */
+#overlay [data-modal="candidates"] {
+  --cap: 10.56rem; --actionHeight: max(4.55rem,44px);
+  height: calc(33.44rem + 6 * var(--actionHeight));
+}
+.slotSummary {
+  display: flex; justify-content: center; gap: .68rem; align-items: center;
+  font: 700 2.31rem var(--numbers); background: url(../assets/ui/trim.wash.webp) right center/79% 75% no-repeat;
+}
+.slotSummary b { color: var(--lack); font: 700 2.98rem var(--numbers); margin-left: .65rem; }
+.slotSummary b.better { color: var(--enough); }
+.slotSummary .statPic { width: 2.82rem; height: 2.82rem; margin-left: .64rem; }
+.slotSummary .coinFace { width: 6.45rem; }
+.slotGroup h3::after {
+  content: ""; position: absolute; top: 50%; left: 98%; width: 17.4rem; border-top: .1rem solid #ab7c4e99;
+}
+.slotGroup h3 { margin: .17rem 0 .26rem; }
+.slotGroup:last-child .slotChoice:last-child { margin-bottom: 0; }
+#overlay .sheet .candidates { padding: 0; margin: 0; flex: 1; max-height: none; }
+/* 武器和护具共用三列。图标跨两行，右侧操作独立占一列，属性变化不与按钮争宽度。 */
+.slotChoice {
+  --size: clamp(8.8rem,78px,9.72rem);
+  display: grid; align-items: center; gap: .18rem .68rem;
+  grid-template-columns: var(--size) minmax(0,1fr) 8.75rem;
+  grid-template-rows: repeat(2,var(--actionHeight));
+  grid-template-areas: "icon title train" "icon value equip";
+  background: url(../assets/ui/trim.paper.webp) center/100% 100% no-repeat;
+  padding: .68rem 1.18rem .68rem .92rem; margin-bottom: .64rem;
+}
+.checkItem { grid-area: icon; width: 100%; }
+.choiceTitle {
+  grid-area: title; text-align: left; white-space: nowrap; font-size: max(14px,1.96rem);
+}
+.choiceValue { grid-area: value; display: flex; align-items: center; gap: .35rem; }
+.choiceValue b {
+  display: flex; flex-wrap: wrap; gap: 0 .5rem; font: 700 max(14px,1.8rem)/1.12 var(--numbers);
+}
+.choiceValue .coinFace { width: 4.48rem; translate: 0 -.31rem; }
+.choiceValue .statPic { flex: none; width: 2.46rem; height: 2.46rem; }
+.slotChoice:has(.statPic) .choiceTitle { align-self: end; padding-bottom: .44rem; }
+.choiceValue:has(.statPic) { align-self: start; padding-top: .26rem; }
+.better, .trainStat strong { color: var(--enough); }
+.worse, .lossWarning { color: var(--lack); }
+#app .slotChoice .uiButton {
+  grid-area: equip; width: 100%; height: 100%; font-size: max(16px,2rem); padding: 0 0 .28rem;
+}
+#app .slotChoice .smallJade { grid-area: train; }
+#overlay [data-modal="transfer"] { height: 56.22rem; --foot: 3.48rem; --side: 4rem; }
+.moveArt {
+  position: relative; flex: 1; min-height: 0; background: url(../assets/ui/trim.rays.webp) center/contain no-repeat;
+}
+.moveArt .uiGear { width: 22.59rem; max-width: 94%; height: 100%; margin: auto; translate: 0 -.63rem; }
+#overlay [data-modal="transfer"] .sheetInside { gap: 1.23rem; }
+#overlay [data-modal="transfer"] .moveTitle { font-size: 2.7rem; }
+.moveTitle, .trainName {
+  color: var(--paper); background: url(../assets/ui/trim.gearName.webp) center/contain no-repeat;
+  font: 700 2.56rem/4.07rem var(--writing);
+}
+.moveArt .levelTag, .trainArt .levelTag {
+  top: 3%; right: 18%; font-size: 3rem; -webkit-text-stroke-width: .34rem;
+}
+#overlay [data-modal="transfer"] p {
+  font-size: max(14px,1.81rem); padding: .72rem .15rem; background: url(../assets/ui/trim.wash.webp) center/100% 100% no-repeat;
+}
+.ownerSwap, .trainStat {
+  display: flex; align-items: center; justify-content: center; gap: 2rem;
+}
+.ownerSwap .coinFace { width: 9.15rem; }
+.ownerSwap { gap: 2.79rem; }
+.ownerSwap .uiPic { width: 5.35rem; }
+
+/* 17R 成功提示占用养成窗正上方的留白。短屏按实际余量收窄，避开月牙和标题。 */
+#app.moon { --trainHeight: 56.15rem; }
+#app.moon #toast.forgeNotice {
+  --space: calc((var(--liveH) - var(--trainHeight)) * .5);
+  display: flex; align-items: center; justify-content: center; gap: 1.3rem;
+  width: 31.33rem; padding: 0; height: clamp(3.2rem,calc(var(--space) * .8),5.1rem);
+  top: calc(var(--upper) + var(--space) * .5); transform: translate(-50%,-50%);
+  font-size: clamp(2.18rem,calc(var(--space) * .52),3.1rem); text-shadow: var(--outline);
+}
+#app.moon #toast.forgeNotice::before {
+  content: ""; width: 3.4rem; height: 70%; background: url(../assets/ui/status.check.webp) center/contain no-repeat;
+}
+#overlay .trainSheet {
+  --frame: url(../assets/ui/v10.trainframe.webp);
+  --cutTop: 24.8%; --cutBottom: 12%; --rimTop: 14.8rem; --rimBottom: 7.2rem;
+  --cap: 9.26rem; --foot: 3.05rem; --titleY: 4.41rem; --side: 3.12rem; --exitX: 1.37rem; --titleSize: 3.44rem;
+  width: 37.48rem; height: var(--trainHeight);
+}
+.trainArt {
+  position: relative; min-height: 7rem; flex: 1;
+  background: url(../assets/ui/v10.gearburst.webp) center/contain no-repeat;
+}
+.trainArt > div {
+  position: absolute; bottom: .18rem; left: 1.3rem; display: grid;
+  justify-items: center; font-size: var(--caption);
+}
+.trainArt .coinFace { width: 6.74rem; }
+.trainArt > .uiGear { width: 18.78rem; margin: auto; filter: drop-shadow(0 .26rem .13rem #1c0b1894); }
+#overlay [data-modal="gear"] .trainArt { flex: 0 1 14.11rem; min-height: 8rem; }
+#overlay [data-modal="gear"] .sheetInside { justify-content: space-between; gap: .18rem; }
+#overlay [data-modal="gear"] .trainStat { min-height: 3.19rem; }
+.trainArt > span { position: absolute; top: .3rem; right: .6rem; font-size: var(--caption); }
+.trainName {
+  background-image: url(../assets/ui/trim.inkName.webp); font-size: 2.6rem; line-height: 3.85rem;
+}
+.trainStat {
+  font-size: 1.88rem; gap: 1.5rem; min-height: 3.18rem; justify-content: start; padding: 0 2.87rem;
+  background: url(../assets/ui/trim.statRow.webp) center/100% 100% no-repeat;
+}
+.trainStat b { margin-left: auto; }
+.trainStat:has(b:last-child) { background: none; justify-content: center; font: 700 2.6rem var(--writing); }
+.trainStat:has(b:last-child) b { margin: 0; color: var(--enough); font-size: 2.97rem; }
+.trainStat b, .trainStat strong { font-size: 2.56rem; }
+.trainStat .uiPic { width: 2.5rem; height: 2.5rem; }
+/* 页签和底部操作固定高度，强化与升星切换时保持忍具和属性的位置。 */
+.forgeTabs { display: flex; justify-content: center; gap: .36rem; }
+#app .forgeTabs button {
+  width: 15.2rem; height: 5.42rem; gap: .67rem; padding: 0 0 .32rem;
+  color: var(--textInk); font: 700 2.32rem/1 var(--writing);
+  background: url(../assets/ui/trim.tabSilver.webp) center/contain no-repeat;
+}
+#app .forgeTabs button[aria-pressed="true"] { background-image: url(../assets/ui/trim.tabGold.webp); }
+.forgeTabs :is(.stoneArt,.uiPic) { width: 2.9rem; height: 2.9rem; }
+.trainSheet .sheetInside > .starBar { height: 2.8rem; gap: .23rem; }
+.forgeCosts {
+  display: grid; flex: none; height: 7.35rem; padding: .25rem 1.42rem;
+  border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem;
+  font-size: max(14px,1.82rem); white-space: nowrap;
+}
+.forgeCosts > strong, .forgeCosts > div { display: flex; align-items: center; gap: .75rem; }
+.forgeCosts > strong { justify-content: center; font: 700 2.36rem var(--writing); color: var(--enough); }
+.forgeCosts > strong img { width: 3.12rem; height: auto; }
+.forgeCosts > strong img:last-child { transform: scaleX(-1); }
+.forgeCosts > div + div { border-top: 1px solid #ab7c4e88; }
+.forgeCosts .itemFrame { flex: none; width: 3.12rem; height: 3.12rem; }
+.forgeCosts > div:only-child .itemFrame { width: 5.3rem; height: 5.3rem; }
+.forgeCosts .quantity { margin-left: auto; font-size: max(14px,1.92rem); }
+#app .trainSheet .primary { font-size: 2.94rem; height: 5.9rem; }
+.chooseOne {
+  background: url(../assets/ui/trim.materialBar.webp) center/85% 100% no-repeat;
+  font: 700 2rem/2.9rem var(--writing); color: white;
+}
+/* 06R 确认页把星级变化分开绘制，已培养的材料还需显示损失提示。 */
+.trainCompare { display: grid; grid-template-columns: 1fr 1fr; gap: .16rem; }
+.trainCompare > * {
+  display: flex; align-items: center; justify-content: center; gap: .76rem;
+  background: url(../assets/ui/trim.inkShort.webp) center/contain no-repeat;
+  font: 700 2.13rem/3.35rem var(--writing); color: var(--paper);
+}
+.trainCompare b { color: white; font-family: var(--numbers); }
+.trainCompare img { width: 2rem; height: auto; }
+.trainCompare em { font-style: normal; color: #aafa3c; }
+#overlay [data-modal="consume"] .trainArt { min-height: 5rem; }
+.materialList { flex: none; max-height: 12.15rem; }
+#app .sacrifice {
+  display: grid; grid-template-columns: 5rem 1fr 5.2rem 3.55rem; align-items: center;
+  width: 100%; height: 5.86rem; gap: .6rem; font-size: 1.92rem; color: var(--textInk);
+  border-image: url(../assets/ui/trim.inset.webp) 44 fill / 1.63rem; padding: .3rem 1.2rem;
+}
+#app .sacrifice[aria-pressed="true"] { background: url(../assets/ui/trim.choice.webp) center/100% 100%; }
+.sacrifice + .sacrifice { margin-top: .39rem; }
+.sacrifice strong { font-size: var(--plain); white-space: nowrap; }
+.sacrifice .itemFrame { --size: 4.9rem; width: var(--size); }
+.sacrifice .levelTag { top: 0; right: -.23rem; }
+.sacrifice .starBar { height: 1.88rem; margin-top: .1rem; }
+
+.sacrifice .checkMark { height: 3.53rem; background: url(../assets/ui/trim.empty.webp) center/contain no-repeat; }
+.sacrifice[aria-pressed="true"] .checkMark { background-image: url(../assets/ui/trim.picked.webp); }
+.lossWarning { font-size: var(--plain); }
+#app .ivoryKey { --skin: url(../assets/ui/v10.ivorykey.webp); }
+#app .pickerSheet .sunKey, #app .trainSheet .sunKey { flex: 1.32; }
