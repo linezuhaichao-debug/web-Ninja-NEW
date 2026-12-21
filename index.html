@@ -4,27 +4,75 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>忍战 · 月下召集</title>
-    <link rel="stylesheet" href="style.css" />
-    <link rel="stylesheet" href="assets/font.css" />
-    <link rel="stylesheet" href="comic.css" />
-    <link rel="stylesheet" href="master.css" />
-    <link rel="stylesheet" href="ui/common.css" />
-    <link rel="stylesheet" href="ui/quality.css" />
-    <link rel="stylesheet" href="ui/shell.css" />
-    <link rel="stylesheet" href="ui/summon.css" />
-    <link rel="stylesheet" href="ui/ledger.css" />
-    <link rel="stylesheet" href="ui/supplies.css" />
-    <link rel="stylesheet" href="ui/collection.css" />
-    <link rel="stylesheet" href="ui/inventory.css" />
-    <link rel="stylesheet" href="ui/portrait.css" />
-    <link rel="stylesheet" href="ui/profile.css" />
-    <link rel="stylesheet" href="ui/equipment.css" />
-    <link rel="stylesheet" href="ui/journey.css" />
-    <link rel="stylesheet" href="ui/recap.css" />
-    <link rel="stylesheet" href="ui/field.css" />
-    <link rel="stylesheet" href="ui/deck.css" />
-    <link rel="stylesheet" href="ui/combatSheets.css" />
-  </head>
+  <style id="startup">:root {
+  --usable: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  font-size: min(2.5vw, calc(var(--usable) / 64));
+  --paper: #fff2cf; --wine: #981d38; --ink: #101328;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); display: grid; place-items: center; min-height: 100dvh; }
+#app { position: relative; overflow: hidden; width: 40rem; height: var(--frameH); }
+#opening { position: absolute; inset: 0; text-shadow: 0 3px var(--ink), 2px 0 var(--ink), -2px 0 var(--ink), 0 -2px var(--ink); }
+#opening small { position: absolute; }
+#app {
+  /* 设计高度按实测屏幕算，长屏空余最多分给顶部 130、底部 94 个设计单位。 */
+  --frameH: min(100dvh,96rem);
+  --inset: clamp(0rem,calc(var(--frameH) - 78rem),8.2963rem);
+  --upper: max(env(safe-area-inset-top),calc(var(--inset) * .58));
+  --lower: max(env(safe-area-inset-bottom),calc(var(--inset) * .42));
+  --liveH: calc(var(--frameH) - var(--upper) - var(--lower));
+  --writing: MoonDigits, KaiTi, STKaiti, "Kaiti SC", Brush, serif;
+  --numbers: MoonDigits, var(--copy);
+  --textInk: #291b20;
+  --enough: #087323;
+  --lack: #ba2020;
+  --paperLine: #ab7c4e;
+  --caption: max(12px, 1.42rem);
+  --plain: max(14px, 1.6rem);
+  --dotSize: max(13px,1.65rem);
+  --outline: 0 .12rem .12rem var(--ink), 0 0 .25rem var(--ink);
+}/* 14L 掌心、徽标和加载条按安全区定位。 */
+#app #opening {
+  background: var(--ui-bg-summon) center/cover; display: block;
+  padding: 0; overflow: hidden; pointer-events: auto;
+}
+#opening .coverArt {
+  position: absolute; top: calc(var(--upper) + var(--liveH) * .396); left: 49.63%;
+  translate: -50% -50%; width: 50.15rem; height: calc(var(--liveH) - 17rem);
+  background: var(--ui-v10-palm) center/contain no-repeat;
+}
+#opening .coverLogo {
+  position: absolute; inset: calc(100% - var(--lower) - 29.037rem) -.26rem auto;
+  height: 19.56rem; background: var(--ui-scene-logo) center/contain no-repeat;
+}
+#app #opening small {
+  display: block; left: 0; width: 100%; bottom: calc(var(--lower) + 7.33rem); translate: 0 50%;
+  color: white; background: none; border: none; padding: 0;
+  text-align: center; font: 700 2.7rem var(--writing);
+}
+#opening .loadTrack {
+  position: absolute; left: 3.78rem; width: 32.44rem; height: 2.7rem;
+  bottom: calc(var(--lower) + 1.67rem);
+  border-image: var(--ui-bar-load-track) 28% 2.4% fill / .55rem .78rem;
+}
+.loadTrack::before {
+  content: ""; display: block; width: var(--loaded, 0%); height: 100%;
+  border-image: var(--ui-bar-load-progress) 28% 2.4% fill / .55rem .78rem;
+}
+#opening .loadActions:not([hidden]) {
+  position: absolute; inset: auto 0 calc(var(--lower) + 1rem);
+  display: flex; justify-content: center; gap: 1rem;
+}
+#app #opening:has(.loadActions:not([hidden])) small {
+  bottom: calc(var(--lower) + max(8rem, 72px)); font-size: max(16px, 2.2rem);
+}
+#opening .loadActions button {
+  min-width: 11rem; min-height: 44px; border: 2px solid var(--paper);
+  color: white; background: var(--wine); font: 700 max(16px,2rem) var(--writing);
+}
+
+</style>
+</head>
   <body>
     <div id="app">
       <div id="opening">
@@ -45,89 +93,139 @@
       <div id="overlay"></div>
       <div id="toast" role="status"></div>
     </div>
-    <script src="art.js"></script>
-    <script src="panels.js"></script>
-    <script src="master.js"></script>
-    <script src="game.js"></script>
-    <script src="rig.js"></script>
-    <script src="motion.js"></script>
-    <script src="poseData.js"></script>
-    <script src="boardRig.js"></script>
-    <script src="swordsmanMoves.js"></script>
-    <script src="swordsmanRig.js"></script>
-    <script src="lotusRig.js"></script>
-    <script src="combatMoves.js"></script>
-    <script src="clanAwake.js"></script>
-    <script src="sakuraRig.js"></script>
-    <script src="combatMesh.js"></script>
-    <script src="clanRig.js"></script>
-    <script src="clanEffects.js"></script>
-    <script src="spirits/paws.js"></script>
-    <script src="spirits/huntMotion.js"></script>
-    <script src="spirits/taiko.js"></script>
-    <script src="spirits/contractMotion.js"></script>
-    <script src="spirits/inariMotion.js"></script>
-    <script src="spiritRig.js"></script>
-    <script src="combatRig.js"></script>
-    <script src="awakening.js"></script>
-    <script src="battle.js"></script>
-    <script src="cinematics.js"></script>
-    <script src="emberSlash.js"></script>
-    <script src="awakeningArt.js"></script>
-    <script src="emberRain.js"></script>
-    <script src="lotusArt.js"></script>
-    <script src="lotusCrescent.js"></script>
-    <script src="lotusFire.js"></script>
-    <script src="lotusFinish.js"></script>
-    <script src="clanCurtains.js"></script>
-    <script src="clanIntro.js"></script>
-    <script src="clanScene.js"></script>
-    <script src="sakuraArt.js"></script>
-    <script src="sakuraImpact.js"></script>
-    <script src="sakuraScene.js"></script>
-    <script src="hammerScene.js"></script>
-    <script src="mothScene.js"></script>
-    <script src="thunderScene.js"></script>
-    <script src="mirrorScene.js"></script>
-    <script src="clanSound.js"></script>
-    <script src="lotusScene.js"></script>
-    <script src="spirits/foxFire.js"></script>
-    <script src="spirits/inariFire.js"></script>
-    <script src="spirits/inariSweep.js"></script>
-    <script src="spirits/inariBlaze.js"></script>
-    <script src="spirits/inariShow.js"></script>
-    <script src="spirits/elements.js"></script>
-    <script src="spirits/realms.js"></script>
-    <script src="spirits/percussion.js"></script>
-    <script src="spirits/frost.js"></script>
-    <script src="spirits/lotusRain.js"></script>
-    <script src="spirits/maple.js"></script>
-    <script src="spirits/contracts.js"></script>
-    <script src="spirits/stage.js"></script>
-    <script src="spiritBattle.js"></script>
-    <script src="stoneArmor.js"></script>
-    <script src="battleView.js"></script>
-    <script src="ui/abilities.js"></script>
-    <script src="ui/battleSheets.js"></script>
-    <script src="ui/battleDeck.js"></script>
-    <script src="ui/battleCues.js"></script>
-    <script src="battleUI.js"></script>
-    <script src="ui/common.js"></script>
-    <script src="forbiddenStage.js"></script>
-    <script src="forbiddenArt.js"></script>
-    <script src="tomeEffects.js"></script>
-    <script src="ui/quality.js"></script>
-    <script src="ui/shell.js"></script>
-    <script src="ui/summon.js"></script>
-    <script src="ui/ledger.js"></script>
-    <script src="ui/collection.js"></script>
-    <script src="ui/inventory.js"></script>
-    <script src="ui/profile.js"></script>
-    <script src="ui/equipment.js"></script>
-    <script src="ui/journey.js"></script>
-    <script src="ui/recap.js"></script>
-    <script src="ui/assetIds.js"></script>
-    <script src="ui/preload.js"></script>
-    <script src="ui.js"></script>
-  </body>
+    <script>
+'use strict';
+
+async function startPages(manifest) {
+  const label = document.querySelector('#opening small');
+  const track = document.querySelector('.loadTrack');
+  const actions = document.querySelector('.loadActions');
+  const total = manifest.reduce((sum, item) => sum + item.size, 0);
+  const cacheName = 'ninja-wars:' + new URL('.', document.baseURI).pathname;
+  let cache, game, loaded = 0;
+  try {
+    cache = await caches.open(cacheName);
+  } catch {
+    // 隐私模式或非安全上下文可能禁用 Cache Storage，仍可直接联网加载。
+  }
+  window.moonriseImages = {};
+  window.gameSheets = {};
+
+  function progress() {
+    // 下载与本地读取占前 95%，余下交给游戏检查图片和字体。
+    const percent = Math.floor(95 * loaded / total);
+    track.style.setProperty('--loaded', percent + '%');
+    track.setAttribute('aria-valuenow', percent);
+    label.textContent = '正在载入 ' + percent + '%';
+  }
+
+  async function valid(item, bytes) {
+    if (bytes.byteLength !== item.size) return false;
+    if (!crypto.subtle) return true;
+    const hash = await crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('') === item.digest;
+  }
+
+  async function read(item) {
+    if (cache) {
+      try {
+        const hit = await cache.match(item.file);
+        if (hit) {
+          const bytes = await hit.arrayBuffer();
+          if (await valid(item, bytes)) return bytes;
+          await cache.delete(item.file);
+        }
+      } catch {
+        // 读取失败时只重新下载当前包。
+      }
+    }
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const response = await fetch(item.file, { cache: attempt ? 'reload' : 'default' });
+        if (!response.ok) throw Error('HTTP ' + response.status);
+        const bytes = await response.arrayBuffer();
+        if (!await valid(item, bytes)) throw Error('资源包校验失败');
+        if (cache) await cache.put(item.file, new Response(bytes)).catch(() => {});
+        return bytes;
+      } catch (error) {
+        if (attempt === 2) throw error;
+        await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
+      }
+    }
+  }
+
+  function install(item, bytes) {
+    if (!item.pieces) {
+      game = JSON.parse(new TextDecoder().decode(bytes));
+      return;
+    }
+    // 切片共用原始二进制包，不生成大段 Base64。CSS、SVG 和画布共用同一 URL。
+    const pack = new Blob([bytes]);
+    let offset = 0;
+    for (const [name, size] of item.pieces) {
+      const url = URL.createObjectURL(pack.slice(offset, offset + size, 'image/webp'));
+      offset += size;
+      const atlas = name.startsWith('@');
+      const id = atlas ? name.slice(1) : name;
+      (atlas ? window.gameSheets : window.moonriseImages)[id] = url;
+      const key = (atlas ? '--atlas-' : '--ui-') + id.replaceAll('.', '-');
+      document.documentElement.style.setProperty(key, 'url(' + url + ')');
+    }
+  }
+
+  let pending = manifest;
+  progress();
+  while (pending.length) {
+    let next = 0;
+    const failed = [];
+    async function worker() {
+      while (next < pending.length) {
+        const item = pending[next++];
+        try {
+          install(item, await read(item));
+          loaded += item.size;
+          progress();
+        } catch (error) {
+          console.warn(item.file, error);
+          failed.push(item);
+        }
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(6, pending.length) }, worker));
+    pending = failed;
+    if (failed.length) {
+      track.hidden = true;
+      label.textContent = failed.length + ' 个资源包加载失败';
+      actions.lastElementChild.hidden = true;
+      actions.hidden = false;
+      await new Promise(resolve => { actions.firstElementChild.onclick = resolve; });
+      actions.firstElementChild.onclick = null;
+      actions.hidden = true;
+      actions.lastElementChild.hidden = false;
+      track.hidden = false;
+      progress();
+    }
+  }
+
+  // 只有新版本全部就绪才清理旧包，保留同一站点其他游戏的缓存。
+  if (cache) {
+    const current = new Set(manifest.map(item => new URL(item.file, document.baseURI).href));
+    cache.keys().then(keys => Promise.all(keys.filter(key => !current.has(key.url)).map(key => cache.delete(key))))
+      .catch(() => {});
+  }
+  const style = document.createElement('style');
+  style.textContent = game.css;
+  document.head.append(style);
+  document.querySelector('#startup').remove();
+  for (const code of game.scripts) {
+    const script = document.createElement('script');
+    script.textContent = code;
+    document.body.append(script);
+    script.remove();
+  }
+}
+
+startPages([{"file":"packs/cover-e48c72c8b61708c1.bin","digest":"e48c72c8b61708c14bab04abce7c7ebf2184e83222ed45c2e7355b8cfd26506f","size":1508266,"pieces":[["bg.summon",898566],["v10.palm",445858],["scene.logo",159892],["bar.load.track",2266],["bar.load.progress",1684]]},{"file":"packs/duel-54f7221bc89029d7.bin","digest":"54f7221bc89029d781be4767b522f342882d9c52d9fd3229c9663327b1b40cdd","size":6619888,"pieces":[["@duel",6619888]]},{"file":"packs/beasts-e73e3520789cac60.bin","digest":"e73e3520789cac6053e7f101d8771491cac9cbacfa6de7ce886b591cdda520c8","size":2948778,"pieces":[["@beasts",2948778]]},{"file":"packs/stages-1d890eadb577ddbb.bin","digest":"1d890eadb577ddbb2c4550443e82de689946a0b3933a076cb1d2a2db425f5138","size":2654070,"pieces":[["@stages",2654070]]},{"file":"packs/ui-a-33078705e0850d1a.bin","digest":"33078705e0850d1a5c9762b6f5848012d379ddf64b8acf8135c2517da44d44ab","size":2283780,"pieces":[["art.luna",87458],["art.page",123960],["battle.wave4",84092],["bg.profile",818306],["detail.chain",3004],["detail.maple",7598],["lever.stop",3560],["nav.bag",13014],["road.focus",3364],["status.check",2756],["tome.crit",56392],["tome.nova",64260],["tome.rush",71146],["trim.inkShort",4266],["trim.tabGold",6694],["trim.ticketOn",4854],["v10.bagrack",82286],["v10.bagtitle",142278],["v10.bloodframe",167062],["v10.bridgefield",537430]]},{"file":"packs/effects-2-e928c014924e3564.bin","digest":"e928c014924e35641771ddc1051b22be3d98bbfe610da175058579ac81abed5c","size":2246206,"pieces":[["@clan-realms",649034],["@contract-elements",573620],["@ember-rain",524666],["@lotus-ink",498886]]},{"file":"packs/ui-d-e2ac5e06f4b7cfca.bin","digest":"e2ac5e06f4b7cfcabc1d689bd8625380dffffa82e999acd49bd7ead4b86c5fb0","size":2170872,"pieces":[["art.cta",45428],["art.jade",41024],["awaken.11",43018],["battle.wave3",81924],["bg.collection",767948],["bg.stage.01",118428],["daily.plate",10938],["detail.level",4036],["guide.spark",4226],["mini.sky",22154],["mount.lens",5382],["mount.steel",35530],["mount.zoom",9032],["pool.cord",4948],["pool.icon",4896],["recap.foxBook",185406],["road.frame",3100],["skill.7",45028],["skill.scroll",33492],["symbol.fox",15634],["tome.fortune",35090],["tome.learned",24520],["tome.rain",10728],["trim.empty",1636],["v10.ninjaside",458434],["v10.partyroll",158892]]},{"file":"packs/ui-8-1f2b119fa3c990fa.bin","digest":"1f2b119fa3c990fa2809a2311bdaf08aadfec5423c1a1ab20bd557b17ae16dca","size":2066446,"pieces":[["art.bolt",87090],["battle.boss",83366],["battle.digit4",27040],["battle.digit8",25836],["battle.wave1",82454],["bg.river",708124],["daily.icon",5424],["detail.petOff",8066],["forbidden.realms",367862],["glyph.next",2594],["item.15",96670],["mark.chevron",2008],["mount.paper",17142],["nav.battle",14676],["road.pill",3002],["skill.11",39116],["spirit.digit7",2256],["symbol.ninja",17290],["tab.four.idle",24652],["tome.echo",70642],["tome.flare",66184],["tome.luck",67360],["tome.shade",58788],["trim.fine",5978],["trim.gearName",9410],["trim.transfer",7674],["v10.shuriken",165742]]},{"file":"packs/faces-0b52b187fad626f3.bin","digest":"0b52b187fad626f32d45d8e3484eff8611e4f4f3ab01d17617e95245103da48b","size":2011282,"pieces":[["@faces",2011282]]},{"file":"packs/ui-7-c8ea2236c5a6cc18.bin","digest":"c8ea2236c5a6cc18c96ee7a4646674b4f352c39ff25cf433631596cb338f5749","size":2002952,"pieces":[["art.lotus",90576],["art.prizeframe",203888],["art.redpaint",32840],["art.stage",217910],["art.sun",34212],["battle.wave2",82400],["detail.back",6152],["detail.petOn",11968],["fx.toast.ink",7692],["glyph.gear",5020],["mark.bar",4594],["mount.blade",51218],["recap.cheerPose",430576],["recap.reward",5474],["recap.shield",8836],["skill.2",37684],["skill.3",33752],["spirit.digit4",2302],["tome.drain",57514],["trim.inset",3274],["trim.tabSilver",5530],["v10.geardialog",140664],["v10.nightfield",388646],["v10.pauseframe",140230]]},{"file":"packs/ui-5-1c1ec7efd0a45a72.bin","digest":"1c1ec7efd0a45a723cd7560fd9816e306a62568ca0c5a50d41e790c90071ebd1","size":1829566,"pieces":[["art.fox",278320],["art.ice",84250],["art.moon",18704],["art.strip",192154],["art.voucher",80162],["awaken.4",41498],["battle.digit0",23798],["cabinet.clean",221842],["detail.spiritfire",64106],["detail.tag",7282],["face.02",39786],["face.09",35800],["guide.oni",22286],["mark.cross",1898],["recap.life",2006],["road.clear",2398],["road.spent",10182],["scene.duo",193558],["spirit.digit5",3044],["tome.paper",9578],["trim.material",5514],["trim.wash",8890],["v10.bloomcloak",116156],["v10.blot",43564],["v10.emaknot",166416],["v10.fanleaf",118180],["v10.ivorykey",38194]]},{"file":"packs/ui-c-40d7ae5dfeb159a7.bin","digest":"40d7ae5dfeb159a7bbb9aa51cb9075463814df499bd1be194a3b8f537af2386a","size":1801816,"pieces":[["art.hero",354542],["art.token",15660],["awaken.5",41390],["bar.ally.hp",1100],["battle.fightingface",103276],["battle.spinword",41634],["face.01",41814],["face.04",38028],["face.06",36306],["face.08",30046],["glyph.expand",1824],["hud.avatar",6424],["lantern",20974],["lever.guard",4102],["lever.socket",14452],["mini.red",17196],["money.coin",42166],["mount.dot",4876],["nav.plinth",66818],["nav.summon",14634],["road.pause",1248],["scene.eaves",56742],["symbol.blade",18510],["tab.four.active",24316],["tome.double",65602],["tome.wind",6956],["trim.alert",10468],["trim.choice",9626],["trim.picked",4958],["v10.combatseal",171434],["v10.head2",208666],["v10.wispfox",326028]]},{"file":"packs/ui-1-c88cd03adb89b0a5.bin","digest":"c88cd03adb89b0a5129ab701f77da2cf2dd6ed03eee7c7d581b5487ac78f587d","size":1647254,"pieces":[["art.label",29260],["art.pout",51678],["art.walletbox",158716],["battle.combo",74606],["battle.digit7",26526],["daily.shine",6996],["detail.identity",17362],["fx.warning",13374],["guide.tabOn",7610],["item.13",118356],["item.20",91930],["mid.jade",37458],["mid.sky",32154],["money.ticket",35894],["rate.check",1094],["recap.defeatMark",193472],["road.glow",2428],["road.swords",6720],["spirit.digit0",3748],["tome.chain",67782],["tome.crush",66222],["tome.pact",63732],["tome.starlight",72028],["tome.trio",69626],["trim.down",5062],["trim.edge",5436],["v10.gearburst",201572],["v10.petselect",186412]]},{"file":"packs/ui-3-ddaaa3e9ceb3ce10.bin","digest":"ddaaa3e9ceb3ce10bc5c779f0e66ba9a71c101cb357a2c8cc9f9f4f8e9c64647","size":1633040,"pieces":[["art.chance",170330],["art.goldedge",47230],["art.ledgerline",36950],["art.profilebox",161518],["art.rockbase",240978],["btn.switch.on",3304],["cell",10286],["detail.skillFrame",8512],["face.03",39706],["guide.attention",4868],["guide.flare",19226],["hud.wallet",5624],["lever.arm",4074],["pool.plate",10930],["recap.emptyInk",13324],["recap.stat",7692],["recap.track",3966],["recap.victoryMark",219920],["road.clouds",16712],["road.ogre",224418],["road.paper",7896],["scene.pile",85912],["skill.10",35520],["spirit.digit2",3178],["tome.flame",7976],["tome.focus",70700],["trim.check",9198],["trim.rare",6704],["trim.slate",5532],["trim.statRow",5736],["v10.beast0",145120]]},{"file":"packs/ui-2-af9b02ebeacba30c.bin","digest":"af9b02ebeacba30c4e5f30e8b8395e6b9f95dcfb96c06285e869326bb88f392d","size":1531666,"pieces":[["art.deck",117610],["art.spin",56874],["art.welcome",286172],["awaken.2",42264],["awaken.9",43940],["bar.ally.track",1594],["bar.enemy.guard",1612],["bar.enemy.track",2282],["battle.digit1",19968],["battle.digit5",28972],["finish.again",42642],["guide.burst",24498],["item.16",108982],["item.21",153138],["recap.first",10432],["road.scene5",108020],["skill.1",34884],["skill.5",36738],["spirit.power",8842],["spirit.skillPower",19756],["trim.position",2048],["v10.beast1",177150],["v10.head0",203248]]},{"file":"packs/ui-0-9ebcd7d55fc12246.bin","digest":"9ebcd7d55fc12246620acf7743f2dcea4089d4d2863b9592066f316d9ddde96a","size":1458572,"pieces":[["art.card",40164],["art.demon",97984],["art.tassel",23538],["btn.switch.thumb",2962],["detail.flamecut",76916],["detail.step",2978],["fx.cast.speed",48568],["guide.arrow",2936],["hud.settings",4954],["lever.axle",3894],["mark.gift",2704],["mini.sun",17470],["raiders",465196],["recap.floor",52056],["recap.goldWash",113064],["road.mask",61414],["road.next",5748],["road.scene3",80616],["road.seal",16534],["skill.9",38390],["spirit.digit9",4354],["tome.short",5714],["trim.rays",80008],["v10.head3",210410]]},{"file":"packs/moonlegends-dde8302f679cdcde.bin","digest":"dde8302f679cdcde21aa87496cd4c00b7d6ed1faf6da6a9244ed3708e0b2c1cd","size":1400072,"pieces":[["@moonlegends",1400072]]},{"file":"packs/effects-1-6fc07087e14b15b9.bin","digest":"6fc07087e14b15b9ee919597ab7a53ce39df9988d79b6f4ebb547f5c3ed11491","size":1386926,"pieces":[["@contract-realms",713384],["@inari-gate",275500],["@lotus-edge",398042]]},{"file":"packs/ui-e-41a588b08d8feaed.bin","digest":"41a588b08d8feaeda65dc9b25229a9887903f0dfff74dc5fd6cc6064e5330096","size":1358730,"pieces":[["art.snow",141610],["art.summoncta",38058],["detail.emberrain",71320],["guide.tabOff",3510],["lever.ball",9624],["mark.journal",2102],["recap.divider",1322],["recap.restPose",205326],["road.scene2",121772],["spirit.digit6",4264],["spirit.rank",10668],["symbol.star",14408],["trim.chip",5274],["trim.formation",3384],["trim.heart",4362],["trim.laurel",11372],["v10.equipduo",414378],["v10.equipfloor",166578],["v10.spellframe",129398]]},{"file":"packs/game-2318bafaf89757e3.json","digest":"2318bafaf89757e35f6fd1ab6336666cfb3e3cdbcbd60b657fc5b2a995605fde","size":1347295},{"file":"packs/badges-c1fa434de5c2f6a2.bin","digest":"c1fa434de5c2f6a21c00c6d0a8074f8288c7cb133280dcdc789ec1f027ba45cc","size":1304018,"pieces":[["@badges",1304018]]},{"file":"packs/moonwanderers-43a610f28c42fbf1.bin","digest":"43a610f28c42fbf1f305a302cbcf3f881cc8c88b117cdc7e186b0870510ca52d","size":1298552,"pieces":[["@moonwanderers",1298552]]},{"file":"packs/ui-6-9ed93063992dd1df.bin","digest":"9ed93063992dd1df95d9ca7a2e1d8b5f6fd2a9fe6794fb19a49e69787fa76c93","size":1288860,"pieces":[["art.ledger",174910],["art.sky",35590],["awaken.10",38616],["awaken.3",38570],["awaken.7",51112],["battle.digit3",26550],["bg.bag",545392],["glyph.sound",3018],["hud.plus",2996],["item.22",83174],["nav.fox",15604],["road.scene4",75166],["tome.rebound",68170],["trim.lock",3904],["trim.tag",5324],["v10.battleframe",120764]]},{"file":"packs/effects-0-56ab32e50486acf9.bin","digest":"56ab32e50486acf9a589fce1f2bc4f9311c18feaf16c650f59c8a932d5675811","size":1258312,"pieces":[["@inari-foxfire",741272],["@lotus-moon",184218],["@sakura-dance",332822]]},{"file":"packs/moonspirits-2a3170061fec24bc.bin","digest":"2a3170061fec24bc47afb49a0f8174da94ced3e94eedceab92d5d87c27ca2eb2","size":1097890,"pieces":[["@moonspirits",1097890]]},{"file":"packs/ui-9-9b8d6bd361c904d0.bin","digest":"9b8d6bd361c904d0cfd5ddb7d49ee3693639378f3aae11a7173da940be77bf2f","size":1014730,"pieces":[["art.result",154566],["art.ruby",68272],["awaken.0",45530],["btn.switch.off",3146],["guide.stagePlate",6164],["item.19",138954],["mount.plus",3788],["recap.blueWash",62844],["recap.dash",838],["recap.stage",24546],["road.scene6",71114],["skill.0",39608],["spirit.digit1",1400],["spirit.digit8",4428],["trim.paper",3922],["v10.head1",219086],["v10.petfloor",166524]]},{"file":"packs/ui-f-e5dcab352ab0a795.bin","digest":"e5dcab352ab0a795e519b7899b5c7e5ec83fa0e9c8dd623e5df50621f079a9a3","size":798524,"pieces":[["art.akafull",341340],["art.rock",133474],["art.slot",24942],["art.stamp",10952],["art.winners",159240],["battle.digit6",25044],["guide.section",12640],["skill.4",33888],["tome.long",5928],["trim.collection",13660],["trim.heal",11018],["trim.inkName",6718],["trim.materialBar",8256],["trim.strip",4448],["trim.toolbar",6976]]},{"file":"packs/ui-b-822d6ef18a20e177.bin","digest":"822d6ef18a20e177510047a9e1295e113611289b5b1c3eae3fc7afcdc8f52687","size":724488,"pieces":[["art.aka",128828],["bar.enemy.hp",1628],["detail.skillBrush",13168],["face.05",42714],["guide.mask",9428],["item.17",127346],["mount.arrow",2666],["mount.back",8158],["mount.sun",36030],["pool.shine",7258],["road.charge",4330],["road.scene1",112816],["road.tick",4976],["tome.finale",66226],["trim.levelUp",6734],["trim.name",6446],["trim.yellow",11226],["v10.trainframe",134510]]},{"file":"packs/ui-4-14f93f27d13f6871.bin","digest":"14f93f27d13f6871021f4324696e99a9b6dda9928843594c6d03322944491278","size":547680,"pieces":[["art.fire",87316],["awaken.1",39198],["awaken.8",35326],["battle.digit2",27044],["battle.digit9",25378],["daily.cord",4748],["detail.counter",3250],["face.00",40158],["mini.jade",17838],["money.ruby",30334],["mount.name",6128],["mount.nameLong",6346],["recap.confetti",21982],["road.brush",8110],["road.cursor",3002],["road.energy",8968],["road.power",5692],["spirit.digit3",3964],["tome.storm",63876],["trim.gain",2096],["trim.ticket",3936],["v10.partyedit",102990]]}]);
+</script>
+</body>
 </html>
