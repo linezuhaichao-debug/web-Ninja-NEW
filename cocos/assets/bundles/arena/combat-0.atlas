@@ -1,0 +1,180 @@
+duel.png
+size: 2048,1628
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c0_streamer
+  rotate: false
+  xy: 1777, 582
+  size: 265, 231
+  orig: 265, 231
+  offset: 0, 0
+  index: -1
+c0_sash
+  rotate: false
+  xy: 598, 865
+  size: 315, 192
+  orig: 315, 192
+  offset: 0, 0
+  index: -1
+c0_lock
+  rotate: false
+  xy: 1346, 1093
+  size: 195, 159
+  orig: 195, 159
+  offset: 0, 0
+  index: -1
+c0_foot
+  rotate: false
+  xy: 568, 1561
+  size: 76, 54
+  orig: 76, 54
+  offset: 0, 0
+  index: -1
+c0_shin
+  rotate: false
+  xy: 1895, 1093
+  size: 74, 154
+  orig: 74, 154
+  offset: 0, 0
+  index: -1
+c0_leg
+  rotate: false
+  xy: 286, 1093
+  size: 125, 170
+  orig: 125, 170
+  offset: 0, 0
+  index: -1
+c0_stance
+  rotate: false
+  xy: 714, 1561
+  size: 63, 52
+  orig: 63, 52
+  offset: 0, 0
+  index: -1
+c0_backShin
+  rotate: false
+  xy: 185, 1281
+  size: 70, 154
+  orig: 70, 154
+  offset: 0, 0
+  index: -1
+c0_cuff
+  rotate: false
+  xy: 1121, 1561
+  size: 40, 39
+  orig: 40, 39
+  offset: 0, 0
+  index: -1
+c0_backLeg
+  rotate: false
+  xy: 4, 1093
+  size: 136, 180
+  orig: 136, 180
+  offset: 0, 0
+  index: -1
+c0_offArm
+  rotate: false
+  xy: 447, 865
+  size: 143, 214
+  orig: 143, 214
+  offset: 0, 0
+  index: -1
+c0_forearm
+  rotate: false
+  xy: 440, 1447
+  size: 38, 99
+  orig: 38, 99
+  offset: 0, 0
+  index: -1
+c0_inward
+  rotate: false
+  xy: 1046, 1561
+  size: 67, 46
+  orig: 67, 46
+  offset: 0, 0
+  index: -1
+c0_trail
+  rotate: false
+  xy: 1679, 1447
+  size: 94, 68
+  orig: 94, 68
+  offset: 0, 0
+  index: -1
+c0_body
+  rotate: false
+  xy: 1382, 4
+  size: 269, 334
+  orig: 269, 334
+  offset: 0, 0
+  index: -1
+c0_neck
+  rotate: false
+  xy: 883, 1561
+  size: 57, 48
+  orig: 57, 48
+  offset: 0, 0
+  index: -1
+c0_belt
+  rotate: false
+  xy: 419, 1281
+  size: 170, 149
+  orig: 170, 149
+  offset: 0, 0
+  index: -1
+c0_head
+  rotate: false
+  xy: 4, 1281
+  size: 173, 158
+  orig: 173, 158
+  offset: 0, 0
+  index: -1
+c0_focus
+  rotate: false
+  xy: 984, 1093
+  size: 173, 161
+  orig: 173, 161
+  offset: 0, 0
+  index: -1
+c0_shout
+  rotate: false
+  xy: 622, 1093
+  size: 173, 163
+  orig: 173, 163
+  offset: 0, 0
+  index: -1
+c0_flinch
+  rotate: false
+  xy: 803, 1093
+  size: 173, 162
+  orig: 173, 162
+  offset: 0, 0
+  index: -1
+c0_rest
+  rotate: false
+  xy: 1165, 1093
+  size: 173, 161
+  orig: 173, 161
+  offset: 0, 0
+  index: -1
+c0_arm
+  rotate: false
+  xy: 1843, 1281
+  size: 73, 107
+  orig: 73, 107
+  offset: 0, 0
+  index: -1
+c0_edge
+  rotate: false
+  xy: 4, 1561
+  size: 295, 63
+  orig: 295, 63
+  offset: 0, 0
+  index: -1
+c0_wrap
+  rotate: false
+  xy: 1737, 1093
+  size: 150, 159
+  orig: 150, 159
+  offset: 0, 0
+  index: -1

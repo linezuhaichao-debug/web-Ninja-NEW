@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "b3ddea73-3518-4080-ab3c-6b7cb00c4ce2",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "arena",
+    "priority": 2,
+    "bundleConfigID": "home-local"
+  }
+}

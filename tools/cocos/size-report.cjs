@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
 const assert = require('node:assert/strict');
+const { inspectSpine, publishScenery } = require('./spine-report.cjs');
 
 const targets = { main: 3500000, total: 26000000 };
 
@@ -81,8 +82,12 @@ function inspect(root, stage = 'boot', appid) {
   }
   const total = main + packages.reduce((sum, pkg) => sum + pkg.bytes, 0);
   const duplicates = [...images.values()].filter(group => group.length > 1);
+  const skeletons = stage === 'boot' ? inspectSpine(root, files, packages) : [];
+  const scenery = stage === 'boot' ? publishScenery(files) : undefined;
+  const combat = packages.filter(p => ['arena', 'scenery'].includes(p.name)).reduce((n, p) => n + p.bytes, 0);
   return {
     stage, main, packages, total, files: files.length, targets, underBudget: main <= targets.main && total <= targets.total,
+    skeletons, scenery, combat,
     remainingTo4MB: 4000000 - main, spine, assets, duplicates,
     largest: files.sort((a, b) => b.bytes - a.bytes).slice(0, 20),
   };

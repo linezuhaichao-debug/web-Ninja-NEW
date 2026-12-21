@@ -36,7 +36,7 @@ async function verify(browser, width, height, offline) {
   await page.evaluate(async () => { window.engine = await window.System.import('cc'); });
   await page.waitForFunction(() => {
     const engine = window.engine;
-    const canvas = engine.director.getScene()?.getChildByName('Canvas');
+    const canvas = engine.director.getScene()?.getChildByName('Canvas')?.getChildByName('Opening');
     if (!canvas?.getChildByName('Status')) return false;
     window.root = canvas;
     window.statusText = () => canvas.getChildByName('Status').getComponent(engine.Label).string;

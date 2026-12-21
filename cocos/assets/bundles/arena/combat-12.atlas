@@ -1,0 +1,96 @@
+duel.png
+size: 2048,1628
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c12_lock
+  rotate: false
+  xy: 1477, 1281
+  size: 215, 114
+  orig: 215, 114
+  offset: 0, 0
+  index: -1
+c12_sash
+  rotate: false
+  xy: 597, 1281
+  size: 195, 133
+  orig: 195, 133
+  offset: 0, 0
+  index: -1
+clan_steps3
+  rotate: false
+  xy: 1949, 1447
+  size: 74, 60
+  orig: 74, 60
+  offset: 0, 0
+  index: -1
+clan_steps8
+  rotate: false
+  xy: 343, 1281
+  size: 68, 152
+  orig: 68, 152
+  offset: 0, 0
+  index: -1
+c12_leg
+  rotate: false
+  xy: 1754, 865
+  size: 135, 181
+  orig: 135, 181
+  offset: 0, 0
+  index: -1
+c12_arm
+  rotate: false
+  xy: 486, 1447
+  size: 65, 97
+  orig: 65, 97
+  offset: 0, 0
+  index: -1
+clan_grips6
+  rotate: false
+  xy: 856, 1447
+  size: 78, 84
+  orig: 78, 84
+  offset: 0, 0
+  index: -1
+clan_grips8
+  rotate: false
+  xy: 948, 1561
+  size: 90, 46
+  orig: 90, 46
+  offset: 0, 0
+  index: -1
+clan_grips7
+  rotate: false
+  xy: 1268, 1447
+  size: 100, 78
+  orig: 100, 78
+  offset: 0, 0
+  index: -1
+c12_body
+  rotate: false
+  xy: 4, 865
+  size: 187, 220
+  orig: 187, 220
+  offset: 0, 0
+  index: -1
+clan_neck
+  rotate: false
+  xy: 307, 1561
+  size: 70, 59
+  orig: 70, 59
+  offset: 0, 0
+  index: -1
+c12_head
+  rotate: false
+  xy: 1560, 865
+  size: 186, 181
+  orig: 186, 181
+  offset: 0, 0
+  index: -1
+c12_edge
+  rotate: false
+  xy: 385, 1561
+  size: 175, 56
+  orig: 175, 56
+  offset: 0, 0
+  index: -1

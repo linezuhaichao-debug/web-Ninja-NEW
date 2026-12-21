@@ -62,6 +62,25 @@ function build() {
   if (stage !== 'web') assert.match(appid || '', /^wx[0-9a-f]{16}$/, '请在当前终端设置 WX_APPID');
   fs.mkdirSync(local, { recursive: true });
   const dir = ['empty', 'spine'].includes(stage) ? baseline(stage === 'spine') : project;
+  if (dir === project) {
+    const bridgeUrl = process.env.WX_ARENA_URL || '';
+    const adUnitId = process.env.WX_AD_UNIT_ID || '';
+    if (bridgeUrl) {
+      const url = new URL(bridgeUrl);
+      assert(url.protocol === 'https:' && !url.password && !url.username && !url.search && !url.hash &&
+        url.pathname.endsWith('.png'), 'WX_ARENA_URL 需要公开 HTTPS PNG 地址，不允许令牌或临时签名');
+    }
+    assert(!adUnitId || /^adunit-[a-zA-Z0-9]+$/.test(adUnitId), '请检查 WX_AD_UNIT_ID');
+    const deployment = path.join(dir, 'assets/resources/deployment.json');
+    write(deployment, { bridgeUrl, adUnitId });
+    // 配置实值与元数据均不提交，为新检出指定同一 UUID，避免每次生成新的资源路径。
+    if (!fs.existsSync(deployment + '.meta')) {
+      write(deployment + '.meta', {
+        ver: '2.0.1', importer: 'json', imported: true, uuid: 'f737d624-fdbe-444e-b08f-9254a675d72d',
+        files: ['.json'], subMetas: {}, userData: {},
+      });
+    }
+  }
   if (stage === 'web') {
     options.platform = options.outputName = 'web-mobile';
     options.packages = { 'web-mobile': { orientation: 'portrait', embedWebDebugger: false } };

@@ -10,6 +10,9 @@
 /profiles/
 # 编辑器的开屏授权表单状态，由本机生成。
 /settings/v2/packages/information.json
+# 每次由构建器按当前环境重建。未生成时仍可从编辑器预览。
+/assets/resources/deployment.json
+/assets/resources/deployment.json.meta
 /native/engine/android/**/*/assets
 
 #//////////////////////////

@@ -1,0 +1,131 @@
+beasts.png
+size: 768,517
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beast8_tail
+  rotate: false
+  xy: 250, 4
+  size: 143, 162
+  orig: 143, 162
+  offset: 0, 0
+  index: -1
+beast8_tail1
+  rotate: false
+  xy: 4, 204
+  size: 202, 127
+  orig: 202, 127
+  offset: 0, 0
+  index: -1
+beast8_tail2
+  rotate: false
+  xy: 4, 4
+  size: 238, 192
+  orig: 238, 192
+  offset: 0, 0
+  index: -1
+beast8_brace
+  rotate: false
+  xy: 663, 339
+  size: 68, 75
+  orig: 68, 75
+  offset: 0, 0
+  index: -1
+strike8_kick
+  rotate: false
+  xy: 263, 339
+  size: 101, 86
+  orig: 101, 86
+  offset: 0, 0
+  index: -1
+beast8_shin
+  rotate: false
+  xy: 65, 444
+  size: 102, 52
+  orig: 102, 52
+  offset: 0, 0
+  index: -1
+beast8_thigh
+  rotate: false
+  xy: 126, 339
+  size: 129, 90
+  orig: 129, 90
+  offset: 0, 0
+  index: -1
+beast8_shoulder
+  rotate: false
+  xy: 669, 204
+  size: 88, 83
+  orig: 88, 83
+  offset: 0, 0
+  index: -1
+beast8_paw
+  rotate: false
+  xy: 474, 204
+  size: 49, 103
+  orig: 49, 103
+  offset: 0, 0
+  index: -1
+beast8_pad
+  rotate: false
+  xy: 531, 204
+  size: 130, 97
+  orig: 130, 97
+  offset: 0, 0
+  index: -1
+beast8_body
+  rotate: false
+  xy: 214, 204
+  size: 252, 125
+  orig: 252, 125
+  offset: 0, 0
+  index: -1
+beast8_ankle
+  rotate: false
+  xy: 372, 339
+  size: 84, 83
+  orig: 84, 83
+  offset: 0, 0
+  index: -1
+beast8_reach
+  rotate: false
+  xy: 4, 339
+  size: 114, 97
+  orig: 114, 97
+  offset: 0, 0
+  index: -1
+beast8_ribbon
+  rotate: false
+  xy: 464, 339
+  size: 191, 77
+  orig: 191, 77
+  offset: 0, 0
+  index: -1
+beast8_ruff
+  rotate: false
+  xy: 580, 4
+  size: 148, 146
+  orig: 148, 146
+  offset: 0, 0
+  index: -1
+beast8_head
+  rotate: false
+  xy: 401, 4
+  size: 171, 147
+  orig: 171, 147
+  offset: 0, 0
+  index: -1
+beast8_bell
+  rotate: false
+  xy: 175, 444
+  size: 35, 40
+  orig: 35, 40
+  offset: 0, 0
+  index: -1
+beast8_wisp
+  rotate: false
+  xy: 4, 444
+  size: 53, 69
+  orig: 53, 69
+  offset: 0, 0
+  index: -1

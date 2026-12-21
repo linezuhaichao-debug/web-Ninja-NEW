@@ -1,19 +1,28 @@
-import { _decorator, Component, game, Game, resources, view } from 'cc';
+import { _decorator, Component, game, Game, Node, resources, UITransform, view } from 'cc';
+import { readDeployment } from '../platform/Deployment';
+import { Rehearsal } from '../arena/Rehearsal';
 import { isOffline } from '../platform/WeChat';
 import { BootView } from './BootView';
 import { loadFrame, loadHome } from './StartupAssets';
 
-/** 微信和 Web 共用的引导。M0 停在首屏资源就绪，后续由此进入召集。 */
+/** 微信和 Web 共用的引导。M1 由启动画面进入演武场。 */
 @_decorator.ccclass('NinjaBoot')
 export class Boot extends Component {
     private screen!: BootView;
     private attempt = 0;
     private loading = false;
     private interrupted = false;
+    private rehearsal?: Rehearsal;
+    private opening!: Node;
 
     /** 初始化一次常驻场景的监听。@returns 无。 */
     protected start(): void {
-        this.screen = new BootView(this.node, () => this.begin());
+        this.opening = new Node('Opening');
+        this.opening.layer = this.node.layer;
+        this.opening.addComponent(UITransform);
+        this.opening.parent = this.node;
+        this.screen = new BootView(this.opening, () => this.begin());
+        this.node.on(Node.EventType.TOUCH_END, this.open, this);
         game.on(Game.EVENT_HIDE, this.hide, this);
         game.on(Game.EVENT_SHOW, this.resume, this);
         view.on('canvas-resize', this.resize, this);
@@ -22,8 +31,16 @@ export class Boot extends Component {
 
     /** @returns 无。隐藏期间未完成的请求不得覆盖恢复后的状态。 */
     private hide(): void {
+        this.rehearsal?.hide();
         this.interrupted = this.interrupted || this.loading;
         this.invalidate();
+    }
+
+    /** @returns 无。加载完成前，以及离开演武场的同一帧，不接收新的进入操作。 */
+    private open(): void {
+        if (!this.opening.active || !this.rehearsal || this.loading) return;
+        this.opening.active = false;
+        this.rehearsal.open();
     }
 
     /** @returns 无。仅重启未完成的一轮，已完成时不重复加载。 */
@@ -78,7 +95,10 @@ export class Boot extends Component {
             const frames = await Promise.all(['background', 'palm'].map(key => loadFrame(home, key)));
             if (id !== this.attempt) return;
             this.screen.setHome(frames);
-            this.screen.show('启动资源已就绪 · M0', 1);
+            const config = await readDeployment();
+            if (id !== this.attempt) return;
+            this.rehearsal = new Rehearsal(this.node, config, () => { this.opening.active = true; });
+            this.screen.show('小队已就绪 · 轻触进入演武场', 1);
         } catch (error) {
             if (id !== this.attempt) return;
             console.warn('启动资源加载失败', error);
@@ -91,6 +111,8 @@ export class Boot extends Component {
     /** @returns 无。离开场景时不保留生命周期监听。 */
     protected onDestroy(): void {
         this.invalidate();
+        this.node.off(Node.EventType.TOUCH_END, this.open, this);
+        this.rehearsal?.dispose();
         game.off(Game.EVENT_HIDE, this.hide, this);
         game.off(Game.EVENT_SHOW, this.resume, this);
         view.off('canvas-resize', this.resize, this);

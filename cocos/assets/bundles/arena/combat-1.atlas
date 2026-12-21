@@ -1,0 +1,117 @@
+duel.png
+size: 2048,1628
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c1_lock
+  rotate: false
+  xy: 199, 865
+  size: 240, 218
+  orig: 240, 218
+  offset: 0, 0
+  index: -1
+c1_sash
+  rotate: false
+  xy: 921, 865
+  size: 240, 192
+  orig: 240, 192
+  offset: 0, 0
+  index: -1
+clan_grips1
+  rotate: false
+  xy: 1581, 1447
+  size: 90, 69
+  orig: 90, 69
+  offset: 0, 0
+  index: -1
+clan_grips2
+  rotate: false
+  xy: 1169, 1561
+  size: 73, 35
+  orig: 73, 35
+  offset: 0, 0
+  index: -1
+clan_grips0
+  rotate: false
+  xy: 652, 1561
+  size: 54, 54
+  orig: 54, 54
+  offset: 0, 0
+  index: -1
+clan_sakuraZori3
+  rotate: false
+  xy: 1301, 865
+  size: 143, 184
+  orig: 143, 184
+  offset: 0, 0
+  index: -1
+clan_sakuraSleeve
+  rotate: false
+  xy: 1781, 1447
+  size: 160, 65
+  orig: 160, 65
+  offset: 0, 0
+  index: -1
+clan_sakuraZori1
+  rotate: false
+  xy: 1250, 1561
+  size: 76, 30
+  orig: 76, 30
+  offset: 0, 0
+  index: -1
+clan_sakuraZori0
+  rotate: false
+  xy: 1977, 1093
+  size: 53, 153
+  orig: 53, 153
+  offset: 0, 0
+  index: -1
+clan_sakuraZori2
+  rotate: false
+  xy: 148, 1093
+  size: 130, 178
+  orig: 130, 178
+  offset: 0, 0
+  index: -1
+clan_sakuraSilk2
+  rotate: false
+  xy: 576, 582
+  size: 270, 260
+  orig: 270, 260
+  offset: 0, 0
+  index: -1
+clan_sakuraSilk0
+  rotate: false
+  xy: 792, 4
+  size: 250, 412
+  orig: 250, 412
+  offset: 0, 0
+  index: -1
+clan_neck
+  rotate: false
+  xy: 307, 1561
+  size: 70, 59
+  orig: 70, 59
+  offset: 0, 0
+  index: -1
+c1_head
+  rotate: false
+  xy: 1549, 1093
+  size: 180, 159
+  orig: 180, 159
+  offset: 0, 0
+  index: -1
+clan_sakura8
+  rotate: false
+  xy: 1427, 582
+  size: 342, 239
+  orig: 342, 239
+  offset: 0, 0
+  index: -1
+clan_sakuraWrist0
+  rotate: false
+  xy: 1484, 1447
+  size: 89, 70
+  orig: 89, 70
+  offset: 0, 0
+  index: -1

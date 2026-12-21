@@ -1,0 +1,117 @@
+duel.png
+size: 2048,1628
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c2_leg
+  rotate: false
+  xy: 1897, 865
+  size: 128, 181
+  orig: 128, 181
+  offset: 0, 0
+  index: -1
+clan_iwazoGreave
+  rotate: false
+  xy: 1960, 4
+  size: 83, 255
+  orig: 83, 255
+  offset: 0, 0
+  index: -1
+clan_iwazoSandal
+  rotate: false
+  xy: 559, 1447
+  size: 164, 90
+  orig: 164, 90
+  offset: 0, 0
+  index: -1
+c2_arm
+  rotate: false
+  xy: 800, 1281
+  size: 89, 125
+  orig: 89, 125
+  offset: 0, 0
+  index: -1
+clan_steps6
+  rotate: false
+  xy: 263, 1281
+  size: 72, 152
+  orig: 72, 152
+  offset: 0, 0
+  index: -1
+clan_iwazoInward
+  rotate: false
+  xy: 897, 1281
+  size: 147, 117
+  orig: 147, 117
+  offset: 0, 0
+  index: -1
+clan_grips5
+  rotate: false
+  xy: 785, 1561
+  size: 90, 51
+  orig: 90, 51
+  offset: 0, 0
+  index: -1
+clan_grips4
+  rotate: false
+  xy: 1376, 1447
+  size: 100, 75
+  orig: 100, 75
+  offset: 0, 0
+  index: -1
+c2_body
+  rotate: false
+  xy: 4, 582
+  size: 274, 275
+  orig: 274, 275
+  offset: 0, 0
+  index: -1
+clan_neck
+  rotate: false
+  xy: 307, 1561
+  size: 70, 59
+  orig: 70, 59
+  offset: 0, 0
+  index: -1
+c2_head
+  rotate: false
+  xy: 1050, 4
+  size: 324, 397
+  orig: 324, 397
+  offset: 0, 0
+  index: -1
+c2_lock
+  rotate: false
+  xy: 1052, 1281
+  size: 49, 116
+  orig: 49, 116
+  offset: 0, 0
+  index: -1
+c2_sash
+  rotate: false
+  xy: 4, 1447
+  size: 125, 106
+  orig: 125, 106
+  offset: 0, 0
+  index: -1
+c2_edge
+  rotate: false
+  xy: 137, 1447
+  size: 295, 103
+  orig: 295, 103
+  offset: 0, 0
+  index: -1
+clan_grips3
+  rotate: false
+  xy: 942, 1447
+  size: 77, 84
+  orig: 77, 84
+  offset: 0, 0
+  index: -1
+clan_ironFist
+  rotate: false
+  xy: 731, 1447
+  size: 117, 89
+  orig: 117, 89
+  offset: 0, 0
+  index: -1

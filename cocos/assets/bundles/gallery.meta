@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "168ebbe7-693f-4da4-bbd2-5848bac9bf7e",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "gallery",
+    "priority": 2,
+    "bundleConfigID": "home-local"
+  }
+}

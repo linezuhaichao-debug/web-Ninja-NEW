@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "3f0989e2-3987-4245-9a04-b80dd693fc70",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "scenery",
+    "priority": 2,
+    "bundleConfigID": "home-local"
+  }
+}
