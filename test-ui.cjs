@@ -96,12 +96,20 @@ async function checkUI(browser, width, height) {
   assert.equal(await button('claim').isDisabled(), true);
   await tap('close', 'wallet:1');
   assert.equal(await button('buy').count(), 0);
-  assert.equal(await button('recharge').textContent(), '充值');
-  // 每次只增加红玉，弹窗保留，顶栏、精确余额和本地存档同步变化。
-  const beforeRecharge = await data();
+  assert.equal(await button('watchAd').textContent(), '看广告');
+  assert.match(await page.locator('.walletSheet p').innerText(), /看完 5 秒广告可得 1,000 红玉/);
+  // 提前关闭后立刻重看，旧倒计时不能给新一轮补发奖励。
+  const beforeAd = await data();
+  await tap('watchAd', 'close');
+  assert.deepEqual(await data(), beforeAd);
   for (const rubies of [1780, 2780]) {
-    await tap('recharge');
-    assert.deepEqual(await data(), { ...beforeRecharge, rubies });
+    const beforeWatch = await data();
+    await tap('watchAd');
+    assert.match(await page.getByRole('timer').innerText(), /秒后获得 1,000 红玉/);
+    assert.deepEqual(await data(), beforeWatch);
+    await button('watchAd').waitFor({ timeout: 8000 });
+    assert.deepEqual(await data(), { ...beforeAd, rubies });
+    assert.equal(await page.locator('#toast').textContent(), '红玉 +1,000');
     assert.equal(await page.locator('.holding b').textContent(), rubies.toLocaleString('en-US'));
     assert.equal(await button('wallet:1').locator('.balance').textContent(), Math.floor(rubies / 100) / 10 + 'K');
   }

@@ -7,7 +7,7 @@ module.exports = {
     ['14R', '游戏设置', 'accountSheet'],
     ['03L-ability', '招式说明', 'accountSheet', () => inspectAbility(0, 0)],
     ['15L', '铜钱用途', 'walletSheet'],
-    ['15C', '红玉充值', 'walletSheet'],
+    ['15C', '看广告领红玉', 'walletSheet'],
     ['15R', '抽卡券兑换', 'walletSheet'],
   ],
   '召集与奖励': [

@@ -193,6 +193,7 @@ async function spin() {
 }
 
 function closeModal() {
+  if (modal === 'rubyAd') return wallet(1);
   if (modal === 'ability') return closeAbility();
   if (modal === 'replay') return historyList(historyOffset);
   if (modal === 'swap') return showFormation(stage);
@@ -320,13 +321,8 @@ document.addEventListener('click', (ev) => {
     case 'wallet':
       wallet(i);
       break;
-    case 'recharge':
-      s.rubies += rubyRecharge;
-      save();
-      // 仅刷新顶栏与红玉弹窗，连续充值时保持当前页面和背包滚动位置。
-      header();
-      wallet(1);
-      toast('红玉 +' + fmt(rubyRecharge));
+    case 'watchAd':
+      watchRubyAd();
       break;
     case 'ticketStep':
       updateTicketOrder(i);

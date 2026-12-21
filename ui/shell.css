@@ -165,10 +165,16 @@ body #app.moon nav {
 .holding b { color: var(--wine); font: 700 max(15px,2.67rem) var(--numbers); min-width: 10.41rem; }
 .holding.longAmount { background-size: 100% 100%; gap: .6rem; font-size: var(--plain); }
 .longAmount b { font-size: var(--plain); }
-#app .mint, #app .exchange { width: 26.22rem; height: 5.96rem; }
-#app .mint, #app .walletSheet [data-do="recharge"] { font-size: 2.86rem; }
+#app .mint, #app .adKey { width: 26.22rem; height: 5.96rem; font-size: 2.86rem; }
 #app .mint { --skin: url(../assets/ui/trim.heal.webp); }
-#app .exchange { --skin: url(../assets/ui/trim.yellow.webp); }
+#app .adKey { --skin: url(../assets/ui/trim.yellow.webp); }
+[data-modal="rubyAd"] .sheetInside { justify-content: space-evenly; }
+[data-modal="rubyAd"] .treasure {
+  width: 92%; height: 13rem; margin-top: 2rem;
+  object-fit: cover; object-position: 54% 40%; border-radius: 1rem;
+}
+[data-modal="rubyAd"] strong { font: 700 2.8rem var(--writing); }
+[data-modal="rubyAd"] .holding { background-size: 96% 100%; gap: .4rem; color: var(--wine); }
 
 /* 抽卡券沿用原钱包底板。缩短票券插画，给数量、报价和两个操作各留一行。 */
 .walletSheet:has(.ticketQuantity) .sheetInside { justify-content: space-evenly; gap: .35rem; }

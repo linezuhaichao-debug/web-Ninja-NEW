@@ -82,7 +82,9 @@
 
 [货币与道具实机对照](output/Moonrise-ItemQuality.jpg)中，背包只在顶栏显示余额。货币品质框仅用于养成消耗与关卡奖励，铜钱用白框，红玉与抽卡券用金橙框。运行 `node test-currency.cjs NinjaWars.html` 可核对显示范围、品质色和余额。
 
-点顶栏的[红玉](output/Moonrise-Review/game/390/15C.webp)打开详情，每点一次「充值」就向本地存档增加 1,000 红玉，无需支付。点顶栏的[抽卡券](output/Moonrise-Review/game/390/15R.webp)，可用加减按钮、直接输入或点「最大」选张数。每张 100 红玉，核对合计后点「兑换」才会扣款并发券。
+点顶栏的[红玉](output/Moonrise-Review/game/390/15C.webp)，选择「看广告」。看完 5 秒游戏内宣传页，自动获得 1,000 红玉并存入本地存档。提前关闭不发奖。当前版本可离线观看，未接入第三方广告平台。
+
+点顶栏的[抽卡券](output/Moonrise-Review/game/390/15R.webp)，可用加减按钮、直接输入或点「最大」选张数。每张 100 红玉，核对合计后点「兑换」才会扣款并发券。
 
 运行 `node test-forge.cjs NinjaWars.html --preview` 从旧版存档验证首通、复刷、选材、满星后继续强化和刷新恢复，并更新[忍具实机对照](output/Moonrise-Forge.jpg)。
 

@@ -32,8 +32,37 @@ function moonNav(indicators) {
     .join('');
 }
 
-// 本地存档直接发放，弹窗说明和实际到账使用同一面额。
-const rubyRecharge = 1000;
+const rubyAdReward = 1000;
+const rubyAdSeconds = 5;
+
+/**
+ * 展示离线版也能观看的游戏内广告。倒计时绑定本次弹窗，提前关闭后再打开不会续算或重复发奖。
+ * @returns {Promise<void>} 看完自动发放红玉，只刷新顶栏和钱包，保留当前页面的滚动位置。
+ */
+async function watchRubyAd() {
+  openSheet(
+    'rubyAd',
+    '广告',
+    `${piece('road.ogre', 'treasure')}
+     <strong>月隐之境</strong>
+     <p>集结三名忍者，迎战赤鬼！</p>
+     <div class="holding" role="timer"><span>${rubyAdSeconds}</span> 秒后获得 ${fmt(rubyAdReward)} 红玉</div>
+     <p>提前关闭无法获得奖励</p>`,
+    'wallet',
+  );
+  const timer = $('[data-modal="rubyAd"] [role="timer"] span');
+  let remaining = rubyAdSeconds;
+  while (remaining > 0) {
+    await delay(1000);
+    if (!timer.isConnected) return;
+    if (!document.hidden) timer.textContent = --remaining;
+  }
+  s.rubies += rubyAdReward;
+  save();
+  header();
+  wallet(1);
+  toast('红玉 +' + fmt(rubyAdReward));
+}
 
 /** @returns {string} 数量是本次弹窗的临时选择。总价和可操作状态在挂载后按存档计算。 */
 function ticketControls() {
@@ -94,8 +123,8 @@ function wallet(i) {
   if (key === 'gold') {
     controls = '<p>用于升级、进阶和强化。<br>通关可获得铜钱。</p>' + uiButton('nav:4', '前往战斗', 'go');
   } else if (key === 'rubies') {
-    controls = `<p>每次充值获得 ${fmt(rubyRecharge)} 红玉。</p>` +
-      uiButton('daily', '每日补给', 'mint') + uiButton('recharge', '充值', 'exchange');
+    controls = `<p>看完 ${rubyAdSeconds} 秒广告可得 ${fmt(rubyAdReward)} 红玉。</p>` +
+      uiButton('daily', '每日补给', 'mint') + uiButton('watchAd', '看广告', 'adKey');
   } else {
     controls = ticketControls();
   }
