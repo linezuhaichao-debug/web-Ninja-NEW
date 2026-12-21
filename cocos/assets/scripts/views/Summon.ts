@@ -1,3 +1,4 @@
+import { supplies } from './Supplies';
 import { EventTouch, Graphics, Node, Sprite, UITransform } from 'cc';
 import { gold, ink, label, node } from '../arena/Controls';
 import { lines, multipliers } from '../domain/Summon';
@@ -52,7 +53,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
   for (const side of [-1, 1]) {
     const kind = side < 0 ? 'pool' : 'daily';
     const tag = tap(group, kind, 153 * side, y(312), 64, 72, () => {
-      if (!busy) side < 0 ? history(page) : page.wallet();
+      if (!busy) side < 0 ? history(page) : supplies(page);
     });
     art.pic(tag, kind + '.plate', 0, 0, 63, 65);
     art.pic(tag, kind + '.cord', -side * 7, 35, 26, 43);
@@ -138,6 +139,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
       if (elapsed < (reduced ? 0.18 : 1.08)) return;
       busy = false;
       mark(result);
+      page.sound(result.rewards.length ? 1 : 0);
       showDraw(page, result);
     },
   };

@@ -1,3 +1,4 @@
+import { Effects } from './Effects';
 import { Color, Node, Sprite, SpriteFrame, UITransform } from 'cc';
 import { action, gold, ink, jade, label, night, node, plate } from '../arena/Controls';
 import type { Rigs } from '../arena/ArenaAssets';
@@ -14,6 +15,7 @@ import { BattleHud } from './BattleHud';
 /** 分片按原规则执行，屏幕仅消费当前帧的事件。战报与撤退都交由上级释放分包。 */
 export class Encounter {
   private readonly actors: Actors;
+  private readonly effects: Effects;
   private readonly hud: BattleHud;
   private dialog?: Node;
   private ended = false;
@@ -32,6 +34,7 @@ export class Encounter {
     bg.spriteFrame = bridge;
     field.getComponent(UITransform)!.setContentSize(width, height);
     this.actors = new Actors(root, rigs, horizon, Math.min(1.18, (room - 260) / 437));
+    this.effects = new Effects(root, p.art, horizon, Math.min(1.18, (room - 260) / 437));
     this.hud = new BattleHud(root, p.art, raid, section => this.inspect(section));
     this.tick(0);
   }
@@ -42,7 +45,10 @@ export class Encounter {
     const f = this.raid.fight;
     this.raid.frame(this.clock += seconds * 1000);
     this.actors.render(f);
+    this.p.root.setPosition(this.effects.render(f), 0);
     this.hud.render();
+    if (f.events.some(e => e.type === 'hit')) this.p.sound(2);
+    else if (f.events.some(e => e.type === 'awaken' || e.type === 'summon' || e.type === 'heal')) this.p.sound(3);
     f.events.length = 0;
     if (f.phase === 'draft') this.draft();
     if (f.over) {
@@ -61,7 +67,7 @@ export class Encounter {
     const f = this.raid.fight;
     if (this.ended || f.outro) return;
     this.raid.pause(true);
-    const { body, mask, dismiss } = panel(this.p.root, 'Pause', ['战斗暂停', '本局秘卷', '小队招式'][section], 486, () => {
+    const { body, mask, dismiss } = panel(this.p.root, 'Pause', ['战斗暂停', '本局秘卷', '小队招式', '战斗说明'][section], 486, () => {
       this.dialog = undefined;
       this.raid.pause(false);
     });
@@ -71,7 +77,10 @@ export class Encounter {
       for (const id of [1, 2]) action(body, 'Info' + id, id === 1 ? '本局秘卷' : '小队招式',
         id === 1 ? -79 : 79, 4, 145, () => { dismiss(); this.inspect(id); });
       label(body, 'Stats', '伤害 ' + f.total + '   最高 ' + f.record + ' 连击   转动 ' + f.spins, -61, 15, jade);
-      action(body, 'Retreat', '撤退', 0, -124, 196, () => this.leave(4));
+      action(body, 'Retreat', '撤退', -79, -124, 145, () => this.leave(4));
+      action(body, 'Rules', '战斗说明', 79, -124, 145, () => { dismiss(); this.inspect(3); });
+    } else if (section === 3) {
+      textAt(body, 'Help', '优先攻击同路敌人，同路无人时转向人数最多的一路。\n\n普攻每次命中增加 12.5 点查克拉。战斗转盘不消耗抽卡券。三颗万能星触发中路忍者觉醒。\n\n前三波结束各选一枚秘卷，第四波后选禁术。破防可打断首领蓄力。全队阵亡或撤退没有通关奖励。', 0, 15, 16, undefined, 307);
     } else for (let i = 0; i < 4; i++) {
       const y = 141 - 82 * i;
       const id = i === 3 ? f.pet : f.units[i].id;
@@ -128,6 +137,7 @@ export class Encounter {
       try {
         const r = this.raid.claim();
         if (!r) throw new Error('进度已变更');
+        this.p.sound(1);
         if (r.first) next = Math.min(f.index + 1, stages.length - 1);
         label(box, 'Loot', (r.first ? '首通  抽卡券 +6' : '通关奖励') + '\n铜钱 +' + r.gold +
           '  强化石 +' + r.stones + '  卷轴 +' + r.scrolls, -43, 17, gold);

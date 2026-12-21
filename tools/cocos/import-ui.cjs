@@ -64,5 +64,12 @@ async function pack() {
     await sharp(source('ui/bg.' + name + '.webp')).resize(540).jpeg({ quality: 84 })
       .toFile(path.join(bundle, name.replace('.', '-') + '.jpg'));
   }
+  const realms = source('ui/forbidden.realms.webp');
+  const meta = await sharp(realms).metadata();
+  const w = Math.floor(meta.width / 3);
+  for (const [i, name] of ['sun', 'moon', 'star'].entries()) {
+    await sharp(realms).extract({ left: i * w, top: 0, width: w, height: meta.height })
+      .resize(405).jpeg({ quality: 87 }).toFile(path.join(bundle, name + '.jpg'));
+  }
 }
 pack().catch(e => { console.error(e); process.exitCode = 1; });

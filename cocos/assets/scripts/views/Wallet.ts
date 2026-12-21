@@ -26,16 +26,19 @@ export class Wallet {
    * @param close 返回原页面并刷新余额。
    */
   constructor(parent: Node, private readonly session: GameSession, private readonly video: RewardedVideo,
-    close: () => void) {
+    close: () => void, currency = 1) {
     const { width, height } = view.getVisibleSize();
     this.root = plate(parent, 'WalletDialog', width, height, 0, new Color(16, 19, 40, 208));
     this.root.on(Node.EventType.TOUCH_START, () => {});
     const sheet = plate(this.root, 'Sheet', 350, 460, 0, night, 20);
-    label(sheet, 'Title', '红玉钱包', 193, 21);
+    label(sheet, 'Title', ['铜钱 · 培养消耗', '红玉钱包', '抽卡券 · 召集消耗'][currency], 193, 21);
     this.balance = label(sheet, 'Balance', '', 151, 26, gold);
     this.stock = label(sheet, 'Stock', '', 111, 16);
     this.warning = label(sheet, 'Notice', '', 73, 15);
     this.watch = action(sheet, 'Watch', '看广告', 0, 26, 266, () => this.video.activate(), true);
+    if (video.snapshot().phase === 'disabled') {
+      label(sheet, 'Source', ['通关和每日补给可得铜钱', '每日补给可领取 100 红玉', '首通、任务和补给均可获得'][currency], 26, 16);
+    }
     const order = plate(sheet, 'Order', 324, 58, -36, ink, 14);
     this.amount = label(order, 'Amount', '', 0, 16);
     action(order, 'Minus', '−', -133, 0, 48, () => this.adjust(-1));

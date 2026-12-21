@@ -16,8 +16,9 @@ export interface Page {
   tab: number; top: number; bottom: number; width: number; height: number;
   navigate(tab: number): void;
   confirm(order: Order): boolean;
-  wallet(): void;
+  wallet(currency?: number): void;
   toast(text: string): void;
+  sound(index: number): void;
   training(): void;
   fight(index: number): void;
 }

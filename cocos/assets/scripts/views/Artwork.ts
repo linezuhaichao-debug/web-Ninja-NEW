@@ -39,7 +39,7 @@ export class Artwork {
       frame.rect = new Rect(x, y, w, h);
       this.frames.set(name, frame);
     }
-    await Promise.all(['collection', 'bag', 'profile', 'stage-01'].map(async id => {
+    await Promise.all(['collection', 'bag', 'profile', 'stage-01', 'sun', 'moon', 'star'].map(async id => {
       this.frames.set(id, await loadFrame(bundle, id));
     }));
   }
