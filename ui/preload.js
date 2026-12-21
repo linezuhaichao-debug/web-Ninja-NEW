@@ -43,12 +43,15 @@ async function preloadGame() {
   const actions = opening.querySelector('.loadActions');
   const controls = document.querySelectorAll('#app > main, #app > header, #app > nav');
   for (const el of controls) el.inert = true;
-  const pageReady = new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
+  // Pages 在资源包下载完毕后才执行游戏脚本，此时 load 可能已经触发。
+  const pageReady = document.readyState === 'complete' ? Promise.resolve()
+    : new Promise(resolve => window.addEventListener('load', resolve, { once: true }));
   const fonts = Promise.allSettled(Array.from(document.fonts, font => font.load()));
   collectGameImages();
   let loaded = 0;
+  const start = Number(track.getAttribute('aria-valuenow'));
   function progress() {
-    const percent = Math.floor(100 * loaded / (gameImages.size + 1));
+    const percent = start + Math.floor((100 - start) * loaded / (gameImages.size + 1));
     track.style.setProperty('--loaded', percent + '%');
     track.setAttribute('aria-valuenow', percent);
     label.textContent = '正在载入 ' + percent + '%';

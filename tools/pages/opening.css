@@ -1,0 +1,10 @@
+:root {
+  --usable: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  font-size: min(2.5vw, calc(var(--usable) / 64));
+  --paper: #fff2cf; --wine: #981d38; --ink: #101328;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ink); display: grid; place-items: center; min-height: 100dvh; }
+#app { position: relative; overflow: hidden; width: 40rem; height: var(--frameH); }
+#opening { position: absolute; inset: 0; text-shadow: 0 3px var(--ink), 2px 0 var(--ink), -2px 0 var(--ink), 0 -2px var(--ink); }
+#opening small { position: absolute; }
