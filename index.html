@@ -27,7 +27,16 @@
   </head>
   <body>
     <div id="app">
-      <div id="opening" role="status"><div class="coverArt"></div><div class="coverLogo" aria-label="忍战 · 月下召集"></div><small>正在载入…</small><div class="loadTrack" role="progressbar" aria-label="加载中"></div></div>
+      <div id="opening">
+        <div class="coverArt"></div>
+        <div class="coverLogo" aria-label="忍战 · 月下召集"></div>
+        <small>正在载入…</small>
+        <div class="loadTrack" role="progressbar" aria-label="加载中"></div>
+        <div class="loadActions" hidden>
+          <button type="button">重试</button>
+          <button type="button">继续进入</button>
+        </div>
+      </div>
       <div id="scene"></div>
       <div id="motes" aria-hidden="true"></div>
       <main></main>
@@ -117,6 +126,8 @@
     <script src="ui/equipment.js"></script>
     <script src="ui/journey.js"></script>
     <script src="ui/recap.js"></script>
+    <script src="ui/assetIds.js"></script>
+    <script src="ui/preload.js"></script>
     <script src="ui.js"></script>
   </body>
 </html>

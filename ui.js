@@ -487,5 +487,4 @@ $('#motes').innerHTML = Array.from(
     `<i style="left:${(i * 37) % 100}%;animation-delay:-${i * 0.7}s;animation-duration:${6 + (i % 6)}s"></i>`,
 ).join('');
 render();
-// The opener is visible only during startup. Never add a timed gate.
-window.addEventListener('load', () => $('#opening').remove(), { once: true });
+preloadGame();

@@ -88,6 +88,7 @@ async function pack() {
         size += bytes.length;
       }
     }
+    require('./tools/ui-assets.cjs')();
     console.log(count, '张晴岚月轮切图，共', size, '字节');
   } finally {
     await browser.close();

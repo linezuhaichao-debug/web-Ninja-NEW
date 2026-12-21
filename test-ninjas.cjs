@@ -11,12 +11,14 @@ const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8');
 
 /**
  * @param {object} page 隔离存档的浏览器页面
- * @returns {Promise<void>} 模拟战斗图集首次请求失败，核对布阵、重试和实际进场
+ * @returns {Promise<void>} 模拟启动时战斗图集持续失败，核对继续进入、布阵、重试和实际进场
  */
 async function checkRetry(page) {
-  await page.route('**/assets/duel.png', route => route.abort(), { times: 1 });
-  await page.route('**/assets/beasts.png', route => route.abort(), { times: 1 });
+  const atlases = /\/assets\/(duel|beasts)\.png$/;
+  await page.route(atlases, route => route.abort());
   await page.goto(local('index.html'));
+  await page.getByRole('button', { name: '继续进入' }).click({ timeout: 5000 });
+  await page.unroute(atlases);
   const click = action => page.locator('[data-do="' + action + '"]').last().click({ timeout: 5000 });
   await click('nav:4');
   await click('stage:0');
