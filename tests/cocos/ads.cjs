@@ -8,8 +8,9 @@ const editor = process.env.COCOS_CREATOR || 'C:/ProgramData/cocos/editors/Creato
 const tsc = path.join(path.dirname(editor), 'resources/resources/3d/engine/node_modules/typescript/lib/tsc.js');
 execFileSync(process.execPath, [tsc, '--target', 'es2019', '--module', 'commonjs', '--strict', '--skipLibCheck',
   '--outDir', dir, 'cocos/assets/scripts/platform/RewardedVideo.ts'], { cwd: root, stdio: 'inherit', windowsHide: true });
-const { RewardedVideo } = require(path.join(dir, 'RewardedVideo.js'));
-const { RewardLedger, WALLET_KEY } = require(path.join(dir, 'RewardLedger.js'));
+const { RewardedVideo } = require(path.join(dir, 'platform/RewardedVideo.js'));
+const { RewardLedger } = require(path.join(dir, 'platform/RewardLedger.js'));
+const { SaveStore } = require(path.join(dir, 'platform/SaveStore.js'));
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
 /**
@@ -18,17 +19,15 @@ const tick = () => new Promise(resolve => setImmediate(resolve));
  */
 function harness() {
   const hooks = {};
-  const data = { shows: 0, loads: 0, failed: 0, full: false, brokenRead: false, value: null };
+  const data = { shows: 0, loads: 0, failed: 0, full: false, brokenRead: false, value: new Map() };
   const store = {
     getItem(key) {
-      assert.equal(key, WALLET_KEY);
       if (data.brokenRead) throw Error('read');
-      return data.value;
+      return data.value.get(key) ?? null;
     },
     setItem(key, value) {
-      assert.equal(key, WALLET_KEY);
       if (data.full) throw Error('full');
-      data.value = value;
+      data.value.set(key, value);
       data.brokenRead = !!data.breakAfterWrite;
     },
   };
@@ -50,7 +49,7 @@ function harness() {
       return ad;
     },
   };
-  const ledger = new RewardLedger(store);
+  const ledger = new RewardLedger(new SaveStore(store));
   const create = (unit = 'adunit-test') => new RewardedVideo(ledger, () => {}, unit, api);
   return { data, hooks, ledger, create, ad };
 }
@@ -138,15 +137,15 @@ async function check() {
     amount(2680);
     assert.equal(data.shows, before + 4);
     assert.equal(ledger.credit(2), 2680);
-    assert.deepEqual(JSON.parse(data.value), { last: 2, rubies: 2680 });
-    data.value = '{';
+    assert.deepEqual(ledger.read(), { last: 2, rubies: 2680 });
+    for (const key of data.value.keys()) data.value.set(key, '{');
     service.activate();
     phase('blocked');
-    assert.equal(data.value, '{');
+    assert([...data.value.values()].every(v => v === '{'));
     const old = hooks.Close;
     service.dispose();
     old({ isEnded: true });
-    assert.equal(data.value, '{');
+    assert([...data.value.values()].every(v => v === '{'));
     assert.deepEqual(hooks, {});
     for (let i = 0; i < 10; i++) {
       const next = create();

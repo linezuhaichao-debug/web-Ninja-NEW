@@ -147,6 +147,10 @@ async function exercise(browser, site) {
     assert.equal(await page.evaluate(p => window.find(p).active, wallet + 'Watch'), false);
     await shot('wallet');
   }
+  await tap(wallet + 'Daily');
+  await page.waitForTimeout(350);
+  await tap(wallet + 'Exchange');
+  assert.equal(await page.evaluate(p => window.textAt(p), wallet + 'Stock'), '铜钱 14800    抽卡券 36');
   await tap(wallet + 'Dismiss');
   const back = async () => {
     await tap(a + 'Navbar/Back');
@@ -156,6 +160,10 @@ async function exercise(browser, site) {
   await back();
   await open();
   await wait(a + 'Play');
+  await tap(a + 'Navbar/Wallet');
+  await wait(wallet + 'Notice');
+  assert.equal(await page.evaluate(p => window.textAt(p), wallet + 'Stock'), '铜钱 14800    抽卡券 36');
+  await tap(wallet + 'Dismiss');
   await tap(a + 'Action0');
   await page.waitForFunction(() => window.events.length === 4);
   assert.deepEqual(await page.evaluate(() => window.events[3]), hits[0]);

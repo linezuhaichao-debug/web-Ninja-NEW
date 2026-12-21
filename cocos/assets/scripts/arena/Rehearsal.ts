@@ -1,29 +1,32 @@
-import { Color, director, Director, Label, Node, sys, view } from 'cc';
+import { director, Director, Node } from 'cc';
 import { Deployment } from '../platform/Deployment';
 import { RewardLedger } from '../platform/RewardLedger';
 import { RewardedVideo } from '../platform/RewardedVideo';
 import { ArenaAssets } from './ArenaAssets';
 import { ArenaView } from './ArenaView';
-import { action, gold, label, night, node, plate } from './Controls';
+import { SaveStore } from '../platform/SaveStore';
+import { localDay, localStoragePort } from '../platform/LocalProgress';
+import { GameSession } from '../app/GameSession';
+import { Wallet } from '../views/Wallet';
+import { action, label, night, node, plate } from './Controls';
 
 /** 资源和广告实例的生命周期分离。反复进出战场时钱包不重复注册微信回调。 */
 export class Rehearsal {
     private readonly video: RewardedVideo;
     private field?: ArenaView;
     private layer?: Node;
-    private wallet?: Node;
+    private wallet?: Wallet;
+    private readonly session = new GameSession(new SaveStore(localStoragePort()), Math.random, localDay);
     private resources?: ArenaAssets;
     private loading = false;
-    private warning?: Label;
-    private balance?: Label;
-    private watch?: Label;
+
 
     /**
      * @param canvas 已完成启动的画布。
      * @param config 本轮构建的服务配置。@param home 返回启动画面。
      */
     constructor(private readonly canvas: Node, private readonly config: Deployment, private readonly home: () => void) {
-        this.video = new RewardedVideo(new RewardLedger(sys.localStorage), () => this.refresh(), config.adUnitId);
+        this.video = new RewardedVideo(new RewardLedger(this.session.store), () => this.refresh(), config.adUnitId);
     }
 
     /** @returns 无。启动屏触摸穿透或加载中连点不能创建第二个演出层。 */
@@ -76,34 +79,16 @@ export class Rehearsal {
     /** @returns 无。透明遮罩吞掉下层触摸，只有明确点按才能展示视频。 */
     private openWallet(): void {
         if (this.wallet || !this.layer) return;
-        const { width, height } = view.getVisibleSize();
-        this.wallet = plate(this.layer, 'WalletDialog', width, height, 0, new Color(16, 19, 40, 192));
-        this.wallet.on(Node.EventType.TOUCH_START, () => {});
-        const sheet = plate(this.wallet, 'Sheet', 346, 302, 0, night, 18);
-        label(sheet, 'Title', '红玉钱包', 110, 22);
-        this.balance = label(sheet, 'Balance', '', 63, 24, gold);
-        this.warning = label(sheet, 'Notice', '', 14, 16);
-        this.watch = action(sheet, 'Watch', '看广告', 0, -43, 254, () => this.video.activate(), true);
-        action(sheet, 'Dismiss', '返回演武场', 0, -106, 210, () => {
-            this.video.leave();
-            this.wallet?.destroy();
+        this.wallet = new Wallet(this.layer, this.session, this.video, () => {
             this.wallet = undefined;
-            this.watch = this.balance = this.warning = undefined;
+            this.refresh();
         });
-        this.refresh();
     }
 
-    /** @returns 无。未开通广告、无库存及写盘失败分别展示，不模拟发奖。 */
+    /** @returns 无。刷新广告状态与红玉余额。 */
     private refresh(): void {
-        if (!this.field) return;
-        const { phase, message, rubies } = this.video.snapshot();
-        this.field.balance(rubies);
-        if (!this.balance || !this.warning || !this.watch) return;
-        this.balance.string = rubies === null ? '存档不可用' : rubies.toLocaleString('en-US') + ' 红玉';
-        this.warning.string = message;
-        this.watch.node.parent!.active = ['ready', 'pending', 'blocked', 'unavailable'].indexOf(phase) >= 0;
-        this.watch.string = phase === 'pending' ? '重新入账' : phase === 'unavailable' ? '重新加载广告' :
-            phase === 'blocked' ? '重新检查存储' : '看广告得 1,000 红玉';
+        this.field?.balance(this.video.snapshot().rubies);
+        this.wallet?.refresh();
     }
 
     /** @returns 无。切后台撤销尚未显示的重试。 */
