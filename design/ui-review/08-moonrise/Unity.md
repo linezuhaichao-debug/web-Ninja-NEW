@@ -1,4 +1,4 @@
-# 月下召集　08 Unity 美术包
+# 转个忍者　08 Unity 美术包
 
 把 Assets 下的 MoonriseArt、MoonriseSummon、MoonriseUI 目录与同名 .meta 一起放入项目 Assets。若已有 07 或第一轮 UI 包，请沿用同路径同 GUID 资源，避免重复复制。资源清单 index.csv 的路径以完整验收包为准，单独 Unity 包去掉路径开头的 Unity/ 即可定位。
 

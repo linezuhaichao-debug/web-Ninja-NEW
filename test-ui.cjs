@@ -1,5 +1,5 @@
 'use strict';
-// 用一次性浏览器上下文跑真实按钮，所有夹具只存在于该上下文。可传 NinjaWars.html 验证离线包。
+// 用一次性浏览器上下文跑真实按钮，所有夹具只存在于该上下文。可传 转个忍者.html 验证离线包。
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
@@ -60,7 +60,7 @@ async function checkUI(browser, width, height) {
   page.setDefaultTimeout(4500);
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('requestfailed', (r) => errors.push(r.url().slice(0, 120)));
-  if (file.endsWith('NinjaWars.html'))
+  if (path.basename(file) !== 'index.html')
     page.on('request', (r) => {
       if (!r.isNavigationRequest() && !/^(blob|data):/.test(r.url())) errors.push(r.url().slice(0, 120));
     });

@@ -67,7 +67,7 @@ run(async p=>{
    g.fillStyle='#101929';g.fillRect(0,0,c.width,c.height);
    function label(s,x,y,col,size){g.fillStyle=col;g.font='bold '+size+'px Microsoft YaHei';g.fillText(s,x,y)}
    const gold='#ffce7a',light='#fff1dd',dim='#b6c8df',aqua='#82dfc8';
-   label('月下召集　/　文字与间距',32,59,gold,35);label('390 × 844　 ·　2 倍截图局部',1269,55,dim,22);
+   label('转个忍者　/　文字与间距',32,59,gold,35);label('390 × 844　 ·　2 倍截图局部',1269,55,dim,22);
    label('调整前   ·   10b',30,120,dim,27);label('调整后   ·   10c',830,120,aqua,27);
    for(const [id,top,h,y] of [['01',94,137,142],['02L',225,865,301],['03L',94,173,1189]]){
      for(const [i,dir] of ['Before10b','Before10c'].entries()){

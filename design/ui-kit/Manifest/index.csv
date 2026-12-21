@@ -158,7 +158,7 @@ scene.boss,Scenes,boss.art,07L,978×480,RGBA,alpha,L 978×480,,,0.5/0,,normal,Il
 scene.empty,Scenes,scene.empty,10R,864×648,RGBA,alpha,L 864×648,,,0.5/0.5,,normal,Illustration/empty.png,1448×1086,b8e83294273ed11b9b33813e2d63b6a7f077ca3341ea63dfef64e5d46dd3dd9c
 scene.leap,Scenes,scene.leap,14L,1170×1584,RGBA,alpha,L 1170×1584,,,0.5/0.5,,normal,Illustration/leap.png,1086×1448,eb878092bdc44e2738b542ebe68cf3a3b8b36630f19cb24b36eb60e9890d7b78
 scene.pile,Scenes,scene.pile,15L,720×408,RGBA,alpha,L 720×408,,,0.5/0.5,,normal,Illustration/pile.png,1672×941,24f71dd11f566ea71c87a5a3ee94567b6004f156c01e6683f7490dc571c7179b
-scene.logo,Scenes,scene.logo,14L,1044×504,RGBA,alpha,L 1044×504,,,0.5/0.5,,normal,Illustration/logo.png,1774×887,25dd754f5d88920881fa04b4446a05a8828db7a235a319a0fc6ba9c02edbd22b
+scene.logo,Scenes,scene.logo,14L,1044×504,RGBA,alpha,L 1044×504,,,0.5/0.5,,normal,Illustration/logo.png,1774×887,7ec9ab1c6f15373954dee0985f04494cb09a329e7ce0f701d21b21d565aaaad4
 scene.eaves,Scenes,roof.tiles,01 14L,1170×288,RGBA,alpha,L 1170×288,,,0.5/0.5,,normal,Illustration/eaves.png,2172×724,f161e0ce603c689523f880178059fe4933ae84412871d917368507555ac43b7c
 scene.lantern,Scenes,prop.lantern,01,180×402,RGBA,alpha,L 180×402,,,0.5/1,,normal,Illustration/lantern.png,887×1774,67d226eb4f337301a09ed659e3eadc578a1557aadc9c799e4e58d2bb06c8b651
 scene.bridge,Scenes,field.bridge,08L 08C 08R,1536×1024,RGBA,alpha,L 1080×720,,,0.5/0,,normal,Illustration/bridge.png,1536×1024,37c938bcfa38a9f4c4b54ba106d32199b08b0c3dff79dd115cb502cbcb635405

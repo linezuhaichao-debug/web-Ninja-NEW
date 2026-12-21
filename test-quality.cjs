@@ -1,5 +1,5 @@
 'use strict';
-// node test-quality.cjs [NinjaWars.html] [--preview]。仅使用临时存档，不接触玩家数据。
+// node test-quality.cjs [转个忍者.html] [--preview]。仅使用临时存档，不接触玩家数据。
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');

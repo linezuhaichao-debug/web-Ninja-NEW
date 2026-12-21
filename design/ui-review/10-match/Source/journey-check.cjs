@@ -51,7 +51,7 @@ run(async p=>{
    const im=new Image;im.src=root+'/390/'+k+'.png';await im.decode();
    g.drawImage(im,0,94,780,1526,x,56,390,763);
   }
-  g.fillStyle='#84decb';g.fillText('月下召集    /    10h      ·      实际切图拼装      ·      390 × 844 安全区',18,863);
+  g.fillStyle='#84decb';g.fillText('转个忍者    /    10h      ·      实际切图拼装      ·      390 × 844 安全区',18,863);
   const gray=document.createElement('canvas');gray.width=1440;gray.height=1280;
   for(const [i,key] of ['07L','08C'].entries()){
    await openPage(key);const shot=compose(key,360,640,{gray:true}).canvas;

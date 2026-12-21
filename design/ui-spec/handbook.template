@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>忍战 · 月下召集 ｜ Unity 手机 UI 美术资源生产规范</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>转个忍者 ｜ Unity 手机 UI 美术资源生产规范</title>
 <style>
 @font-face{font-family:Brush;src:url(data:font/woff2;base64,@@BRUSH@@)}
 :root{--ink:#101328;--night:#252c4e;--paper:#fff2cf;--wine:#981d38;--red:#ff503d;--gold:#ffca47;--jade:#53e0b0;--slate:#485c86;--line:#d9d7cf;--bg:#f6f5ef}
@@ -12,9 +12,9 @@ button,select{font:inherit;font-size:15px;color:inherit;min-height:44px;cursor:p
 #phone{background:#fff;border:1px solid var(--line);padding:20px;margin:16px 0}.phones{display:flex;gap:28px;align-items:center;flex-wrap:wrap}.phones h4{margin:0 0 10px}.devices{display:flex;gap:18px;flex:0 1 auto;align-items:center}.device{width:162px;box-shadow:0 0 0 3px var(--night);border-radius:8px;overflow:hidden;background:repeating-linear-gradient(45deg,var(--slate) 0 4px,var(--ink) 4px 8px)}.device div{display:grid;align-items:center;text-align:center;font-size:14px;line-height:1.15;color:var(--ink);font-weight:bold;border-bottom:1px solid #10132855}.device .dark{color:var(--paper);background:var(--night)}.device .teal{background:#53e0b0}.device .parch{background:var(--paper)}.device .key{background:var(--gold)}.device .sky{background:#93b8cd}.device .space{background:#fff}.phones .legend{flex:1;min-width:min(100%,260px)}.phones h4{font-size:21px}.legend b{color:var(--wine)}.legend p{font-size:15px}.legend select{width:100%;margin-bottom:10px}.legend small{font-size:14px;color:var(--slate)}.legend a{color:var(--wine)}
 @media(max-width:680px){.devices{justify-content:center;width:100%;gap:12px}.device{width:min(40vw,158px)}.device div{font-size:12px}#phone{padding:14px}.phones{gap:18px}.count{display:block}.brand{font-size:13px;gap:6px}.rev{font-size:12px;padding-inline:6px}.metrics{column-gap:4px}.metrics b{font-size:15px}h1{font-size:clamp(22px,7vw,29px)}}
 </style></head>
-<body><header><div class="wrap"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 17A13 13 0 1 1 15 3A10 10 0 1 0 28 17" fill="#FFCA47"/><path fill="#ff503d" d="m23 1 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg>忍战 · 月下召集 <span class="rev">UNITY · RC2 · 尺寸评审</span></div><h1>手机 UI 美术资源生产规范</h1><p>Unity 竖屏　/　1080 × 1920　·　宽度匹配　<span class="count">·　48 屏　·　@@COUNT@@ 处标注</span></p></div></header>
+<body><header><div class="wrap"><div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28 17A13 13 0 1 1 15 3A10 10 0 1 0 28 17" fill="#FFCA47"/><path fill="#ff503d" d="m23 1 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></svg>转个忍者 <span class="rev">UNITY · RC2 · 尺寸评审</span></div><h1>手机 UI 美术资源生产规范</h1><p>Unity 竖屏　/　1080 × 1920　·　宽度匹配　<span class="count">·　48 屏　·　@@COUNT@@ 处标注</span></p></div></header>
 <nav><div><a href="#viewer">原图量尺</a><a href="#ch01">手机适配</a><a href="#ch02">按钮与字级</a><a href="#ch03">透明图标</a><a href="#ch04">框体与背景</a><a href="#ch05">Unity 导入</a><a href="#ch06">新增与验收</a></div></nav>
-<main>@@BODY@@<footer>忍战 · 月下召集　/　UI 资源生产规范　　原图、测量框和页面切换均可离线查看。新版资源尚未接入游戏。</footer></main>
+<main>@@BODY@@<footer>转个忍者　/　UI 资源生产规范　　原图、测量框和页面切换均可离线查看。新版资源尚未接入游戏。</footer></main>
 <script id="source" type="application/json">@@DATA@@</script>
 <script>
 const {cases,pages,samples,families,font,images}=JSON.parse(document.querySelector('#source').textContent);

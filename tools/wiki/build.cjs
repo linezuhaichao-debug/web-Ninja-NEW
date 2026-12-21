@@ -44,7 +44,8 @@ function collect() {
     ['old-material', '06 材质试装', 'design/ui-review/06-materials'],
     ['old-cast', '早期角色与五灵分镜', 'design'],
     ['old-shots', '旧版实机记录', '', /\.(jpg|mp4)$/],
-    ['old-output', '历史样片与工坊预览', 'output', /^(?!Moonrise-|Moonlit-|spirit-casts).*\.(png|mp4|jpg)$/],
+    ['game-icon', '转个忍者 · 小游戏图标', 'output', /^wechat-avatar-144\.png$/],
+    ['old-output', '历史样片与工坊预览', 'output', /^(?!Moonrise-|Moonlit-|spirit-casts|wechat-avatar-).*\.(png|mp4|jpg)$/],
   ]) {
     const items = files(folder, filter);
     if (!items.length) throw Error('空图集 ' + folder);

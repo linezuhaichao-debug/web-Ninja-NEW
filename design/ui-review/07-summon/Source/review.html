@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>月下召集 · 分层试装</title><style>
+<title>转个忍者 · 分层试装</title><style>
 *{box-sizing:border-box}body{margin:0;background:#101328;color:#fff2cf;font:16px/1.55 'Microsoft YaHei',sans-serif}main{display:flex;align-items:center;justify-content:center;gap:clamp(24px,5vw,92px);padding:24px;min-height:100vh}figure{margin:0;width:min(48vw,44vh,470px);flex:none}canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab;box-shadow:0 14px 58px #04061788;border-radius:9px}canvas:active{cursor:grabbing}section{width:min(415px,43vw)}header{color:#ffca47;font-size:13px;letter-spacing:3px}h1{font-size:30px;margin:8px 0 4px}h2{font-size:16px;margin:22px 0 10px}p{font-size:14px;color:#b7c9df;margin:6px 0 12px}button,select{font:inherit;font-weight:bold;color:inherit;min-height:46px;background:#252c4e;border:1px solid #485c86;border-radius:8px;padding:8px;cursor:pointer}button:hover{border-color:#ffca47}button[aria-pressed=true]{background:#ffca47;color:#101328;border-color:#ffca47}select{width:100%;margin-top:12px;font-size:14px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}b{color:#ffca47;float:right;font-variant-numeric:tabular-nums}input{accent-color:#ffca47}input[type=range]{width:100%;height:34px;margin:0;cursor:grab}label{display:flex;align-items:center;gap:7px;font-size:14px;min-height:44px;cursor:pointer}input[type=checkbox]{width:18px;height:18px}footer{border-top:1px solid #394364;padding-top:13px;margin-top:14px;color:#93b8cd;font-size:13px}.sep{display:flex;justify-content:space-between;font-size:13px;color:#93b8cd}
 @media(max-width:730px){main{flex-direction:column;justify-content:flex-start;padding:0;gap:18px}figure{width:min(100vw,470px)}section{width:min(100vw,470px);padding:0 17px 32px}canvas{border-radius:0}h1{font-size:24px}}
 </style></head>
 <body><main><figure><canvas id="phone" width="1080" height="2337" aria-label="可按下左右吊牌、拖动红球和切换倍率的召集美术预览"></canvas></figure>
-<section><header>忍战 · 月下召集　/　07</header><h1>召集柜分层试装</h1>
+<section><header>转个忍者　/　07</header><h1>召集柜分层试装</h1>
 <p>按住左右吊牌或向下拖动红球，松手复位。用下方控件可定格检查各个部件。</p>
 <div class="grid" id="modes"><button data-view="normal">默认</button><button data-view="pool">按左牌</button><button data-view="daily">按右牌</button><button data-view="clean">净柜体</button><button data-view="slot">空滑槽</button><button data-view="pulled">拉到底</button></div>
 <h2>拉杆行程 <b id="value">0%</b></h2><input aria-label="拉杆行程" id="slide" type="range" min="0" max="100" step="1" value="0"><div class="sep"><span>待机</span><span>45% 触发线</span><span>到底</span></div>

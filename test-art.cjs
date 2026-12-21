@@ -1,4 +1,4 @@
-// Run with node test-art.cjs [index.html|NinjaWars.html] after an art batch.
+// Run with node test-art.cjs [index.html|转个忍者.html] after an art batch.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -279,7 +279,7 @@ async function check(browser, width, height, reducedMotion) {
     await readyForPrint;
     if (
       document.documentElement.lang !== 'zh-CN' ||
-      !document.querySelector('h1').textContent.includes('忍战')
+      document.querySelector('h1').textContent.trim() !== '转个忍者'
     )
       throw Error('手册需使用简体中文');
     return {
@@ -290,6 +290,19 @@ async function check(browser, width, height, reducedMotion) {
   assert.deepEqual(proof, { width, chips: Object.values(pigment) });
   await page.goto(local(process.argv[2] || 'index.html'));
   await page.evaluate(() => document.fonts.ready);
+  assert.equal(await page.title(), '转个忍者');
+  const icon = await page.locator('link[rel=icon]').getAttribute('href');
+  const avatar = await page.locator('header .player img.uiFace').evaluate(async img => {
+    await img.decode();
+    return [img.src, img.naturalWidth, img.naturalHeight];
+  });
+  const source = 'output/wechat-avatar-144.png';
+  const expectedIcon = path.basename(process.argv[2] || 'index.html') === 'index.html' ? source :
+    'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, source), 'base64');
+  assert.ok(icon === expectedIcon, '网页和离线包应使用同一张赤影图标');
+  assert.ok(await page.locator('link[rel=apple-touch-icon]').getAttribute('href') === icon);
+  assert.ok(avatar[0] === new URL(icon, page.url()).href);
+  assert.deepEqual(avatar.slice(1), [144, 144]);
   if (width === 390) await checkStances(page);
   const tap = (a) =>
     page

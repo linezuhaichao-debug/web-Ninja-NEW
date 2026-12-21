@@ -37,7 +37,7 @@ function compare(roster) {
   rect(0, 0, width, sheet.height, ink);
   rect(18, 17, 8, 37, red);
   title('通灵契约', 42, 49, 34, paper, 'left');
-  title('忍战  ／  月下召集', width - 22, 44, 21, gold, 'right');
+  title('转个忍者', width - 22, 44, 21, gold, 'right');
   const columns = [
     [8, 390, '起势   ·   0.12 秒', night, paper],
     [403, 390, '普通技   ·   命中', night, sky],

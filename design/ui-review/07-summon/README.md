@@ -1,4 +1,4 @@
-# 月下召集 · 07 召集界面分层试装
+# 转个忍者 · 07 召集界面分层试装
 
 [离线预览](index.html)　·　[手机合成](Proof/phone-pair.png)　·　[净柜体](Unity/Assets/MoonriseSummon/Cabinet/cabinet.clean.png)　·　[拆件图板](Proof/parts.png)　·　[动作对照](Proof/states.png)　·　[切图坐标](index.csv)
 

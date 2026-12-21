@@ -65,7 +65,7 @@ run(async p=>{
    function pic(){return c.toDataURL().split(',')[1]}
    for(let k of ['08R','08C','08L'])await openPage(k);
    init(1500,1226);
-   label('忍战 · 月下召集',40,52,37,gold);label('战斗美术字',376,53,29);label('独立 PNG     /     按位拼装',1460,52,23,blue,'right');
+   label('转个忍者',40,52,37,gold);label('战斗美术字',376,53,29);label('独立 PNG     /     按位拼装',1460,52,23,blue,'right');
    label('01    波次提示',40,124,24,teal);
    ['wave1','wave2','wave3','wave4','boss'].forEach((k,i)=>{
     bg(40+i*287,156,272,154);sprite('battle.'+k,44+i*287,162,264,142)
@@ -86,7 +86,7 @@ run(async p=>{
     label('×'+cost,x+231,1170,24,milk,'center')
    }
    let type=pic();init(1536,1225);
-   label('忍战 · 月下召集',38,52,38,gold);label('战斗试装',374,52,28);label('390 × 844    /    安全区内',1496,52,22,blue,'right');
+   label('转个忍者',38,52,38,gold);label('战斗试装',374,52,28);label('390 × 844    /    安全区内',1496,52,22,blue,'right');
    for(let [i,k]of ['08L','08C','08R'].entries()){
     let x=38+496*i;
     label(k+'　'+screens[k],x,121,25,teal);

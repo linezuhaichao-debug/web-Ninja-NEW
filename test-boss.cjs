@@ -164,8 +164,8 @@ async function checkBoss() {
   try {
     for (const [file, width, height, reducedMotion] of [
       ['index.html', 390, 844, 'no-preference'],
-      ['NinjaWars.html', 360, 640, 'no-preference'],
-      ['NinjaWars.html', 360, 640, 'reduce'],
+      ['转个忍者.html', 360, 640, 'no-preference'],
+      ['转个忍者.html', 360, 640, 'reduce'],
     ]) {
       const page = await browser.newPage({ viewport: { width, height }, offline: true, reducedMotion });
       const errors = [];

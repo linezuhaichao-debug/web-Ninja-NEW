@@ -22,7 +22,7 @@ run(async p=>{
      let im=await get(url),w=im.width/cols,h=im.height;if(!Number.isInteger(w)||h!==w*2)throw Error('board '+id);
      area(w,h);g.drawImage(im,index*w,0,w,h,0,0,w,h);
      const original=save(),ph=await get(proof);
-     area(1120,1212);text(id+'   '+title,34,43,33,gold);text('忍战 · 月下召集     /     10k.1',1084,44,22,muted,true);
+     area(1120,1212);text(id+'   '+title,34,43,33,gold);text('转个忍者     /     10k.1',1084,44,22,muted,true);
      text('原设计稿',34,105,23,light);text('05   /   '+(cols===1?'单幅':['左','中','右'][cols===2?index*2:index]),546,105,19,muted,true);
      text('实际切图拼装',574,105,23,jade);text('390 × 844    ·    安全区内',1086,105,19,muted,true);
      const f=512*763/390;rim(34,136,512,1024);g.drawImage(im,index*w,0,w,h,34,136,512,1024);
@@ -33,7 +33,7 @@ run(async p=>{
    };
    window.focus=async rows=>{
     area(1520,1654);
-    text('忍战 · 月下召集',36,50,35,gold);text('原稿与切图拼装对照',353,51,30,light);text('10k.1     /     390 × 844 安全区',1480,50,24,muted,true);
+    text('转个忍者',36,50,35,gold);text('原稿与切图拼装对照',353,51,30,light);text('10k.1     /     390 × 844 安全区',1480,50,24,muted,true);
     for(let [i,{a,b,title,id}]of rows.entries()){
      const x=36+i%2*737,y=137+Math.floor(i/2)*765;
      text(id+'  '+title,x,y,26,light);text('原稿',x+344,y,21,muted,true);text('切图拼装',x+362,y,21,jade);

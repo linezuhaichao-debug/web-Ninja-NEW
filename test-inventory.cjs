@@ -1,6 +1,6 @@
 'use strict';
 
-// 使用隔离的浏览器新档复现三件穿戴、六件闲置和同级堆。可传入 NinjaWars.html 离线复测。
+// 使用隔离的浏览器新档复现三件穿戴、六件闲置和同级堆。可传入 转个忍者.html 离线复测。
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');

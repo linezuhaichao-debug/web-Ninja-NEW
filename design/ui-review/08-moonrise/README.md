@@ -1,4 +1,4 @@
-# 忍战 · 月下召集　08 手机界面精修与拆件
+# 转个忍者　08 手机界面精修与拆件
 
 [离线验收](index.html)　·　[四屏例图](Proof/overview.png)　·　[养成四页](Proof/growth.png)　·　[战斗台拆件](Proof/layers.png)　·　[49 张精修切图](Proof/atlas.png)　·　[状态检查](Proof/states.png)
 

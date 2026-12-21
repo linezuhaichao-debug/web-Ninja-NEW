@@ -1,5 +1,5 @@
 'use strict';
-// node test-portraits.cjs [NinjaWars.html] [--preview]。使用临时浏览器，所有角色只解锁在测试存档内。
+// node test-portraits.cjs [转个忍者.html] [--preview]。使用临时浏览器，所有角色只解锁在测试存档内。
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, '.test'] }));
@@ -107,7 +107,7 @@ async function checkDetail(id) {
       const name = i ? finisher(id) : slotSkill(id);
       const image = i ? 'awaken.' + id : id === 8 ? 'detail.spiritfire' : 'skill.' + id;
       if (btn.querySelector('strong').textContent !== name || pictures[i].getAttribute('src') !== uiSource(image) ||
-          (location.pathname.endsWith('NinjaWars.html') && !pictures[i].src.startsWith('blob:')) ||
+          (!location.pathname.endsWith('/index.html') && !pictures[i].src.startsWith('blob:')) ||
           btn.scrollWidth > btn.clientWidth + 1 || btn.offsetHeight < 44)
         throw Error(names[id] + ' 招式名称、图标或热区不符');
       btn.click();

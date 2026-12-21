@@ -114,7 +114,7 @@ async function preview() {
 async function check() {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
-    for (const [file, width, height] of [['index.html', 390, 844], ['NinjaWars.html', 360, 640]]) {
+    for (const [file, width, height] of [['index.html', 390, 844], ['转个忍者.html', 360, 640]]) {
       const page = await browser.newPage({ viewport: { width, height }, offline: true, deviceScaleFactor: 2 });
       const errors = [];
       page.on('pageerror', err => errors.push(err.message));
@@ -134,7 +134,7 @@ async function check() {
         assert.equal(clips, 10);
       }
       // 独立版内嵌了同一张图集，允许从 file:// 页面读回画布像素。
-      if (file === 'NinjaWars.html' && process.argv.includes('--preview')) {
+      if (file === '转个忍者.html' && process.argv.includes('--preview')) {
         const png = await page.evaluate(preview);
         fs.writeFileSync(path.join(__dirname, 'output/Moonrise-Ninjas.png'), Buffer.from(png, 'base64'));
       }

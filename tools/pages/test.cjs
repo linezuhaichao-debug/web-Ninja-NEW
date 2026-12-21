@@ -34,6 +34,9 @@ async function visit(profile, width, height, expected) {
     requests.length = 0;
     const start = Date.now();
     await page.goto(remote ? target : 'http://127.0.0.1:' + server.address().port + base);
+    assert.equal(await page.title(), '转个忍者');
+    const icon = await page.locator('link[rel=icon]').getAttribute('href');
+    assert.ok(icon === 'data:image/png;base64,' + fs.readFileSync('output/wechat-avatar-144.png', 'base64'));
     await page.locator('#opening').waitFor({ state: 'detached', timeout: remote ? 240000 : 12000 });
     const stats = await page.evaluate(async () => {
       const store = await caches.open('ninja-wars:' + new URL('.', document.baseURI).pathname);

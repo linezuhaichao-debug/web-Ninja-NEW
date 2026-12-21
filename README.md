@@ -1,4 +1,4 @@
-# 忍战 · 月下召集
+# 转个忍者
 
 **[打开设计 Wiki](DesignWiki.html)**　[工程现状](DesignWiki.html#state)　[美术手册](DesignWiki.html#art-book)　[角色动作册](DesignWiki.html#motion-book)　[48 屏实机对照](DesignWiki.html#compare)　[绘图提示词](DesignWiki.html#prompts)　[玩法规则](DesignWiki.html#gameplay)　[大世界与城战原型](DesignWiki.html#world)
 
@@ -12,7 +12,9 @@
 
 [进入游戏](index.html)　·　[48 屏手册与实机对照](output/Moonrise-Review/index.html)　·　[八屏实机预览](output/Moonrise-UI.jpg)　·　[背包调整前后对照](output/Moonrise-Inventory.jpg)　·　[10k.1 界面稿](design/ui-review/10-match/index.html)
 
-直接打开 `index.html` 即可本地试玩。需要单文件分享或运行离线版测试时，在仓库根目录执行 `node bundle.cjs` 生成 `NinjaWars.html`。Git 忽略这个文件。代码或素材更新后，按需重新打包。
+直接打开 `index.html` 即可本地试玩。需要单文件分享或运行离线版测试时，在仓库根目录执行 `node bundle.cjs` 生成 `转个忍者.html` 和兼容原路径的 `NinjaWars.html`。Git 忽略这两个文件。代码或素材更新后，按需重新打包。
+
+网页标签、主屏幕和玩家头像共用[赤影图标](output/wechat-avatar-144.png)（144 × 144），启动页使用[游戏徽标](assets/ui/scene.logo.webp)。离线版和 Pages 构建都会内嵌图标。
 
 召集、图鉴、养成、背包、补给、设置、关卡、出战小队与结算已接入原有存档。左侧吊牌可查概率、[玩法图解](output/Moonrise-Review/game/390/13L-extra.jpg)和最近 60 盘记录，点一盘可回看逐线奖励。右侧吊牌可领取每日补给和任务奖励。[领完每日补给](output/Moonrise-Review/game/390/13C-extra.jpg)后仍可点蓝色任务按钮，红点表示有奖励可领。顶栏余额用 K、M、B、T 缩写，点开查看完整数量。
 
@@ -64,7 +66,7 @@
 
 这是手机竖版单机原型。桌面浏览器也采用同一套竖屏界面。当前角色可在[动作册](Moonrise.html)逐帧查看。旧版录像保留作流程记录，包括[普攻半速回放](output/basic-attacks.mp4)、[连续战斗](output/continuous-battle.mp4)和[收尾演示](output/battle-ending.mp4)。演示使用固定随机数和预设进度，正式游戏仍按原概率转动。
 
-用浏览器打开完整解压后的 index.html，或单独打开已内嵌资源的 NinjaWars.html。手机文件预览器可能禁止网页脚本，遇到这种情况请通过浏览器打开网页。进度保存在当前浏览器的本地存储中。继续旧存档时请使用相同的浏览器和原来的 index.html 路径。移动路径、切换单文件版或清理浏览器数据可能导致原进度不可见。
+用浏览器打开完整解压后的 index.html，或单独打开已内嵌资源的 转个忍者.html。手机文件预览器可能禁止网页脚本，遇到这种情况请通过浏览器打开网页。进度保存在当前浏览器的本地存储中。继续旧存档时请使用相同的浏览器和原来的文件路径。移动路径、切换单文件版或清理浏览器数据可能导致原进度不可见。
 
 赤影的分件与关节在 `artwork/swordsman.cjs`，常态姿势和膝部解算在 `swordsmanMoves.js` 和 `swordsmanRig.js`。觉醒使用独立的 `lotusRig.js`，取景、火刃和暗场穿阵分别见 `lotusScene.js`、`lotusFire.js`、`lotusFinish.js`。其他八名人形在 `artwork/guards.cjs` 定义部件，`clanRig.js` 装配骨架，`combatMoves.js` 编排常态动作。五名同伴在 `clanAwake.js` 编排觉醒姿势。`clanIntro.js` 控制眼神特写和动作快慢，`clanCurtains.js` 绘制开场，`clanScene.js` 把实际敌人和骨架交给五段独立镜头，`clanSound.js` 按动作节拍播放音效。可查看[五人实战录像](output/Moonrise-Finishes.mp4)及[分镜与命中时间](design/moonrise/README.md#雪樱岩藏夜蝶雷牙空山)。修改后运行 `node export-combat.cjs`、`node bundle.cjs`，用 `node test-art.cjs` 检查脚底落点。
 
@@ -76,23 +78,23 @@
 
 在仓库根目录依次运行 `node tools/ui-review/capture.cjs` 和 `node tools/ui-review/export.cjs`，更新逐屏对照页。前者在 360 × 640 和 390 × 844 下分别打开[手册](design/ui-review/10-match/index.html)和游戏，原始双倍截图保存在 `.test/` 下。后者核对手册归档图并更新实机截图。「调整前」保留同一测试存档的画面，07、11、13L、13C 和 16L 来自 `55b57e3`，08 至 10 来自 `2ac7df4`，其余来自 `3f2043c`。战斗截图在临时存档中固定波次、转盘结果与动画帧。
 
-执行 `node test-journey.cjs` 或 `node test-journey.cjs NinjaWars.html`，检查关卡解锁、换位、选兽、取消、存档恢复、首通与复刷。实际开战、胜负结算和再战由 `node test-art.cjs` 验证。重新打包后运行 `node test-field.cjs`，逐关检查网页和离线版的远景、桥面和三路落点。运行 `node test-boss.cjs` 检查两位首领的霸体、破防、恢复及 11 种觉醒的受击表现。
+执行 `node test-journey.cjs` 或 `node test-journey.cjs 转个忍者.html`，检查关卡解锁、换位、选兽、取消、存档恢复、首通与复刷。实际开战、胜负结算和再战由 `node test-art.cjs` 验证。重新打包后运行 `node test-field.cjs`，逐关检查网页和离线版的远景、桥面和三路落点。运行 `node test-boss.cjs` 检查两位首领的霸体、破防、恢复及 11 种觉醒的受击表现。
 
-运行 `node test-ui.cjs` 和 `node test-ui.cjs NinjaWars.html` 分别检查网页版和离线版。测试在临时浏览器中操作，覆盖领取、换券、升级、进阶、忍具转移、升星与强化、刷新恢复、八线命中和历史回看。
+运行 `node test-ui.cjs` 和 `node test-ui.cjs 转个忍者.html` 分别检查网页版和离线版。测试在临时浏览器中操作，覆盖领取、换券、升级、进阶、忍具转移、升星与强化、刷新恢复、八线命中和历史回看。
 
-[货币与道具实机对照](output/Moonrise-ItemQuality.jpg)中，背包只在顶栏显示余额。货币品质框仅用于养成消耗与关卡奖励，铜钱用白框，红玉与抽卡券用金橙框。运行 `node test-currency.cjs NinjaWars.html` 可核对显示范围、品质色和余额。
+[货币与道具实机对照](output/Moonrise-ItemQuality.jpg)中，背包只在顶栏显示余额。货币品质框仅用于养成消耗与关卡奖励，铜钱用白框，红玉与抽卡券用金橙框。运行 `node test-currency.cjs 转个忍者.html` 可核对显示范围、品质色和余额。
 
 点顶栏的[红玉](output/Moonrise-Review/game/390/15C.webp)，选择「看广告」。看完 5 秒游戏内宣传页，自动获得 1,000 红玉并存入本地存档。提前关闭不发奖。当前版本可离线观看，未接入第三方广告平台。
 
 点顶栏的[抽卡券](output/Moonrise-Review/game/390/15R.webp)，可用加减按钮、直接输入或点「最大」选张数。每张 100 红玉，核对合计后点「兑换」才会扣款并发券。
 
-运行 `node test-forge.cjs NinjaWars.html --preview` 从旧版存档验证首通、复刷、选材、满星后继续强化和刷新恢复，并更新[忍具实机对照](output/Moonrise-Forge.jpg)。
+运行 `node test-forge.cjs 转个忍者.html --preview` 从旧版存档验证首通、复刷、选材、满星后继续强化和刷新恢复，并更新[忍具实机对照](output/Moonrise-Forge.jpg)。
 
-运行 `node test-inventory.cjs` 或 `node test-inventory.cjs NinjaWars.html`，在 583 × 924、360 × 640 和 390 × 844 下检查双层货架、独立翻页、升星与强化后的定位和碎片滚动。背包对照图两侧使用相同的临时存档，含三件已穿戴忍具和六件闲置忍具。
+运行 `node test-inventory.cjs` 或 `node test-inventory.cjs 转个忍者.html`，在 583 × 924、360 × 640 和 390 × 844 下检查双层货架、独立翻页、升星与强化后的定位和碎片滚动。背包对照图两侧使用相同的临时存档，含三件已穿戴忍具和六件闲置忍具。
 
-[忍具奖池、装配和背包对照](output/Moonrise-Quality.jpg)中的框色取自图鉴品质，亮星取自每件忍具的升星进度。奖池展示初始一星。忍具与养成道具使用四角包边框，橙档使用金橙放射底纹、金色包边和双星芒。已获得的忍具在图标右上角显示强化等级，名称不再重复标注。运行 `node test-quality.cjs` 或 `node test-quality.cjs NinjaWars.html` 可在四种尺寸下逐件核对十件忍具，加 `--preview` 更新对照图。
+[忍具奖池、装配和背包对照](output/Moonrise-Quality.jpg)中的框色取自图鉴品质，亮星取自每件忍具的升星进度。奖池展示初始一星。忍具与养成道具使用四角包边框，橙档使用金橙放射底纹、金色包边和双星芒。已获得的忍具在图标右上角显示强化等级，名称不再重复标注。运行 `node test-quality.cjs` 或 `node test-quality.cjs 转个忍者.html` 可在四种尺寸下逐件核对十件忍具，加 `--preview` 更新对照图。
 
-[忍者、通灵兽与养成道具逐件对照](output/Moonrise-Portraits.jpg)按角色排列八处实机截图。忍者和通灵兽使用同一套[五档切角框](output/Moonrise-Frames.png)。白、绿、蓝、紫四档只对边框调色，橙档使用原版黄金框。详情名签的菱形扣也表示品质，星星表示养成进度。碎片继承角色头像和品质，使用道具框与左下角的拼图标记。修行卷轴和强化石没有品质分级，统一使用雾蓝框。运行 `node test-portraits.cjs` 或 `node test-portraits.cjs NinjaWars.html` 检查两版，加 `--preview` 更新对照图。
+[忍者、通灵兽与养成道具逐件对照](output/Moonrise-Portraits.jpg)按角色排列八处实机截图。忍者和通灵兽使用同一套[五档切角框](output/Moonrise-Frames.png)。白、绿、蓝、紫四档只对边框调色，橙档使用原版黄金框。详情名签的菱形扣也表示品质，星星表示养成进度。碎片继承角色头像和品质，使用道具框与左下角的拼图标记。修行卷轴和强化石没有品质分级，统一使用雾蓝框。运行 `node test-portraits.cjs` 或 `node test-portraits.cjs 转个忍者.html` 检查两版，加 `--preview` 更新对照图。
 
 ### 机关工坊历史资源
 
@@ -110,7 +112,7 @@
 
 每批在 390 × 844 和 360 × 640 下按原尺寸检查，正文至少 14 CSS 像素，短标签至少 12 像素，点击范围至少 44 × 44 像素。用灰阶和减少动态效果模式复核红圈、文字预警、技能顺序和选中状态。
 
-安装 Chrome 和 playwright-core 后，执行 `node test-art.cjs` 检查画面和交互。`node test-workshop.cjs` 检查图集、长余额、倍率、短拉取消、完整下拉、扣券和刷新后的记录。执行 `node proof.cjs` 检查网页美术手册并更新 1920 × 1080 宣传图。手册的实机图与逐屏对照共用，修改界面后按上文重拍。执行 `node bundle.cjs` 更新单文件游戏，再执行 `node test-workshop.cjs NinjaWars.html`、`node test-art.cjs NinjaWars.html` 和 `node test-field.cjs` 检查离线版本。
+安装 Chrome 和 playwright-core 后，执行 `node test-art.cjs` 检查画面和交互。`node test-workshop.cjs` 检查图集、长余额、倍率、短拉取消、完整下拉、扣券和刷新后的记录。执行 `node proof.cjs` 检查网页美术手册并更新 1920 × 1080 宣传图。手册的实机图与逐屏对照共用，修改界面后按上文重拍。执行 `node bundle.cjs` 更新单文件游戏，再执行 `node test-workshop.cjs 转个忍者.html`、`node test-art.cjs 转个忍者.html` 和 `node test-field.cjs` 检查离线版本。
 
 ## 转盘
 

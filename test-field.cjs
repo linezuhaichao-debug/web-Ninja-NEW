@@ -12,7 +12,7 @@ const { chromium } = require(
     const page = await browser.newPage({ viewport: { width: 577, height: 927 }, offline: true });
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(pathToFileURL(path.join(__dirname, 'NinjaWars.html')).href);
+    await page.goto(pathToFileURL(path.join(__dirname, '转个忍者.html')).href);
     // 确保离线包有五幅画面。按实际绘制路径验证五个独立镜头都能冻结战场并回到原战斗。
     const scenes = await page.evaluate(async () => {
       await Promise.all([battleAtlas.decode(), clanRealms.decode()]);

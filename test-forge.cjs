@@ -1,5 +1,5 @@
 'use strict';
-// node test-forge.cjs [index.html|NinjaWars.html] [--preview]，所有存档都在独立离线上下文中。
+// node test-forge.cjs [index.html|转个忍者.html] [--preview]，所有存档都在独立离线上下文中。
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, '.test'] }));

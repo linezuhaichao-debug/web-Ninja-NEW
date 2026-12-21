@@ -8,7 +8,7 @@ const { tmpdir } = require('node:os');
 process.chdir(path.resolve(__dirname, '../..'));
 const read = file => fs.readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const hash = data => createHash('sha256').update(data).digest('hex');
-const html = read('index.html');
+const html = require('../embed-icons.cjs')(read('index.html'));
 fs.mkdirSync('.test', { recursive: true });
 const output = fs.mkdtempSync('.test/pages-site-');
 fs.mkdirSync(path.join(output, 'packs'));

@@ -196,7 +196,7 @@ node test-moonrise.cjs
 node test-motion.cjs
 node test-joints.cjs
 node test-art.cjs
-node test-spirits.cjs NinjaWars.html
+node test-spirits.cjs 转个忍者.html
 node preview-contracts.cjs
 node preview-parts.cjs --gif
 node pack-moonrise.cjs

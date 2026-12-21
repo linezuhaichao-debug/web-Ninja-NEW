@@ -6,7 +6,7 @@ const encode = (file) => fs.readFileSync(path.join(__dirname, file)).toString('b
 // Large data URLs can invalidate CSS custom properties. Give shared images
 // a short, document-local URL while keeping the HTML fully offline.
 const shared = {};
-const index = read('index.html');
+const index = require('./tools/embed-icons.cjs')(read('index.html'));
 const styles = Array.from(index.matchAll(/<link rel="stylesheet" href="([^"]+)"/g), m => m[1]);
 const uiDir = 'assets/ui/';
 const numberDir = 'design/ui-review/10-match/Fonts/';
@@ -43,7 +43,7 @@ function installImages(atlases, pieces) {
 const setup = '<script>(' + installImages.toString() + ')(' + JSON.stringify(shared) + ',' + JSON.stringify(images) + ')</script>';
 const sheet = css.replace(/^[ \t]+$/gm, '');
 const html = index
-  .replace(/^[ \t]*<link[^>]*>[ \t]*\n/gm, '')
+  .replace(/^[ \t]*<link rel="stylesheet"[^>]*>[ \t]*\n/gm, '')
   .replace(
     '</head>',
     () => setup + '<style>' + sheet + '</style>\n<!--\n' + read('assets/OFL.txt') + '\n' + read(numberDir + 'OFL.txt') + '\n-->\n</head>',
@@ -56,4 +56,7 @@ const html = index
       code = code.replace(/assets\/(?:lotus|ember|clan|sakura|inari|contract)-[a-z]+\.webp/g, (image) => 'data:image/webp;base64,' + encode(image));
     return '<script>\n' + code + '\n</script>';
   });
-fs.writeFileSync(path.join(__dirname, 'NinjaWars.html'), html);
+// 保留旧路径，避免在按文件隔离存储的浏览器中丢失原有进度。
+for (const name of ['转个忍者.html', 'NinjaWars.html']) {
+  fs.writeFileSync(path.join(__dirname, name), html);
+}

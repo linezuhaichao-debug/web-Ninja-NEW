@@ -1,5 +1,5 @@
 'use strict';
-// 根目录下执行 node test-journey.cjs [NinjaWars.html]。存档只写到独立的测试上下文。
+// 根目录下执行 node test-journey.cjs [转个忍者.html]。存档只写到独立的测试上下文。
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');

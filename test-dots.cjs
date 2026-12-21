@@ -1,6 +1,6 @@
 'use strict';
 
-// node test-dots.cjs [NinjaWars.html]。仅在临时浏览器存档内同时触发各类提示。
+// node test-dots.cjs [转个忍者.html]。仅在临时浏览器存档内同时触发各类提示。
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, '.test'] }));

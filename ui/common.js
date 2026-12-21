@@ -39,9 +39,10 @@ function itemImage(id) {
   return piece(named[id] || 'item.' + id, 'uiGear');
 }
 
-/** @returns {string} 玩家账号头像沿用顶栏圆形徽章，不属于角色图鉴。 */
+/** @returns {string} 顶栏和玩家资料共用入口图标，图鉴与战斗仍按角色编号取图。 */
 function playerFace() {
-  return `<span class="coinFace">${piece('face.00', 'uiFace')}</span>`;
+  const src = document.querySelector('link[rel="icon"]').href;
+  return `<span class="coinFace"><img class="uiPic uiFace" alt="" draggable="false" src="${src}"></span>`;
 }
 
 /** @param {number} value 已点亮数量。@param {number} max 星槽数。@returns {string} 兼容灰度的星级指示。 */

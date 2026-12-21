@@ -130,7 +130,7 @@ guide=read('guide.md')
 assert set(re.findall(r'{{(\w+)}}',guide))==set(parts)
 out=guide
 for k,v in parts.items():out=out.replace('{{'+k+'}}',v)
-(D/'README.md').write_text('# 忍战 · 月下召集　手机 UI 美术资源生产规范 · Unity\n\n'+s['version']+'　尺寸评审稿。由 build.py 生成。数值以 tokens.json 为准，图集兼容规则以项目美术手册为准。\n\n'+out,encoding='utf8')
+(D/'README.md').write_text('# 转个忍者　手机 UI 美术资源生产规范 · Unity\n\n'+s['version']+'　尺寸评审稿。由 build.py 生成。数值以 tokens.json 为准，图集兼容规则以项目美术手册为准。\n\n'+out,encoding='utf8')
 md=MarkdownIt('commonmark',{'html':True}).enable('table')
 parts['inspect']='<div id="viewer"></div>'
 parts['palette']='<div class="swatches">'+''.join('<div><b style="background:'+val+'"></b>'+key+' <code>'+val+'</code></div>' for key,val in colors.items())+'</div>'

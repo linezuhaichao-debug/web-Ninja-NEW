@@ -49,7 +49,7 @@ function home() {
     interface: ['screens', 'original', 'layers', 'kit'],
   };
   return `<div class="page home">
-    <div class="hero"><div><span>晴岚月轮</span><h1>忍战设计手册</h1>
+    <div class="hero"><div><span>晴岚月轮</span><h1>转个忍者设计手册</h1>
       <a href="#style">美术核心 <b>→</b></a><a href="#gameplay">玩法文档 <b>→</b></a></div>
       <img src="assets/ui/scene.duo.webp" alt="赤影和稻荷狐击掌"></div>
     <h2 class="heading">常用手册</h2>
@@ -105,7 +105,7 @@ function route() {
   const term = id === 'search' ? params.get('q')?.trim() || '' : '';
   if (search.value.trim() !== term) search.value = term;
   const name = term ? '搜索结果' : doc?.title || groups[group][0];
-  document.title = name + ' ｜ 忍战设计 Wiki';
+  document.title = name + ' ｜ 转个忍者设计 Wiki';
   trail.innerHTML = term ? '搜索结果' : doc ? groupLink(group) + '　/　' + escapeText(doc.title) : groups[group][0];
   if (group === 'home' && !term) trail.innerHTML += '　 /　<a href="#state">工程现状</a>';
   for (const el of document.querySelectorAll('#catalog a'))

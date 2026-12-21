@@ -1,4 +1,4 @@
-# 忍战 · 月下召集　09 比例与召集界面修订
+# 转个忍者　09 比例与召集界面修订
 
 [逐层检查](index.html)　·　[按钮与页签前后对比](Proof/buttons.png)　·　[转盘记录、概率原稿对照](Proof/reference.png)　·　[召集六屏](Proof/summon.png)　·　[资料与资源](Proof/account.png)　·　[养成四页](Proof/growth.png)
 

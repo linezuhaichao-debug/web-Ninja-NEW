@@ -14,20 +14,21 @@ async function check(browser, width, height, reduced) {
   });
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || 'NinjaWars.html')).href);
+  await page.goto(pathToFileURL(path.resolve(__dirname, process.argv[2] || '转个忍者.html')).href);
   await page.evaluate(async (reduced) => {
+    const offline = !location.pathname.endsWith('/index.html');
     const texture = inariFire.image;
     const scenery = contractRealms.image;
     await Promise.all([document.fonts.ready, battleAtlas.decode(), spiritAtlas.decode(), texture.decode(),
       contractArt.image.decode(), scenery.decode(), inariShow.gate.decode()]);
     if (scenery.naturalWidth !== 3072 || scenery.naturalHeight !== 1152 ||
-        (location.pathname.endsWith('NinjaWars.html') && !scenery.src.startsWith('data:image/webp')))
+        (offline && !scenery.src.startsWith('data:image/webp')))
       throw Error('四兽觉醒场景尺寸或离线引用不符');
     if (contractArt.image.naturalWidth !== 1152 || contractArt.image.naturalHeight !== 1152 ||
-        (location.pathname.endsWith('NinjaWars.html') && !contractArt.image.src.startsWith('data:image/webp')))
+        (offline && !contractArt.image.src.startsWith('data:image/webp')))
       throw Error('四兽元素图集尺寸或离线引用不符');
     if (texture.naturalWidth !== 1254 || texture.naturalHeight !== 1254 ||
-        (location.pathname.endsWith('NinjaWars.html') && !texture.src.startsWith('data:image/webp')))
+        (offline && !texture.src.startsWith('data:image/webp')))
       throw Error('狐火图集尺寸或离线引用不符');
     if (reduced) document.documentElement.style.filter = 'grayscale(1)';
     window.requestAnimationFrame = (callback) => {

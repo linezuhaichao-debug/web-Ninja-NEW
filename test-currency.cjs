@@ -1,5 +1,5 @@
 'use strict';
-// node test-currency.cjs [index.html|NinjaWars.html]，按图鉴色板对照所有货币展示位置。
+// node test-currency.cjs [index.html|转个忍者.html]，按图鉴色板对照所有货币展示位置。
 const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const { chromium } = require(require.resolve('playwright-core', { paths: [__dirname, '.test'] }));

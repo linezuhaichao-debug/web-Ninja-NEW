@@ -12,7 +12,7 @@ run(async p=>{
  function txt(s,x,y,px,color=ivory,mode='center',brush=false){
   g.fillStyle=color;g.textAlign=mode;g.textBaseline='middle';g.font=brush?'bold '+px+'px KaiTi,STKaiti,serif':'600 '+px+'px Microsoft YaHei';g.fillText(s,x,y)
  }
- function head(s,b){txt('月下召集',38,58,58,gold,'left',true);txt('／　'+s,305,55,35,ivory,'left');txt(b,c.width-39,55,23,muted,'right');box(42,105,c.width-84,2,'#3d4860')}
+ function head(s,b){txt('转个忍者',38,58,58,gold,'left',true);txt('／　'+s,305,55,35,ivory,'left');txt(b,c.width-39,55,23,muted,'right');box(42,105,c.width-84,2,'#3d4860')}
  function phone(x,y,w,id,settings={},small=false){let r=compose(id,small?360:390,small?640:844,settings),h=Math.round(w*r.canvas.height/1080);
   box(x-2,y-2,w+4,h+4,'#596580');g.drawImage(r.canvas,x,y,w,h);return h
  }

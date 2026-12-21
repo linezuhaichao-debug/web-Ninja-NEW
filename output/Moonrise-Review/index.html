@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>月下召集 · 逐屏对照</title>
+<title>转个忍者 · 逐屏对照</title>
+<link rel="icon" type="image/png" sizes="144x144" href="../wechat-avatar-144.png" />
 <style>
 :root{color-scheme:dark;--ink:#101328;--muted:#b1bdd2;--paper:#fff2cf;--gold:#ffca47;--rule:#33425c;--well:#161e32}
 *{box-sizing:border-box}
@@ -16,7 +17,7 @@ button[aria-pressed=true]{color:var(--ink);background:var(--gold);border-color:v
 body{display:grid;grid-template-columns:218px minmax(0,1fr);height:100dvh;overflow:hidden}
 aside{display:flex;flex-direction:column;min-height:0;background:var(--well);border-right:1px solid var(--rule)}
 .brand{display:flex;gap:10px;align-items:center;padding:19px 14px 14px;border-bottom:1px solid var(--rule)}
-.brand img{width:43px;aspect-ratio:1;object-fit:contain}
+.brand img{width:43px;aspect-ratio:1;object-fit:contain;border-radius:50%}
 .brand b{font:700 23px KaiTi,serif}
 small{display:block;font-size:12px;color:var(--muted)}
 #list{padding:6px 10px 28px;overflow:auto;scrollbar-width:thin;scrollbar-color:#384762 transparent}
@@ -77,7 +78,7 @@ footer button{white-space:nowrap}
 </head>
 <body data-mode="pair">
 <aside>
-  <div class="brand"><img src="../../assets/ui/art.moon.webp" alt=""><div><b>月下召集</b><small>游戏界面 · 逐屏对照</small></div></div>
+  <div class="brand"><img src="../wechat-avatar-144.png" alt=""><div><b>转个忍者</b><small>游戏界面 · 逐屏对照</small></div></div>
   <nav id="list" aria-label="手册画面"></nav>
 </aside>
 <main>
