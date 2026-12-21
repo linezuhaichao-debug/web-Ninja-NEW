@@ -1,0 +1,65 @@
+import { assetManager, AssetManager, JsonAsset, Node, Rect, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
+import { node } from '../arena/Controls';
+import { loadFrame } from '../boot/StartupAssets';
+
+export const symbolKeys = ['symbol.ninja', 'symbol.fox', 'symbol.blade', 'symbol.star'];
+const named: Record<number, string> = {
+  0: 'v10.head0', 1: 'v10.head1', 2: 'v10.head2', 3: 'v10.head3', 4: 'face.04', 5: 'face.05',
+  6: 'face.06', 7: 'head7', 8: 'v10.beast0', 9: 'v10.beast1', 10: 'head10', 11: 'head11',
+  12: 'v10.shuriken', 14: 'v10.fanleaf', 18: 'v10.bloomcloak',
+};
+const tome: Record<string, string> = {
+  fire: 'art.fire', bolt: 'art.bolt', guard: 'art.ice', sun: 'art.lotus', moon: 'art.luna', star: 'art.demon',
+};
+/** @param id 图鉴编号。@returns 原版头像或物品切图。 */
+export const icon = (id: number) => named[id] || 'item.' + id;
+/** @param key 卷印编号。@returns 已获得卷印图标或空槽。 */
+export const seal = (key?: string) => key ? tome[key] || 'tome.' + key : 'skill.scroll';
+/** @param id 施法者。@param big 是否觉醒。@returns 技能图标。 */
+export const skill = (id: number, big = false) => big ? 'awaken.' + id : id === 8 ? 'detail.spiritfire' : 'skill.' + id;
+
+/** 主界面和战斗共享的切图只创建一组帧，角色 Spine 由独立分包管理。 */
+export class Artwork {
+  private readonly frames = new Map<string, SpriteFrame>();
+
+  /** @param bg 随启动包加载的召集背景。@returns 图集内容可显示后再开放首页输入。 */
+  async load(bg: SpriteFrame): Promise<void> {
+    this.frames.set('summon', bg);
+    const bundle = await new Promise<AssetManager.Bundle>((resolve, reject) =>
+      assetManager.loadBundle('shrine', (err, b) => err ? reject(err) : resolve(b)));
+    const index = await new Promise<JsonAsset>((resolve, reject) =>
+      bundle.load('cells', JsonAsset, (err, data) => err ? reject(err) : resolve(data)));
+    const { cells, count } = index.json as { cells: Record<string, number[]>; count: number };
+    const pages = await Promise.all(Array.from({ length: count }, (_, i) =>
+      new Promise<Texture2D>((resolve, reject) => bundle.load('sheet' + i + '/texture', Texture2D,
+        (err, texture) => err ? reject(err) : resolve(texture)))));
+    for (const [name, [page, x, y, w, h]] of Object.entries(cells)) {
+      const frame = new SpriteFrame();
+      frame.texture = pages[page];
+      frame.rect = new Rect(x, y, w, h);
+      this.frames.set(name, frame);
+    }
+    await Promise.all(['collection', 'bag', 'profile', 'stage-01'].map(async id => {
+      this.frames.set(id, await loadFrame(bundle, id));
+    }));
+  }
+
+  /** @param key 切图标识。@returns 已载入帧，缺少依赖时报告具体标识。 */
+  get(key: string): SpriteFrame {
+    const frame = this.frames.get(key);
+    if (!frame) throw new Error('缺少切图 ' + key);
+    return frame;
+  }
+
+  /** @param parent 父节点。@param key 切图。@param x 横坐标。@param y 纵坐标。@param w 宽。@param h 高，默认等比。@returns 可切换的精灵。 */
+  pic(parent: Node, key: string, x: number, y: number, w: number, h?: number): Sprite {
+    const el = node(parent, key, x, y);
+    const sp = el.addComponent(Sprite);
+    const frame = this.get(key);
+    sp.sizeMode = Sprite.SizeMode.CUSTOM;
+    sp.trim = true;
+    sp.spriteFrame = frame;
+    el.getComponent(UITransform)!.setContentSize(w, h ?? w * frame.rect.height / frame.rect.width);
+    return sp;
+  }
+}

@@ -1,0 +1,103 @@
+beasts.png
+size: 2048,1496
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+strike7_halo
+  rotate: false
+  xy: 675, 4
+  size: 370, 367
+  orig: 370, 367
+  offset: 0, 0
+  index: -1
+strike7_festival
+  rotate: false
+  xy: 331, 854
+  size: 118, 157
+  orig: 118, 157
+  offset: 0, 0
+  index: -1
+strike7_flame
+  rotate: false
+  xy: 1785, 4
+  size: 219, 242
+  orig: 219, 242
+  offset: 0, 0
+  index: -1
+beast7_thigh
+  rotate: false
+  xy: 1613, 1315
+  size: 65, 82
+  orig: 65, 82
+  offset: 0, 0
+  index: -1
+beast7_sole
+  rotate: false
+  xy: 708, 1415
+  size: 76, 68
+  orig: 76, 68
+  offset: 0, 0
+  index: -1
+beast7_coat
+  rotate: false
+  xy: 1600, 666
+  size: 150, 168
+  orig: 150, 168
+  offset: 0, 0
+  index: -1
+strike7_ribbon
+  rotate: false
+  xy: 1714, 854
+  size: 245, 151
+  orig: 245, 151
+  offset: 0, 0
+  index: -1
+strike7_head
+  rotate: false
+  xy: 1504, 406
+  size: 196, 185
+  orig: 196, 185
+  offset: 0, 0
+  index: -1
+beast7_festival
+  rotate: false
+  xy: 1708, 406
+  size: 179, 180
+  orig: 179, 180
+  offset: 0, 0
+  index: -1
+strike7_coatSleeve
+  rotate: false
+  xy: 1292, 1182
+  size: 61, 98
+  orig: 61, 98
+  offset: 0, 0
+  index: -1
+strike7_bracer
+  rotate: false
+  xy: 828, 1182
+  size: 52, 101
+  orig: 52, 101
+  offset: 0, 0
+  index: -1
+strike7_sunBachi
+  rotate: false
+  xy: 1971, 666
+  size: 58, 146
+  orig: 58, 146
+  offset: 0, 0
+  index: -1
+strike7_knucklesFar
+  rotate: false
+  xy: 850, 1415
+  size: 50, 67
+  orig: 50, 67
+  offset: 0, 0
+  index: -1
+strike7_knuckles
+  rotate: false
+  xy: 792, 1415
+  size: 50, 67
+  orig: 50, 67
+  offset: 0, 0
+  index: -1

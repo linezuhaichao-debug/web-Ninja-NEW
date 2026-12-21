@@ -1,22 +1,17 @@
 import { director, Director, Node } from 'cc';
 import { Deployment } from '../platform/Deployment';
-import { RewardLedger } from '../platform/RewardLedger';
 import { RewardedVideo } from '../platform/RewardedVideo';
 import { ArenaAssets } from './ArenaAssets';
 import { ArenaView } from './ArenaView';
-import { SaveStore } from '../platform/SaveStore';
-import { localDay, localStoragePort } from '../platform/LocalProgress';
 import { GameSession } from '../app/GameSession';
 import { Wallet } from '../views/Wallet';
 import { action, label, night, node, plate } from './Controls';
 
 /** 资源和广告实例的生命周期分离。反复进出战场时钱包不重复注册微信回调。 */
 export class Rehearsal {
-    private readonly video: RewardedVideo;
     private field?: ArenaView;
     private layer?: Node;
     private wallet?: Wallet;
-    private readonly session = new GameSession(new SaveStore(localStoragePort()), Math.random, localDay);
     private resources?: ArenaAssets;
     private loading = false;
 
@@ -25,9 +20,8 @@ export class Rehearsal {
      * @param canvas 已完成启动的画布。
      * @param config 本轮构建的服务配置。@param home 返回启动画面。
      */
-    constructor(private readonly canvas: Node, private readonly config: Deployment, private readonly home: () => void) {
-        this.video = new RewardedVideo(new RewardLedger(this.session.store), () => this.refresh(), config.adUnitId);
-    }
+    constructor(private readonly canvas: Node, private readonly config: Deployment, private readonly home: () => void,
+        private readonly session: GameSession, private readonly video: RewardedVideo) {}
 
     /** @returns 无。启动屏触摸穿透或加载中连点不能创建第二个演出层。 */
     open(): void {
@@ -86,7 +80,7 @@ export class Rehearsal {
     }
 
     /** @returns 无。刷新广告状态与红玉余额。 */
-    private refresh(): void {
+    refresh(): void {
         this.field?.balance(this.video.snapshot().rubies);
         this.wallet?.refresh();
     }
@@ -108,7 +102,6 @@ export class Rehearsal {
 
     /** @returns 无。场景销毁后，晚到的网络与广告回调不能重建页面。 */
     dispose(): void {
-        this.video.dispose();
         this.field?.dispose();
         this.layer = undefined;
         if (!this.loading) this.resources?.release();

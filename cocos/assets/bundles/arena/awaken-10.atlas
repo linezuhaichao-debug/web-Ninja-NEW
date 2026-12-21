@@ -1,0 +1,103 @@
+beasts.png
+size: 2048,1496
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+strike10_throne
+  rotate: false
+  xy: 1166, 666
+  size: 426, 170
+  orig: 426, 170
+  offset: 0, 0
+  index: -1
+beast10_bud
+  rotate: false
+  xy: 793, 1026
+  size: 133, 141
+  orig: 133, 141
+  offset: 0, 0
+  index: -1
+strike10_ribbon
+  rotate: false
+  xy: 934, 1026
+  size: 220, 138
+  orig: 220, 138
+  offset: 0, 0
+  index: -1
+beast10_thigh
+  rotate: false
+  xy: 264, 1182
+  size: 129, 122
+  orig: 129, 122
+  offset: 0, 0
+  index: -1
+beast10_sole
+  rotate: false
+  xy: 1787, 1315
+  size: 87, 81
+  orig: 87, 81
+  offset: 0, 0
+  index: -1
+strike10_coat
+  rotate: false
+  xy: 611, 666
+  size: 211, 178
+  orig: 211, 178
+  offset: 0, 0
+  index: -1
+strike10_head
+  rotate: false
+  xy: 373, 666
+  size: 230, 178
+  orig: 230, 178
+  offset: 0, 0
+  index: -1
+strike10_lotusHat
+  rotate: false
+  xy: 104, 1315
+  size: 273, 91
+  orig: 273, 91
+  offset: 0, 0
+  index: -1
+strike10_coatSleeve
+  rotate: false
+  xy: 1882, 1315
+  size: 46, 78
+  orig: 46, 78
+  offset: 0, 0
+  index: -1
+strike10_bracer
+  rotate: false
+  xy: 2012, 4
+  size: 28, 75
+  orig: 28, 75
+  offset: 0, 0
+  index: -1
+strike10_silkTassel
+  rotate: false
+  xy: 656, 1415
+  size: 44, 69
+  orig: 44, 69
+  offset: 0, 0
+  index: -1
+strike10_support
+  rotate: false
+  xy: 908, 1415
+  size: 94, 61
+  orig: 94, 61
+  offset: 0, 0
+  index: -1
+strike10_lotusFlask
+  rotate: false
+  xy: 1895, 406
+  size: 119, 171
+  orig: 119, 171
+  offset: 0, 0
+  index: -1
+strike10_blessing
+  rotate: false
+  xy: 628, 1315
+  size: 52, 89
+  orig: 52, 89
+  offset: 0, 0
+  index: -1

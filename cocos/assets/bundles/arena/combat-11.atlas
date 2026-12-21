@@ -1,0 +1,96 @@
+beasts.png
+size: 2048,1496
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beast11_tail
+  rotate: false
+  xy: 1076, 406
+  size: 174, 205
+  orig: 174, 205
+  offset: 0, 0
+  index: -1
+beast11_scarf
+  rotate: false
+  xy: 401, 1182
+  size: 199, 115
+  orig: 199, 115
+  offset: 0, 0
+  index: -1
+beast11_sole
+  rotate: false
+  xy: 434, 1415
+  size: 68, 75
+  orig: 68, 75
+  offset: 0, 0
+  index: -1
+beast11_kick
+  rotate: false
+  xy: 1047, 1315
+  size: 87, 86
+  orig: 87, 86
+  offset: 0, 0
+  index: -1
+beast11_shin
+  rotate: false
+  xy: 203, 1415
+  size: 61, 77
+  orig: 61, 77
+  offset: 0, 0
+  index: -1
+beast11_thigh
+  rotate: false
+  xy: 1686, 1315
+  size: 93, 81
+  orig: 93, 81
+  offset: 0, 0
+  index: -1
+beast11_upper
+  rotate: false
+  xy: 1237, 1315
+  size: 85, 86
+  orig: 85, 86
+  offset: 0, 0
+  index: -1
+beast11_brace
+  rotate: false
+  xy: 1815, 1182
+  size: 80, 94
+  orig: 80, 94
+  offset: 0, 0
+  index: -1
+beast11_body
+  rotate: false
+  xy: 1567, 1026
+  size: 236, 126
+  orig: 236, 126
+  offset: 0, 0
+  index: -1
+beast11_hook
+  rotate: false
+  xy: 1903, 1182
+  size: 141, 93
+  orig: 141, 93
+  offset: 0, 0
+  index: -1
+beast11_stride
+  rotate: false
+  xy: 4, 1315
+  size: 92, 92
+  orig: 92, 92
+  offset: 0, 0
+  index: -1
+beast11_scroll
+  rotate: false
+  xy: 1330, 1315
+  size: 87, 85
+  orig: 87, 85
+  offset: 0, 0
+  index: -1
+beast11_head
+  rotate: false
+  xy: 1811, 1026
+  size: 158, 124
+  orig: 158, 124
+  offset: 0, 0
+  index: -1

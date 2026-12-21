@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
-const { groups, attachments } = require('./import-spine.cjs');
+const { groups, portraits, attachments } = require('./import-spine.cjs');
 const source = path.resolve(__dirname, '../../cocos/assets/bundles');
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 
@@ -15,7 +15,7 @@ const json = file => JSON.parse(fs.readFileSync(file, 'utf8'));
  */
 function inspectSpine(root, files, packages) {
   const manifest = [];
-  const pages = [...groups, ['portrait', 'moonlegends', ['hero-0', 'hero-1', 'hero-2']]];
+  const pages = [...groups, ...portraits];
   const local = json(path.join(root, 'src/settings.json')).assets.subpackages;
   for (const [atlas, texture, keys] of pages) {
     const group = atlas === 'portrait' ? 'gallery' : 'arena';

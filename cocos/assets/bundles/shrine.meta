@@ -1,0 +1,14 @@
+{
+  "ver": "1.2.0",
+  "importer": "directory",
+  "imported": true,
+  "uuid": "36e456a9-9e1f-4d98-b49b-20dfaf75734b",
+  "files": [],
+  "subMetas": {},
+  "userData": {
+    "isBundle": true,
+    "bundleName": "shrine",
+    "priority": 2,
+    "bundleConfigID": "home-local"
+  }
+}

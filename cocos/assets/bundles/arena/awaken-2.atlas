@@ -1,0 +1,124 @@
+clans.png
+size: 2048,1928
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+clan_2-quake-fx1
+  rotate: false
+  xy: 1328, 4
+  size: 470, 355
+  orig: 470, 355
+  offset: 0, 0
+  index: -1
+clan_2-quake-fx0
+  rotate: false
+  xy: 257, 466
+  size: 264, 320
+  orig: 264, 320
+  offset: 0, 0
+  index: -1
+c2_leg
+  rotate: false
+  xy: 1412, 1341
+  size: 128, 181
+  orig: 128, 181
+  offset: 0, 0
+  index: -1
+clan_iwazoGreave
+  rotate: false
+  xy: 1806, 4
+  size: 83, 255
+  orig: 83, 255
+  offset: 0, 0
+  index: -1
+clan_iwazoSandal
+  rotate: false
+  xy: 1163, 1727
+  size: 164, 90
+  orig: 164, 90
+  offset: 0, 0
+  index: -1
+c2_arm
+  rotate: false
+  xy: 1403, 1541
+  size: 89, 125
+  orig: 89, 125
+  offset: 0, 0
+  index: -1
+clan_steps6
+  rotate: false
+  xy: 877, 1541
+  size: 72, 152
+  orig: 72, 152
+  offset: 0, 0
+  index: -1
+c2_body
+  rotate: false
+  xy: 1769, 466
+  size: 274, 275
+  orig: 274, 275
+  offset: 0, 0
+  index: -1
+clan_neck
+  rotate: false
+  xy: 418, 1859
+  size: 70, 59
+  orig: 70, 59
+  offset: 0, 0
+  index: -1
+clan_roar
+  rotate: false
+  xy: 4, 4
+  size: 355, 454
+  orig: 355, 454
+  offset: 0, 0
+  index: -1
+c2_head
+  rotate: false
+  xy: 625, 4
+  size: 324, 397
+  orig: 324, 397
+  offset: 0, 0
+  index: -1
+c2_lock
+  rotate: false
+  xy: 1500, 1541
+  size: 49, 116
+  orig: 49, 116
+  offset: 0, 0
+  index: -1
+c2_sash
+  rotate: false
+  xy: 1725, 1541
+  size: 125, 106
+  orig: 125, 106
+  offset: 0, 0
+  index: -1
+clan_ironHead
+  rotate: false
+  xy: 4, 1727
+  size: 567, 124
+  orig: 567, 124
+  offset: 0, 0
+  index: -1
+clan_ironFist
+  rotate: false
+  xy: 1335, 1727
+  size: 117, 89
+  orig: 117, 89
+  offset: 0, 0
+  index: -1
+clan_2-quake-fx3
+  rotate: false
+  xy: 530, 1341
+  size: 380, 189
+  orig: 380, 189
+  offset: 0, 0
+  index: -1
+clan_2-quake-fx2
+  rotate: false
+  xy: 650, 807
+  size: 430, 263
+  orig: 430, 263
+  offset: 0, 0
+  index: -1

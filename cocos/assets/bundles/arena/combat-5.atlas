@@ -1,0 +1,103 @@
+rivals.png
+size: 2048,1072
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c5_sash
+  rotate: false
+  xy: 453, 805
+  size: 205, 147
+  orig: 205, 147
+  offset: 0, 0
+  index: -1
+clan_steps4
+  rotate: false
+  xy: 1150, 965
+  size: 74, 62
+  orig: 74, 62
+  offset: 0, 0
+  index: -1
+clan_steps7
+  rotate: false
+  xy: 160, 805
+  size: 67, 152
+  orig: 67, 152
+  offset: 0, 0
+  index: -1
+c5_leg
+  rotate: false
+  xy: 842, 597
+  size: 117, 181
+  orig: 117, 181
+  offset: 0, 0
+  index: -1
+c5_arm
+  rotate: false
+  xy: 316, 965
+  size: 66, 96
+  orig: 66, 96
+  offset: 0, 0
+  index: -1
+clan_sleeves2
+  rotate: false
+  xy: 159, 965
+  size: 76, 100
+  orig: 76, 100
+  offset: 0, 0
+  index: -1
+clan_grips4
+  rotate: false
+  xy: 759, 965
+  size: 100, 75
+  orig: 100, 75
+  offset: 0, 0
+  index: -1
+clan_grips5
+  rotate: false
+  xy: 1474, 965
+  size: 90, 51
+  orig: 90, 51
+  offset: 0, 0
+  index: -1
+c5_body
+  rotate: false
+  xy: 689, 4
+  size: 266, 285
+  orig: 266, 285
+  offset: 0, 0
+  index: -1
+clan_neck
+  rotate: false
+  xy: 1396, 965
+  size: 70, 59
+  orig: 70, 59
+  offset: 0, 0
+  index: -1
+c5_head
+  rotate: false
+  xy: 514, 597
+  size: 205, 183
+  orig: 205, 183
+  offset: 0, 0
+  index: -1
+c5_lock
+  rotate: false
+  xy: 1205, 319
+  size: 320, 217
+  orig: 320, 217
+  offset: 0, 0
+  index: -1
+c5_edge
+  rotate: false
+  xy: 235, 805
+  size: 210, 149
+  orig: 210, 149
+  offset: 0, 0
+  index: -1
+clan_grips3
+  rotate: false
+  xy: 566, 965
+  size: 77, 84
+  orig: 77, 84
+  offset: 0, 0
+  index: -1

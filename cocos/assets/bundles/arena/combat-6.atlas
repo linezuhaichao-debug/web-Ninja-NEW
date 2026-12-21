@@ -1,0 +1,103 @@
+rivals.png
+size: 2048,1072
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+c6_lock
+  rotate: false
+  xy: 4, 4
+  size: 385, 307
+  orig: 385, 307
+  offset: 0, 0
+  index: -1
+c6_sash
+  rotate: false
+  xy: 1809, 597
+  size: 220, 155
+  orig: 220, 155
+  offset: 0, 0
+  index: -1
+clan_steps5
+  rotate: false
+  xy: 390, 965
+  size: 82, 85
+  orig: 82, 85
+  offset: 0, 0
+  index: -1
+clan_steps6
+  rotate: false
+  xy: 4, 805
+  size: 72, 152
+  orig: 72, 152
+  offset: 0, 0
+  index: -1
+c6_leg
+  rotate: false
+  xy: 1911, 4
+  size: 132, 188
+  orig: 132, 188
+  offset: 0, 0
+  index: -1
+c6_arm
+  rotate: false
+  xy: 884, 805
+  size: 103, 133
+  orig: 103, 133
+  offset: 0, 0
+  index: -1
+clan_grips3
+  rotate: false
+  xy: 566, 965
+  size: 77, 84
+  orig: 77, 84
+  offset: 0, 0
+  index: -1
+clan_grips5
+  rotate: false
+  xy: 1474, 965
+  size: 90, 51
+  orig: 90, 51
+  offset: 0, 0
+  index: -1
+clan_grips4
+  rotate: false
+  xy: 759, 965
+  size: 100, 75
+  orig: 100, 75
+  offset: 0, 0
+  index: -1
+c6_body
+  rotate: false
+  xy: 397, 4
+  size: 284, 290
+  orig: 284, 290
+  offset: 0, 0
+  index: -1
+clan_neck
+  rotate: false
+  xy: 1396, 965
+  size: 70, 59
+  orig: 70, 59
+  offset: 0, 0
+  index: -1
+c6_head
+  rotate: false
+  xy: 963, 4
+  size: 229, 280
+  orig: 229, 280
+  offset: 0, 0
+  index: -1
+c6_edge
+  rotate: false
+  xy: 995, 805
+  size: 355, 129
+  orig: 355, 129
+  offset: 0, 0
+  index: -1
+clan_rites-fx6
+  rotate: false
+  xy: 4, 597
+  size: 342, 200
+  orig: 342, 200
+  offset: 0, 0
+  index: -1

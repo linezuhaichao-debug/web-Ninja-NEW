@@ -1,0 +1,82 @@
+beasts.png
+size: 2048,1496
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beast7_tail
+  rotate: false
+  xy: 4, 666
+  size: 167, 180
+  orig: 167, 180
+  offset: 0, 0
+  index: -1
+beast7_thigh
+  rotate: false
+  xy: 1613, 1315
+  size: 65, 82
+  orig: 65, 82
+  offset: 0, 0
+  index: -1
+beast7_sole
+  rotate: false
+  xy: 708, 1415
+  size: 76, 68
+  orig: 76, 68
+  offset: 0, 0
+  index: -1
+beast7_body
+  rotate: false
+  xy: 4, 854
+  size: 168, 164
+  orig: 168, 164
+  offset: 0, 0
+  index: -1
+beast7_head
+  rotate: false
+  xy: 911, 854
+  size: 174, 155
+  orig: 174, 155
+  offset: 0, 0
+  index: -1
+beast7_drum
+  rotate: false
+  xy: 1435, 854
+  size: 148, 152
+  orig: 148, 152
+  offset: 0, 0
+  index: -1
+strike7_coatSleeve
+  rotate: false
+  xy: 1292, 1182
+  size: 61, 98
+  orig: 61, 98
+  offset: 0, 0
+  index: -1
+strike7_bracer
+  rotate: false
+  xy: 828, 1182
+  size: 52, 101
+  orig: 52, 101
+  offset: 0, 0
+  index: -1
+strike7_bachi
+  rotate: false
+  xy: 1967, 854
+  size: 49, 141
+  orig: 49, 141
+  offset: 0, 0
+  index: -1
+strike7_knucklesFar
+  rotate: false
+  xy: 850, 1415
+  size: 50, 67
+  orig: 50, 67
+  offset: 0, 0
+  index: -1
+strike7_knuckles
+  rotate: false
+  xy: 792, 1415
+  size: 50, 67
+  orig: 50, 67
+  offset: 0, 0
+  index: -1

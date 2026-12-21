@@ -1,0 +1,124 @@
+beasts.png
+size: 2048,1496
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+strike8_guardian
+  rotate: false
+  xy: 4, 4
+  size: 663, 394
+  orig: 663, 394
+  offset: 0, 0
+  index: -1
+strike8_plume
+  rotate: false
+  xy: 888, 1182
+  size: 396, 99
+  orig: 396, 99
+  offset: 0, 0
+  index: -1
+beast8_brace
+  rotate: false
+  xy: 510, 1415
+  size: 68, 75
+  orig: 68, 75
+  offset: 0, 0
+  index: -1
+strike8_kick
+  rotate: false
+  xy: 938, 1315
+  size: 101, 86
+  orig: 101, 86
+  offset: 0, 0
+  index: -1
+beast8_shin
+  rotate: false
+  xy: 1010, 1415
+  size: 102, 52
+  orig: 102, 52
+  offset: 0, 0
+  index: -1
+beast8_thigh
+  rotate: false
+  xy: 491, 1315
+  size: 129, 90
+  orig: 129, 90
+  offset: 0, 0
+  index: -1
+beast8_shoulder
+  rotate: false
+  xy: 1425, 1315
+  size: 88, 83
+  orig: 88, 83
+  offset: 0, 0
+  index: -1
+beast8_paw
+  rotate: false
+  xy: 1977, 1026
+  size: 49, 103
+  orig: 49, 103
+  offset: 0, 0
+  index: -1
+beast8_pad
+  rotate: false
+  xy: 1361, 1182
+  size: 130, 97
+  orig: 130, 97
+  offset: 0, 0
+  index: -1
+beast8_body
+  rotate: false
+  xy: 4, 1182
+  size: 252, 125
+  orig: 252, 125
+  offset: 0, 0
+  index: -1
+beast8_ankle
+  rotate: false
+  xy: 1521, 1315
+  size: 84, 83
+  orig: 84, 83
+  offset: 0, 0
+  index: -1
+beast8_reach
+  rotate: false
+  xy: 1499, 1182
+  size: 114, 97
+  orig: 114, 97
+  offset: 0, 0
+  index: -1
+beast8_ribbon
+  rotate: false
+  xy: 4, 1415
+  size: 191, 77
+  orig: 191, 77
+  offset: 0, 0
+  index: -1
+beast8_ruff
+  rotate: false
+  xy: 637, 1026
+  size: 148, 146
+  orig: 148, 146
+  offset: 0, 0
+  index: -1
+strike8_head
+  rotate: false
+  xy: 1372, 1026
+  size: 187, 127
+  orig: 187, 127
+  offset: 0, 0
+  index: -1
+beast8_bell
+  rotate: false
+  xy: 1164, 1415
+  size: 35, 40
+  orig: 35, 40
+  offset: 0, 0
+  index: -1
+beast8_wisp
+  rotate: false
+  xy: 1988, 1315
+  size: 53, 69
+  orig: 53, 69
+  offset: 0, 0
+  index: -1

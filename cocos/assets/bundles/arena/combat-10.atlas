@@ -1,0 +1,68 @@
+beasts.png
+size: 2048,1496
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+beast10_gourd
+  rotate: false
+  xy: 1591, 854
+  size: 115, 152
+  orig: 115, 152
+  offset: 0, 0
+  index: -1
+beast10_thigh
+  rotate: false
+  xy: 264, 1182
+  size: 129, 122
+  orig: 129, 122
+  offset: 0, 0
+  index: -1
+beast10_sole
+  rotate: false
+  xy: 1787, 1315
+  size: 87, 81
+  orig: 87, 81
+  offset: 0, 0
+  index: -1
+beast10_body
+  rotate: false
+  xy: 707, 854
+  size: 196, 156
+  orig: 196, 156
+  offset: 0, 0
+  index: -1
+beast10_head
+  rotate: false
+  xy: 1758, 666
+  size: 205, 164
+  orig: 205, 164
+  offset: 0, 0
+  index: -1
+strike10_leafHat
+  rotate: false
+  xy: 688, 1315
+  size: 242, 87
+  orig: 242, 87
+  offset: 0, 0
+  index: -1
+strike10_coatSleeve
+  rotate: false
+  xy: 1882, 1315
+  size: 46, 78
+  orig: 46, 78
+  offset: 0, 0
+  index: -1
+strike10_bracer
+  rotate: false
+  xy: 2012, 4
+  size: 28, 75
+  orig: 28, 75
+  offset: 0, 0
+  index: -1
+strike10_mudra
+  rotate: false
+  xy: 1936, 1315
+  size: 44, 78
+  orig: 44, 78
+  offset: 0, 0
+  index: -1

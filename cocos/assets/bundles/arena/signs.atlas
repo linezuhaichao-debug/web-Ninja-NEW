@@ -1,11 +1,74 @@
 signs.png
-size: 370,370
+size: 1520,1110
 format: RGBA8888
 filter: Linear,Linear
 repeat: none
 sign0
   rotate: false
   xy: 4, 4
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign1
+  rotate: false
+  xy: 374, 4
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign2
+  rotate: false
+  xy: 1114, 4
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign3
+  rotate: false
+  xy: 4, 374
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign4
+  rotate: false
+  xy: 374, 374
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign5
+  rotate: false
+  xy: 744, 374
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign7
+  rotate: false
+  xy: 1114, 374
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign8
+  rotate: false
+  xy: 4, 744
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign9
+  rotate: false
+  xy: 374, 744
+  size: 362, 362
+  orig: 362, 362
+  offset: 0, 0
+  index: -1
+sign11
+  rotate: false
+  xy: 744, 4
   size: 362, 362
   orig: 362, 362
   offset: 0, 0

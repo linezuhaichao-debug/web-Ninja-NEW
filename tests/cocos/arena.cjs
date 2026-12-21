@@ -77,7 +77,11 @@ async function exercise(browser, site) {
   };
   const a = 'Rehearsal/Arena/';
   const wallet = 'Rehearsal/WalletDialog/Sheet/';
-  const open = () => page.touchscreen.tap(width / 2, height / 2);
+  const open = async () => {
+    await tap('Game/Header/Settings');
+    await tap('Game/Settings/Border/Sheet/Training');
+  };
+  await page.touchscreen.tap(width / 2, height / 2);
   await open();
   if (site) {
     await wait('Rehearsal/Loading/Retry');
@@ -154,7 +158,7 @@ async function exercise(browser, site) {
   await tap(wallet + 'Dismiss');
   const back = async () => {
     await tap(a + 'Navbar/Back');
-    await wait('Opening');
+    await wait('Game/Cabinet');
     await page.waitForFunction(() => !['gallery', 'scenery', 'arena'].some(k => window.engine.assetManager.getBundle(k)));
   };
   await back();
@@ -165,7 +169,7 @@ async function exercise(browser, site) {
   assert.equal(await page.evaluate(p => window.textAt(p), wallet + 'Stock'), '铜钱 14800    抽卡券 36');
   await tap(wallet + 'Dismiss');
   await tap(a + 'Action0');
-  await page.waitForFunction(() => window.events.length === 4);
+  await page.waitForFunction(() => window.events.length >= 4);
   assert.deepEqual(await page.evaluate(() => window.events[3]), hits[0]);
   await back();
   if (site) {

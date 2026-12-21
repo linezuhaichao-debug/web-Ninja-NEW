@@ -1,0 +1,110 @@
+clans.png
+size: 2048,1928
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+clan_crowns7
+  rotate: false
+  xy: 529, 466
+  size: 299, 305
+  orig: 299, 305
+  offset: 0, 0
+  index: -1
+c5_sash
+  rotate: false
+  xy: 1032, 1541
+  size: 205, 147
+  orig: 205, 147
+  offset: 0, 0
+  index: -1
+clan_steps4
+  rotate: false
+  xy: 172, 1859
+  size: 74, 62
+  orig: 74, 62
+  offset: 0, 0
+  index: -1
+clan_steps7
+  rotate: false
+  xy: 957, 1541
+  size: 67, 152
+  orig: 67, 152
+  offset: 0, 0
+  index: -1
+c5_leg
+  rotate: false
+  xy: 1548, 1341
+  size: 117, 181
+  orig: 117, 181
+  offset: 0, 0
+  index: -1
+c5_arm
+  rotate: false
+  xy: 1089, 1727
+  size: 66, 96
+  orig: 66, 96
+  offset: 0, 0
+  index: -1
+clan_sleeves2
+  rotate: false
+  xy: 579, 1727
+  size: 76, 100
+  orig: 76, 100
+  offset: 0, 0
+  index: -1
+clan_grips4
+  rotate: false
+  xy: 1739, 1727
+  size: 100, 75
+  orig: 100, 75
+  offset: 0, 0
+  index: -1
+c5_body
+  rotate: false
+  xy: 1159, 466
+  size: 266, 285
+  orig: 266, 285
+  offset: 0, 0
+  index: -1
+clan_neck
+  rotate: false
+  xy: 418, 1859
+  size: 70, 59
+  orig: 70, 59
+  offset: 0, 0
+  index: -1
+clan_crowns4
+  rotate: false
+  xy: 1366, 1094
+  size: 205, 203
+  orig: 205, 203
+  offset: 0, 0
+  index: -1
+c5_lock
+  rotate: false
+  xy: 775, 1094
+  size: 320, 217
+  orig: 320, 217
+  offset: 0, 0
+  index: -1
+clan_sleeves5
+  rotate: false
+  xy: 252, 1341
+  size: 270, 190
+  orig: 270, 190
+  offset: 0, 0
+  index: -1
+clan_grips3
+  rotate: false
+  xy: 1546, 1727
+  size: 77, 84
+  orig: 77, 84
+  offset: 0, 0
+  index: -1
+clan_rites-fx4
+  rotate: false
+  xy: 918, 1341
+  size: 371, 187
+  orig: 371, 187
+  offset: 0, 0
+  index: -1

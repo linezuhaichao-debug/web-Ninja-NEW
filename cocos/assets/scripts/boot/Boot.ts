@@ -1,18 +1,22 @@
 import { _decorator, Component, game, Game, Node, resources, UITransform, view } from 'cc';
 import { readDeployment } from '../platform/Deployment';
-import { Rehearsal } from '../arena/Rehearsal';
+import { GameRoot } from '../views/GameRoot';
+import { Artwork } from '../views/Artwork';
 import { isOffline } from '../platform/WeChat';
 import { BootView } from './BootView';
 import { loadFrame, loadHome } from './StartupAssets';
 
-/** 微信和 Web 共用的引导。M1 由启动画面进入演武场。 */
+/** 微信和 Web 共用的引导。加载召集页素材后开放五个游戏入口。 */
 @_decorator.ccclass('NinjaBoot')
 export class Boot extends Component {
     private screen!: BootView;
     private attempt = 0;
     private loading = false;
     private interrupted = false;
-    private rehearsal?: Rehearsal;
+    private play?: GameRoot;
+
+    /** @param dt 自上帧以来的秒数。@returns 无。 */
+    protected update(dt: number): void { this.play?.tick(dt); }
     private opening!: Node;
 
     /** 初始化一次常驻场景的监听。@returns 无。 */
@@ -31,20 +35,21 @@ export class Boot extends Component {
 
     /** @returns 无。隐藏期间未完成的请求不得覆盖恢复后的状态。 */
     private hide(): void {
-        this.rehearsal?.hide();
+        this.play?.hide(true);
         this.interrupted = this.interrupted || this.loading;
         this.invalidate();
     }
 
     /** @returns 无。加载完成前，以及离开演武场的同一帧，不接收新的进入操作。 */
     private open(): void {
-        if (!this.opening.active || !this.rehearsal || this.loading) return;
+        if (!this.opening.active || !this.play || this.loading) return;
         this.opening.active = false;
-        this.rehearsal.open();
+        this.play.navigate(2);
     }
 
     /** @returns 无。仅重启未完成的一轮，已完成时不重复加载。 */
     private resume(): void {
+        this.play?.hide(false);
         this.resize();
         if (this.interrupted) {
             this.interrupted = false;
@@ -97,8 +102,12 @@ export class Boot extends Component {
             this.screen.setHome(frames);
             const config = await readDeployment();
             if (id !== this.attempt) return;
-            this.rehearsal = new Rehearsal(this.node, config, () => { this.opening.active = true; });
-            this.screen.show('小队已就绪 · 轻触进入演武场', 1);
+            const art = new Artwork();
+            this.screen.show('正在准备召集转盘', 0.88);
+            await art.load(frames[0]);
+            if (id !== this.attempt) return;
+            this.play = new GameRoot(this.node, art, config);
+            this.screen.show('小队已就绪 · 轻触进入游戏', 1);
         } catch (error) {
             if (id !== this.attempt) return;
             console.warn('启动资源加载失败', error);
@@ -112,7 +121,7 @@ export class Boot extends Component {
     protected onDestroy(): void {
         this.invalidate();
         this.node.off(Node.EventType.TOUCH_END, this.open, this);
-        this.rehearsal?.dispose();
+        this.play?.dispose();
         game.off(Game.EVENT_HIDE, this.hide, this);
         game.off(Game.EVENT_SHOW, this.resume, this);
         view.off('canvas-resize', this.resize, this);
