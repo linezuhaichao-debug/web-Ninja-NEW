@@ -1,0 +1,222 @@
+{
+  "fresh": {
+    "gold": 12800,
+    "rubies": 680,
+    "tickets": 30,
+    "scrolls": 12,
+    "stones": 0,
+    "count": 0,
+    "history": [],
+    "wins": 0,
+    "cleared": 0,
+    "daily": "",
+    "sound": true,
+    "roster": {
+      "0": {
+        "lv": 1,
+        "star": 1,
+        "shards": 0
+      },
+      "1": {
+        "lv": 1,
+        "star": 1,
+        "shards": 0
+      },
+      "2": {
+        "lv": 1,
+        "star": 1,
+        "shards": 0
+      }
+    },
+    "pets": {
+      "8": {
+        "rank": 1,
+        "shards": 0
+      }
+    },
+    "nextGear": 16,
+    "equips": {
+      "12": {
+        "kind": 12,
+        "lv": 1,
+        "star": 1,
+        "owner": 0
+      },
+      "13": {
+        "kind": 13,
+        "lv": 1,
+        "star": 1,
+        "owner": 2
+      },
+      "14": {
+        "kind": 14,
+        "lv": 1,
+        "star": 1,
+        "owner": null
+      },
+      "15": {
+        "kind": 18,
+        "lv": 1,
+        "star": 1,
+        "owner": null
+      }
+    },
+    "team": [
+      2,
+      0,
+      1
+    ],
+    "pet": 8,
+    "tasks": []
+  },
+  "restored": {
+    "stones": 0,
+    "equips": {
+      "12": {
+        "kind": 12,
+        "lv": 7,
+        "owner": 0,
+        "star": 1
+      },
+      "13": {
+        "kind": 13,
+        "lv": 1,
+        "owner": 2,
+        "star": 1
+      },
+      "14": {
+        "kind": 14,
+        "lv": 1,
+        "owner": null,
+        "star": 1
+      },
+      "15": {
+        "kind": 18,
+        "lv": 1,
+        "owner": null,
+        "star": 1
+      }
+    }
+  },
+  "full": {
+    "items": 34,
+    "nextGear": 46
+  },
+  "draws": [
+    {
+      "board": "211000000",
+      "tickets": 25,
+      "lines": [
+        [
+          1,
+          0,
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          2,
+          0,
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "board": "211100100",
+      "tickets": 25,
+      "lines": []
+    }
+  ],
+  "first": {
+    "frame": 17653,
+    "choices": [
+      [
+        2789,
+        "echo"
+      ],
+      [
+        7462,
+        "flare"
+      ],
+      [
+        9539,
+        "nova"
+      ],
+      [
+        12738,
+        "moon"
+      ]
+    ],
+    "wave": 5,
+    "spins": 55,
+    "casts": 138,
+    "total": 45780,
+    "reward": {
+      "first": true,
+      "tickets": 6,
+      "rubies": 0,
+      "stones": 3,
+      "scrolls": 3,
+      "gold": 600
+    },
+    "balance": {
+      "gold": 13400,
+      "stones": 3,
+      "scrolls": 15,
+      "tickets": 36,
+      "wins": 1,
+      "cleared": 1
+    }
+  },
+  "replay": {
+    "frame": 17653,
+    "choices": [
+      [
+        2789,
+        "echo"
+      ],
+      [
+        7462,
+        "flare"
+      ],
+      [
+        9539,
+        "nova"
+      ],
+      [
+        12738,
+        "moon"
+      ]
+    ],
+    "wave": 5,
+    "spins": 55,
+    "casts": 138,
+    "total": 45780,
+    "reward": {
+      "first": false,
+      "tickets": 0,
+      "rubies": 0,
+      "stones": 3,
+      "scrolls": 3,
+      "gold": 600
+    },
+    "balance": {
+      "gold": 14000,
+      "stones": 6,
+      "scrolls": 18,
+      "tickets": 36,
+      "wins": 2,
+      "cleared": 1
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "platform": "wechatgame",
+  "name": "NinjaMoonrise",
+  "buildPath": "project://build",
+  "outputName": "wechatgame",
+  "startScene": "03b60d3d-9fc6-4665-9b1e-367adf6f9cb4",
+  "scenes": [
+    {
+      "url": "db://assets/scenes/Boot.scene",
+      "uuid": "03b60d3d-9fc6-4665-9b1e-367adf6f9cb4"
+    }
+  ],
+  "debug": false,
+  "sourceMaps": false,
+  "md5Cache": false,
+  "mainBundleCompressionType": "merge_dep",
+  "packages": {
+    "wechatgame": {
+      "appid": "",
+      "orientation": "portrait",
+      "separateEngine": false
+    }
+  }
+}

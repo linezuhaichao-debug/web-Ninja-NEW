@@ -1,0 +1,98 @@
+import { _decorator, Component, game, Game, resources, view } from 'cc';
+import { isOffline } from '../platform/WeChat';
+import { BootView } from './BootView';
+import { loadFrame, loadHome } from './StartupAssets';
+
+/** 微信和 Web 共用的引导。M0 停在首屏资源就绪，后续由此进入召集。 */
+@_decorator.ccclass('NinjaBoot')
+export class Boot extends Component {
+    private screen!: BootView;
+    private attempt = 0;
+    private loading = false;
+    private interrupted = false;
+
+    /** 初始化一次常驻场景的监听。@returns 无。 */
+    protected start(): void {
+        this.screen = new BootView(this.node, () => this.begin());
+        game.on(Game.EVENT_HIDE, this.hide, this);
+        game.on(Game.EVENT_SHOW, this.resume, this);
+        view.on('canvas-resize', this.resize, this);
+        this.begin();
+    }
+
+    /** @returns 无。隐藏期间未完成的请求不得覆盖恢复后的状态。 */
+    private hide(): void {
+        this.interrupted = this.interrupted || this.loading;
+        this.invalidate();
+    }
+
+    /** @returns 无。仅重启未完成的一轮，已完成时不重复加载。 */
+    private resume(): void {
+        this.resize();
+        if (this.interrupted) {
+            this.interrupted = false;
+            this.begin();
+        }
+    }
+
+    /** @returns 无。响应视口和安全区变化。 */
+    private resize(): void {
+        this.screen.layout();
+    }
+
+    /** @returns 无。失效旧回调并撤销前台计时。 */
+    private invalidate(): void {
+        this.attempt++;
+        this.loading = false;
+        this.unschedule(this.timeout);
+    }
+
+    /** @returns 无。给平台未返回回调的请求提供可恢复入口。 */
+    private timeout(): void {
+        this.invalidate();
+        this.screen.show('加载超时，请检查网络', 0, true);
+    }
+
+    /** @returns 请求结束后解除重试锁。按实际完成步骤更新进度，不使用模拟倒计时。 */
+    private async begin(): Promise<void> {
+        if (this.loading) return;
+        this.loading = true;
+        const id = ++this.attempt;
+        this.scheduleOnce(this.timeout, 20);
+        this.screen.show('正在加载启动资源', 0);
+        try {
+            const local = await Promise.all(['logo', 'track', 'progress'].map(key => loadFrame(resources, key)));
+            if (id !== this.attempt) return;
+            this.screen.setLocal(local);
+            this.screen.show('正在检查网络', 0.35);
+            const offline = await isOffline();
+            if (id !== this.attempt) return;
+            if (offline) {
+                this.screen.show('网络已断开，请联网后重试', 0, true);
+                return;
+            }
+            this.screen.show('正在加载首页资源', 0.5);
+            const home = await loadHome();
+            if (id !== this.attempt) return;
+            this.screen.show('正在准备画面', 0.7);
+            const frames = await Promise.all(['background', 'palm'].map(key => loadFrame(home, key)));
+            if (id !== this.attempt) return;
+            this.screen.setHome(frames);
+            this.screen.show('启动资源已就绪 · M0', 1);
+        } catch (error) {
+            if (id !== this.attempt) return;
+            console.warn('启动资源加载失败', error);
+            this.screen.show('资源加载失败，请重试', 0, true);
+        } finally {
+            if (id === this.attempt) this.invalidate();
+        }
+    }
+
+    /** @returns 无。离开场景时不保留生命周期监听。 */
+    protected onDestroy(): void {
+        this.invalidate();
+        game.off(Game.EVENT_HIDE, this.hide, this);
+        game.off(Game.EVENT_SHOW, this.resume, this);
+        view.off('canvas-resize', this.resize, this);
+    }
+}
