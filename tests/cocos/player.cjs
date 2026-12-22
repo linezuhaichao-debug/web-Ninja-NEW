@@ -64,8 +64,6 @@ async function player(browser, width, height, seed) {
         return JSON.parse(data).progress;
       };
     });
-    await page.waitForFunction(() => window.textAt('Opening/Status')?.includes('就绪'));
-    await page.touchscreen.tap(width / 2, height / 2);
     await wait('Game/Cabinet/Lever');
   };
   const drag = async (distance = 111, cancel = false) => {

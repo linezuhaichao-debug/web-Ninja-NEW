@@ -26,7 +26,6 @@ export class Boot extends Component {
         this.opening.addComponent(UITransform);
         this.opening.parent = this.node;
         this.screen = new BootView(this.opening, () => this.begin());
-        this.node.on(Node.EventType.TOUCH_END, this.open, this);
         game.on(Game.EVENT_HIDE, this.hide, this);
         game.on(Game.EVENT_SHOW, this.resume, this);
         view.on('canvas-resize', this.resize, this);
@@ -40,12 +39,6 @@ export class Boot extends Component {
         this.invalidate();
     }
 
-    /** @returns 无。加载完成前，以及离开演武场的同一帧，不接收新的进入操作。 */
-    private open(): void {
-        if (!this.opening.active || !this.play || this.loading) return;
-        this.opening.active = false;
-        this.play.navigate(2);
-    }
 
     /** @returns 无。仅重启未完成的一轮，已完成时不重复加载。 */
     private resume(): void {
@@ -103,11 +96,13 @@ export class Boot extends Component {
             const config = await readDeployment();
             if (id !== this.attempt) return;
             const art = new Artwork();
-            this.screen.show('正在准备召集转盘', 0.88);
+            this.screen.show('正在载入 88%', 0.88);
             await art.load(frames[0]);
             if (id !== this.attempt) return;
             this.play = new GameRoot(this.node, art, config);
-            this.screen.show('小队已就绪 · 轻触进入游戏', 1);
+            this.screen.show('正在载入 100%', 1);
+            this.play.navigate(2);
+            this.opening.active = false;
         } catch (error) {
             if (id !== this.attempt) return;
             console.warn('启动资源加载失败', error);
@@ -120,7 +115,6 @@ export class Boot extends Component {
     /** @returns 无。离开场景时不保留生命周期监听。 */
     protected onDestroy(): void {
         this.invalidate();
-        this.node.off(Node.EventType.TOUCH_END, this.open, this);
         this.play?.dispose();
         game.off(Game.EVENT_HIDE, this.hide, this);
         game.off(Game.EVENT_SHOW, this.resume, this);

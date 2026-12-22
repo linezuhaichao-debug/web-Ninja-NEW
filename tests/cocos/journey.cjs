@@ -40,16 +40,16 @@ async function play(browser, width, height) {
   assert.equal((await read()).tickets, 25);
   await tap('Game/Result/Border/Sheet/Done');
   await tap('Game/Cabinet/pool');
-  await tap('Game/History/Border/Sheet/Odds');
+  await tap('Game/Odds/Border/Sheet/Log');
   await shot('odds');
-  await tap('Game/Odds/Border/Sheet/Close');
   await tap('Game/History/Border/Sheet/Close');
   await tap('Game/Dock/Tab4');
   await shot('stages');
   await tap('Game/Stage0');
   await shot('formation');
   await tap('Game/Formation/Border/Sheet/Slot0');
-  await tap('Game/Swap/Border/Sheet/Choose2');
+  await tap('Game/Swap/Border/Sheet/Grid/List/Choose2');
+  await tap('Game/Swap/Border/Sheet/Confirm');
   await seedRaid(page);
   await tap('Game/Formation/Border/Sheet/Start');
   await wait('Battle/Deck/Spin');
@@ -79,6 +79,7 @@ async function play(browser, width, height) {
   const won = await read();
   assert.deepEqual([won.tickets, won.scrolls, won.gold, won.stones, won.count, won.wins], [31, 15, 13400, 3, 1, 1]);
   await tap('Battle/Report/Return');
+  await tap('Game/Dock/Tab2');
   await tap('Game/Cabinet/Rates/Rate2');
   await drag();
   await wait('Game/Result');

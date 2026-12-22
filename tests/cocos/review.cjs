@@ -59,6 +59,7 @@ async function battle(ui, id) {
     }
     if (/^11/.test(id)) {
       const won = id === '11L';
+      if (!won) f.enemies[0].hp = Math.round(f.enemies[0].max * .12);
       Object.assign(f, { phase: 'end', over: won ? '胜利' : '败北', record: won ? 36 : 18, total: won ? 12800 : 9200,
         spins: won ? 8 : 6, awakenings: won ? 2 : 1 });
       view.tick(0);
@@ -82,35 +83,42 @@ async function visitPage(ui, id) {
   if (/^(03|04|05|16C|16R|17C)/.test(id)) {
     const who = tab === 0 ? 0 : id === '04R' ? 7 : 8;
     await tap('Game/Character' + who);
-    await wait('Game/Profile/Portrait/Rig');
-    const base = 'Game/Profile/Controls/Info/';
+    await page.waitForFunction(() => !!window.find('Game/Profile/Portrait/Rig')?.getComponent(window.ccGame.sp.Skeleton)?.skeletonData);
+    const base = 'Game/Profile/Controls/Info/' + (tab ? 'PetSheet/' : '');
     if (id === '03C' || id === '04C') await tap(base + 'Tab1');
     if (id === '03R') await tap(base + 'Tab2');
     if (/^05/.test(id) || id === '17C') await tap(base + 'Tab3');
     if (id === '05C' || id === '05R' || id === '17C') await tap(base + 'Slot' + Number(id === '17C'));
-    if (id === '05R') await tap(modal('Profile/Equip', 'Wear14'));
+    if (id === '05R') await tap(modal('Profile/Equip','Items/List/Row14/Wear14'));
     if (id === '16C' || id === '16R') await tap('Game/Profile/Zoom');
   } else if (id === '06L') await tap('Game/Bag/Materials');
   else if (/^06/.test(id) || id === '17R') {
     await tap('Game/Bag/' + (id === '17R' ? 'Idle/Gear15' : 'Worn/Gear12'));
-    if (id === '06R') await tap(modal('Bag/Train', 'Star'));
+    if (id === '17R') await page.evaluate(() => window.appReview.page.toast('强化成功 +12'));
+    if (id === '06R') {
+      await tap(modal('Bag/Train','Star'));
+      await tap(modal('Bag/Train','Upgrade'));
+    }
   } else if (['07C', '07R', '16L'].includes(id)) {
     await tap('Game/Stage0');
-    if (id !== '07C') await tap(modal('Formation', id === '16L' ? 'Slot3' : 'Slot0'));
+    if (id !== '07C') await tap(modal('Formation', id === '16L' ? 'Slot3' : 'Slot1'));
   } else if (/^(08|09|10|11)/.test(id)) await battle(ui, id);
   else if (/^12/.test(id) || id === '13L') {
     await tap('Game/Cabinet/pool');
-    if (id !== '12R') await tap(modal('History', id === '13L' ? 'Odds' : 'Draw0/Details'));
+    if (id !== '13L') await tap(modal('Odds','Log'));
+    if (id === '12C' || id === '12L') await tap('Game/History/Border/Sheet/Records/List/Draw0/Details');
   } else if (id === '13C' || id === '13R') {
     await tap('Game/Cabinet/daily');
     if (id === '13R') await tap(modal('Supplies', 'Tasks'));
   } else if (id === '14C' || id === '14R') await tap('Game/Header/' + (id === '14C' ? 'Profile' : 'Settings'));
   else if (id === '14L') await page.evaluate(() => {
-    window.find('Game').active = false;
+    window.appReview.page.root.active = false;
     window.find('Opening').active = true;
+    const boot = window.ccGame.find('Canvas').components.find(c => c.play?.session);
+    boot.screen.show('正在载入 99%', .99);
   });
   else if (/^15/.test(id)) await tap('Game/Header/' + ['coin', 'ruby', 'ticket']['LCR'.indexOf(id.at(-1))]);
-  else if (id === '17L') await drag();
+  else if (id === '17L') { await drag(); await wait('Toast'); }
 }
 
 /** @param browser 独立 Chrome。@param width 视口宽。@param height 视口高。@returns 无，输出两档尺寸的真实截图。 */
@@ -124,6 +132,8 @@ async function capture(browser, width, height) {
     try {
       await visitPage(ui, id);
       await ui.page.waitForTimeout(210);
+      if (id==='14L') await ui.page.waitForFunction(() => window.find('Opening')?.activeInHierarchy &&
+        !window.appReview.page.root.active && window.textAt('Opening/Status')==='正在载入 99%');
       const png = await ui.page.screenshot();
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-c:v', 'libwebp', '-quality', '86',
         path.join(folder, id + '.webp')], { input: png, windowsHide: true });

@@ -11,17 +11,28 @@ button:hover,button:focus,select:focus{border-color:#ffca47} select:first-child{
 section{display:grid;grid-template-columns:1fr 1fr;gap:14px} img{width:100%;max-height:calc(100vh - 205px);object-fit:contain}
 figure{margin:0;text-align:center} figcaption{font-size:15px;color:#53e0b0;margin:8px} p{font-size:14px;line-height:1.6}
 @media(max-width:520px){main{padding:10px}section{gap:5px}img{max-height:none}figcaption{margin:5px;font-size:12px}}
+#metric{color:#ffda83;font-variant-numeric:tabular-nums}
+#mix{width:180px;vertical-align:middle}#wipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+section.overlay {display:block;position:relative;margin:auto;width:min(100%,390px)}
+section.overlay figure:last-child{position:absolute;inset:0}
+section.overlay figcaption{display:none}
+section.overlay img{display:block;max-height:none}
+section.overlay figure:last-child img{clip-path:inset(0 0 0 var(--cut,50%))}
+section.overlay::after{position:absolute;top:0;bottom:0;width:1px;background:#fff;left:var(--cut,50%);content:"";pointer-events:none}
 </style>
 <main>
 <h1>转个忍者　<small>48 屏迁移对照</small></h1>
 <nav><select aria-label="选择场景" id="scene"></select><select id="size" aria-label="画面尺寸"><option value="390">390 × 844</option><option value="360">360 × 640</option></select>
 <button id="prev">‹ 上一屏</button><button id="next">下一屏 ›</button></nav>
 <p id="caption"></p>
-<section><figure><figcaption>Web 原版</figcaption><a id="web"><img alt="Web 参考画面"></a></figure>
+<div id="wipe"><button id="toggle" aria-pressed="false">叠图对齐</button><label id="split" hidden>左 HTML · 右 Creator <input type="range" id="mix" min="0" max="100" value="50"></label>
+<small id="metric"></small></div>
+<section><figure><figcaption>当前 HTML 原版</figcaption><a id="web"><img alt="Web 参考画面"></a></figure>
 <figure><figcaption>Creator 3.8.8 · Web Mobile</figcaption><a id="creator"><img alt="Cocos 迁移画面"></a></figure></section>
-<p>点击图片查看原尺寸。左右方向键切换场景。两版共用测试存档或等价的战斗截帧，时间、字体和排版可能不同。微信工具与手机验收单独记录在 <a style="color:#ffca47" href="M5.md">M5</a>。</p>
+<p>左右方向键换场景。点击图片查看原尺寸，叠图时可拖动分界线。误差按原始 HTML PNG 和 Creator WebP 的 RGB 通道平均绝对差计算，范围 0–255。旧版取自 Git 提交 28b819b。压缩、字体、动画帧和测试状态都影响结果。<a style="color:#ffca47" href="parity.md">查看验证记录</a></p>
 </main>
 <script src="../../output/Moonrise-Review/screens.js"></script>
+<script src="preview/metrics.js"></script>
 <script>
 const menu=document.getElementById('scene'), size=document.getElementById('size')
 const ids=Object.keys(screens)
@@ -29,30 +40,33 @@ for(const id of ids) menu.add(new Option(id+'　'+screens[id],id))
 const remarks={
  '01':'主页保留正面九格、吊牌、四档倍率和下拉摇杆。顶栏与底栏按安全区重排。',
  '02':'底栏进入图鉴或背包。卡片框采用原生节点，灰色表示未获得。',
- '03':'忍者 → 赤影。动态立绘下方切换详情、升级和进阶。',
+ '03':'忍者 → 赤影。立绘下方切换详情、升级和进阶。',
  '04':'通灵兽 → 角色。可切换详情、进阶和出战，未获得可查看立绘和招式。',
  '05':'忍者 → 赤影 → 装配。选择武器或护具，穿戴中的忍具需确认转移。',
- '06':'背包 → 养成道具或点击忍具。强化与升星共用详情，闲置材料按页选择。',
+ '06':'背包 → 养成道具或点击忍具。强化与升星共用详情，闲置材料可滚动选择。',
  '07':'战斗 → 关卡 → 小队头像。卡片标出行号，换人和换位沿用原规则。',
  '08':'战斗 → 出战。原生骨架和战斗时钟驱动，镜头与特效为 Cocos 重绘版。',
  '09':'战斗 → 暂停或卷印。规则与队员分开查看，返回继续原战局。',
  '10':'战斗 → 波次结束或点击卷印。列表显示卷名和完整效果。',
  '11':'战斗结束。战报沿用示例统计，首通和再战由真实进度决定。',
- '12':'召集 → 结果或左侧吊牌 → 转盘记录。多线奖励逐件展示，超过十件可翻页。',
+ '12':'召集 → 结果或左侧吊牌 → 转盘记录。多线奖励按连线排列，上下滑动查看。',
  '13':'左吊牌 → 概率说明，右吊牌 → 补给和任务。概率由同一规则计算。',
  '14':'启动页、左上角个人资料和右上角设置。演武场入口位于设置中。',
- '15':'顶栏货币 → 钱包。共用兑换和补给区域，未开通广告时隐藏观看按钮。',
+ '15':'顶栏货币 → 钱包。铜钱、红玉和券分开操作，未开通广告时隐藏观看按钮。',
  '16':'关卡 → 通灵兽头像，或从图鉴详情进入全屏。立绘按需加载。',
  '17':'券不足时可补充或兑换，装配页可选护具，满级忍具保留独立升星入口。'
 }
 function update(){
  const id=menu.value, key=size.value+'/'+id+'.webp'
  document.getElementById('caption').textContent=remarks[id.slice(0,2)]
- for(const [kind,dir] of [['web','../../output/Moonrise-Review/game/'],['creator','preview/']]){
+ for(const [kind,dir] of [['web','preview/web/'],['creator','preview/']]){
   const link=document.getElementById(kind)
   link.href=dir+key
   link.firstElementChild.src=dir+key
  }
+ const r=window.pixelReport?.[size.value]?.[id]
+ document.getElementById('metric').textContent=r?'平均误差 '+(r.previous!=null?'旧版 '+r.previous+' → ':'')+r.mae+'　任一通道差值超过 32 的像素占 '+r.changed+'%':''
+ document.querySelector('section').style.maxWidth=document.querySelector('section').classList.contains('overlay')?size.value+'px':''
  history.replaceState(null,'','#'+id+'-'+size.value)
 }
 function change(d){menu.selectedIndex=(menu.selectedIndex+d+ids.length)%ids.length;update()}
@@ -62,7 +76,16 @@ if(width==='360')size.value=width
 document.getElementById('prev').onclick=()=>change(-1)
 document.getElementById('next').onclick=()=>change(1)
 menu.onchange=size.onchange=update
-document.onkeydown=e=>{if(e.target.tagName!=='SELECT' && ['ArrowLeft','ArrowRight'].includes(e.key))change(e.key==='ArrowRight'?1:-1)}
+const section=document.querySelector('section'), mix=document.getElementById('mix')
+document.getElementById('toggle').onclick=function(){
+ const on=section.classList.toggle('overlay')
+ document.getElementById('split').hidden=!on
+ this.textContent=on?'并排对照':'叠图对齐'
+ this.setAttribute('aria-pressed',String(on))
+ update()
+}
+mix.oninput=()=>section.style.setProperty('--cut',mix.value+'%')
+document.onkeydown=e=>{if(!['SELECT','INPUT'].includes(e.target.tagName) && ['ArrowLeft','ArrowRight'].includes(e.key))change(e.key==='ArrowRight'?1:-1)}
 update()
 </script>
 </html>

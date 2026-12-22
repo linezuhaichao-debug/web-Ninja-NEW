@@ -35,9 +35,7 @@ async function desktop(browser) {
         window.find = name => cc.find('Canvas/' + name);
         window.balance = () => cc.find('Canvas').components.find(c => c.play?.session).play.session.read().progress.tickets;
       });
-      await frame.waitForFunction(() => window.find('Opening/Status')?.getComponent(window.ccGame.Label).string.includes('就绪'));
       const box = await page.locator('iframe').boundingBox();
-      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await frame.waitForFunction(() => window.find('Game/Cabinet/Lever')?.activeInHierarchy);
       const spot = await frame.evaluate(() => {
         const cc = window.ccGame;

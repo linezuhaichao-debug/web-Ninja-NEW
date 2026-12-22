@@ -1,14 +1,15 @@
-import { director, Director, Mask, Node, sp, UITransform } from 'cc';
+import { Color, director, Director, Node, sp, UITransform } from 'cc';
 import { actor } from '../arena/Squad';
 import { ArenaAssets } from '../arena/ArenaAssets';
-import { action, gold, ink, jade, label, node, paper, plate } from '../arena/Controls';
-import { heroes, ids, names, petInfo, quality } from '../domain/Catalog';
+import { action, gold, ink, node, paper, plate } from '../arena/Controls';
+import { heroes, ids, names, petInfo } from '../domain/Catalog';
 import { skillFactor } from '../domain/battle/Damage';
 import { finisher, slotSkill } from '../domain/battle/Reels';
-import { equippedItem, gearSlots, gearValue, growthHints, improvement, petValue, stats } from '../domain/Growth';
-import { icon, skill } from './Artwork';
-import { equip } from './Forge';
-import { panel, tap, textAt, tiers, wine } from './Layout';
+import { growthHints } from '../domain/Growth';
+import { skill } from './Artwork';
+import { dossier } from './Dossier';
+import { part, stars, dot, title, dockHeight } from './Skin';
+import { panel, tap, textAt, wine } from './Layout';
 import type { Page } from './Layout';
 
 
@@ -28,7 +29,7 @@ const finisherExtras: Record<number, string> = {
  * @param {number} id 角色编号。@param {boolean} big 是否查看觉醒技。
  * @returns {string} 图鉴与战斗暂停页共用的基础效果，不计入本局秘卷和临时增益。
  */
-function abilityEffect(id: number, big: boolean) {
+export function abilityEffect(id: number, big: boolean) {
   if (!big) return id < 6 ? heroes[id][3] : petInfo(id)[2];
   const stat = id < 6 ? '攻击力' : '威力';
   const rate = Math.round(100 * skillFactor(id, true));
@@ -40,20 +41,59 @@ function abilityEffect(id: number, big: boolean) {
 function detail(p: Page, id: number): void {
   const { art, root, width, height, top, bottom } = p;
   const pet = id >= 7;
-  const owned = !!(p.s.roster[id] || p.s.pets[id]);
-  const layer = plate(root, 'Profile', width, height, 0, ink);
-  layer.on(Node.EventType.TOUCH_START, () => {});
-  art.pic(layer, 'profile', 0, 0, width, height);
+  const layer = plate(root,'Profile',width,height,0,ink);
+  layer.on(Node.EventType.TOUCH_START,()=>{});
+  const bg = art.pic(layer,'profile',0,0,width,height);
   const res = new ArenaAssets();
-  const stage = node(layer, 'Portrait');
-  const controls = node(layer, 'Controls');
-  let loading = false, closed = false, full = false;
-  let figure: sp.Skeleton | undefined;
-  const position = () => {
-    const available = top - bottom - (full ? 75 : 365);
-    const scale = Math.min(pet ? 0.76 : 0.81, (available + (full ? 0 : 42)) / (pet ? 512 : 1024));
-    stage.setScale(scale, scale, 1);
-    stage.setPosition(0, full ? (top + bottom) / 2 - (pet ? 256 : 512) * scale : bottom + 277);
+  const backdrop = node(layer,'Decoration');
+  const illustration = node(layer,'Artwork');
+  const stage = node(layer,'Portrait');
+  const foot = node(layer,'Eaves');
+  const petSheet = Math.min(376,Math.max(343,(top-bottom)*0.519));
+  const controls = node(layer,'Controls');
+  let loading=false,closed=false,full=false,mode=0,animated=false;
+  let figure:sp.Skeleton|undefined;
+  const staticArt = id === 0 || id === 8;
+  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const position=()=>{
+    const kind=pet?'bg.river':full||mode===3?'summon':'profile';
+    bg.spriteFrame=art.get(kind);
+    const rect=bg.spriteFrame.rect;
+    const ratio=Math.max(width/rect.width,height/rect.height);
+    bg.node.getComponent(UITransform)!.setContentSize(rect.width*ratio,rect.height*ratio);
+    for(const parent of [backdrop,illustration,foot]) for(const child of [...parent.children]) child.destroy();
+    const base=full?bottom:bottom+(pet?petSheet:mode===3?370:Math.min(357,(top-bottom)*0.508));
+    const room=top-base;
+    // motion.js 在 512 宽骨骼外加左右各 64、上下各 44 像素透明区。
+    // 缩放守住原版画布的边界，脚底是骨架原点。半身和全身视图各自计算。
+    const imageWidth=full?(pet?1.3:1.24)*width:pet?Math.min(1.21*width,1.07*room):
+      mode===3?Math.min(1.18*width,1.02*room):Math.min(1.54*width,1.28*room);
+    const scale=full&&!pet?Math.min(imageWidth/640,room*0.98/1112):imageWidth/640;
+    const lift=!full&&!pet?id===1?0.19:id===5?0.12:0:0;
+    const origin=pet?full?bottom+66.3+44*scale:base+room*0.46-256*scale:
+      full?base+room*0.51-512*scale:top+room*lift-1068*scale;
+    stage.setScale(scale,scale,1);
+    stage.setPosition(pet?15.6:!full&&id===1?-19.5:0,origin);
+    stage.active=!staticArt||animated;
+    illustration.active=staticArt&&!animated;
+    if (full&&!pet) {
+      art.pic(foot,'scene.eaves',0,bottom+6,438);
+      art.pic(foot,'art.moon',0,bottom+59,64);
+    }
+    if (pet&&full) art.pic(backdrop,'art.rockbase',0,base+136,572,177);
+    else if (pet) part(p,backdrop,'crest',0,base+49);
+    else if (!full && mode!==3) part(p,backdrop,'leaves',-16,top-room*0.36);
+    if (!staticArt) return;
+    const asset = pet ? full?'v10.wispfox':'art.fox' : full?'art.akafull':mode===3?'v10.equipduo':'art.hero';
+    // CSS object-fit:contain 先按原图长宽比求交，再按画框中心定位。禁止单轴拉伸角色。
+    const frame=art.get(asset).rect;
+    const aspect=frame.width/frame.height;
+    const maxW=pet?full?412:388:full?442:mode===3?410:446;
+    const maxH=pet?full?Math.min(517,room*0.88):room-102:full?room-52:room+(mode===3?45:13);
+    const w=Math.min(maxW,maxH*aspect), h=w/aspect;
+    const x=pet?full?10:16:full?-1:mode===3?2:-5.4;
+    const y=pet?full?Math.min(409,room*0.59):room/2-12.6:full?room/2-19.5:h/2-(mode===3?54.2:47);
+    art.pic(illustration,asset,x,base+y,w,h);
   };
   position();
   const load = async () => {
@@ -64,6 +104,7 @@ function detail(p: Page, id: number): void {
       if (closed) return;
       figure = actor(stage, rigs.get('hero-' + id)!, 'Rig', 0, 0, 1);
       figure.setAnimation(0, 'idle', true);
+      figure.paused=reduced;
     } catch {
       if (!closed) {
         const retry = action(layer, 'Retry', '重新加载立绘', 0, top - 139, 193, () => {
@@ -77,82 +118,66 @@ function detail(p: Page, id: number): void {
   };
   load();
   const focus = () => {
-    if (!figure) return;
+    if (!figure||reduced) return;
     figure.setAnimation(0, 'focus', false);
     figure.addAnimation(0, 'idle', true);
   };
-  tap(layer, 'Pose', 0, top - 174, 300, 196, focus);
-  const zoom = () => {
-    full = !full;
-    controls.active = !full;
-    position();
-    enlarge.string = full ? '收起' : '全屏';
+  const pose=tap(layer,'Pose',0,(top+bottom)/2,width,top-bottom,()=>{
+    if (staticArt && full) { animated=!animated; position(); }
     focus();
+  });
+  pose.setSiblingIndex(controls.getSiblingIndex());
+  const zoom=()=>{
+    full=!full; animated=false;
+    controls.active=!full; position();
+    if (!full) focus();
   };
-  action(layer, 'Back', '‹ 返回', -141, top - 33, 91, () => {
+  part(p,layer,'bar',0,top-33);
+  tap(layer,'Back',-151,top-33,66,56,()=>{
     if (full) return zoom();
     if (closed) return;
-    closed = true;
+    closed=true;
     p.navigate(p.tab);
-    if (!loading) director.once(Director.EVENT_AFTER_DRAW, () => res.release());
+    if (!loading) director.once(Director.EVENT_AFTER_DRAW,()=>res.release());
   });
-  const enlarge = action(layer, 'Zoom', '全屏', 144, top - 33, 85, zoom);
-  let sheet: Node | undefined;
-  const render = (mode = 0) => {
-    sheet?.destroy();
-    const box = sheet = plate(controls, 'Info', 367, 302, bottom + 157, ink, 20);
-    const h = p.s.roster[id], beast = p.s.pets[id];
-    const level = !owned ? '未获得' : pet ? beast.rank + ' 阶' : 'Lv.' + h.lv + '   ★' + h.star;
-    const cap = plate(box, 'Caption', 282, 47, 147, wine, 14);
-    label(cap, 'Name', names[id] + '   ' + level, 0, 21, paper);
-    const tabs = pet ? ['详情', '进阶', '出战'] : ['详情', '升级', '进阶', '装配'];
-    tabs.forEach((name, i) => {
-      const n = pet ? 110 : 88;
-      action(box, 'Tab' + i, name, (i - (tabs.length - 1) / 2) * n, -114, n - 6, () => {
-        if (i > 0 && !owned) return p.toast('请先通过召集获得角色');
-        if (pet && i === 2) {
-          if (p.s.pet === id) return p.toast('已在出战小队中');
-          if (p.confirm({ type: 'deploy', id, slot: 3 })) { render(); p.toast(names[id] + '已出战'); }
-          return;
-        }
-        render(i);
-      }, mode === i);
-    });
-    if (mode === 0) {
-      const line = !owned ? '在召集转盘中获得' : pet ? '威力 ' + petValue(p.s, id) + (p.s.pet === id ? '   出战中' : '') :
-        heroes[id][1] + '    攻击 ' + stats(p.s, id).atk + '    生命 ' + stats(p.s, id).hp;
-      label(box, 'Stats', line, 83, 20, gold);
-      for (const big of [false, true]) {
-        const tile = tap(box, big ? 'Awaken' : 'Skill', big ? 85 : -85, -9, 161, 120, () => {
-          const info = panel(layer, 'Ability', big ? finisher(id) : slotSkill(id), 320);
-          art.pic(info.body, skill(id, big), 0, 45, 75, 75);
-          textAt(info.body, 'Text', abilityEffect(id, big), 0, -65, 16, paper, 314);
-        });
-        art.pic(tile, skill(id, big), 0, 16, 74, 74);
-        label(tile, 'Title', (big ? '觉醒 · ' : '技能 · ') + (big ? finisher(id) : slotSkill(id)), -43, 16);
-      }
-    } else if (mode === 3) {
-      gearSlots.forEach(({ type, stat }, slot) => {
-        const key = equippedItem(p.s, id, slot);
-        const tile = tap(box, 'Slot' + slot, slot ? 84 : -84, 18, 150, 161, () =>
-          equip(p, layer, id, slot, () => render(3)));
-        if (key != null) art.pic(tile, icon(p.s.equips[key].kind), 0, 35, 79, 79);
-        label(tile, 'Name', key == null ? type + ' · 空位' : names[p.s.equips[key].kind], -26, 17, gold);
-        label(tile, 'Stat', key == null ? '点击装配' : stat + ' +' + gearValue(p.s, key), -56, 16);
-      });
-    } else {
-      const star = mode === 2;
-      const q = improvement(p.s, id, star);
-      label(box, 'Cost', q.material + '   ' + q.have + ' / ' + q.cost, 89, 19, gold);
-      label(box, 'Gold', '铜钱   ' + p.s.gold + ' / ' + q.gold, 53);
-      label(box, 'Hint', q.missing || '材料充足', 15, 16, jade);
-      action(box, 'Grow', q.title, 0, -38, 191, () => {
-        if (q.missing) return p.toast(q.missing);
-        if (p.confirm({ type: 'grow', id, star })) { focus(); render(mode); p.toast(q.title + '成功'); }
-      }, !q.missing);
-    }
+  tap(layer,'Zoom',159,top-33,59,55,zoom);
+  const ability=(big:boolean)=>{
+    const info=panel(layer,'Ability',big?finisher(id):slotSkill(id),320);
+    art.pic(info.body,skill(id,big),0,45,75,75);
+    textAt(info.body,'Text',abilityEffect(id,big),0,-65,16,undefined,306);
   };
-  render();
+  let info:Node|undefined;
+  const show=(tab:number)=>{
+    if (info) { info.active=false; info.destroy(); }
+    mode=tab; position();
+    const box=info=node(controls,'Info',0,bottom);
+    const hero=p.s.roster[id], beast=p.s.pets[id];
+    if(pet || mode===3) {
+      const plaque=node(box,'Scroll',pet?-151:-157,top-bottom-(pet?142:113));
+      if (pet) art.pic(plaque,'trim.name',0,0,51,153);
+      else art.pic(plaque,'art.redpaint',0,0,146,56).node.angle=83;
+      title(plaque,'Name',names[id].split('').join('\n'),0,0,26,pet?ink:paper);
+      if (beast) stars(p,box,beast.rank,beast.rank,0,petSheet+13,28);
+    } else {
+      if (!id) part(p,box,'identity',-128,385);
+      else {
+        art.pic(box,'trim.inkName',-126,386,134,61);
+        title(box,'Name',names[id],-126,386,33,paper);
+      }
+      art.pic(box,'art.redpaint',-36,406,99,38);
+      title(box,'Type',heroes[id][1],-38,406,20,paper);
+      if(hero) {
+        const badge=plate(box,'Level',89,30,372,new Color(255,234,189),4);
+        badge.setPosition(-39,372);
+        textAt(badge,'LevelText','Lv. '+ hero.lv,0,0,21,wine);
+        stars(p,box,hero.star,hero.star,65,372,Math.min(23,112/hero.star));
+      }
+    }
+    const panel=pet?node(box,'PetSheet'):box;
+    if (pet) panel.setScale(1,petSheet/376,1);
+    dossier({p,id,root:panel,layer,mode,ability,show});
+  };
+  show(0);
 }
 
 /** @param p 忍者或通灵兽页。@returns 无。按图鉴顺序展示已拥有、未获得、队伍和养成提示。 */
@@ -160,32 +185,28 @@ export function collection(p: Page): void {
   const pool = ids[p.tab];
   const hints = growthHints(p.s);
   const count = pool.filter(id => p.s.roster[id] || p.s.pets[id]).length;
-  const top = p.top - 128;
-  const row = Math.min(177, (top - p.bottom - 96) / 3);
-  const heading = plate(p.root, 'Heading', 233, 49, top + 36, ink, 20);
-  label(heading, 'Title', (p.tab ? '通灵兽  ' : '忍者  ') + count + '/' + pool.length, 0, 22, gold);
-  pool.forEach((id, i) => {
-    const x = i % 2 ? 92 : -92;
-    const y = top - row * (Math.floor(i / 2) + 0.5);
-    const h = row - 12;
-    const item = tap(p.root, 'Character' + id, x, y, 175, h, () => detail(p, id));
-    plate(item, 'Frame', 175, h, 0, gold, 16);
-    const inside = node(item, 'Crop');
-    inside.getComponent(UITransform)!.setContentSize(166, h - 8);
-    inside.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
-    const face = p.art.pic(inside, icon(id), 0, -9, 166, 166);
-    const hero = p.s.roster[id], beast = p.s.pets[id];
-    const level = hero ? 'Lv.' + hero.lv + '  ★' + hero.star : beast ? beast.rank + ' 阶' : '未获得';
-    face.grayscale = !hero && !beast;
-    plate(item, 'Caption', 170, 31, (30 - h) / 2 + 4, ink, 8);
-    label(item, 'Name', names[id] + '  ' + level, (30 - h) / 2 + 4, 16, tiers[quality[id]!]);
-    if (p.s.team.includes(id) || p.s.pet === id) {
-      const tag = plate(item, 'Team', 59, 27, 0, wine, 9);
-      tag.setPosition(57, h / 2 - 12); label(tag, 'TeamLabel', '出战', 0, 15);
+  const start = p.top - 145;
+  const h = Math.max(118, (start - p.bottom - dockHeight(p) - 12) / 3);
+  pool.forEach((id,i) => {
+    const wide = pool.length % 2 && i === pool.length - 1;
+    const w = wide ? 223 : 183;
+    const x = wide ? 0 : i % 2 ? 95.5 : -95.5;
+    const card = tap(p.root, 'Character' + id, x, start - h * (Math.floor(i / 2) + 0.5), w,h-1, () => detail(p,id));
+    const image = part(p,card,'card' + id,0,0,w,h-1);
+    const hero = p.s.roster[id], pet = p.s.pets[id];
+    if (!hero && !pet) {
+      image.grayscale = true;
+      image.color = new Color(151,151,151);
+      p.art.pic(card,'trim.lock',0,2,41);
     }
-    if (hints.heroes.has(id) || hints.pets.has(id)) {
-      const dot = plate(item, 'Hint', 23, 23, 0, wine, 11);
-      dot.setPosition(-70, h / 2 - 13); label(dot, 'Ready', '!', 0, 16, gold);
-    }
+    const name = plate(card,'Caption', w-12,32,-h*0.34,gold,6);
+    plate(name,'Ink',w-14,30,0,new Color(20,20,36),6);
+    title(name,'Name',names[id], -(w-12)/2 + (hero ? 25 : p.tab ? 32 : 26),0,p.tab ? 18 : 20,paper);
+    if (hero || pet) textAt(name,'Level',hero ? 'Lv.' + hero.lv : pet.rank + '阶',hero ? -15 : (w-12)/2-21,0,14,paper);
+    stars(p,name,hero?.star || pet?.rank || 0,8,hero ? 44 : pet ? 11 : 25,0,wide ? 12 : 9.5);
+    if (p.s.team.includes(id) || p.s.pet === id) part(p,card,'team',w/2-31,h/2-23);
+    if (hints.heroes.has(id) || hints.pets.has(id)) dot(p,card,10-w/2,h*0.32);
   });
+  part(p,p.root,p.tab ? 'petTitle':'ninjaTitle',0,p.top-108);
+  textAt(p.root,'Count',count+'/'+pool.length,p.tab?54:46,p.top-102,22);
 }

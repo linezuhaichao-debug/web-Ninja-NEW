@@ -66,7 +66,7 @@ async function verify(browser, width, height, offline) {
       window.stale({ networkType: 'none' });
     });
   }
-  await page.waitForFunction(() => window.statusText().includes('就绪'), undefined, { timeout: 12000 });
+  await page.waitForFunction(() => window.statusText().includes('100%') && !window.root.active && window.engine.find('Canvas/Game/Cabinet/Lever')?.activeInHierarchy, undefined, { timeout: 12000 });
   if (offline) await page.evaluate(() => { delete window.wx; });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   assert(requests.some(s => s.startsWith('/assets/home/')));

@@ -1,13 +1,14 @@
-import { Color, Label, Node, sp, tween, Vec3 } from 'cc';
+import type { Field } from './Field';
+import { Color, Label, Node, sp, tween, UIOpacity, Vec3 } from 'cc';
 import type { Rigs } from '../arena/ArenaAssets';
 import { actor } from '../arena/Squad';
 import { gold, ink, jade, label, node, paper, plate } from '../arena/Controls';
 import type { Fight, Unit } from '../domain/battle/Model';
-import { hasBossArmor } from '../domain/battle/BattleConfig';
+import { DOWN_HOLD, DOWN_DURATION, hasBossArmor } from '../domain/battle/BattleConfig';
 
 const red = new Color(255, 80, 61);
 interface Body {
-  root: Node; sk: sp.Skeleton; life: Node; state: Label; motion: string;
+  root: Node; opacity:UIOpacity; sk: sp.Skeleton; life: Node; state: Label; motion: string;
   since: number; key: number; elapsed: number;
 }
 
@@ -30,8 +31,8 @@ export class Actors {
   private sign?: sp.Skeleton;
   private stamp = 0;
 
-  /** @param parent 战场。@param rigs 战斗分包。@param y 桥面中线。@param size 视口比例。 */
-  constructor(parent: Node, private readonly rigs: Rigs, private readonly y: number, private readonly size: number) {
+  /** @param parent 战场。@param rigs 战斗分包。@param field 桥面投影。 */
+  constructor(parent: Node, private readonly rigs: Rigs, private readonly field: Field) {
     this.plane = node(parent, 'Actors');
     this.front = node(parent, 'Effects');
   }
@@ -39,7 +40,7 @@ export class Actors {
   /** @param u 刚入场的角色。@returns 骨架、血条和状态标签。 */
   private create(u: Unit): Body {
     const root = node(this.plane, (u.enemy ? 'Enemy' + u.wave + '-' : 'Ally') + u.slot);
-    const k = (u.boss ? 1.09 : u.enemy ? 0.72 : 0.82) * this.size;
+    const k = this.field.scale(u);
     const sk = actor(root, this.rigs.get('combat-' + u.id)!, 'Rig', 0, 0, k);
     if (u.enemy) sk.node.setScale(-k, k, 1);
     const track = plate(root, 'Track', 54, 7, 119 * k, ink, 2);
@@ -47,7 +48,7 @@ export class Actors {
     const state = label(root, 'State', '', 119 * k + 16, 14, gold);
     state.enableOutline = true;
     state.outlineColor = ink;
-    const body = { root, sk, life, state, motion: '', key: -1, since: 0, elapsed: 0 };
+    const body = { root, opacity:root.addComponent(UIOpacity), sk, life, state, motion: '', key: -1, since: 0, elapsed: 0 };
     this.bodies.set(u, body);
     return body;
   }
@@ -56,9 +57,9 @@ export class Actors {
   private animate(f: Fight, u: Unit, b: Body): void {
     const a = u.action;
     const broken = u.enemy && u.broken > f.time;
-    const hit = u.hurt != null && f.sceneTime - u.hurt < 0.17 && !hasBossArmor(u, f.time);
+    const hit = u.hurt != null && f.sceneTime - u.hurt < 0.25 && !hasBossArmor(u, f.time);
     const motion = !u.hp ? 'down' : f.over === '胜利' ? 'win' : broken ? 'break' :
-      a ? a.ult || a.all ? 'skill' : 'attack' : hit ? 'hurt' : u.moving ? 'run' : 'idle';
+      a ? a.ult || a.all ? 'skill' : 'attack' : hit ? 'hurt' : u.moving && !this.field.reduced ? 'run' : 'idle';
     const key = !u.hp ? u.dead! : broken && u.enemy ? u.broken : a?.start ?? (hit ? u.hurt! : 0);
     if (motion !== b.motion || key !== b.key) {
       b.motion = motion;
@@ -68,11 +69,16 @@ export class Actors {
       b.elapsed = 0;
     }
     const age = f.sceneTime - b.since;
-    // 敌兵普攻沿用 Web 的 0.78 秒命中拍，源动画的命中关键帧在 0.29 秒。
-    const at = u.enemy && motion === 'attack' ? (age < 0.78 ? age * 0.29 / 0.78 : age - 0.49) : age;
+    // 命中前 170ms 起按原骨骼速度播放。蓄力长度变化只拉伸准备段。
+    const windup=a?a.hit-a.start-0.17:0;
+    const at = a && motion==='attack' && windup>0 ? (age<windup ? age*0.12/windup : age-windup+0.12) : age;
     move(b.sk, at - b.elapsed);
     b.elapsed = at;
-    b.root.setPosition(u.x - 195, this.y + (1 - u.lane) * 44 * this.size);
+    const foot = this.field.foot(f, u);
+    b.root.setPosition(foot.x, foot.y);
+    const fade=u.hp?0:Math.max(0,Math.min(1,(f.sceneTime-u.dead!-DOWN_HOLD)/(DOWN_DURATION-DOWN_HOLD)));
+    b.opacity.opacity=Math.round(255*(1-fade*fade*(3-2*fade)));
+    b.life.parent!.active=!!u.hp;
     const pct = u.hp / u.max;
     b.life.setScale(pct, 1, 1);
     b.life.setPosition((pct - 1) * 26, 0);
@@ -83,10 +89,11 @@ export class Actors {
   /** @param f 本局战斗。@returns 无。按队列消费表现，不从动画事件修改生命或库存。 */
   render(f: Fight): void {
     const units: Unit[] = [...f.units, ...f.enemies];
-    for (const [u, b] of this.bodies) if (!units.includes(u)) {
+    this.bodies.forEach((b, u) => {
+      if (units.includes(u)) return;
       b.root.destroy();
       this.bodies.delete(u);
-    }
+    });
     units.sort((a, b) => a.lane - b.lane).forEach((u, i) => {
       const b = this.bodies.get(u) || this.create(u);
       this.animate(f, u, b);
@@ -97,7 +104,7 @@ export class Actors {
         const b = this.bodies.get(e.type === 'hit' ? e.target : e.u);
         if (!b) continue;
         const heal = e.type === 'heal';
-        const n = node(this.front, 'Float', b.root.position.x, b.root.position.y + 99 * this.size);
+        const n = node(this.front, 'Float', b.root.position.x, b.root.position.y + 99 * this.field.size);
         const l = label(n, 'Number', (heal ? '+' : '−') + e.amount, 0, !heal && e.crit ? 22 : 17,
           heal ? jade : e.target.enemy ? gold : paper);
         l.enableOutline = true; l.outlineColor = ink;
@@ -105,7 +112,7 @@ export class Actors {
       }
       if (e.type === 'summon') {
         this.pet?.node.destroy();
-        this.pet = actor(this.front, this.rigs.get('combat-' + e.id)!, 'Spirit', -86, this.y - 29, this.size);
+        this.pet = actor(this.front, this.rigs.get('combat-' + e.id)!, 'Spirit', -86, this.field.middle - 29, this.field.size);
         this.pet.setAnimation(0, 'skill', false);
         this.petAt = e.at + f.extraTime;
       }
@@ -129,9 +136,9 @@ export class Actors {
     if (!this.finish) {
       this.finish = plate(this.front, 'Awaken', 420, 1400, 0, new Color(16, 19, 40, 188));
       const id = a.cast.id;
-      this.sign = actor(this.finish, this.rigs.get('signs')!, 'Seal', 0, this.y + 80, 1);
+      this.sign = actor(this.finish, this.rigs.get('signs')!, 'Seal', 0, this.field.middle + 80, 1);
       this.sign.setAnimation(0, 'awaken-' + id, false);
-      this.finisher = actor(this.finish, this.rigs.get('awaken-' + id)!, 'Finisher', -54, this.y - 28, 1.2 * this.size);
+      this.finisher = actor(this.finish, this.rigs.get('awaken-' + id)!, 'Finisher', -54, this.field.middle - 28, 1.2 * this.field.size);
       this.finisher.setAnimation(0, 'awaken', false);
       this.finish.name = 'Awaken' + id;
       this.elapsed = 0;

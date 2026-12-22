@@ -1,3 +1,4 @@
+import type { Field } from './Field';
 import { Color, Graphics, Node, UIOpacity } from 'cc';
 import { gold, jade, node, paper } from '../arena/Controls';
 import type { Fight, Unit } from '../domain/battle/Model';
@@ -21,8 +22,8 @@ export class Effects {
   private last = 0;
   private awake = 0;
 
-  /** @param parent 战斗场景。@param art 图集引用。@param ground 脚底基线。@param size 战场缩放。 */
-  constructor(parent: Node, private readonly art: Artwork, private readonly ground: number, private readonly size: number) {
+  /** @param parent 战斗场景。@param art 图集引用。@param field 桥面投影。 */
+  constructor(parent: Node, private readonly art: Artwork, private readonly field: Field) {
     this.artLayer = node(parent, 'Realms');
     this.pen = node(parent, 'Slashes').addComponent(Graphics);
   }
@@ -31,13 +32,14 @@ export class Effects {
   private flash(kind: string): void {
     if (this.reduced || this.clock - this.stamp < 0.55) return;
     this.realm?.node.destroy();
-    this.realm = this.art.pic(this.artLayer, kind, 0, this.ground + 90, 390, 805).node.addComponent(UIOpacity);
+    this.realm = this.art.pic(this.artLayer, kind, 0, this.field.middle + 90, 390, 805).node.addComponent(UIOpacity);
     this.stamp = this.clock;
   }
 
   /** @param unit 战斗角色。@returns 角色身体中心。 */
-  private point(unit: Unit) {
-    return { x: unit.x - 195, y: this.ground + ((1 - unit.lane) * 44 + 52) * this.size };
+  private point(f: Fight, unit: Unit) {
+    const { x, y } = this.field.foot(f, unit);
+    return { x, y: y + 52 * this.field.size };
   }
 
   /** @param f 战场事件。@returns 本帧短促的水平镜头偏移，减动时固定为零。 */
@@ -56,7 +58,7 @@ export class Effects {
       if (type === 'awakening' || (!heal && e.crit)) this.impact = this.clock;
       const color = heal ? jade : type === 'bolt' || type === 'storm' ? blue :
         type === 'shadow' || type === 'link' ? violet : type === 'enemy' || type === 'burn' || type === 'flame' ? fire : gold;
-      this.strokes.push({ ...this.point(u), type, at: this.clock, color, direction: u.enemy ? 1 : -1 });
+      this.strokes.push({ ...this.point(f, u), type, at: this.clock, color, direction: u.enemy ? 1 : -1 });
     }
     if (this.realm) {
       const t = (this.clock - this.stamp) / 0.6;
@@ -68,8 +70,8 @@ export class Effects {
     for (const foe of f.enemies) {
       const a = foe.action;
       if (!a?.target || a.done || a.ult) continue;
-      const target = this.point(a.target);
-      const { x, y } = this.point(foe);
+      const target = this.point(f, a.target);
+      const { x, y } = this.point(f, foe);
       g.lineWidth = a.all ? 4 : 2;
       g.strokeColor = a.all ? fire : gold;
       const reach = this.reduced ? 1 : Math.min(1, (f.time - a.start) / (a.hit - a.start));

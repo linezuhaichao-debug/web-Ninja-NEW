@@ -63,7 +63,6 @@ async function exercise(browser, site) {
       onLoad() {}, onError() {}, onClose(fn) { window.ad.close = fn; } };
     window.wx = { createRewardedVideoAd: () => window.ad };
   });
-  await page.waitForFunction(() => window.textAt('Opening/Status')?.includes('就绪'));
   const shot = name => page.screenshot({ path: 'cocos/local/m1-' + width + '-' + name + '.png' });
   const wait = path => page.waitForFunction(p => !!window.find(p)?.activeInHierarchy, path);
   const tap = async path => {
@@ -81,7 +80,6 @@ async function exercise(browser, site) {
     await tap('Game/Header/Settings');
     await tap('Game/Settings/Border/Sheet/Training');
   };
-  await page.touchscreen.tap(width / 2, height / 2);
   await open();
   if (site) {
     await wait('Rehearsal/Loading/Retry');

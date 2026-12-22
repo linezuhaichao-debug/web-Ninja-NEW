@@ -1,11 +1,11 @@
-import { assetManager, AudioClip, AudioSource, Color, director, Director, Mask, Node, UITransform } from 'cc';
+import { assetManager, AudioClip, AudioSource, Color, director, Director, Node } from 'cc';
 import { GameSession } from '../app/GameSession';
 import { ArenaAssets } from '../arena/ArenaAssets';
-import { action, gold, ink, jade, label, night, node, plate } from '../arena/Controls';
+import { action, ink, label, node, plate } from '../arena/Controls';
 import { Rehearsal } from '../arena/Rehearsal';
 import { Encounter } from '../combat-view/Encounter';
 import { collection } from './Collection';
-import { inventory } from './Forge';
+import { inventory } from './Bag';
 import { profile } from './Supplies';
 import { growthHints } from '../domain/Growth';
 import type { Deployment } from '../platform/Deployment';
@@ -15,10 +15,11 @@ import { RewardedVideo } from '../platform/RewardedVideo';
 import { SaveStore } from '../platform/SaveStore';
 import { Artwork } from './Artwork';
 import { formation, journey } from './Journey';
-import { bounds, panel, shade, short, tap, textAt } from './Layout';
+import { dockHeight, dot, part, sheet, key, brown } from './Skin';
+import { bounds, short, tap, textAt } from './Layout';
 import type { Page } from './Layout';
 import { summon } from './Summon';
-import { Wallet } from './Wallet';
+import { Currency } from './Currency';
 
 /** 常驻会话维护页面切换、广告和战斗分包生命周期。 */
 export class GameRoot {
@@ -27,13 +28,12 @@ export class GameRoot {
   private readonly demo: Rehearsal;
   private page?: Page;
   private board?: ReturnType<typeof summon>;
-  private wallet?: Wallet;
+  private wallet?: Currency;
   private encounter?: Encounter;
   private assets?: ArenaAssets;
   private loading = false;
   private multiple = 0;
   private hidden = false;
-  private tab = 2;
   private readonly audio: AudioSource;
   private readonly tones = new Map<string, AudioClip>();
 
@@ -52,7 +52,6 @@ export class GameRoot {
   /** @param tab 页面编号。@param next 由战报跳转的关卡。@returns 无。读档失败只允许重试。 */
   navigate(tab: number, next?: number): void {
     if (this.loading || this.board?.locked() || this.wallet) return;
-    this.tab = tab;
     if (this.page) { this.page.root.active = false; this.page.root.destroy(); }
     this.board = undefined;
     const root = node(this.canvas, 'Game');
@@ -74,8 +73,9 @@ export class GameRoot {
       navigate: i => { p.sound(0); this.navigate(i); }, toast: message => this.toast(message),
       wallet: (currency = 1) => {
         if (this.wallet || this.board?.locked()) return;
-        this.wallet = new Wallet(root, this.session, this.video, () => {
-          this.wallet = undefined; this.navigate(this.tab);
+        this.wallet = new Currency(p, this.video, () => {
+          this.wallet = undefined;
+          if (currency === 1) { this.reload(p); this.header(p); }
         }, currency);
       },
       confirm: order => {
@@ -90,8 +90,10 @@ export class GameRoot {
       fight: index => this.enter(p, index, this.config.bridgeUrl),
     };
     this.page = p;
-    this.art.pic(root, ['collection', 'collection', 'summon', 'bag', 'stage-01'][tab], 0, 0, p.width, p.height);
-    if (tab !== 2) plate(root, 'Wash', p.width, p.height, 0, shade);
+    const scene = ['collection','profile','summon','bag','summon'][tab];
+    const rect = this.art.get(scene).rect;
+    const scale = Math.max(p.width / rect.width, p.height / rect.height);
+    this.art.pic(root, scene, 0, 0, rect.width * scale, rect.height * scale);
     if (tab === 2) this.board = summon(p, this.multiple, n => { this.multiple = n; }, () => {
       this.reload(p); this.header(p); this.dock(p); p.sound(3);
     });
@@ -114,65 +116,80 @@ export class GameRoot {
   /** @param p 页面。@returns 无。顶栏每项货币都能进入钱包。 */
   private header(p: Page): void {
     p.root.getChildByName('Header')?.destroy();
-    const bar = node(p.root, 'Header', 0, p.top - (p.tab === 2 && p.height > 760 ? 62 : 32));
-    plate(bar, 'Rim', 345, 36, 0, gold, 17);
-    plate(bar, 'Ink', 341, 32, 0, ink, 16);
-    const avatar = tap(bar, 'Profile', -161, 0, 53, 55, () => { if (!this.board?.locked()) profile(p); });
-    this.art.pic(avatar, 'hud.avatar', 0, 0, 54, 54);
-    const crop = node(avatar, 'Face');
-    crop.getComponent(UITransform)!.setContentSize(45, 45);
-    crop.addComponent(Mask).type = Mask.Type.GRAPHICS_ELLIPSE;
-    this.art.pic(crop, 'avatar', 0, 0, 45, 45);
+    const bar = node(p.root, 'Header', 0, p.top - 31.5);
+    part(p, bar, 'hud', -2, 0);
+    tap(bar, 'Profile', -165, 0, 57, 63, () => { if (!this.board?.locked()) profile(p); });
     ['coin', 'ruby', 'ticket'].forEach((name, i) => {
-      const target = tap(bar, name, (i - 1) * 90, 0, 89, 50, () => p.wallet(i));
-      this.art.pic(target, 'money.' + name, -32, 0, 22, 22);
-      textAt(target, 'Amount', short([p.s.gold, p.s.rubies, p.s.tickets][i]), 0, 0, 15);
-      this.art.pic(target, 'hud.plus', 31, 0, 16, 16);
+      const target = tap(bar, name, [-84,13,100][i], 0, [102,88,81][i], 60,
+        () => { if (!this.board?.locked()) p.wallet(i); });
+      const value = short([p.s.gold, p.s.rubies, p.s.tickets][i]);
+      textAt(target, 'Amount', value, [4,4,1][i], 0, value.length > [5,3,3][i] ? 12 : 15, Color.WHITE);
     });
-    const settings = tap(bar, 'Settings', 165, 0, 50, 50, () => this.settings(p));
-    this.art.pic(settings, 'hud.settings', 0, 0, 42, 42);
-    this.art.pic(settings, 'glyph.gear', 0, 0, 28, 28);
+    tap(bar, 'Settings', 163, 0, 53, 60, () => this.settings(p));
   }
 
-  /** @param p 页面。@returns 无。五个入口与 Web 保持相同顺序。 */
+  /** @param p 页面。@returns 无。对齐 HTML 导航的图标和名签，红点始终从养成状态派生。 */
   private dock(p: Page): void {
-    const y = p.bottom + (p.top - p.bottom > 760 ? 69 : 49);
+    const h = dockHeight(p);
+    const y = p.bottom + h / 2;
     p.root.getChildByName('Dock')?.destroy();
     const hints = growthHints(p.s);
     const dots = [hints.heroes.size, hints.pets.size, 0, hints.gear.size, 0];
     const dock = node(p.root, 'Dock', 0, y);
-    this.art.pic(dock, 'nav.plinth', 0, 0, p.width + 12, 114);
-    ['忍者', '通灵兽', '转盘', '背包', '战斗'].forEach((name, i) => {
-      const btn = tap(dock, 'Tab' + i, (i - 2) * 77, 0, 76, 92, () => p.navigate(i));
-      const size = i === p.tab ? 62 : 49;
-      this.art.pic(btn, ['symbol.ninja', 'nav.fox', 'nav.summon', 'nav.bag', 'nav.battle'][i],
-        0, 14 + (i === p.tab ? 6 : 0), size, size);
-      if (dots[i]) {
-        const marker = plate(btn, 'Ready', 19, 19, 39, new Color(152, 29, 56), 9);
-        marker.setPosition(23, 36);
-        label(marker, 'Mark', '!', 0, 14, gold);
-      }
-      plate(btn, 'Caption', 68, 28, -24, ink, 12);
-      label(btn, 'Title', name, -24, 17, i === p.tab ? gold : undefined);
+    const extent = p.height / 2 + p.bottom;
+    part(p, dock, 'plinth', 0, (9 - extent) / 2, 390, h + 10 + extent);
+    dots.forEach((show, i) => {
+      const x = (i - 2) * 78;
+      const btn = tap(dock, 'Tab' + i, x, 0, 78, h, () => p.navigate(i));
+      const id = 'tab' + i + Number(p.tab === i);
+      const [left,top,w,dh] = p.art.boxes[id];
+      part(p, btn, id, left + w / 2 - 195 - x, (757.5 - top - dh / 2) * h / 105, w, dh * h / 105);
+      if (show) dot(p, btn, 21, h * 0.23);
     });
   }
 
-  /** @param p 页面。@returns 无。资料、声音与已解锁的演武场。 */
+  /** @param p 页面。@returns 无。微信无全屏接口时保留演武场。 */
   private settings(p: Page): void {
     if (this.board?.locked()) return;
-    const { body, dismiss } = panel(p.root, 'Settings', '游戏设置', 380);
-    label(body, 'Record', '召集 ' + p.s.count + ' 盘    获胜 ' + p.s.wins + ' 次', 82, 17);
-    label(body, 'Stage', '已通关 ' + p.s.cleared + ' / 6 关', 41, 17, jade);
-    action(body, 'Sound', p.s.sound ? '音效 · 开' : '音效 · 关', 0, -23, 192, () => {
+    const { body, dismiss } = sheet(p, p.root, 'Settings', 'settings');
+    const sound = tap(body, 'Sound', 75, 38, 117, 49, () => {
       if (p.confirm({ type: 'sound' })) { dismiss(); this.settings(p); }
     });
-    action(body, 'Training', '演武场', 0, -108, 198, () => { dismiss(); p.training(); }, true);
+    if (p.s.sound) part(p, sound, 'audioOn', 0, 0);
+    else {
+      p.art.pic(sound, 'btn.switch.off', 0, 0, 117, 48);
+      textAt(sound, 'Off', '已关闭', 14, 0, 15, brown);
+    }
+    const web = typeof document !== 'undefined' && document.fullscreenEnabled;
+    const training = () => { dismiss(); p.training(); };
+    if (web) key(p, body, 'Full', document.fullscreenElement ? '退出全屏' : '进入全屏', 75, -48, 117, 52,
+      () => {
+        const req = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+        req.then(dismiss, () => p.toast('当前环境不支持全屏'));
+      }, 'mid.sky');
+    key(p, body, 'Training', '演武场', web ? 91 : 75, web ? -126 : -48, web ? 96 : 117, 49, training, 'mid.sky');
+    textAt(body, 'Hint', '进度自动保存在本机。', web ? -55 : 0, -125, 15, brown);
   }
 
   /** @param message 未入账原因等即时反馈。@returns 无。 */
   private toast(message: string): void {
-    const toast = plate(this.canvas, 'Toast', 370, 50, 79, ink, 18);
-    label(toast, 'Message', message, 0, 15, gold);
+    const toast = node(this.canvas, 'Toast', 0, message === '抽卡券不足' ? -78 : 200);
+    if (/^(强化|升星)成功/.test(message)) {
+      const { top, bottom } = bounds();
+      toast.setPosition(0,top-Math.max(25,(top-bottom-this.art.boxes.train[3])/4));
+      this.art.pic(toast,'fx.toast.ink',0,0,305,50);
+      this.art.pic(toast,'status.check',-107,0,34,34);
+      textAt(toast,'Message',message,20,0,28,new Color(255,209,100));
+      setTimeout(()=>{if(toast.isValid) toast.destroy();},1800);
+      return;
+    }
+    const lack = message === '抽卡券不足';
+    this.art.pic(toast, lack ? 'art.redpaint' : 'fx.toast.ink', 0, 0, 347, lack ? 115 : 68);
+    if (lack) {
+      toast.angle = 5.16;
+      this.art.pic(toast, 'trim.alert', -109, 0, 56, 56);
+    }
+    textAt(toast, 'Message', message, lack ? 25 : 0, 1, lack ? 35 : 19, Color.WHITE, lack ? 240 : 298);
     setTimeout(() => { if (toast.isValid) toast.destroy(); }, 1800);
   }
 

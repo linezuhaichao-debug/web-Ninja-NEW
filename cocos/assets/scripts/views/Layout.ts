@@ -27,7 +27,10 @@ export interface Page {
 export function bounds() {
   const { width, height } = view.getVisibleSize();
   const insets = safeInsets();
-  return { width, height, top: height / 2 - insets.top, bottom: insets.bottom - height / 2 };
+  // 同 ui/common.css，长屏多出的顶部与底部留白分别占 58% 和 42%。
+  const gap = Math.max(0, Math.min(height - 78 * width / 40, width * 8.2963 / 40));
+  return { width, height, top: height / 2 - Math.max(gap * 0.58, insets.top),
+    bottom: Math.max(gap * 0.42, insets.bottom) - height / 2 };
 }
 
 /** @param parent 父节点。@param name 按钮名。@param x 横坐标。@param y 纵坐标。@param w 宽。@param h 高。@param fn 点击回调。@returns 透明热区。 */

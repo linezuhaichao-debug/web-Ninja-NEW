@@ -1,5 +1,5 @@
 import { Color, Label, Node, Sprite, SpriteFrame, UITransform, view } from 'cc';
-import { safeInsets } from '../platform/WeChat';
+import { bounds } from '../views/Layout';
 
 /**
  * 创建独立的 UI 子节点，保持场景 Canvas 的渲染层。
@@ -64,10 +64,10 @@ export class BootView {
     /** 旋转或回前台时重算布局，包含短屏和微信胶囊。@returns 无。 */
     layout(): void {
         const { width, height } = view.getVisibleSize();
-        const { top, bottom } = safeInsets();
-        const h = height - top - bottom;
+        const { top, bottom } = bounds();
+        const h = top - bottom;
         const unit = Math.min(width / 40, h / 66);
-        const base = bottom - height / 2;
+        const base = bottom;
         const scale = Math.max(width / 1440, height / 3360);
         this.background.node.getComponent(UITransform)!.setContentSize(1440 * scale, 3360 * scale);
         const hand = Math.min(50.15 * unit / 1314, (h - 17 * unit) / 1197);
@@ -79,9 +79,11 @@ export class BootView {
             sprite.node.getComponent(UITransform)!.setContentSize(32.44 * unit, 2.7 * unit);
             sprite.node.setPosition(0, base + 3.02 * unit);
         }
-        this.message.fontSize = Math.max(16, Math.round(unit * 1.95));
+        this.message.fontSize = Math.max(16, Math.round(unit * 2.7));
+        this.message.isBold = true;
+        this.message.fontFamily = 'KaiTi,STKaiti,serif';
         this.message.lineHeight = this.message.fontSize + 6;
-        this.message.node.setPosition(0, base + 7.7 * unit);
+        this.message.node.setPosition(0, base + 7.33 * unit);
         this.retry.fontSize = Math.max(18, Math.round(unit * 2));
         this.retry.lineHeight = this.retry.fontSize + 6;
         this.retry.node.getComponent(UITransform)!.setContentSize(200, 54);
