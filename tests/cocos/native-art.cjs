@@ -23,7 +23,7 @@ async function verify(platform) {
     const id=path.join(uuid.slice(0,2),uuid);
     const data=json(path.join(folder,'import',id+'.json'));
     assert.deepEqual(data[3],['cc.ImageAsset']);
-    const useWebp=!!originals[name] && process.env.COCOS_PNG_ONLY!=='1';
+    const useWebp=platform==='web-mobile/assets' && !!originals[name] && process.env.COCOS_PNG_ONLY!=='1';
     assert.equal(data[5][0].fmt,useWebp?'4':'0',name);
     const file=path.join(folder,'native',id);
     assert(!fs.existsSync(file+(useWebp?'.png':'.webp')),name+' 重复编码');

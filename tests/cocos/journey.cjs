@@ -26,9 +26,13 @@ async function fast(page) {
   });
 }
 
-/** @param browser 无头 Chrome。@param width 宽。@param height 高。@returns 无。主页到五波首通再到重启。 */
-async function play(browser, width, height) {
+/**
+ * @param browser 无头 Chrome。@param width 宽。@param height 高。
+ * @param prepare 可选的资源路由，在第一次加载前安装。@returns 无。主页到五波首通再到重启。
+ */
+async function play(browser, width, height, prepare) {
   const { page, tap, drag, shot, wait, read, start, close } = await player(browser, width, height);
+  if (prepare) await prepare(page);
   await start();
   await shot('home');
   await drag(15);
@@ -95,4 +99,4 @@ if (require.main === module) check(async b => {
   await play(b, 390, 844);
   await play(b, 360, 640);
 }).catch(e => { console.error(e); process.exitCode = 1; });
-module.exports = { seedRaid, fast };
+module.exports = { seedRaid, fast, play };

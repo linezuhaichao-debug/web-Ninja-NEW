@@ -140,17 +140,19 @@
 
 ## 微信包与工程
 
-Creator 3.8.8 微信构建按未压缩字节统计，主包距 4,000,000 字节余 1,402,827 字节。全部文件距项目 26,000,000 字节预算余 3,671,094 字节。ZIP 中 306 项与构建清单逐项核对 SHA-256。
+微信开发者工具 2.02.2612010、基础库 3.18.2 在旧版进战斗时报告 `subpackages/scenery/native/5c/5c292d23-bb31-4e20-9fca-d51d840225ae.webp does not exist`。桥面文件在磁盘上，但小游戏运行时无法读取。修复后微信包保留 Creator 导出的桥面、樱花、觉醒横幅 PNG 和配套的 `cc.ImageAsset` 格式号 0。无需修改域名、网络或安全设置。
 
-| 范围 | a348cca | 本轮 | 变化（字节） |
+Creator 3.8.8 微信构建按未压缩字节统计，主包距 4,000,000 字节余 1,402,827 字节。全部文件距项目 26,000,000 字节预算余 395,684 字节。ZIP 中 306 项与构建清单逐项核对 SHA-256。
+
+| 范围 | 12fbe90 | 修复后 | 变化（字节） |
 |---|---:|---:|---:|
-| 主包 | 2,587,548 | 2,597,173 | +9,625 |
-| 主包及首页 home、shrine | 12,638,353 | 12,647,978 | +9,625 |
-| 战场 arena、scenery | 9,457,295 | 8,302,795 | −1,154,500 |
-| 所有分包和主包 | 23,473,781 | 22,328,906 | −1,144,875 |
+| 主包 | 2,597,173 | 2,597,173 | 0 |
+| 主包及首页 home、shrine | 12,647,978 | 12,647,978 | 0 |
+| 战场 arena、scenery | 8,302,795 | 11,578,205 | +3,275,410 |
+| 所有分包和主包 | 22,328,906 | 25,604,316 | +3,275,410 |
 
-- 构建时 `tools/cocos/native-art.cjs` 将战场分包的桥面、樱花和觉醒横幅替换为 HTML 原始 WebP，并同步 `cc.ImageAsset` 格式。对照原文件逐字节校验，无二次编码或缩小尺寸。三张图相较本版 PNG 共节省 3,275,407 字节。计算整包净变化时已计入新增面板、火焰、描边等资源和代码。
-- 默认构建依赖终端支持 WebP，编辑器和远程纹理仍用 PNG。需要兼容包时，在两条构建和校验命令前设置 `$env:COCOS_PNG_ONLY='1'`，完成后用 `Remove-Item Env:COCOS_PNG_ONLY` 恢复。纯 PNG 兼容包也已在独立目录构建，主包 2,597,173 字节，完整包 25,604,316 字节。复核了 Web 启动、两端的图片格式和全部骨架，以及微信 ZIP 中 306 个文件。本文逐屏和逐动作数据均取默认构建。
+- 微信构建自动拒绝包内 WebP，并核对上述三张 PNG 的格式号和原始字节。仅 Web Mobile 默认复用 HTML 原始 WebP，设置 `COCOS_PNG_ONLY=1` 可让 Web 也保留 PNG。本文逐屏和逐动作数据来自默认 Web 构建。
+- `tests/cocos/wechat-battle.cjs` 在无头 Chrome 中使用 Web 引擎，将战斗资源请求全部指向微信包内的 `arena` 和 `scenery`，模拟过滤本地 WebP，禁止回退到 Web 副本。旧包重复请求上述桥面失败。新构建和已导入目录在两档尺寸各读取 66 个分包文件，均完成暂停、恢复、四次选卷、五波胜利、结算和重启读档。修复后仍需在微信开发者工具重新编译验证。
 - 保持原分辨率、透明像素的颜色和 PNG 附加信息。沿用此前的无损优化，27 张既有 PNG 无损重压节省 1,464,168 字节，上版 3 张新增图片相对未优化导出节省 450,970 字节。旧版图集已有的调色板和有损纹理仍存在。
 - `tools/cocos/build.cjs` 在 Creator 导出后压缩两个分包内的 Spine JSON，减少 2,759,785 字节。Web 和微信各自解码核对 37 份骨架、129 段动作。编辑器仍读原始 JSON。直接在编辑器点构建会跳过脚本的压缩及原图替换，复现包体请使用下方命令。
 
@@ -178,6 +180,7 @@ node tools/cocos/verify-release.cjs
 node tests/cocos/lossless.cjs
 node tests/cocos/spine-pack.cjs
 node tests/cocos/native-art.cjs
+node tests/cocos/wechat-battle.cjs
 foreach ($test in 'reference','parity','storage','ads','watch','window-state','boot','arena','desktop','catalog','journey','wallet','insets','soak','review','actions','reels','clips','portraits','motion','motion-cuts','motion-player','motion-frames','record') {
   node "tests/cocos/$test.cjs"
   if ($LASTEXITCODE) { throw $test }

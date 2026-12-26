@@ -111,7 +111,9 @@ function build() {
   if (dir === project) {
     const bundles = path.join(dest, stage === 'web' ? 'assets' : 'subpackages');
     console.log('Spine', require('./pack-spine.cjs').packSpine(bundles));
-    console.log('原版纹理节省字节', require('./native-art.cjs').nativeArt(bundles));
+    // 微信开发者工具的小游戏文件扫描会漏掉本地 .webp。仅 Web 端替换纹理，
+    // 微信保留 Creator 生成的 PNG 与配套的 cc.ImageAsset 格式号。
+    if (stage === 'web') console.log('Web 原版纹理节省字节', require('./native-art.cjs').nativeArt(bundles));
   }
   console.log(dest);
   if (stage !== 'web') saveReport(inspect(dest, stage, appid), path.join(local, stage + '-size.json'));

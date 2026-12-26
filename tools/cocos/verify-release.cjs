@@ -16,7 +16,7 @@ const digest = data => createHash('sha256').update(data).digest('hex');
  */
 function fingerprint(name) {
   const data = fs.readFileSync(path.join(root, name));
-  assert(/\.(atlas|bin|jpg|js|json|mp3|png|ttf|wasm|webp)$/.test(name), '请核实新增文件类型 ' + name);
+  assert(/\.(atlas|bin|jpg|js|json|mp3|png|ttf|wasm)$/.test(name), '请核实新增文件类型 ' + name);
   if (name.endsWith('.ttf')) {
     assert(name.startsWith('subpackages/shrine/'), '字体须在界面分包');
     assert(data.equals(fs.readFileSync(path.join(project,'assets/bundles/shrine/MoonDigits.ttf'))), '字体内容与工程不符');

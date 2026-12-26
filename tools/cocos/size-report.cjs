@@ -45,6 +45,7 @@ function inspect(root, stage = 'boot', appid) {
     if (info.isDirectory()) continue;
     assert(info.isFile(), '构建目录不应包含链接');
     const name = entry.replaceAll('\\', '/');
+    assert(!/\.webp$/i.test(name), '微信小游戏本地包不能依赖 WebP，请使用 PNG 原图 ' + name);
     assert(!name.startsWith('remote/') && !name.endsWith('.map'), '请检查远程资源或调试文件 ' + name);
     const owners = packages.filter(pkg => name.startsWith(pkg.root));
     assert(owners.length <= 1, '分包目录重叠 ' + name);
@@ -52,7 +53,7 @@ function inspect(root, stage = 'boot', appid) {
     if (pkg) pkg.bytes += info.size;
     else main += info.size;
     files.push({ name, bytes: info.size, group: pkg?.name || 'main' });
-    if (/\.(webp|png|jpe?g)$/i.test(name)) {
+    if (/\.(png|jpe?g)$/i.test(name)) {
       const digest = createHash('sha256').update(fs.readFileSync(file)).digest('hex');
       if (!images.has(digest)) images.set(digest, []);
       images.get(digest).push(name);
@@ -67,6 +68,7 @@ function inspect(root, stage = 'boot', appid) {
   }
   const assets = {};
   if (stage === 'boot') {
+    require('./native-art.cjs').verifyWechatArt(path.join(root,'subpackages'));
     assert(settings.assets.subpackages.includes('home'), '缺少引擎 home 分包声明');
     assert(packages.some(pkg => pkg.name === 'home'), '缺少微信 home 分包声明');
     for (const key of ['resources/logo', 'resources/track', 'resources/progress', 'bundles/home/background', 'bundles/home/palm']) {

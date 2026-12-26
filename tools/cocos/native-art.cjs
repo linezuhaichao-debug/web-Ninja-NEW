@@ -18,11 +18,12 @@ function webArt(name) {
 }
 
 /**
- * @param bundles 当前构建的分包根目录。
+ * @param bundles Web Mobile 输出的 assets 目录。禁止给微信分包替换 WebP。
  * @returns 节省字节。仅替换这次构建的单幅纹理，不改变源工程、共享图集和远程 PNG。
  * Creator 3.8.8 ImageAsset.extnames 中 PNG 为 0，WebP 为 4。遇到不同的导出结构立即中止。
  */
 function nativeArt(bundles) {
+  assert.equal(path.basename(bundles),'assets','仅 Web Mobile 允许替换战场 WebP');
   if (process.env.COCOS_PNG_ONLY === '1') return 0;
   const scene = path.join(bundles,'scenery');
   let saved = 0;
@@ -48,4 +49,21 @@ function nativeArt(bundles) {
   }
   return saved;
 }
-module.exports = {nativeArt,webArt,sources};
+/**
+ * @param bundles 微信小游戏的 subpackages 目录。
+ * @returns 无。逐个核对战斗加载使用的三张图，防止出现有 PNG 但引擎仍请求 WebP 的半更新包。
+ */
+function verifyWechatArt(bundles) {
+  const scene = path.join(bundles,'scenery');
+  for (const name of Object.keys(sources)) {
+    const asset = path.join(root,'cocos/assets/bundles/scenery',name+'.png');
+    const {uuid} = JSON.parse(fs.readFileSync(asset+'.meta'));
+    const key = path.join(uuid.slice(0,2),uuid);
+    const data = JSON.parse(fs.readFileSync(path.join(scene,'import',key+'.json')));
+    assert.deepEqual(data[3],['cc.ImageAsset'],name+' 不是独立图像');
+    assert.equal(data[5][0].fmt,'0',name+' 微信战场必须引用 PNG');
+    const png = fs.readFileSync(path.join(scene,'native',key+'.png'));
+    assert(png.equals(fs.readFileSync(asset)),name+' 微信战场 PNG 与工程原图不一致');
+  }
+}
+module.exports = {nativeArt,verifyWechatArt};

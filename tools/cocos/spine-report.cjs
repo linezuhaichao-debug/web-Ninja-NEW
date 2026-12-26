@@ -57,7 +57,7 @@ function inspectSpine(root, files, packages) {
 function publishScenery(files) {
   const original = path.join(source, 'scenery/bridge.png');
   const uuid = json(original + '.meta').uuid;
-  const copies = files.filter(f => ['.png','.webp'].some(ext => f.name.endsWith('/' + uuid + ext)));
+  const copies = files.filter(f => f.name.endsWith('/' + uuid + '.png'));
   assert.equal(copies.length, 1);
   assert.equal(copies[0].group, 'scenery');
   const png = fs.readFileSync(original);
@@ -66,8 +66,6 @@ function publishScenery(files) {
   const dest = path.resolve(__dirname, '../../cocos/build/static/m1');
   fs.mkdirSync(dest, { recursive: true });
   fs.writeFileSync(path.join(dest, file), png);
-  const local = copies[0].name.endsWith('.webp') ? require('./native-art.cjs').webArt('bridge') : png;
-  return { file: 'm1/' + file, bytes: png.length, sha256,
-    localSha256: createHash('sha256').update(local).digest('hex') };
+  return { file: 'm1/' + file, bytes: png.length, sha256, localSha256: sha256 };
 }
 module.exports = { inspectSpine, publishScenery };
