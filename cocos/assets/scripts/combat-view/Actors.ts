@@ -5,7 +5,7 @@ import type { Field } from './Field';
 import { Color, Graphics, Label, Mask, Node, Rect, sp, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import type { Rigs } from '../arena/ArenaAssets';
 import { actor } from '../arena/Squad';
-import { gold, ink, label, node, plate } from '../arena/Controls';
+import { gold, ink, label, node } from '../arena/Controls';
 import type { Fight, Unit } from '../domain/battle/Model';
 import { Curtain } from './Curtain';
 import { lotusShade } from './LotusImpact';
@@ -21,6 +21,21 @@ function move(sk: sp.Skeleton, dt: number): void {
   sk.paused = false;
   sk.updateAnimation(Math.max(0, dt));
   sk.paused = true;
+}
+
+/** @param g 战场墨幕。@param height 视口高度。@param alpha 当帧实际墨色透明度，范围 0～255。
+ * @returns 无。Graphics 自绘顶点需要直接写入填充透明度，单独挂 UIOpacity 会让桥面整片变成实色。
+ */
+function shade(g:Graphics,height:number,alpha:number):void {
+  const a=Math.round(alpha);
+  if(g.fillColor.a===a&&g.node.active===(a>0)&&g.node.getComponent(UITransform)!.height===height) return;
+  g.clear();
+  g.node.active=a>0;
+  g.node.getComponent(UITransform)!.setContentSize(420,height);
+  g.fillColor=new Color(ink.r,ink.g,ink.b,a);
+  if(!a) return;
+  g.rect(-210,-height/2,420,height);
+  g.fill();
 }
 
 // 原作由独立图层绘制这些附件。每次推进轨道后解绑，避免短动作的原始效果叠入分镜。
@@ -41,10 +56,10 @@ export class Actors {
   private realm?:UIOpacity;
   private moonCut?:Graphics;
   private setting?:Node;
-  private filter?:UIOpacity;
+  private filter?:Graphics;
   private curtain?:Curtain;
   private scene?:SpriteFrame;
-  private veil?:UIOpacity;
+  private veil?:Graphics;
   private fade?:UIOpacity;
   private rear?:Graphics;
   private stamp = 0;
@@ -139,7 +154,7 @@ export class Actors {
   private enter(id:number) {
     this.finish=node(this.front,'Awaken'+id);
     this.fade=this.finish.addComponent(UIOpacity);
-    this.veil=plate(id<6?this.plane:this.finish,'Shade',400,this.field.viewport,0,ink).addComponent(UIOpacity);
+    if(id<6) this.veil=node(this.plane,'Shade').addComponent(Graphics);
     if (this.rigs.realms) {
       this.scene=new SpriteFrame();
       this.scene.texture=this.rigs.realms.texture;
@@ -166,7 +181,7 @@ export class Actors {
       sprite.spriteFrame=this.scene;
       sky.getComponent(UITransform)!.setContentSize(wide,wide*598/398);
       this.realm=sky.addComponent(UIOpacity);
-      if(id>=7&&this.setting) this.filter=plate(this.setting,'Shade',420,this.field.viewport,0,new Color(16,19,40,id===8?112:id===9?83:74)).addComponent(UIOpacity);
+      if(id>=7&&this.setting) this.filter=node(this.setting,'Shade').addComponent(Graphics);
     }
     if(id>=7) {
       const behind=node(this.plane.parent!,'SpiritField');
@@ -175,7 +190,8 @@ export class Actors {
     }
     this.finisher=actor(this.finish,this.rigs.get('awaken-'+id)!,'Finisher',0,0,1);
     this.finisher.setAnimation(0,'awaken',false);
-    this.curtain=new Curtain(this.finish,this.field,id===0?this.rigs.lotus:undefined,id>0&&id<6?this.rigs.get('awaken-'+id):undefined);
+    this.curtain=new Curtain(this.finish,this.field,id===0?this.rigs.lotus:undefined,id>0&&id<6?this.rigs.get('awaken-'+id):undefined,
+      id>=7?this.rigs.elements:undefined,this.rear);
     this.pose=0;
   }
 
@@ -251,7 +267,8 @@ export class Actors {
     const focus=id===0?ease(t,0,.082):bigPet?ease(t,0,.26):quiet?1:ease(t,0,.06);
     this.fade!.opacity=Math.round(255*focus*ease(end,0,bigPet?.17:.29));
     const clock=id>0&&!bigPet?clanTime(id,t):t;
-    this.veil!.opacity=id>0&&!bigPet?Math.round(this.fade!.opacity*clanShade(id,t)):0;
+    if(this.veil) shade(this.veil,this.field.viewport,
+      id===0?lotusShade(t,quiet)*255:this.fade!.opacity*clanShade(id,t));
     if(this.realm) {
       this.realm.opacity=this.moonCut?255:Math.round(255*fraction);
       if(this.moonCut) this.cutMoon(fraction,top,h,t);
@@ -273,9 +290,9 @@ export class Actors {
       this.setting.setPosition(0,top-height/2);
       const area=this.setting.getComponent(UITransform)!;
       if(area.height!==height) area.setContentSize(390,height);
-      this.veil!.opacity=0;
       this.fade!.opacity=Math.round(255*ease(end,0,.17));
-      this.filter!.opacity=this.realm.opacity=Math.round(alpha*255);
+      this.realm.opacity=Math.round(alpha*255);
+      shade(this.filter!,height,alpha*[74,112,83,74,69][id-7]);
       const zoom=quiet?1:1+.038*(1-ease(t,-.32,.85));
       const wide=id===8?413.4:Math.max(390,height*398/598)*zoom;
       const tall=id===8?height*1.24:wide*598/398;
@@ -347,7 +364,6 @@ export class Actors {
     sk.node.setScale(p.z*.975*(id===3&&clock>=1.15&&clock<=1.44?-1:1),p.z*.975,1);
     if(!bigPet) {
       // 原作先绘暗场，再画受击者。沿用当帧的深度排序，把敌人移到遮罩前，退场后恢复混排。
-      if(id===0) this.veil!.opacity=Math.round(lotusShade(t,quiet)*255);
       if(t>.25||quiet) {
         const enemies=targets.map(u=>this.bodies.get(u)!).filter(Boolean).sort((a,b)=>b.depth-a.depth);
         const age=t-hit,loft=id===2&&!quiet?(1-(1-Math.max(0,Math.min(1,age/.17)))**3)*(1-ease(t,1.99,2.36)):0;

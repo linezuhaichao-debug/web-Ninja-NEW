@@ -35,7 +35,7 @@ export class Artwork {
       });
     });
     await Promise.all([font,...['cells','skin','parts','details','compact'].map(key=>this.loadSheets(bundle,key))]);
-    await Promise.all(['collection', 'bag', 'profile', 'stage-01', 'sun', 'moon', 'star'].map(async id => {
+    await Promise.all(['collection', 'bag', 'profile', 'river', 'stage-01', 'sun', 'moon', 'star'].map(async id => {
       this.frames.set(id, await loadFrame(bundle, id));
     }));
   }
@@ -60,6 +60,9 @@ export class Artwork {
       this.frames.set(name, frame);
     }
   }
+
+  /** @param id 界面控件名。@returns 当前图集是否有供一倍屏直接使用的原尺寸控件。 */
+  hasStandard(id: string): boolean { return this.frames.has('normal.' + id); }
 
   /** @param key 切图标识。@returns 已载入帧，缺少依赖时报告具体标识。 */
   get(key: string): SpriteFrame {

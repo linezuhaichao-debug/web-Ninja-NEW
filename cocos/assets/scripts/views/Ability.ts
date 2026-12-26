@@ -1,5 +1,5 @@
 import { Color, Label, Node, UITransform } from 'cc';
-import { paper, plate } from '../arena/Controls';
+import { node, paper, plate } from '../arena/Controls';
 import { heroes, names, petInfo } from '../domain/Catalog';
 import { skillFactor } from '../domain/battle/Damage';
 import { finisher, slotSkill } from '../domain/battle/Reels';
@@ -33,14 +33,15 @@ export function abilityEffect(id: number, big: boolean) {
 
 /**
  * @param p 页面。@param root 图鉴或弹窗。@param id 角色编号。@param y 技能行中心。
- * @param choose 点选技能。@param width 两张卡共用的纸面宽度。@returns 更新选中框的函数，保留原来的两个触摸节点。
+ * @param choose 点选技能。@param width 两张卡共用的纸面宽度。@param lift 仅用于卡片内容的垂直像素对齐。@returns 更新选中框的函数，保留原来的两个触摸节点。
  */
-export function abilityCards(p: Page, root: Node, id: number, y: number, choose: (big: boolean) => void,width=317) {
+export function abilityCards(p: Page, root: Node, id: number, y: number, choose: (big: boolean) => void,width=317,lift=0) {
   // 同 profile.css 的两列网格和内边距。图标占内容区的 42%，卡片高度跟随正方形图标。
-  const w=(width-3.7)/2,icon=(w-12.87)*.42,h=icon+17.55;
+  const gap=.38*9.75, w=(width-gap)/2,icon=(w-12.87)*.42,h=icon+17.55;
   const x=8+(icon-w)/2,caption=1.56+icon/2;
   const frames = [false,true].map((big,i) => {
-    const cell=tap(root,big?'Awaken':'Skill',(i-.5)*(w+3.7),y,w,h,()=>choose(big));
+    const target=tap(root,big?'Awaken':'Skill',(i-.5)*(w+gap),y,w,h,()=>choose(big));
+    const cell=lift?node(target,'Art',0,lift):target;
     part(p,cell,'skillPlate',0,0,w-3,h-2);
     const selected=part(p,cell,'activeSkill',0,-6.5).node;
     selected.active=false;
@@ -71,6 +72,9 @@ export function inspectAbility(p: Page, parent: Node, id: number, big: boolean) 
     trigger.string=special?'三连时施放，战场时间暂停':'非三连时，按转盘顺序施放';
     effect.string=abilityEffect(id,special);
   }
-  const select=abilityCards(p,body,id,41,choose);
+  // accountSheet 的正文水平扣除两侧 3.33rem。两行整体居中时用说明行和间距确定技能行中线。
+  const rem=9.75, width=(39.33-2*3.33)*rem;
+  const center=(10.25+1.95-(12.1-8.3))*rem/2;
+  const select=abilityCards(p,body,id,center,choose,width);
   choose(big);
 }

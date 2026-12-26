@@ -1,4 +1,5 @@
 import { Color, Label, Node, Sprite, SpriteFrame, UITransform, view } from 'cc';
+import { lettering } from '../arena/Controls';
 import { bounds } from '../views/Layout';
 
 /**
@@ -47,7 +48,7 @@ export class BootView {
         this.fill.type = Sprite.Type.FILLED;
         this.fill.fillType = Sprite.FillType.HORIZONTAL;
         this.message = child(canvas, 'Status').addComponent(Label);
-        this.message.color = new Color(255, 242, 207);
+        this.message.color = Color.WHITE;
         this.retry = child(canvas, 'Retry').addComponent(Label);
         this.retry.color = new Color(255, 202, 71);
         for (const label of [this.retry, this.message]) {
@@ -73,17 +74,22 @@ export class BootView {
         const hand = Math.min(50.15 * unit / 1314, (h - 17 * unit) / 1197);
         this.palm.node.getComponent(UITransform)!.setContentSize(1314 * hand, 1197 * hand);
         this.palm.node.setPosition(-0.0037 * width, base + 0.604 * h);
-        this.logo.node.getComponent(UITransform)!.setContentSize(40.52 * unit, 19.56 * unit);
+        // 与 coverLogo 的 center/contain 一致。保留源图比例，不把徽标拉伸到容器两边。
+        const logoScale = Math.min(40.52 * unit / 1044, 19.56 * unit / 504);
+        this.logo.node.getComponent(UITransform)!.setContentSize(1044 * logoScale, 504 * logoScale);
         this.logo.node.setPosition(0, base + 19.257 * unit);
-        for (const sprite of [this.track, this.fill]) {
-            sprite.node.getComponent(UITransform)!.setContentSize(32.44 * unit, 2.7 * unit);
-            sprite.node.setPosition(0, base + 3.02 * unit);
-        }
-        this.message.fontSize = Math.max(16, Math.round(unit * 2.7));
+        // FILLED 按纹理的非透明包围盒绘制。还原 CSS 九宫格边距内各 7 个透明像素，保留进度槽边框。
+        this.track.node.getComponent(UITransform)!.setContentSize(32.44*unit, 2.7*unit);
+        const dx = .78*7/(1008*.024), dy = .55*7/(48*.28);
+        this.fill.node.getComponent(UITransform)!.setContentSize((32.44-2*dx)*unit, (2.7-2*dy)*unit);
+        for (const sprite of [this.track, this.fill]) sprite.node.setPosition(0, base + 3.02 * unit);
+        this.message.fontSize = Math.max(16, unit * 2.7);
         this.message.isBold = true;
-        this.message.fontFamily = 'KaiTi,STKaiti,serif';
+        this.message.fontFamily = lettering(true);
+        this.message.outlineWidth = 1.5;
         this.message.lineHeight = this.message.fontSize + 6;
-        this.message.node.setPosition(0, base + 7.33 * unit);
+        // 补偿楷体在 Cocos 字图中的上升部留白。
+        this.message.node.setPosition(0, base + 7.33 * unit - .08*this.message.fontSize);
         this.retry.fontSize = Math.max(18, Math.round(unit * 2));
         this.retry.lineHeight = this.retry.fontSize + 6;
         this.retry.node.getComponent(UITransform)!.setContentSize(200, 54);
@@ -105,6 +111,8 @@ export class BootView {
 
     /** @param text 当前状态。@param ratio 进度 0 到 1。@param retry 是否显示重试。@returns 无。 */
     show(text: string, ratio: number, retry = false): void {
+        // 字体在首页预载时注册，加载失败时仍走系统楷体。
+        this.message.fontFamily = lettering(true);
         this.message.string = text;
         // 3.8.8 的 FILLED 精灵写入进度时会立即取纹理宽度。首轮和加载失败时可能还没有帧。
         if (this.fill.spriteFrame) this.fill.fillRange = ratio;

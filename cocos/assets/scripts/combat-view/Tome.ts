@@ -1,4 +1,4 @@
-import { Color, Label, Node } from 'cc';
+import { Color, Label, Node, UITransform } from 'cc';
 import { paper, plate } from '../arena/Controls';
 import { FORBIDDEN_WAVE, scrollBook } from '../domain/battle/BattleConfig';
 import type { Fight } from '../domain/battle/Model';
@@ -32,13 +32,13 @@ export function tome(p: Page, f: Fight, index: number, resume: () => void): Node
   // HTML 中的弹窗 36rem 见方，四枚印章均分去掉两侧 3rem 内边距的区域。
   const sheet = tap(mask, 'Page', 0, cy, 351, 351);
   part(p, sheet, 'tomeDetail', 0, 0);
-  const titleText = title(mask, 'Title', '', 0, cy + 26, 31, paper, 278);
+  const titleText = title(mask, 'Title', '', 0, cy + 26.08, 31.69, paper, 292.5);
   titleText.enableOutline = true;
   titleText.outlineColor = new Color(16, 19, 40);
   titleText.outlineWidth = 1.5;
-  const effect = textAt(mask, 'Effect', '', 0, cy - 42, 17.7, brown, 293);
+  const effect = textAt(mask, 'Effect', '', 0, cy - 42.19, 17.745, brown, 292.5);
   effect.horizontalAlign = Label.HorizontalAlign.CENTER;
-  effect.lineHeight = 25;
+  effect.lineHeight = 25.73;
   const status = textAt(mask, 'Progress', '', 0, cy - 68, 17.7, crimson, 293);
   const cursor = part(p, mask, 'cursor', 0, 0).node;
   const x = (i: number) => (i - 1.5) * 73.125;
@@ -48,18 +48,20 @@ export function tome(p: Page, f: Fight, index: number, resume: () => void): Node
     titleText.string = key ? type + '·' + scrollBook[key][1] : '未习得' + type;
     effect.string = key ? scrollBook[key][2] : '通过第 ' + wave + ' 波后，可选择' + type + '。';
     status.string = progress(f, key);
-    const offset = status.string ? (effect.string.length > 16 ? 13 : 0) : 0;
-    effect.node.setPosition(0, cy - 42 + (status.string ? 12 : 0));
-    status.node.setPosition(0, cy - 55 - offset);
+    // 让 Label 根据实际宽度自动换行，保留与 HTML 相同的说明字符串和标点。
+    effect.updateRenderData(true);
+    const lines=Math.max(1,Math.round(effect.node.getComponent(UITransform)!.height/effect.lineHeight));
+    effect.node.setPosition(0, cy - 42.19 + (status.string ? 12.865 : 0));
+    status.node.setPosition(0, cy - 42.19 - 12.865*lines);
     cursor.setPosition(x(i), cy + 68);
   };
   for (let i = 0; i < FORBIDDEN_WAVE; i++) {
     const key = f.scrolls[i];
-    const cell = tap(mask, 'Tome' + i, x(i), cy + 101, 73.125, 52, () => select(i));
+    const cell = tap(mask, 'Tome' + i, x(i), cy + 100.92, 73.125, 51.67, () => select(i));
     part(p, cell, (key ? 'active' : 'vacant') + (i + 1 === FORBIDDEN_WAVE ? 'Rare' : 'Seal'), 0, -1);
     if (key) p.art.pic(cell, seal(key), 0, 0, 42, 42);
   }
-  tap(mask, 'Resume', 0, cy - 110, 224, 54, close);
+  tap(mask, 'Resume', 0, cy - 109.46, 224.25, 54.08, close);
   select(index);
   return mask;
 }

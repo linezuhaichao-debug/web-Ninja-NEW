@@ -1,4 +1,4 @@
-import { Color, director, Director, Graphics, Mask, Node, sp, UITransform } from 'cc';
+import { Color, director, Director, Graphics, Mask, Node, sp, UITransform, view } from 'cc';
 import { actor } from '../arena/Squad';
 import { ArenaAssets } from '../arena/ArenaAssets';
 import { alignCaption, action, gold, ink, node, paper, plate } from '../arena/Controls';
@@ -41,11 +41,13 @@ function detail(p: Page, id: number): void {
   const staticArt = id === 0 || id === 8;
   const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   const position=()=>{
-    const kind=pet?'bg.river':full||mode===3?'summon':'profile';
+    const kind=pet?full?'river':'bg.river':full||mode===3?'summon':'profile';
     bg.spriteFrame=art.get(kind);
     const rect=bg.spriteFrame.rect;
-    const ratio=Math.max(width/rect.width,height/rect.height);
-    bg.node.getComponent(UITransform)!.setContentSize(rect.width*ratio,rect.height*ratio);
+    // 河景原图为 1440×3360。缩略图像素取整后的比例不能用于计算 cover 裁切。
+    const aspectBg=pet&&full?3/7:rect.width/rect.height;
+    const bgW=Math.max(width,height*aspectBg);
+    bg.node.getComponent(UITransform)!.setContentSize(bgW,bgW/aspectBg);
     for(const parent of [backdrop,illustration,foot]) for(const child of [...parent.children]) child.destroy();
     const base=full?bottom:bottom+(pet?petSheet:mode===3?370.15:heroSheet);
     const room=top-base;
@@ -66,7 +68,13 @@ function detail(p: Page, id: number): void {
       art.pic(foot,'scene.eaves',0,bottom-37.15+219*eaves.height/eaves.width,438);
       art.pic(foot,'art.moon',0,bottom+59,64);
     }
-    if (pet&&full) art.pic(backdrop,'art.rockbase',0,base+136,572,177);
+    const px=view.getScaleX(), snap=(v:number)=>Math.round(v*px)/px;
+    if (pet&&full) {
+      // portrait.css 的石台从左上角定位，按屏幕像素分别对齐背景盒四边。
+      const l=snap(-9.37*9.75),r=snap((58.7-9.37)*9.75);
+      const t=snap(height/2-base-23.04*9.75),b=snap(height/2-base-(23.04-18.15)*9.75);
+      art.pic(backdrop,'art.rockbase',(l+r-width)/2,(height-t-b)/2,r-l,b-t);
+    }
     else if (pet) {
       const locked=!p.s.pets[id];
       if(locked) art.pic(backdrop,'art.rockbase',0,base+39,447,138);
@@ -76,13 +84,14 @@ function detail(p: Page, id: number): void {
     const asset = pet ? full?'v10.wispfox':'art.fox' : full?'art.akafull':mode===3?'v10.equipduo':'art.hero';
     // CSS object-fit:contain 先按原图长宽比求交，再按画框中心定位。禁止单轴拉伸角色。
     const frame=art.get(asset).rect;
-    const aspect=frame.width/frame.height;
-    const maxW=pet?full?412:388:full?442:mode===3?410:446;
-    const maxH=pet?full?Math.min(517,room*0.88):room-102:full?room-52:room+(mode===3?45:13);
+    const aspect=pet&&full?1168/1269:frame.width/frame.height;
+    const maxW=pet?full?42.26*9.75:388:full?442:mode===3?410:446;
+    const maxH=pet?full?Math.min(53.07*9.75,room*0.88):room-102:full?room-52:room+(mode===3?45:13);
     const w=Math.min(maxW,maxH*aspect), h=w/aspect;
-    const x=pet?full?10:16:full?-1:mode===3?2:-5.4;
-    const y=pet?full?Math.min(409,room*0.59):room/2-12.6:full?room/2-19.5:h/2-(mode===3?54.2:47);
-    art.pic(illustration,asset,x,base+y,w,h);
+    const x=pet?full?width*.0259:16:full?-1:mode===3?2:-5.4;
+    const y=pet?full?Math.min(41.96*9.75,room*0.59):room/2-12.6:full?room/2-19.5:h/2-(mode===3?54.2:47);
+    const edge=height/2-base-y-h/2;
+    art.pic(illustration,asset,x,base+y+(pet&&full?edge-snap(edge):0),w,h);
   };
   position();
   const load = async () => {
@@ -116,7 +125,7 @@ function detail(p: Page, id: number): void {
       pulse.trackEnd=.87;
     }
   };
-  const pose=tap(layer,'Pose',0,(top+bottom-68)/2,width,top-bottom-68,()=>{
+  const pose=tap(layer,'Pose',0,(top+bottom-68.25)/2,width,top-bottom-68.25,()=>{
     if (staticArt) {
       if (!full) return;
       animated=!animated; position();
@@ -189,17 +198,22 @@ export function collection(p: Page): void {
   const pool = ids[p.tab];
   const hints = growthHints(p.s);
   const count = pool.filter(id => p.s.roster[id] || p.s.pets[id]).length;
-  const start = p.top - 145;
-  const h = Math.max(124.8, (p.top-p.bottom-dockHeight(p)-157.08) / 3);
+  // collection.css 将三行向下取整至母稿的一格，再扣去每张绘马的底部间隙。
+  const rem=p.width/40, step=.037037*rem, gap=.815*rem, grid=p.width-1.7*rem;
+  const start=p.top-(6.48+9.26-.81)*rem;
+  const row=Math.max(12.8*rem,Math.floor((p.top-p.bottom-dockHeight(p)-16.111*rem)/(3*step))*step);
+  const h=row-.074*rem;
   pool.forEach((id,i) => {
     const wide = pool.length % 2 && i === pool.length - 1;
-    const w = wide ? 223 : 183;
-    const x = wide ? 0 : i % 2 ? 95.5 : -95.5;
-    const card = tap(p.root, 'Character' + id, x, start - h * (Math.floor(i / 2) + 0.5), w,h-1, () => detail(p,id));
-    part(p,card,'card' + id,0,0,w,h-1);
+    const w=wide?grid*.5986:(grid-gap)/2;
+    const x=wide?0:(i%2 ? .5 : -.5)*(w+gap);
+    const card=tap(p.root,'Character'+id,x,start-row*Math.floor(i/2)-h/2,w,h,()=>detail(p,id));
+    part(p,card,'card'+id,0,0,w,h);
     const hero = p.s.roster[id], pet = p.s.pets[id];
-    if (!hero && !pet) {
-      // 仅灰化绘马内窗。卡框已与头像合图，按木檐折线裁出第二层，不影响名签和锁。
+    const locked=!hero&&!pet, key='card'+id, box=p.art.boxes[key];
+    const cover=p.height*18<p.width*35&&!p.art.compact[key];
+    if (locked || cover) {
+      // 短屏用同一高清贴图等比填充木檐内窗。已有专用短屏卡时直接使用原裁切。
       const crop=node(card,'Window');
       crop.getComponent(UITransform)!.setContentSize(w,h);
       crop.addComponent(Mask).type=Mask.Type.GRAPHICS_STENCIL;
@@ -209,20 +223,28 @@ export function collection(p: Page): void {
       g.lineTo(.435*w,.274*h);g.lineTo(.435*w,-.39*h);
       g.lineTo(-.435*w,-.39*h);g.lineTo(-.435*w,.274*h);
       g.close();g.fill();
-      const image=part(p,crop,'card'+id,0,0,w,h-1);
-      image.grayscale=true;
-      image.color=new Color(130,130,135);
-      p.art.pic(card,'trim.lock',0,2,41);
+      // 肖像占卡面 7% 至 86%，雷牙与空山采用 55% 的纵向焦点。
+      const ih=cover?w*box[3]/box[2]:h;
+      const focus=id===4||id===5 ? .55 : .33;
+      const image=part(p,crop,key,0,(ih-h)*(.07+.79*focus-.5),w,ih);
+      if (locked) {
+        image.grayscale=true;
+        image.color=new Color(130,130,135);
+        p.art.pic(card,'trim.lock',0,2,41);
+      }
     }
-    const name = plate(card,'Caption', w-12,32,-h*0.34,gold,6);
-    plate(name,'Ink',w-14,30,0,new Color(20,20,36),6);
-    const length=names[id].length*(p.tab?19.3:21.15);
-    const level=hero?32+(hero.lv>=10?9:0):pet?25:0;
-    const bar=Math.min(94.6,w-22-length-level-(level?6:3));
-    const left=-(length+bar+level+(level?6:3))/2;
-    alignCaption(title(name,'Name',names[id],left+length/2,0,p.tab?19:21,paper));
-    if(level) alignCaption(textAt(name,'Level',hero?'Lv.'+hero.lv:pet.rank+'阶',left+length+3+level/2+(pet?bar+3:0),0,15.4,paper), true);
-    stars(p,name,hero?.star || pet?.rank || 0,8,left+length+3+(hero?level+3:0)+bar/2,0,bar/8);
+    const lineW=w-1.16*rem,lineH=Math.min(3.37*rem,.22*h);
+    const name=plate(card,'Caption',lineW,lineH,-h*.34,gold,.69*rem);
+    plate(name,'Ink',lineW-2,lineH-2,0,new Color(20,20,36,250),.69*rem-1);
+    // 八星先占满剩余宽度，触及上限后按 space-evenly 分配空白，未获得时省去等级列。
+    const size=(p.tab?1.98:2.17)*rem, length=names[id].length*size;
+    const level=hero?32.4+(hero.lv>=10?9:0):pet?24.6:0;
+    const room=lineW-2-.84*rem-length-level-(level?2:1)*.32*rem;
+    const bar=Math.min(9.7*rem,room),space=.32*rem+(room-bar)/(level?4:3);
+    const left=-(length+bar+level+(level?2:1)*space)/2;
+    alignCaption(title(name,'Name',names[id],left+length/2,0,size,paper));
+    if(level) alignCaption(textAt(name,'Level',hero?'Lv.'+hero.lv:pet.rank+'阶',left+length+space+level/2+(pet?bar+space:0),0,1.58*rem,paper), true);
+    stars(p,name,hero?.star || pet?.rank || 0,8,left+length+space+(hero?level+space:0)+bar/2,0,bar/8);
     if (p.s.team.includes(id) || p.s.pet === id) part(p,card,'team',w/2-31,h/2-23);
     if (hints.heroes.has(id) || hints.pets.has(id)) dot(p,card,10-w/2,h*0.32);
   });

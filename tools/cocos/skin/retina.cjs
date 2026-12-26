@@ -4,7 +4,7 @@ const { extract } = require('./extract.cjs');
 
 /**
  * @param browser Chrome 实例。@param width 排版宽度。@returns 由原版浏览器按双倍像素栅格化的前景切片。
- * 两档分别导出，避免把长屏版拉伸到短屏。保留一倍布局量尺，只将高清图装入运行时图集。
+ * 两档分别导出，避免把长屏版拉伸到短屏。保留一倍布局量尺，高清与标准控件共用同一逻辑边界。
  */
 async function foreground(browser,width) {
   const selected = new Set(['hud','tabs','plinth','ninjaTitle','petTitle','bagTitle','roadTitle','road']);

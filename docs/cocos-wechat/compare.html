@@ -27,8 +27,12 @@ details nav,details p{padding:0 10px}details p{margin:8px 0;color:#ccd7f6}
 #pairs button:hover,#pairs button:focus-visible{background:#252c4e;outline:2px solid #ffca47;outline-offset:-2px}
 #pairs button[aria-current]{color:#ffda83;background:#252c4e;box-shadow:inset 4px 0 #ffca47}
 #pairs span:first-child{text-align:left;font-weight:bold}#pairs span:nth-child(2){color:#ccd7f6}
+#rechecks button{display:grid;grid-template-columns:2fr repeat(3,1fr);align-items:center;gap:6px;width:100%;text-align:right;border:0;border-top:1px solid #485c86;border-radius:0;background:none;font-variant-numeric:tabular-nums}
+#rechecks button:hover,#rechecks button:focus-visible,#rechecks button[aria-current]{background:#252c4e;box-shadow:inset 4px 0 #ffca47}
+#rechecks span:first-child{text-align:left}#rechecks span:last-child{color:#ffda83}
 #viewer{scroll-margin-top:10px}select{min-width:0;max-width:100%}
 @media(max-width:670px){#pairs button{grid-template-columns:1fr 1.25fr 1fr;padding:9px 8px;row-gap:6px}
+#rechecks button{grid-template-columns:repeat(3,1fr);padding:9px 8px;text-align:left}#rechecks span:first-child{grid-column:1/-1}
 #pairs span:first-child{grid-column:span 2}#pairs span:nth-child(3){text-align:left}#pairs span:nth-child(4){text-align:center}}
 </style>
 <main>
@@ -40,6 +44,11 @@ details nav,details p{padding:0 10px}details p{margin:8px 0;color:#ccd7f6}
 </select><button id="locate">定位当前画面</button></nav>
 <p>以同尺寸 HTML 原版为基准，按两端未压缩 PNG 计算。MAE 为 RGB 平均绝对误差。任一通道差值超过 32 计为明显变化。点击一行切换到对应画面。</p>
 <div id="pairs" role="group" aria-label="双尺寸逐屏差异"></div>
+</details>
+<details id="regressions">
+<summary>复查原 7 组 · 三版 MAE</summary>
+<p>这 7 组在上版的误差高于回退前。回退前对应 3d07e97，上版对应 567a3bc。当前值来自本次原始 PNG 对照报告。MAE 越低，画面越接近同尺寸 HTML 原版。</p>
+<div id="rechecks" role="group" aria-label="原 7 组三版误差对照"></div>
 </details>
 <nav id="viewer"><select aria-label="选择场景" id="scene"></select><select id="size" aria-label="画面尺寸"><option value="390">390 × 844</option><option value="360">360 × 640</option></select>
 <button id="prev">‹ 上一屏</button><button id="next">下一屏 ›</button></nav>
@@ -76,6 +85,12 @@ const remarks={
  '17':'券不足时可补充或兑换，装配页可选护具，满级忍具保留独立升星入口。'
 }
 const details=document.getElementById('differences'), list=document.getElementById('pairs'), sort=document.getElementById('sort')
+const review=document.getElementById('regressions'), rechecks=document.getElementById('rechecks')
+// 历史值分别取自 3d07e97、567a3bc 的 preview/metrics.js，保留原屏号和尺寸，不随本轮排序变化。
+const past=[
+ ['07L','390',8.76,11.62],['07C','390',10.20,10.25],['13L','390',11.19,13.68],
+ ['15L','390',5.06,5.23],['15C','390',8.21,8.22],['16R','390',8.93,9.09],['16R','360',8.45,8.59]
+]
 // 编号顺序沿用原稿中的左、中、右。同一屏总是先列 390 宽，再列 360 宽。
 const pairs=ids.flatMap(id=>Array.from(size.options,option=>{
  const width=option.value,r=window.pixelReport?.[width]?.[id]
@@ -87,8 +102,32 @@ document.getElementById('summary').textContent='差异列表 · '+pairs.length+'
 
 /** @returns 无。当前选择同时对应一个屏号和一个尺寸，重新排序后也保持高亮。 */
 function mark(){
- list.querySelector('[aria-current]')?.removeAttribute('aria-current')
- list.querySelector('[data-pair="'+menu.value+'-'+size.value+'"]')?.setAttribute('aria-current','true')
+ for(const group of [list,rechecks]){
+  group.querySelector('[aria-current]')?.removeAttribute('aria-current')
+  group.querySelector('[data-pair="'+menu.value+'-'+size.value+'"]')?.setAttribute('aria-current','true')
+ }
+}
+
+/** @param id 原屏编号。@param width 画面宽度。@returns 无。切换对照时保留当前排序、叠图模式和分界线。 */
+function choosePair(id,width){
+ menu.value=id;size.value=width;update();details.open=false;review.open=false
+ menu.focus({preventScroll:true})
+ document.getElementById('viewer').scrollIntoView({block:'start'})
+}
+
+/** @returns 无。历史对照只列上版回退的七个组合，当前缺测时保留历史记录。 */
+function renderRechecks(){
+ for(const [id,width,before,previous] of past){
+  const current=window.pixelReport?.[width]?.[id]?.mae
+  const button=document.createElement('button')
+  button.dataset.pair=id+'-'+width
+  button.onclick=()=>choosePair(id,width)
+  for(const text of [id+'　'+screens[id]+' · '+(width==='390'?'390 × 844':'360 × 640'),
+     '回退前 '+before.toFixed(2),'上版 '+previous.toFixed(2),'当前 '+(Number.isFinite(current)?current.toFixed(2):'缺测')]){
+   const span=document.createElement('span');span.textContent=text;button.append(span)
+  }
+  rechecks.append(button)
+ }
 }
 
 /** @returns 无。只使用原始 PNG 的指标，缺测排到最后，逐像素结论不从两位小数反推。 */
@@ -103,11 +142,7 @@ function renderList(){
     r?'明显 '+r.changed.toFixed(2)+'%':'明显 —',!r?'缺测':r.exact?'逐像素一致':'有差异']){
    const span=document.createElement('span');span.textContent=text;button.append(span)
   }
-  button.onclick=()=>{
-   menu.value=id;size.value=width;update();details.open=false
-   menu.focus({preventScroll:true})
-   document.getElementById('viewer').scrollIntoView({block:'start'})
-  }
+  button.onclick=()=>choosePair(id,width)
   fragment.append(button)
  }
  list.replaceChildren(fragment);list.scrollTop=0;mark()
@@ -149,6 +184,7 @@ document.getElementById('toggle').onclick=function(){
 }
 mix.oninput=()=>section.style.setProperty('--cut',mix.value+'%')
 document.onkeydown=e=>{if(!['SELECT','INPUT'].includes(e.target.tagName) && ['ArrowLeft','ArrowRight'].includes(e.key))change(e.key==='ArrowRight'?1:-1)}
+renderRechecks()
 renderList()
 update()
 </script>

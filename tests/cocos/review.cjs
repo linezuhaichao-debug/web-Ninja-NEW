@@ -32,12 +32,17 @@ async function battle(ui, id) {
     f.enemies = []; f.incoming = []; f.wave = wave - 1;
     ts.sendReinforcements(f);
   }
-  await page.evaluate(() => window.appReview.page.fight(0));
+  // 原版在 battleUI 创建前就接管帧回调。同一调用里先冻结自动时钟，防止加载完成到
+  // 等待按钮返回之间我方已跑过几帧。直接调用 hide 会额外打开暂停面板，改变对照状态。
+  await page.evaluate(() => {
+    window.appReview.hidden = true;
+    window.appReview.page.fight(0);
+  });
   await wait('Battle/Deck/Spin');
   await page.evaluate(({ id, enemies, incoming, wave }) => {
     const game = window.appReview;
-    game.hidden = true;
     const view = game.encounter, raid = view.raid, f = raid.fight;
+    if (f.time !== 0 || f.activeTime !== 0) throw Error(id + ' 手动推进前已经走过战斗帧');
     Object.assign(f, { enemies, incoming, wave, time: 0, activeTime: 0, scrolls: ['fire', 'guard', 'fortune', 'sun'].slice(0, wave - 1),
       chances: id === '08C' || id === '08R' ? 2 : 1, chakra: 64, misses: 2, rng: () => 0.75 });
     for (let i = 0; i < 33; i++) view.tick(1 / 60);

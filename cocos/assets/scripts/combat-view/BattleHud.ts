@@ -1,4 +1,4 @@
-import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UIOpacity, UITransform } from 'cc';
+import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UIOpacity, UITransform, view } from 'cc';
 import { gold, ink, label, node, paper, plate } from '../arena/Controls';
 import { BANNER_DURATION, RESULT_HOLD, WAVE_INTRO_DURATION, waveStatus, reelStops } from '../domain/battle/BattleConfig';
 import { finisher } from '../domain/battle/Reels';
@@ -125,20 +125,22 @@ export class BattleHud {
     clip.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
     this.intro=art.pic(clip,'battle.wave1',0,0,this.short?234:257.4);
     this.banner=node(root,'Banner',0,top-field.height*.365);
-    const h=Math.min(112.125,field.height*.25);
-    plate(this.banner,'Border',424,h+4,0,paper);
-    plate(this.banner,'Frame',422,h+2,0,ink);
+    // field.css 的横幅采用 border-box。两档截图的边框均为 2 CSS 像素，内图按内容区居中裁切。
+    const h=Math.min(112.125,field.height*.25),width=390*1.08;
+    const scale=view.getScaleX()||1,edge=Math.max(1,Math.floor(.28*9.75*scale))/scale,body=h-2*edge;
+    plate(this.banner,'Border',width+2.925,h+2.925,0,paper);
+    plate(this.banner,'Frame',width,h,0,ink);
     const crop=node(this.banner,'Art');
-    crop.getComponent(UITransform)!.setContentSize(421,h-5);
+    crop.getComponent(UITransform)!.setContentSize(width,body);
     crop.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
-    this.strip=art.pic(crop,'art.strip',0,0,421);
-    const faceMask=node(crop,'Portrait',-109.5,0);
-    faceMask.getComponent(UITransform)!.setContentSize(202,h-5);
+    this.strip=art.pic(crop,'art.strip',0,0,width);
+    const faceMask=node(crop,'Portrait',-width*.26,0);
+    faceMask.getComponent(UITransform)!.setContentSize(width*.48,body);
     faceMask.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
-    this.stripFace=art.pic(faceMask,portrait(0),0,-(207-h)*.15,202,202);
+    this.stripFace=art.pic(faceMask,portrait(0),0,-(width*.48-body)*.15,width*.48,width*.48);
     this.banner.angle=5;
-    this.caption=title(this.banner,'Mark','觉醒　·',11,-h*.4+15,24,Color.WHITE);
-    this.heading=title(this.banner,'Title','',181,-h*.4+15,30.42,new Color(255,214,65));
+    this.caption=title(this.banner,'Mark','觉醒　·',11,-h*.4+15,23.985,Color.WHITE);
+    this.heading=title(this.banner,'Title','',width*.43+2.34,-h*.4+15,30.42,new Color(255,214,65));
     this.heading.node.getComponent(UITransform)!.setAnchorPoint(1,.5);
     const result=node(root,'Finish',0,top-Math.max(144,field.height*.35));
     art.pic(result,'fx.toast.ink',0,0,314,59);
@@ -244,7 +246,7 @@ export class BattleHud {
       this.stripFace.node.active=cut.cast.id!==0;
       if (cut.cast.id!==0) this.stripFace.spriteFrame=art.get(portrait(cut.cast.id));
       this.heading.string=finisher(cut.cast.id);
-      this.caption.node.setPosition(135-this.heading.string.length*30.42,this.caption.node.position.y);
+      this.caption.node.setPosition(421.2*.43-47.97-this.heading.string.length*30.42,this.caption.node.position.y);
     }
     const age=f.outro?f.time-f.outro.titleAt:-1;
     this.finished.node.active=age>=0;

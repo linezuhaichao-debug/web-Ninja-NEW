@@ -1,4 +1,4 @@
-import { Color, Node, Sprite } from 'cc';
+import { Color, Node, Sprite, view } from 'cc';
 import { gold, node, paper, plate } from '../arena/Controls';
 import { gear, names, quality } from '../domain/Catalog';
 import { gearSlots, gearStarUp, gearUpgrade, gearValue, growthHints, slotCandidates } from '../domain/Growth';
@@ -72,7 +72,7 @@ export function train(p:Page,root:Node,id:number,done:()=>void,star=false,dirty=
   const {body,dismiss,cy}=sheet(p,root,'Train','train',()=>{ if (dirty&&!replacing) done(); });
   const change=(mode:boolean)=>{ if (mode!==star) { replacing=true; dismiss(); train(p,root,id,done,mode,dirty); } };
   for (const i of [0,1]) {
-    const btn=tap(body,i?'Star':'Level',(i-0.5)*151,cy-271,149,53,()=>change(!!i));
+    const btn=tap(body,i?'Star':'Level',(i-.5)*(15.2+.36)*9.75,cy-428.5+(56.15/2-9.26-5.42/2)*9.75,15.2*9.75,5.42*9.75,()=>change(!!i));
     p.art.pic(btn,!!i===star?'trim.tabGold':'trim.tabSilver',0,0,148,50);
     if (i) p.art.pic(btn,'symbol.star',-26,1,28,28);
     else part(p,btn,'stone',-26,1,28,28);
@@ -171,8 +171,16 @@ function copies(p:Page,parent:Node,id:number,keys:number[],buy:(k:number)=>void)
     }
   }
   select(selected);
-  tap(body,'Cancel',-87.5,cy-646.5,129,53,dismiss);
-  tap(body,'Accept',66.5,cy-646.5,171,53,()=>{ dismiss(); buy(selected); });
+  twinKeys(body,3.12,428.5-cy+(56.15/2-3.05-2.7)*9.75,dismiss,()=>{ dismiss(); buy(selected); });
+}
+
+/** @param body 纸面。@param side 左右留白的 rem 值。@param down 按钮中线距纸面中心向下的距离。
+ * @param cancel 返回上一层。@param accept 确认操作。@returns 无。按原版 1 与 1.32 的伸缩比平分扣除间距后的宽度。 */
+function twinKeys(body:Node,side:number,down:number,cancel:()=>void,accept:()=>void) {
+  const rem=9.75, gap=.45*rem;
+  const left=((37.48-2*side)*rem-gap)/2.32, right=left*1.32;
+  tap(body,'Cancel',-(right+gap)/2,-down,left,5.4*rem,cancel);
+  tap(body,'Accept',(left+gap)/2,-down,right,5.4*rem,accept);
 }
 
 /** @param p 当前页面。@param parent 详情层。@param hero 接收者。@param id 独立实例。
@@ -180,17 +188,32 @@ function copies(p:Page,parent:Node,id:number,keys:number[],buy:(k:number)=>void)
 function transfer(p:Page,parent:Node,hero:number,id:number,current:number|undefined,apply:()=>void) {
   const {body,dismiss,cy}=sheet(p,parent,'Transfer','transfer');
   const g=p.s.equips[id];
-  showcase(p,body,id,cy-316,false);
+  showcase(p,body,id,cy-315.53,false);
   stars(p,body,g.star,5,0,cy-392,16);
   p.art.pic(body,'trim.gearName',0,cy-432,240,40);
   title(body,'Name',names[g.kind],0,cy-432,26,paper);
-  face(p,body,g.owner!,-97,cy-508,89); face(p,body,hero,97,cy-508,89);
-  p.art.pic(body,'trim.transfer',0,cy-508,52);
+  // 原版 ownerSwap 把 9.15rem 头像和 5.35rem 箭头以 2.79rem 间隔居中。
+  // 普通品质的裁片右下保留了多余透明像素，按实际边框位置还原中心。
+  const side=9.15*9.75, dx=(2.79+(9.15+5.35)/2)*9.75, y=cy-508.68;
+  for (const [who,x] of [[g.owner!,-dx],[hero,dx]]) {
+    const portrait=node(body,'Face',x,y);
+    const grade=quality[who], rim=side*1.02;
+    p.art.pic(portrait,icon(who),0,0,side*.91,side*.91);
+    if (grade===0) part(p,portrait,'rim0',1.64,-1.72,rim*147/140,rim*139/134);
+    else part(p,portrait,'rim'+grade,0,0,rim,rim);
+  }
+  p.art.pic(body,'trim.transfer',0,y,52.16);
   p.art.pic(body,'trim.wash',0,cy-585,287,39);
   const info=current==null?'确认后将从原装备者身上卸下':'原'+gear[g.kind-12][1]+'将放回背包';
-  title(body,'Warning',info,0,cy-585,18);
-  tap(body,'Cancel',-82,cy-643,123,53,dismiss);
-  tap(body,'Accept',65,cy-643,162,53,()=>{ dismiss(); apply(); });
+  textAt(body,'Warning',info,0,cy-584.63,17.65,brown);
+  // 纸签在窄屏上的缩放会把文字基线落在两个像素之间。仅将标题和提示移至设备像素网格。
+  const scale=view.getScaleY();
+  if (scale>0 && scale<1) for (const name of ['Rank','Name','Warning']) {
+    const item=body.getChildByName(name)!;
+    const y=item.worldPosition.y*scale;
+    item.setPosition(item.position.x,item.position.y+(Math.round(y)-y)/scale);
+  }
+  twinKeys(body,4,428.5-cy+(56.22/2-3.48-2.7)*9.75,dismiss,()=>{ dismiss(); apply(); });
 }
 
 /** @param p 当前页面。@param parent 详情层。@param hero 接收者。@param slot 装备槽。@param refresh 返回详情时重画。
@@ -205,14 +228,14 @@ export function equip(p: Page, parent: Node, hero: number, slot: number, refresh
   const action=pickerActionHeight(), extra=(action-4.55*9.75)*6;
   const rowHeight=2*action+1.54*9.75, stride=rowHeight+.64*9.75;
   const buttonY=(action+.18*9.75)/2, summaryY=cy-266.5+extra/2;
-  title(body,'Heading','选择'+attr.type,0,cy-201+extra/2,38,paper);
+  title(body,'Heading','选择'+attr.type,0,cy-202+extra/2,38,paper);
   const currentValue=current==null?0:gearValue(s,current);
   const shift=(2-String(currentValue).length)*8.5;
   p.art.pic(body,'trim.wash',33,summaryY,247,47);
   face(p,body,hero,-100.5+shift,summaryY,63);
   p.art.pic(body,slot?'trim.heart':'nav.battle',-43.5+shift,summaryY,27,27);
-  textAt(body,'Stat','当前'+attr.stat,22+shift,summaryY,22.5,brown);
-  textAt(body,'Value','+'+currentValue,106,summaryY,29,slot?green:crimson);
+  textAt(body,'Stat','当前'+attr.stat,22+shift,summaryY-1,22.5,brown);
+  textAt(body,'Value','+'+currentValue,106,summaryY-1,29,slot?green:crimson);
   const hints=growthHints(s);
   const groups=[stacks(p,equipped),stacks(p,idle)];
   const length=groups.reduce((n,g)=>g.length?n+32.6+g.length*stride:n,0)-.64*9.75;

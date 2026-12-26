@@ -2,6 +2,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
+const { preserveWindow } = require('./window-state.cjs');
 const { spawnSync } = require('node:child_process');
 const { inspect, saveReport } = require('./size-report.cjs');
 
@@ -92,6 +93,7 @@ function build() {
   const dest = path.join(dir, 'build', options.outputName);
   write(file, options);
   const fd = fs.openSync(log, 'w');
+  const restore = process.platform === 'win32' ? preserveWindow() : null;
   const start = Date.now();
   console.log('Creator 3.8.8', stage, log);
   try {
@@ -102,6 +104,7 @@ function build() {
     assert.equal(result.status, 36, 'Creator 构建失败，详见 ' + log);
   } finally {
     fs.closeSync(fd);
+    restore?.();
   }
   const entry = stage === 'web' ? 'index.html' : 'game.json';
   assert(fs.statSync(path.join(dest, entry)).mtimeMs >= start - 1000, '本轮没有更新构建产物');

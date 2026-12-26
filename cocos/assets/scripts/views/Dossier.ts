@@ -54,7 +54,22 @@ function overview({p,id,root,ability,show,cut}:Info) {
     });
 
   }
-  abilityCards(p,root,id,pet?(beast?148-cut/2:139-cut/3):hero?138-cut/3:203-cut/2,ability,pet?325:317);
+  // 原版忍者页对属性和招式均分剩余高度，通灵兽页在威力和出战按钮之间等距摆放技能。
+  const rem=9.75, width=(40-2*(pet?3.35:3.75))*rem;
+  let center=pet?139-cut/3:203-cut/2;
+  if (beast) {
+    const paperHeight=376-cut;
+    center=(paperHeight+(2.72+6.1-4.48-6.65-1.36-4.37)*rem)/2;
+  } else if (hero) {
+    const paperHeight=357.5-cut-6.704*rem;
+    const cards=((width-.38*rem)/2-1.32*rem)*.42+1.8*rem;
+    const free=paperHeight-(4.65+.82+2*3.92+.47+.38)*rem-cards;
+    center=(6.704+.82)*rem+cards/2+free/3;
+  }
+  // 英雄纸面图标和文字共用半像素对齐，未契约的灵兽还要补上锁定标记的下沿。
+  // 精确的 CSS 网格仍作为热区，视觉层对齐不改变按钮中心。
+  const lift=hero?(Math.round(center)-center)/2:pet&&!beast?.5:0;
+  abilityCards(p,root,id,center,ability,width,lift);
 }
 
 /** @param p 页面。@param root 纸页。@param x,y 中心。@param w 箭头宽度。@returns 无。
@@ -152,13 +167,16 @@ function mounted({p,id,root,layer,show}:Info) {
   const values=stats(p.s,id),hints=growthHints(p.s);
   plate(root,'Rule',1,20,269,new Color(174,107,60));
   gearSlots.forEach(({type,stat},slot)=>{
-    const x=(slot-.5)*185;
+    // 两个槽位平分标题和属性行之下的可用纸面。点击范围以外框为准，包含铭牌。
+    const rem=9.75, w=(40-2*1.55-1.14)*rem/2;
+    const h=(31.26-4.33-1.46-4-3.4-2*.38)*rem;
+    const x=(slot-.5)*(w+1.14*rem), y=(6.704+1.46)*rem+h/2;
     const center=(slot-.5)*163;
     p.art.pic(root,slot?'trim.heart':'nav.battle',center-53,269,31,31);
     title(root,'Attr',stat,center-11,269,19.5);
     textAt(root,'Point',String(slot?values.hp:values.atk),center+42,269,30,crimson);
     const item=equippedItem(p.s,id,slot);
-    const btn=tap(root,'Slot'+slot,x,163.5,174,169,()=>equip(p,layer,id,slot,()=>show(3)));
+    const btn=tap(root,'Slot'+slot,x,y,w,h,()=>equip(p,layer,id,slot,()=>show(3)));
     p.art.pic(btn,'mount.paper',0,0,174,169);
     if (item!=null) gearIcon(p,btn,item,0,11,140);
     else p.art.pic(btn,'mount.plus',0,10,61);
@@ -189,7 +207,10 @@ export function dossier(ctx: Info) {
     [false,hints.level.has(id),hints.star.has(id),hints.owners.has(id)||hints.fillable.some(items=>items.has(id))]
       .forEach((ready,i)=>{ if(ready) dot(p,root,(i-1.5)*92+34,55); });
   }
-  for(let i=0;i<(pet?2:4);i++) tap(root,'Tab'+i,pet?(i-0.5)*162:(i-1.5)*92,pet?300-cut:33,pet?162:89,60,()=>{
+  const rem=9.75;
+  const tabWidth=(pet?(40-2*3.35)/2:9.1)*rem;
+  const tabY=pet?376-cut-(4.48+6.65/2)*rem:(6.704-6.65/2)*rem;
+  for(let i=0;i<(pet?2:4);i++) tap(root,'Tab'+i,(i-(pet?.5:1.5))*(tabWidth+(pet?0:.28*rem)),tabY,tabWidth,6.2*rem,()=>{
     if(!owned && i) return;
     show(i);
   });

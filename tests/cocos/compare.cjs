@@ -81,6 +81,37 @@ async function verifyNavigation(page) {
   }
 }
 
+/** @param page 保留上一步排序及叠图的页面。@returns 无。核对原 7 组、当前报告和每行的实际跳转。 */
+async function verifyRechecks(page) {
+  // 从 3d07e97 和 567a3bc 的 preview/metrics.js 逐项对比得到，离线运行时无需 Git 历史。
+  const history = [
+    ['07L',390,'8.76','11.62'],['07C',390,'10.20','10.25'],['13L',390,'11.19','13.68'],
+    ['15L',390,'5.06','5.23'],['15C',390,'8.21','8.22'],['16R',390,'8.93','9.09'],['16R',360,'8.45','8.59']
+  ];
+  const {report,labels}=await page.evaluate(()=>({report:window.pixelReport,labels:screens}));
+  assert.equal(await page.locator('#rechecks button').count(),history.length);
+  for(const [id,width,before,previous] of history) {
+    const key=id+'-'+width,height=width===390?844:640;
+    await page.setViewportSize({width,height});
+    await page.click('#regressions summary');
+    const row=page.locator('#rechecks [data-pair="'+key+'"]');
+    assert.deepEqual(await row.locator('span').allTextContents(),[
+      id+'　'+labels[id]+' · '+width+' × '+height,'回退前 '+before,'上版 '+previous,'当前 '+report[width][id].mae.toFixed(2)
+    ]);
+    assert(await row.evaluate(el=>el.getBoundingClientRect().height>=44&&document.documentElement.scrollWidth<=innerWidth),key);
+    await row.click();
+    assert.equal(await page.inputValue('#scene'),id);
+    assert.equal(await page.inputValue('#size'),String(width));
+    assert.equal(new URL(page.url()).hash,'#'+key);
+    assert.equal(await page.locator('#regressions').evaluate(el=>el.open),false);
+    assert.equal(await page.getAttribute('#pairs [aria-current]','data-pair'),key);
+    assert.equal(await row.getAttribute('aria-current'),'true');
+    assert.equal(await page.locator('section.overlay').evaluate(el=>el.style.getPropertyValue('--cut')),'35%');
+    assert.equal(await page.inputValue('#sort'),'mae');
+    assert.equal(await page.getAttribute('#creator','href'),'preview/'+width+'/'+id+'.webp');
+  }
+}
+
 /** @returns 无。以另一台电脑直接双击 HTML 的方式核对图片、指标、页码、叠图和切换尺寸。 */
 async function verify() {
   const browser = await chromium.launch({ channel:'chrome' });
@@ -125,8 +156,9 @@ async function verify() {
     assert.equal(await page.locator('#scene').inputValue(),'01');
     await verifyList(page);
     await verifyNavigation(page);
+    await verifyRechecks(page);
     assert.deepEqual(errors,[]);
-    console.log('离线对照 96 组图片、分辨率、指标、叠图操作、排序和跨尺寸定位通过');
+    console.log('离线对照 96 组图片、分辨率、指标、叠图操作、排序、跨尺寸定位和复查原 7 组通过');
   } finally { await browser.close(); }
 }
 verify().catch(error=>{console.error(error);process.exitCode=1;});

@@ -20,21 +20,24 @@ group(515, 'art.hero v10.equipduo art.fox art.rockbase bg.river');
 group(760, 'art.akafull v10.wispfox');
 
 /**
- * @param blocks 可复用 CSS 组件和美术切图列表。@param prefix 分组图集文件前缀。@param options 调色板压缩参数。@returns 图集信息，按行填补剩余宽度。
+ * @param blocks 可复用 CSS 组件和美术切图列表。@param prefix 分组图集文件前缀。@param options 调色板压缩参数。
+ * @param previous 已生成的页索引。续页单独量化，避免新增控件影响原有色板。@returns 图集信息，按行填补剩余宽度。
  * 为相邻图像预留透明边缘，并避免将控件跨纹理裁断。
  */
-async function pack(blocks, prefix = 'skin', options = {}) {
-  const pages = [], cells = {};
+async function pack(blocks, prefix = 'skin', options = {}, previous) {
+  const pages = [], cells = {...previous?.cells};
+  const start = previous?.count ?? 0;
   for (const b of blocks.sort((a, b) => b.h - a.h || b.w - a.w)) {
     let line = pages.flatMap(p => p.rows).find(r => r.h >= b.h && r.x + b.w + 3 <= 2048);
     if (!line) {
       let page = pages.find(p => p.h + b.h + 6 <= 2048);
-      if (!page) { page = { i:pages.length, rows:[], pieces:[], h:0 }; pages.push(page); }
+      if (!page) { page = { i:start+pages.length, rows:[], pieces:[], h:0 }; pages.push(page); }
       line = { x:3, y:page.h + 3, h:b.h, page };
       page.h += b.h + 6;
       page.rows.push(line);
     }
     line.page.pieces.push({ input:b.input, left:line.x, top:line.y });
+    if (Object.hasOwn(cells,b.id)) throw new Error('重复切片 '+b.id);
     cells[b.id] = [line.page.i, line.x, line.y, b.w, b.h];
     line.x += b.w + 6;
   }
@@ -44,7 +47,7 @@ async function pack(blocks, prefix = 'skin', options = {}) {
       .toFile(path.join(target,prefix + page.i + '.png'));
     console.log(page.i, page.h, size);
   }
-  return { count: pages.length, cells };
+  return { count: start+pages.length, cells };
 }
 
 /** @param browser Chrome 实例。@returns 无。长说明分片以适配 2048 纹理上限，美术原件和网页不变。 */

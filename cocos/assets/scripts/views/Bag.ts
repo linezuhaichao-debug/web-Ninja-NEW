@@ -1,4 +1,4 @@
-import { Color, EventTouch, Mask, Node, tween, UITransform } from 'cc';
+import { Color, EventTouch, Mask, Node, screen, tween, UITransform } from 'cc';
 import { ink, label, node, paper, plate } from '../arena/Controls';
 import { ids, names, quality } from '../domain/Catalog';
 import { gearGroups, growthHints } from '../domain/Growth';
@@ -54,10 +54,10 @@ function bindShelfSwipe(box: Node, current: number, pages: number, turn: (by: nu
   box.on(Node.EventType.TOUCH_CANCEL, release, box, true);
 }
 
-/** @param p 背包。@param layer 页签。@param size 纸张高度。@returns 无。按角色顺序仅列已有碎片。 */
-function materials(p: Page, layer: Node, size: number) {
+/** @param p 背包。@param layer 页签。@param size 纸张高度。@param lift 底纸的像素对齐量。@returns 无。按角色顺序仅列已有碎片。 */
+function materials(p: Page, layer: Node, size: number, lift:number) {
   // Web 纸页顶部和底梁分别留出 13.905rem、3.46rem。标题、票签不参与列表滚动。
-  part(p,layer,'book',0,-size/2-74,390,size+176);
+  part(p,layer,'book',0,lift-size/2-74,390,size+176);
   const shards=ids.slice(0,2).map(pool=>pool.filter(id=>(p.s.roster[id]||p.s.pets[id])?.shards));
   const columns=[2,4,2], rowHeights=[63,105,63];
   const groups=[[-1,-2],...shards];
@@ -67,7 +67,7 @@ function materials(p: Page, layer: Node, size: number) {
   });
   const minimum=heights.reduce((a,b)=>a+b,0);
   const padding=Math.max(0,(size-minimum)/3);
-  const {content}=scroll(layer,'MaterialsBody',0,-135.6-size/2,318,size,minimum);
+  const {content}=scroll(layer,'MaterialsBody',0,lift-135.6-size/2,318,size,minimum);
   let y=0;
   groups.forEach((pool,i)=>{
     const height=heights[i]+padding;
@@ -110,26 +110,32 @@ export function inventory(p: Page): void {
   const draw = (mat: boolean) => {
     if (shelf) { shelf.active=false; shelf.destroy(); }
     const room = p.top-p.bottom-dockHeight(p);
-    const layer = shelf = node(p.root,'Bag',0,p.top-63);
+    const rem = 390/40, px=390*screen.devicePixelRatio/Math.max(1,screen.windowSize.width);
+    // 浏览器分开布局页头、货架定位和行高，各自落在 1/64 CSS 像素的布局网格上。
+    const css=(value:number)=>Math.floor(value/px*64)*px/64;
+    const header=css(6.48*rem);
+    const layer = shelf = node(p.root,'Bag',0,p.top-header);
+    // 图集裁切时页头以整数设计像素为界。短屏纸面下沿再收四分之一像素，横滑架和按钮用未取整坐标。
+    const trim=header-Math.round(header);
+    const lift=trim+(p.height*18<p.width*35?px/4:0);
     const hints = growthHints(p.s);
-    const rem = 390/40;
     const height = room - 21.59*rem;
-    if (mat) materials(p,layer,room-232);
+    if (mat) materials(p,layer,room-232,lift);
     else {
-      part(p,layer,'rack',0,-132-height/2,380,height-5);
+      part(p,layer,'rack',0,lift-132-height/2,380,height-5);
       const groups = gearGroups(p.s);
       const { equips } = p.s;
       groups.equipped.sort((a,b)=>equips[a].owner!-equips[b].owner! || equips[a].kind-equips[b].kind);
       const rows=[groups.equipped,groups.idle].map(list=>stacks(p,list));
       // 对应 ui/inventory.css 的 --step、--headroom 与 --center。任一架需要翻页就为两行留出箭头。
-      const headroom=rows.some(entries=>entries.length>3)?p.top-p.bottom < 735 ? 43.33 : 40:2.86*rem;
-      const h=height/2;
+      const headroom=rows.some(entries=>entries.length>3)?Math.max(40*px,3.62*rem):2.86*rem;
+      const h=css(height/2);
       const size=Math.min(11.296*rem,(h-headroom-2.25*rem)*.782);
       const center=Math.max(h/2-.02*rem,headroom+size*.629);
       rows.forEach((entries,row) => {
         const pages=Math.ceil(entries.length/3);
         const current=starts[row]=Math.max(0,Math.min(starts[row],pages-1));
-        const box=node(layer,row?'Idle':'Worn',0,-13.445*rem-row*h-center-.042*size);
+        const box=node(layer,row?'Idle':'Worn',0,-css(13.445*rem)-row*h-center-.042*size);
         if (pages>1) {
           box.getComponent(UITransform)!.setContentSize(368,h+64);
           box.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
@@ -188,16 +194,21 @@ export function inventory(p: Page): void {
         };
         bindShelfSwipe(box,current,pages,turn,slide);
         if (pages>1) for (const side of [-1,1]) {
-          const button=tap(box,side<0?'Prev':'Next',side*149.5,center+.042*size-18,57,48,()=>turn(side));
+          // 层内的翻页箭头从左右檐内缩，短屏仍保留 44 CSS 像素高度。
+          const arrowX=(20-.37-1.39-5.8/2)*rem;
+          const arrowH=Math.max(44*px,3.62*rem);
+          const arrowY=Math.min(0,headroom-44*px)+arrowH/2;
+          const button=tap(box,side<0?'Prev':'Next',side*arrowX,center+.042*size-arrowY,5.8*rem,arrowH,()=>turn(side));
           p.art.pic(button,'mark.chevron',0,-2.7,19.5,19.5).node.setScale(side,1,1);
         }
       });
     }
-    part(p,layer,mat?'materialTitle':'bagTitle',0,-45);
-    part(p,layer,mat?'materialTabs':'filters',0,-102);
-    if (hints.gear.size) dot(p,layer,-12,-85);
-    tap(layer,'Gear',-75,-102,149,53,()=>draw(false));
-    tap(layer,'Materials',75,-102,149,53,()=>draw(true));
+    part(p,layer,mat?'materialTitle':'bagTitle',0,trim-45);
+    part(p,layer,mat?'materialTabs':'filters',0,trim-102);
+    if (hints.gear.size) dot(p,layer,-12,trim-85);
+    const tabX=(15.26+.3)*rem/2, tabY=-(7.7+5.48/2)*rem;
+    tap(layer,'Gear',-tabX,tabY,15.26*rem,5.48*rem,()=>draw(false));
+    tap(layer,'Materials',tabX,tabY,15.26*rem,5.48*rem,()=>draw(true));
   };
   draw(false);
 }

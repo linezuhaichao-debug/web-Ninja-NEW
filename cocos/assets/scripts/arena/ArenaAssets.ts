@@ -2,7 +2,7 @@ import { assetManager, AssetManager, ImageAsset, sp, SpriteFrame, Texture2D } fr
 import { loadFrame } from '../boot/StartupAssets';
 
 type Bundle = AssetManager.Bundle;
-export type Rigs = Map<string, sp.SkeletonData> & { realms?: SpriteFrame; lotus?: SpriteFrame };
+export type Rigs = Map<string, sp.SkeletonData> & { realms?: SpriteFrame; lotus?: SpriteFrame; elements?: SpriteFrame };
 
 /**
  * @param url 版本化的公开 HTTPS 图片直链，脚本不走远程。
@@ -74,7 +74,9 @@ export class ArenaAssets {
         }
         if (cinematic) {
             const scene=await this.bundle('scenery');
-            [rigs.realms,rigs.lotus]=await Promise.all([loadFrame(scene,'realms'),loadFrame(scene,'lotus')]);
+            [rigs.realms,rigs.lotus,rigs.elements]=await Promise.all([
+              loadFrame(scene,'realms'),loadFrame(scene,'lotus'),loadFrame(scene,'elements')
+            ]);
         }
         return rigs;
     }

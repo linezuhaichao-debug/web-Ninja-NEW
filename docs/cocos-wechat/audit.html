@@ -19,6 +19,8 @@ input::placeholder{color:#ccd7f6}select{max-width:100%}#counts{overflow-wrap:any
 #offsets td:nth-child(2),#offsets td:nth-child(3){color:#ffda83}
 #offsets td:nth-child(1){white-space:normal;overflow-wrap:anywhere;min-width:88px;max-width:145px}
 #shown{margin:9px 0 0}#offsets:has(tr:only-child){display:none}
+#watchNote{padding:10px 14px;border-left:3px solid #53e0b0;background:#1b213f}
+#watchState td:nth-child(2),#watchTaps td:nth-child(2){color:#ffda83}
 @media(max-width:550px){main{padding:12px}input,button,select{font-size:14px}h1{font-size:20px}
 #stats{grid-template-columns:1fr}#offsets :is(td,th){padding:7px 5px}#offsets td:nth-child(1){min-width:76px;max-width:76px}
 #search{flex:1;min-width:135px}}
@@ -26,7 +28,7 @@ input::placeholder{color:#ccd7f6}select{max-width:100%}#counts{overflow-wrap:any
 <main>
 <a href="compare.html">‹ 返回 48 屏对照</a>
 <h1>转个忍者 · 操作和动画核对</h1>
-<nav><a href="#buttons">按钮偏移</a>　<a href="#controls">操作记录</a>　<a href="#poses">立绘动作</a>　<a href="parity.md">验证说明</a></nav>
+<nav><a href="#buttons">按钮偏移</a>　<a href="#controls">操作记录</a>　<a href="#video">广告回调</a>　<a href="#poses">立绘动作</a>　<a href="parity.md">验证说明</a></nav>
 <h2>觉醒动画 · 390 × 844</h2>
 <p id="pixelStatus"></p>
 <nav><select id="differences" aria-label="按觉醒帧误差跳转"><option value="">按平均误差从大到小查看</option></select></nav>
@@ -42,6 +44,7 @@ input::placeholder{color:#ccd7f6}select{max-width:100%}#counts{overflow-wrap:any
 <select id="scope" aria-label="偏移路线"><option value="">全部路线</option></select>
 <select id="filter" aria-label="偏移条件">
 <option value="all">全部点按</option><option value="shift">任一中心偏移</option>
+<option value="zero">双尺寸中心零偏移</option>
 <option value="390">390 宽有偏移</option><option value="360">360 宽有偏移</option>
 <option value="repeat">重复目标</option><option value="outside">落点在热区外</option>
 <option value="disabled">已禁用按钮</option><option value="different">操作或目标不一致</option>
@@ -58,6 +61,17 @@ input::placeholder{color:#ccd7f6}select{max-width:100%}#counts{overflow-wrap:any
 <p id="summary"></p>
 <p><small>点击位置取自 HTML 按钮的中心，单位为 CSS 像素。另列 Cocos 热区中心用于检查偏移。表中包含启动、输入、滑动和等待战斗阶段。对照范围包括页面、弹窗、存档和相关显示状态。未接入的广告另测回调。</small></p>
 <div id="result"></div><details><summary>原版点击指令覆盖</summary><p id="counts"></p></details>
+<h2 id="video">激励视频 · 独立回调补测</h2>
+<p id="watchNote">HTML 使用原版倒计时。Cocos Web Mobile 在隔离页面模拟微信广告回调，未请求真实广告。补测的 watchAd 和钱包点按不计入上方常规指令覆盖或按钮偏移。</p>
+<article id="watchCoverage" tabindex="0" aria-label="常规指令与隔离补测分列"></article>
+<div id="watchDetails">
+<nav><label>补测尺寸 <select id="watchSize"><option value="390">390 × 844</option><option value="360">360 × 640</option></select></label></nav>
+<p id="watchSummary" role="status"></p>
+<article id="watchState" tabindex="0" aria-label="广告回调与存档记录"></article>
+<small>耗时为测试记录的整段等待时间。关闭回调中的 false 表示提前退出，true 表示完播。按奖励序号和存档版本检查重复关闭是否再次入账。</small>
+<article id="watchTaps" tabindex="0" aria-label="隔离广告补测点按明细"></article>
+<small>各次点按均使用原版控件中心。表中保留重复操作，坐标单位为 CSS 像素。</small>
+</div>
 <h2 id="poses">立绘动作</h2>
 <p>在全身立绘上点击，分别读取 8 个时刻的骨骼世界矩阵。坐标误差使用原始骨架单位，取各角色所有采样中的最大值。这里检验待机与点击偏转能否同时播放。</p>
 <article id="posesTable"></article>
@@ -144,6 +158,7 @@ function offsets(){
    if(q&&!taps.some(t=>(t.action+' '+t.target+' '+routes[route]).toLowerCase().includes(q)))return false;
    switch(filter){
      case 'shift':return max>0;
+     case 'zero':return a?.distance===0&&b?.distance===0;
      case '390':return a?.distance>0;
      case '360':return b?.distance>0;
      case 'repeat':return taps.some(t=>t.count>1);
@@ -154,7 +169,7 @@ function offsets(){
    }
  });
  if(el('order').value==='max')selected.sort((p,q)=>q.max-p.max);
- el('shown').textContent=(selected.length?'显示 '+selected.length+' / '+pairs.length+' 步':'没有符合条件的点按')+
+ el('shown').textContent=(selected.length?'显示 '+selected.length+' / '+pairs.length+' 步':'没有符合条件的点按（0 / '+pairs.length+' 步）')+
    '　全局操作或目标不一致 '+pairs.filter(p=>p.different).length+' 步';
  const action=t=>t?t.action+(t.disabled?'（已禁用）':''):'缺测';
  const size=t=>t?t.size.join('×')+(t.inside?'':'（热区外）'):'缺测';
@@ -163,6 +178,27 @@ function offsets(){
      different?action(a)+' / '+action(b):action(a),delta(a),delta(b),routes[route]+' · '+step,
      (a?.count||'—')+' / '+(b?.count||'—'),different?(a?.target||'缺测')+' / '+(b?.target||'缺测'):a.target,size(a),size(b)
    ]));
+}
+/** @returns 无。单独显示 watch.cjs 的两个实测记录，缺失时不从常规路线推断广告结果。 */
+function showWatch(){
+ if(!data.watch){
+   el('watchDetails').hidden=true;
+   el('watchCoverage').textContent='此版本尚未附带隔离回调补测记录。';
+   return;
+ }
+ table('watchCoverage',['尺寸','常规指令覆盖','补测 watchAd','补测总点按'],[390,360].map(width=>{
+   const s=data[width].summary,w=data.watch[width];
+   return [width+' × '+w.height,s.covered+' / '+s.commands,w.touches.filter(r=>r.action==='watchAd').length+' 次',w.touches.length+' 次'];
+ }));
+ const w=data.watch[el('watchSize').value],s=w.signals;
+ el('watchSummary').textContent='初始红玉 '+w.initial+'，关闭钱包后顶栏显示 '+w.header+'。模拟组件创建 '+s.created+
+   ' 次、加载 '+s.loads+' 次、展示 '+s.shows+' 次。';
+ const stages=[['提前退出',w.cancelled,w.early],['观看完成',w.paid,w.complete],
+   ['重复关闭',w.duplicate],['重启后再开钱包',w.restored]];
+ table('watchState',['阶段','红玉余额','奖励序号','存档版本','关闭回调','原版倒计时（秒）','记录耗时'],stages.map(([label,save,timer],i)=>
+   [label,save.rubies,save.lastAd,save.revision,s.closes[i]??'—',timer?.seconds.join(' → ')||'—',timer?timer.elapsedMs+' ms':'—']));
+ table('watchTaps',['次序','操作','HTML 坐标','Cocos 中心','对应节点'],w.touches.map((r,i)=>
+   [i+1,r.action,r.html.join(', '),r.cocos.join(', '),r.target]));
 }
 /** @returns 无。输入保留空字符串，滑动区分前后翻页。 */
 function update(){
@@ -186,6 +222,7 @@ el('scope').onchange=el('filter').onchange=el('order').onchange=el('search').oni
 el('route').onchange=el('size').onchange=update;
 el('clipCount').textContent='展开 '+new Set(data.clips.map(c=>c.asset)).size+' 份骨架的 '+data.clips.length+' 个动作，共 '+data.clips.reduce((n,c)=>n+c.keys,0)+' 个时间键';
 table('clipTable',['骨架','动作','时间键'],data.clips.map(c=>[c.asset,c.clip,c.keys]));
-show();update();offsets();
+el('watchSize').onchange=showWatch;
+show();update();offsets();showWatch();
 </script>
 </html>

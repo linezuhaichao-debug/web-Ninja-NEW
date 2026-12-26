@@ -1,4 +1,4 @@
-import { Color, Node, Sprite, UITransform } from 'cc';
+import { Color, Graphics, Mask, Node, Sprite, UITransform } from 'cc';
 import { ink, node, paper, plate } from '../arena/Controls';
 import type { Raid } from '../app/Raid';
 import { stages } from '../domain/Catalog';
@@ -7,6 +7,29 @@ import type { Page } from '../views/Layout';
 import { short, tap, textAt } from '../views/Layout';
 import { brown, crimson, key, part, title } from '../views/Skin';
 import { portrait } from './ReelWindow';
+
+/**
+ * @param p 战报页面。@param parent 战报底层。@param tall 是否启用长屏卷轴位置。
+ * @param imageH 夜景等宽缩放后的高度。@returns 无。复用夜景图还原 recapLoss::before，
+ * 桥面跟随战报卷轴，天空仍以屏幕顶部为参照。裁剪边缘绕过两根桥柱。
+ */
+function lossBridge(p:Page,parent:Node,tall:boolean,imageH:number):void {
+  const {width,height,bottom}=p,rem=width/40;
+  const top=bottom+((tall?37.7:35.56)+18.1)*rem;
+  const h=height/2+top;
+  const clip=node(parent,'BridgeRail',0,top-h/2);
+  clip.getComponent(UITransform)!.setContentSize(width,h);
+  clip.addComponent(Mask).type=Mask.Type.GRAPHICS_STENCIL;
+  const g=clip.getComponent(Graphics)??clip.addComponent(Graphics);
+  g.clear();
+  g.moveTo(-width/2,h/2);
+  // CSS 背景本身只画在伪元素内，原 polygon 伸至 -4% 的桥柱部分在上边界处截断。
+  for(const [x,y] of [[14,0],[50,2],[86,0],[100,0],[100,100],[0,100]]) {
+    g.lineTo((x/100-.5)*width,(.5-y/100)*h);
+  }
+  g.close();g.fill();
+  p.art.pic(clip,'v10.nightfield',0,h/2+28.32*rem-imageH/2,width,imageH);
+}
 
 /** @param p 战场。@param raid 对局。@param leave 跳转到页签或开始指定关卡。
  * @returns 无。仅用本次实际入账的结果绘制奖励，写入失败时保留重试入口。
@@ -27,7 +50,10 @@ export function report(p:Page,raid:Raid,leave:(tab:number,next?:number,retry?:bo
     bg.sizeMode=Sprite.SizeMode.CUSTOM;
     bg.spriteFrame=p.root.getChildByName('Bridge')!.getComponent(Sprite)!.spriteFrame;
     bridge.getComponent(UITransform)!.setContentSize(width,backdropH);
-  } else art.pic(mask,'v10.nightfield',0,faceTop-backdropH/2,width,backdropH);
+  } else {
+    art.pic(mask,'v10.nightfield',0,faceTop-backdropH/2,width,backdropH);
+    lossBridge(p,mask,tall,backdropH);
+  }
   const floorHeight=cy-113+height/2;
   const rect=art.get('recap.floor').rect;
   const dh=Math.max(floorHeight,width*rect.height/rect.width);

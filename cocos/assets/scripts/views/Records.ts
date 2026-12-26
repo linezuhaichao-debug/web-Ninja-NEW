@@ -14,13 +14,15 @@ import { brown, crimson, face, part, scroll, sheet, title } from './Skin';
  */
 function paperSize(p: Page, body: Node, style: 'log' | 'miss' | 'win', cy: number) {
   const room = p.top - p.bottom;
-  const short = room < 735;
+  const short = p.height * 18 < p.width * 35;
   const [, , , h] = p.art.boxes[style];
   const cut = style === 'miss' ? (short ? 17.25 : 0) : 763.1 - room - (short ? (style === 'log' ? 20.87 : 29.93) : 0);
   const top = style === 'miss' ? (short ? 24.5 : 33.5) : style === 'win' ? (short ? 26.5 : 20.5) : 9;
   const outer = body.parent!;
   outer.setScale(1, 1, 1);
   outer.setPosition(0, (p.top + p.bottom) / 2 + top);
+  // 短屏切片时按 CSS 边框取整，避免下方印在纸面上的按钮偏到热区下缘。
+  if (short && style !== 'miss') body.getChildByName('ui.' + style)!.setPosition(0, style === 'win' ? .6 : .72);
   if (Math.abs(cut) > 0.5) {
     const panel = body.getChildByName('ui.' + style)!.getComponent(Sprite)!;
     const frame = panel.spriteFrame!.clone();
@@ -33,8 +35,16 @@ function paperSize(p: Page, body: Node, style: 'log' | 'miss' | 'win', cy: numbe
     body.once(Node.EventType.NODE_DESTROYED, () => frame.destroy());
   }
   cy -= cut / 2;
-  body.getChildByName('Close')?.setPosition(151, cy - 205);
-  return { cy, cut };
+  // 热区以原版 .sheet 的内边距为准。透明裁切保留了伸出纸面的立绘，不能用裁切后高度定位。
+  const rem = 9.75;
+  const cssHeight = style === 'miss' ? (short?43.56:45.33)*rem :
+    room - (style === 'log' ? (short?18.08:20.22) : (short?18.56:21.63))*rem;
+  const cssOffset = style === 'miss' ? (short ? 0.07 : -0.81) : style === 'log' ? (short?1.63:1.74) : (short?1.2:1.85);
+  const center = -top-cssOffset*rem;
+  const paperTop = center + cssHeight/2;
+  const paperBottom = center - cssHeight/2;
+  body.getChildByName('Close')?.setPosition(150.91, paperTop - 4.35*rem);
+  return { cy, cut, paperTop, paperBottom };
 }
 
 /** @param p 主页。@param root 记录项。@param r 真实盘面。@param x,y 中心。@param side 边长。@returns 无。 */
@@ -51,7 +61,8 @@ function mini(p: Page, root: Node, r: DrawResult, x: number, y: number, side: nu
     const box = plate(board,'Cell'+i,cell,cell,y,new Color(158,99,52),3);
     box.setPosition(x,y);
     const tile = plate(box,'Paper',cell-2,cell-2,0,hits.has(i)?lit:bg,3);
-    p.art.pic(tile,symbolKeys[type],0,0,cell-3,cell-3);
+    const size = cell * .97 - 2;
+    p.art.pic(tile,symbolKeys[type],0,0,size,size);
   });
   // 与 winningLines() 相同，先给所有连线描边再统一填色，避免交叉处互相截断。
   const marks = node(board,'Lines').addComponent(Graphics);
@@ -84,16 +95,18 @@ function prize(p: Page, root: Node, id: number, first: boolean, x: number, y: nu
   return tile;
 }
 
-/** @param body 正文区域。@param w 轨道横坐标。@param top 轨道上缘。@param h 可视高度。@param total 列表总高度。@param list 可滚动内容。@returns 无。 */
+/** @param body 正文区域。@param w 轨道横坐标。@param top 轨道上缘。@param h 可视高度。@param total 列表总高度。@param list 可滚动内容。@returns 即时跳转后的更新函数，不溢出时不创建轨道。 */
 function paperTrack(body: Node, w: number, top: number, h: number, total: number, list: ReturnType<typeof scroll>) {
-  if (total <= h) return;
+  const viewport = list.view.node.getComponent(UITransform)!.height;
+  if (total <= viewport + 1) return;
   const rail = plate(body,'Track',5,h,top-h/2,new Color(148,83,31,130),2);
   rail.setPosition(w,top-h/2);
-  const size = Math.max(23,h*h/total);
+  const size = h * Math.max(0.06,viewport/total);
   const thumb = plate(rail,'Thumb',7,size,0,new Color(166,50,19),3);
-  const update = () => thumb.setPosition(0,(h-size)*(0.5 - Math.max(0, Math.min(1,list.view.getScrollOffset().y/(total-h)))));
+  const update = () => thumb.setPosition(0,(h-size)*(0.5 - Math.max(0, Math.min(1,list.view.getScrollOffset().y/(total-viewport)))));
   list.view.node.on('scrolling',update);
   update();
+  return update;
 }
 
 /** @param p 当前主页。@param r 已入账记录。@param back 来自历史时恢复原滚动位置。@returns 无。 */
@@ -106,22 +119,23 @@ export function showDraw(p: Page, r: DrawResult, back?: () => void) {
     back?.();
   },false);
   const { body, dismiss } = frame;
-  const {cy,cut} = paperSize(p,body,skin,frame.cy);
+  const {cy,cut,paperBottom,paperTop} = paperSize(p,body,skin,frame.cy);
   if (won) {
     const num = textAt(body,'Lines',String(n),0,cy-243,69,new Color(207,36,25));
     num.enableOutline = true; num.outlineColor = paper; num.outlineWidth = 2;
   }
-  const top = cy - (won ? 291 : 320);
+  const compact = p.height * 18 < p.width * 35;
+  const top = won ? paperTop - 12.33*9.75 : cy-320;
   const h = (won ? 367 : 260) - cut;
   const rowHeight = (count: number) => Math.max(h/2 - 47.58, 14 + Math.ceil(count/5)*(count < 3 ? 119 : 104) - 7);
   const length = won ? h/2 + r.rewards.reduce((v,row) => v + 47.58 + rowHeight(row.picks.length),0) : h;
   const list = scroll(body,'Rewards',0,top-h/2,331,h,length);
   const {content} = list;
-  part(p,content,'summary',0,-15);
+  part(p,content,'summary',0,-14.77);
   const draws = r.rewards.reduce((v,row)=>v+row.picks.length,0);
-  textAt(content,'Info','消耗'+r.multiple+'张抽卡券　·　共抽取'+draws+'次',0,-15,17,brown);
-  mini(p,content,r,0,won?-94:-121,won?116:149);
-  if (!n) textAt(content,'Empty','本次未获得奖励',0,-222,18,new Color(112,68,42));
+  textAt(content,'Info','消耗'+r.multiple+'张抽卡券　·　共抽取'+draws+'次',0,-14.77,17.55,brown);
+  mini(p,content,r,0,won?-94:-121.45,won?116.32:149.47);
+  if (!n) textAt(content,'Empty','本次未获得奖励',0,compact?-221.4:-222,18,new Color(112,68,42));
   let y = h/2;
   r.rewards.forEach(({ group, picks }) => {
     const height = rowHeight(picks.length), line = -y - 21.3;
@@ -130,16 +144,22 @@ export function showDraw(p: Page, r: DrawResult, back?: () => void) {
     title(content,'Type',['忍者','通灵兽','忍具'][group],-23,line,21,paper);
     textAt(content,'Amount','×'+picks.length,group===1?38:28,line,21,gold);
     const grid = -y - 44.65 - height/2;
-    p.art.pic(content,'trim.inset',0,grid,325,height);
+    // trim.inset 的边框按固定尺寸平铺，不随奖品行数变粗。
+    const inset = p.art.pic(content,'trim.inset',0,grid,325,height);
+    const frame = inset.spriteFrame!.clone();
+    frame.insetLeft = frame.insetRight = frame.insetTop = frame.insetBottom = 16;
+    inset.spriteFrame = frame;
+    inset.type = Sprite.Type.SLICED;
+    inset.node.once(Node.EventType.NODE_DESTROYED,()=>frame.destroy());
     const size = picks.length<3?74:59;
     picks.forEach((item,i) => {
       const per = Math.min(5,picks.length-5*Math.floor(i/5));
-      const x = (i%5-(per-1)/2)*(size+3.2);
-      const yy = grid - (Math.floor(i/5)-(Math.ceil(picks.length/5)-1)/2)*104 - 1;
+      const x = (i%5-(per-1)/2)*(size+3.12);
+      const yy = grid - (Math.floor(i/5)-(Math.ceil(picks.length/5)-1)/2)*104 + (compact ? .5 : .4);
       const tile = node(content,'Pick'+i,x,yy);
       const first = 'first' in item && item.first, id = item.id;
       prize(p,tile,id,first,0,19,size);
-      const caption = 19 - size/2 - 11;
+      const caption = 19 - size/2 - 10.5;
       textAt(tile,'Name',names[id],0,caption,14,brown);
       if (first) plate(tile,'New',46,18,caption-18,crimson,5);
       textAt(tile,'Result','copy' in item?'入库 +1':first?'新获得':'碎片 +1',0,caption-18,14,first?Color.WHITE:crimson);
@@ -147,7 +167,7 @@ export function showDraw(p: Page, r: DrawResult, back?: () => void) {
     y += 47.58 + height;
   });
   paperTrack(body,162,top+4,h-2,length,list);
-  const done = tap(body,'Done',0,cy-(won?690:609)+cut,245,59,dismiss);
+  const done = tap(body,'Done',0,paperBottom+(.22+6.1/2)*9.75,245,59.48,dismiss);
   if (back) {
     p.art.pic(done,'art.cta',0,0,245,59);
     title(done,'Back','返回记录',0,1,29,brown);
@@ -157,32 +177,67 @@ export function showDraw(p: Page, r: DrawResult, back?: () => void) {
 /** @param p 主页。@param multiple 本次倍率。@returns 无。保留原有图解，把会随倍率变化的两行独立渲染。 */
 export function odds(p: Page, multiple: number) {
   const { body, dismiss, cy } = sheet(p,p.root,'Odds','odds');
-  // 导出的长图按 alpha 紧裁，第一行透明留白同样属于可滚动正文。
-  const [,top,,height]=p.art.boxes.chances;
-  const list = scroll(body,'Guide',0,cy-492,317,500,top+height);
+  const compact = p.height * 18 < p.width * 35;
+  const squeeze = body.parent!.scale.y;
+  const rem = 9.75;
+  const half = p.art.boxes.odds[3] / 2;
+  const height = half * 2 * squeeze;
+  const pitch = (height - 12.63 * rem) / 1412;
+  const viewport = compact ? (height - 10.15*rem - 2.48*rem - 83*pitch) / squeeze : 500;
+  const edge = compact ? half - 10.15*rem/squeeze : cy-242;
+  const [,top,,length] = p.art.boxes.chances;
+  const span = viewport + (top + length - 500) / squeeze;
+  const list = scroll(body,'Guide',-0.5,edge-viewport/2,317,viewport,span);
   const { content, view } = list;
   const id = 'ui.chances0', source = p.art.get(id);
-  // 避开切图中的示例数字区域，图解仍能跟随每档倍率，玩家滚动时不会触发召集。
-  for (const [y,w,h] of [[0,317,733],[733,113,76],[809,317,291]]) {
-    const part = p.art.pic(content,id,(w-317)/2,-top-y-h/2,w,h);
+  /** @param root 滚动分区。@param sy,h 图集内的起始行与行数。@param dy,dh 目标行与高度。@param x,w 列范围。@returns 引用公共图集分区的精灵节点。 */
+  function cut(root: Node, sy: number, h: number, dy: number, dh: number, x=0, w=317) {
+    const piece = p.art.pic(root,id,x+(w-317)/2,-dy-dh/2,w,dh);
     const crop = new SpriteFrame();
     crop.texture = source.texture;
-    crop.rect = new Rect(source.rect.x,source.rect.y+y,w,h);
-    part.spriteFrame = crop;
-    part.node.once(Node.EventType.NODE_DESTROYED,()=>crop.destroy());
+    crop.rect = new Rect(source.rect.x+x,source.rect.y+sy,w,h);
+    piece.spriteFrame = crop;
+    piece.node.once(Node.EventType.NODE_DESTROYED,()=>crop.destroy());
+    return piece.node;
   }
+  if (compact) {
+    // ui/supplies.css 的四种符号、三种连线与命中率共用固定字号，行距分别由 --pitch 控制。
+    // 以 360 版正文可视高度 410 为量尺，分别保留行高，避免把各节压成同一比例。
+    const unit = viewport / 410;
+    for (const [sy,h,y,dh] of [[0,73,4,65],[79,41,75,38],[132,33,118,26],
+      [268,16,231.5,15],[305,59,259,48],[375,33,316,27],[418,57,351,46]]) {
+      cut(content,sy,h,y*unit,dh*unit);
+    }
+    // 连线示例是方格，必须同时调整两轴，中心仍按三列等分。
+    const size = 79 * unit * squeeze;
+    for (const [i,x] of [7,114,220].entries()) {
+      const board = cut(content,175,91,0,91,x,91);
+      board.setPosition((i-1)*106.78,-188.5*unit);
+      board.setScale(size/91,size/91/squeeze,1);
+    }
+  } else cut(content,0,489,top,489);
+
+  // 图解和各奖池在首屏之后自然延伸，第一屏的高度变化不会压缩后面的文字与头像。
+  const rules = node(content,'Rules',0,-viewport);
+  rules.setScale(1,1/squeeze,1);
+  cut(rules,489,244,0,244);
+  cut(rules,733,76,244,76,0,113);
+  cut(rules,809,291,320,291);
   const tail = p.art.get('ui.chances1100').rect.height;
-  p.art.pic(content,'ui.chances1100',0,-top-1100-tail/2,317,tail);
-  p.art.pic(content,'money.ticket',multiple===10?-10:0,-top-759,39);
-  textAt(content,'Fare','×'+multiple+'　转 1 盘',69,-top-759,18,brown);
-  textAt(content,'Example','2 条线 × '+multiple+' 倍 =',23,-top-794,17,brown);
-  textAt(content,'Draws',(multiple*2)+' 抽',118,-top-794,20,crimson);
-  paperTrack(body,165,cy-246,489,top+height,list);
-  tap(body,'Jump',-93,cy-768,130,53,() => {
+  p.art.pic(rules,'ui.chances1100',0,-611-tail/2,317,tail);
+  p.art.pic(rules,'money.ticket',multiple===10?-10:0,-270,39);
+  textAt(rules,'Fare','×'+multiple+'　转 1 盘',69,-270,18,brown);
+  textAt(rules,'Example','2 条线 × '+multiple+' 倍 =',23,-305,17,brown);
+  textAt(rules,'Draws',(multiple*2)+' 抽',118,-305,20,crimson);
+  const sync = paperTrack(body,165,edge-4,viewport-11,span,list);
+  const paperBottom = (p.top+p.bottom)/2 - body.parent!.position.y - (p.top-p.bottom)*(.055+.858/2);
+  const keys = (paperBottom + (6.33/2-.15)*rem)/squeeze;
+  tap(body,'Jump',-93.49,keys,130,53.43/squeeze,() => {
     const pos = view.getScrollOffset();
-    view.scrollToPercentVertical(pos.y > 250 ? 1 : 1-500/view.getMaxScrollOffset().y,0);
+    view.scrollToPercentVertical(pos.y > viewport/2 ? 1 : 1-viewport/view.getMaxScrollOffset().y,0);
+    sync?.();
   });
-  tap(body,'Log',67,cy-769,183,62,() => { dismiss(); history(p); });
+  tap(body,'Log',66.93,keys,183.1,62/squeeze,() => { dismiss(); history(p); });
 }
 
 /** @param r 原版单盘记录。@returns 按物品与首获类型计数，首获角色和后续碎片分列。 */
@@ -246,13 +301,13 @@ export function history(p: Page, offset = 0) {
   p.ledger?.(true);
   const frame = sheet(p,p.root,'History','log',()=>p.ledger?.(false));
   const {body,dismiss} = frame;
-  const {cy,cut} = paperSize(p,body,'log',frame.cy);
+  const {cy,cut,paperTop} = paperSize(p,body,'log',frame.cy);
   const list = p.s.history, height = 393-cut, pitch = height/3;
-  p.art.pic(body,'recap.divider',0,cy-285.5,302,3);
-  const count = p.art.pic(body,'mark.bar',0,cy-285.5,156.68).node;
+  p.art.pic(body,'recap.divider',0,paperTop-12.59*9.75,302,3);
+  const count = p.art.pic(body,'mark.bar',0,paperTop-12.59*9.75,156.68).node;
   title(count,'Label','最近  '+ list.length +'  次',0,0,17,paper);
   if (!list.length) textAt(body,'Empty','暂无转盘记录',0,cy-365,18,brown);
-  const top = cy-303;
+  const top = paperTop - 14.407*9.75;
   const rows = scroll(body,'Records',0,top-height/2,327,height,pitch*list.length);
   const { content, view } = rows;
   const visible = new Map<number,Node>();

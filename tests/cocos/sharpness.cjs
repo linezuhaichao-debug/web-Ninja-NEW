@@ -125,10 +125,14 @@ async function checkResize(page) {
   const trace=[];
   for(const [width,height] of [[393,852],[442,876],[393,852]]) {
     await page.setViewportSize({width,height});
+    // 浏览器修改画布尺寸和 Creator 下一次调度刷新不是同一步。高负载时按固定
+    // 浏览器帧数取样可能读到旧纹理，等引擎报告倍率更新且刷新已结束再验证实际尺寸。
     await page.waitForFunction(() => {
       const canvas=document.getElementById('GameCanvas');
-      return canvas.width===innerWidth*2 && canvas.height===innerHeight*2;
-    });
+      const boot=window.ccGame.find('Canvas').components.find(c=>c.play?.session);
+      return canvas.width===innerWidth*2 && canvas.height===innerHeight*2 &&
+        boot && !boot.refreshPending && Math.abs(boot.labelScale-canvas.width/390)<1e-5;
+    },undefined,{timeout:5000});
     await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
     trace.push(await page.evaluate(()=>{
       const label=window.find('Game/Character0').getComponentsInChildren(window.ccGame.Label)

@@ -144,7 +144,8 @@ export class GameRoot {
     const dock = node(p.root, 'Dock', 0, y);
     const extent = p.height / 2 + p.bottom;
     const short=compactBox(p,'plinth');
-    const baseH=short?short[3]*390/360:h+10;
+    // 透明底板实测范围包括底部留白。沿用 CSS 底部偏移，仅随安全区加长贴图下沿。
+    const baseH=short?short[3]*390/360:p.art.boxes.plinth[3]-(844-810);
     part(p,dock,'plinth',0,(baseH-h-extent)/2,390,baseH+extent);
     dots.forEach((show, i) => {
       const x = (i - 2) * 78;
@@ -162,7 +163,7 @@ export class GameRoot {
   private settings(p: Page): void {
     if (this.board?.locked()) return;
     const { body, dismiss } = sheet(p, p.root, 'Settings', 'settings');
-    const sound = tap(body, 'Sound', 75.65, 38.5, 117, 49, () => {
+    const sound = tap(body, 'Sound', 75.65, 38.3, 117, 49, () => {
       if (p.confirm({ type: 'sound' })) { dismiss(); this.settings(p); }
     });
     part(p,sound,p.s.sound?'audioOn':'audioOff',0,0);

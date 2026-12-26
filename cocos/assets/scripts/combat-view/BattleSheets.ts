@@ -1,8 +1,10 @@
 import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UITransform } from 'cc';
 import { node, paper, plate } from '../arena/Controls';
-import { names, stages } from '../domain/Catalog';
+import { names, nightBoss, stages } from '../domain/Catalog';
 import { progress } from './Tome';
-import { bossTraits, laneNames, reelStarPercent, scrollBook } from '../domain/battle/BattleConfig';
+import { BASIC_GAIN, BREAK_DURATION, CHAKRA_MAX, COMBO_WINDOW, bossTraits, breakBonus,
+  laneNames, reelStarPercent, scrollBook } from '../domain/battle/BattleConfig';
+import { living } from '../domain/battle/Model';
 import type { Fight } from '../domain/battle/Model';
 import { roundPortrait } from './BattleCues';
 import { finisher, slotId, slotSkill } from '../domain/battle/Reels';
@@ -34,7 +36,7 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
     for(const {row,details,size,arrow} of rows) {
       row.setPosition(0,-44-offset);
       arrow.angle=details.active?180:0;
-      offset+=89.5+(details.active?size:0);
+      offset+=89.375+(details.active?size:0);
     }
     const h=Math.max(366,offset);
     const box=content.getComponent(UITransform)!;
@@ -60,7 +62,8 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
     const desc=textAt(details,'Description',lines.join('\n'),0,-40-size/2,15,brown,294);
     desc.horizontalAlign=Label.HorizontalAlign.LEFT;
     details.active=false;
-    tap(row,'Summary',-67,-0.4,171,79.5,()=>{
+    // summary 和双技能属于同一网格行，中心均在首张卡片上边沿以下 42.45。
+    tap(row,'Summary',-67.16,1.35,170.92,79.45,()=>{
       details.active=!details.active;
       const extra=details.active?size:0;
       background.height=176+extra*2;
@@ -90,7 +93,7 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
     }
 
     for (const big of [false,true]) {
-      const b=tap(row,big?'Special':'Basic',big?121.35:55.5,1,62,79,()=>inspectAbility(p,mask,id,big));
+      const b=tap(row,big?'Special':'Basic',big?121.48:55.53,1.35,62.25,79.45,()=>inspectAbility(p,mask,id,big));
       const icon=node(b,'Icon',0,10);
       icon.getComponent(UITransform)!.setContentSize(50,50);
       icon.addComponent(Mask).type=Mask.Type.GRAPHICS_STENCIL;
@@ -171,6 +174,94 @@ export function learned(p:Page,parent:Node,name:string,f:Fight,resume:()=>void) 
   return mask;
 }
 
+/** @param f 暂停快照。@returns 仅列存活单位上仍生效的状态，与原版一样按战斗时钟向上取整到十分之一秒。 */
+function activeEffects(f:Fight):string[] {
+  const lines=new Set<string>();
+  const timed=(effect:string,until:number)=>{
+    if(until>f.time) lines.add(effect+'，剩余 '+(Math.ceil((until-f.time)*10)/10).toFixed(1)+' 秒');
+  };
+  timed('我方全队减伤 65%',f.guard);
+  timed('我方全队攻击提高 35%',f.buff);
+  for(const foe of living(f.enemies)) {
+    const who=foe.boss?names[foe.id]:laneNames[foe.lane]+'敌人';
+    if(foe.boss&&f.enraged) lines.add(who+'狂暴，出招间隔缩短');
+    timed(who+'冰封',foe.frozenUntil);
+    timed(who+'中蝶毒，受伤增加 45%',foe.weakUntil);
+  }
+  return [...lines];
+}
+
+/** @param p 页面。@param body 暂停页。@param f 当前战斗。@returns 带动态说明的滚动区。
+ * 静态说明按原版卡片之间的透明横缝分段，变化的条目整段替换，避免旧数值透到新文字下。
+ */
+function guide(p:Page,body:Node,f:Fight) {
+  // 对齐原版首张图解上边框。图集裁切去掉了一行空白，滚动视口也要相应下移。
+  const {content,view}=scroll(body,'Guide',0,-52.5,328,372,1208);
+  let offset=0;
+  /** @param from,to 原 328 × 1196 图解中的起止行。@returns 无，裁切帧随滚动区一起释放。 */
+  const diagram=(from:number,to:number)=>{
+    const height=to-from;
+    const img=p.art.pic(content,'ui.rulesList',0,-offset-height/2,328,height);
+    const frame=img.spriteFrame!.clone(),r=frame.rect;
+    frame.rect=new Rect(r.x,r.y+from,r.width,height);
+    img.spriteFrame=frame;
+    content.on(Node.EventType.NODE_DESTROYED,()=>frame.destroy());
+    offset+=height;
+  };
+  /** @param name 原版小节名。@param text 实时正文。@returns 无，按当前字体实际换行高度排下一节。 */
+  const section=(name:string,text:string)=>{
+    const block=node(content,'Rule',0,-offset);
+    const bg=p.art.pic(block,'trim.inset',0,0,328,64);
+    const rim=bg.spriteFrame!.clone();
+    rim.insetTop=rim.insetBottom=rim.insetLeft=rim.insetRight=16;
+    bg.spriteFrame=rim;bg.type=Sprite.Type.SLICED;
+    block.on(Node.EventType.NODE_DESTROYED,()=>rim.destroy());
+    p.art.pic(block,'guide.section',0,-19,329,36.3);
+    const caption=title(block,'Heading',name,-122,-17.5,name.length>5?16.1:21.25,paper);
+    caption.node.getComponent(UITransform)!.setAnchorPoint(0,.5);
+    const desc=textAt(block,'Description',text,0,-37.25,15.6,brown,305);
+    desc.horizontalAlign=Label.HorizontalAlign.LEFT;
+    desc.lineHeight=18.1;
+    const box=desc.node.getComponent(UITransform)!;
+    box.setAnchorPoint(.5,1);
+    desc.updateRenderData(true);
+    const height=44.5+Math.max(box.height,18.1);
+    bg.node.getComponent(UITransform)!.height=height-2;
+    bg.node.setPosition(0,1-height/2);
+    offset+=height;
+  };
+  diagram(0,372);
+  // 与 HTML battleOrder 一致，技能顺序为第三、第一、第二位，三连图取最右一位。
+  const ids=[2,0,1].map(k=>slotId(f,k));
+  ids.forEach((id,i)=>{
+    if(id!==[1,2,0][i]) roundPortrait(p,content,-117+65.5*i,-210,58,id);
+  });
+  if(ids[2]!==0) {
+    for(const x of [-122,-44,34]) roundPortrait(p,content,x,-344,40,ids[2]);
+    roundPortrait(p,content,122,-344,40,ids[2]);
+  }
+  const boss=stages[f.index].boss;
+  if(boss===nightBoss) roundPortrait(p,content,115,-86,58,boss);
+  const effects=activeEffects(f);
+  if(effects.length) section('当前状态',effects.join('\n'));
+  if(f.scrolls.includes('focus')) section('普攻蓄力','命中 +'+(BASIC_GAIN+4)+' 查克拉，满 '+CHAKRA_MAX+
+    ' 点转一次。只计全队普攻连击，超过 '+COMBO_WINDOW+' 秒未命中或换波时断连。');
+  else diagram(372,470);
+  diagram(470,730);
+  if(f.scrolls.includes('crush')) section('生命与韧性',
+    '红条含援军生命，点按查看血量和守关进度。击倒小怪后援军陆续进场，击退一波自动回血。\n'+
+    '金条代表首领韧性。霸体时受伤不会后仰或被击退，仍可冰封。打空金条可打断出招并破防 '+BREAK_DURATION+
+    ' 秒，后续伤害提高 '+breakBonus(f)+'%。');
+  else diagram(730,883);
+  diagram(883,1027);
+  section(names[boss]+'·'+bossTraits[boss].move,bossTraits[boss].hint);
+  const rate=reelStarPercent(f);
+  section('每格概率','万能星 '+rate+'%，四种头像各 '+(100-rate)/4+'%。');
+  textAt(content,'Stats','本局转动 '+f.spins+' 次　觉醒 '+f.awakenings+' 次',0,-offset-19.5,15.6,brown);
+  content.getComponent(UITransform)!.height=offset+39;
+  return view;
+}
+
 /** @param p 画布。@param f 对局。@param rules 是否显示说明。@param resume 继续战斗。@param leave 撤退。
  * @returns 在同一遮罩中切换说明和阵容，不触发计时器。
  */
@@ -180,25 +271,7 @@ export function pause(p:Page, f:Fight,rules:boolean,resume:()=>void,leave:()=>vo
   p.art.pic(body,'guide.stagePlate',0,192,201,32);
   title(body,'Wave',stages[f.index].name+'  ·  第'+(f.transition?.wave??f.wave)+'/5波',0,192,17,paper);
   const team=lineup(p,body,f,mask);
-  const {content,view}=scroll(body,'Guide',0,-51.5,328,372,1208);
-  // 手册图示默认是初始编队。用户换人后，图示必须按真实队伍从后到前排列。
-  part(p,content,'rulesList',0,-598);
-  const ids=[2,0,1].map(k=>slotId(f,k));
-  ids.forEach((id,i)=>{
-    if(id!==[1,2,0][i]) roundPortrait(p,content,-117+65.5*i,-210,58,id);
-  });
-  if(ids[2]!==0) {
-    for(const x of [-122,-44,34]) roundPortrait(p,content,x,-344,40,ids[2]);
-    roundPortrait(p,content,122,-344,40,ids[2]);
-  }
-  if(stages[f.index].boss!==6) roundPortrait(p,content,115,-86,58,stages[f.index].boss);
-  const rate=reelStarPercent(f);
-  if(rate!==20){
-    plate(content,'Odds',302,21,-1149,new Color(255,243,221));
-    textAt(content,'Rate','万能星 '+rate+'%，四种头像各 '+(100-rate)/4+'%。',-42,-1149,15.6,brown);
-  }
-  plate(content,'Ledger',305,31,-1185,new Color(251,235,208));
-  textAt(content,'Stats','本局转动 '+f.spins+' 次　觉醒 '+f.awakenings+' 次',0,-1188,15.6,brown);
+  const view=guide(p,body,f);
   const toggle=(show:boolean)=>{
     view.node.active=show;
     team.active=!show;

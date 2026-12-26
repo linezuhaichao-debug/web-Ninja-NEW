@@ -33,6 +33,45 @@ async function actions(width) {
   return {summary,portraits,routes:groups};
 }
 
+/** @param width 实测屏宽。@param sample 隔离广告回调测试的原始 JSON。
+ * @returns 原记录。未跑完的倒计时、重复入账或缺少点按时中止导出，不合并进常规路线。 */
+function verifyWatch(width,sample) {
+  const {early,complete,initial,cancelled,paid,duplicate,restored,touches,signals,header}=sample;
+  assert.equal(sample.width,width);
+  assert.equal(sample.height,width===390?844:640);
+  assert.deepEqual(early.seconds,[5,4]);
+  assert.deepEqual(complete.seconds,[5,4,3,2,1]);
+  assert(Number.isInteger(early.elapsedMs)&&early.elapsedMs>0);
+  assert(Number.isInteger(complete.elapsedMs)&&complete.elapsedMs>=4900);
+  assert.equal(signals.created,1);
+  assert.equal(signals.shows,2);
+  assert(Number.isInteger(signals.loads)&&signals.loads>=2);
+  assert.deepEqual(signals.closes,[false,true,true]);
+  assert(Number.isSafeInteger(initial)&&initial>=0);
+  for(const state of [cancelled,paid,duplicate,restored]) {
+    for(const k of ['rubies','revision','lastAd'])assert(Number.isSafeInteger(state[k])&&state[k]>=0,k);
+  }
+  assert.equal(cancelled.rubies,initial);
+  assert.equal(paid.rubies,initial+1000);
+  assert.equal(paid.lastAd,cancelled.lastAd+1);
+  assert(paid.revision>cancelled.revision);
+  assert.deepEqual(duplicate,paid);
+  assert.equal(restored.rubies,paid.rubies);
+  assert.equal(restored.lastAd,paid.lastAd);
+  assert(typeof header==='string'&&header.length);
+  const panel='Game/WalletDialog/Border/Sheet/';
+  const targets={'wallet:1':'Game/Header/ruby',watchAd:panel+'Watch',close:panel+'Close'};
+  assert.deepEqual(touches.map(r=>r.action),['wallet:1','watchAd','watchAd','close','wallet:1','close','wallet:1']);
+  for(const r of touches) {
+    assert.equal(r.target,targets[r.action]);
+    for(const point of [r.html,r.cocos]) {
+      assert(Array.isArray(point)&&point.length===2&&point.every(Number.isInteger));
+      assert(point[0]>=0&&point[0]<width&&point[1]>=0&&point[1]<sample.height);
+    }
+  }
+  return sample;
+}
+
 /** @returns 固定时间采样图。数值来自两端未缩放 PNG，预览转换为 WebP。 */
 async function frames() {
   const sharp = require(path.resolve('cocos/local/packer/node_modules/sharp'));
@@ -54,14 +93,19 @@ async function frames() {
   return rows;
 }
 
-(async()=>{
+/** @returns 无。先核验两档的原始日志，成功后再生成可离线打开的报告。 */
+async function main(){
   const large=await actions(390),small=await actions(360);
   // 只读预检不转换图片，也不覆盖上一次已导出的离线报告。
   if(process.argv.includes('--check-operations')) return;
+  const watch=Object.fromEntries([390,360].map(w=>[w,verifyWatch(w,read('agentWallet/watch-'+w))]));
   const clips=read('clips');
   assert.equal(clips.length,129);
   assert.equal(new Set(clips.map(c=>c.asset)).size,37);
-  const report={390:large,360:small,clips,frames:await frames()};
+  const report={390:large,360:small,watch,clips,frames:await frames()};
   fs.writeFileSync(folder+'/audit.js','window.auditData = '+JSON.stringify(report)+';\n');
   console.log('导出双尺寸点按及立绘，觉醒',report.frames.length,'组，逐像素相同',report.frames.filter(r=>r.exact).length);
-})().catch(error=>{console.error(error);process.exitCode=1;});
+}
+
+module.exports={verifyWatch};
+if(require.main===module)main().catch(error=>{console.error(error);process.exitCode=1;});

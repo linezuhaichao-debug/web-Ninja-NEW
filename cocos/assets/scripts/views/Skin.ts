@@ -1,4 +1,4 @@
-import { Color, Graphics, Label, Mask, Node, screen, ScrollView, Sprite, UITransform } from 'cc';
+import { Color, Graphics, Label, Mask, Node, screen, ScrollView, Sprite, UITransform, view } from 'cc';
 import { lettering, node, plate } from '../arena/Controls';
 import { quality } from '../domain/Catalog';
 import { icon } from './Artwork';
@@ -40,8 +40,9 @@ export function part(p: Page, root: Node, id: string, x: number, y: number, w?: 
   const small=compactBox(p,id);
   const box=small||p.art.boxes[id];
   const unit=small?390/360:1;
-  const sp=p.art.pic(root, (small?'short.':'ui.')+id,x,y,w??box[2]*unit,h??(w?w*box[3]/box[2]:box[3]*unit));
-  if(small) sp.node.name='ui.'+id;
+  const standard=!small && view.getScaleX()<=1 && p.art.hasStandard(id);
+  const sp=p.art.pic(root, (small?'short.':standard?'normal.':'ui.')+id,x,y,w??box[2]*unit,h??(w?w*box[3]/box[2]:box[3]*unit));
+  if(small || standard) sp.node.name='ui.'+id;
   return sp;
 }
 
@@ -109,7 +110,7 @@ function supplyBackground(p:Page,mask:Node) {
  */
 export function sheet(p: Page, parent: Node, name: string, skin: string, close?: () => void, cross = true,
   center?: number) {
-  const [, y, w, h] = p.art.boxes[skin];
+  const [left, y, w, h] = p.art.boxes[skin];
   // 短屏的出战卷轴在侦查插画内收缩，标题、队员和奖励保持原字号。
   const shortParty=skin==='party'&&p.height<p.width*35/18;
   const cut=shortParty?Math.max(0,h-(Math.min((p.top-p.bottom)*.98,69.48*9.75)-4)):0;
@@ -127,18 +128,23 @@ export function sheet(p: Page, parent: Node, name: string, skin: string, close?:
   const mask = plate(parent, name, p.width + 20, p.height + 20, 0, veil);
   // 货架原点在标题下沿，详情与战场以屏幕为原点。遮罩始终对齐本页画布。
   mask.setWorldPosition(p.root.worldPosition);
-  const mid = (p.top + p.bottom) / 2;
+  // 只有主菜单为天空和底栏留出不对称边距，战斗暂停中的技能说明在视口中间。
+  const mid = skin==='technique' && parent.name==='Pause' ? 0 : (p.top + p.bottom) / 2;
   const room = p.top - p.bottom;
   const supply = skin==='tasks'||skin==='daily'||skin==='odds';
   if(supply) supplyBackground(p,mask);
   // 补给卷轴随有效高度铺开，顶部偏移以可用区域为基准。
-  const squeeze = supply ? room*.858/655 : 1;
+  // 补给卷轴按参考画布的可用高度计算，裁切后中心与 CSS 外框的差值随缩放保留。
+  const longSupply = supply && !compactBox(p,skin);
+  const usable = 844-8.2963*9.75;
+  const squeeze = longSupply ? room/usable : supply ? room*.858/655 : 1;
   const limit = Math.max(0, (room - h * scale * squeeze) / 2);
   const offset = Math.max(-limit, Math.min(limit, (428.5 - (center ?? y + h / 2)) * scale));
-  const outer = node(mask, 'Border', 0, mid + (supply ? -room*.055 : shortParty ? 0 : offset));
+  const outer = node(mask, 'Border', 0, mid + (longSupply ? (428.5-y-h/2)*squeeze : supply ? -room*.055 : shortParty ? 0 : offset));
   outer.setScale(scale,scale*squeeze,1);
   const body = tap(outer, 'Sheet', 0, 0, w, panelH);
-  const panel=part(p,body,skin,0,0,w,panelH);
+  // 透明边框的两侧可能相差一个像素。还原裁切原点，只移动画面，不移动触摸区。
+  const panel=part(p,body,skin,left+w/2-195,0,w,panelH);
   const compact=compactBox(p,skin);
   if (compact) {
     // 标题、卷轴脚和边框已由短屏 CSS 排布，不在第二次拉伸时破坏其相对位置。
@@ -173,12 +179,19 @@ export function sheet(p: Page, parent: Node, name: string, skin: string, close?:
   if (cross) {
     const pos: Record<string, number[]> = {
       party:[140,160], squad:[143,169], summonPet:[131,234], picker:[143,201], transfer:[143,223],
-      train:[143,198], confirm:[143,198], player:[147,296], settings:[147,296], technique:[147,296], log:[151,205],
+      train:[143,198], confirm:[143,198], log:[151,205],
       tasks:[154,195], daily:[154,195], odds:[154,195],
     };
+    // 盖印热区以纸面右边缘和标题基线为准，透明裁切后的按钮图形不参与计算。
+    const account=skin==='settings'||skin==='player'||skin==='technique';
+    const rem=p.width/40;
     const [x, cy] = pos[skin] ?? [154,248];
-    const closeY=supply ? h/2-50/squeeze : y + panelH/2-cy;
-    tap(body, 'Close', x, closeY, 52.065, 52.065/squeeze, dismiss);
+    const closeX=account ? (39.33/2-1.96-5.34/2)*rem : x;
+    let closeY=y + panelH/2-cy;
+    if(account) closeY=(43.56/2-8.16)*rem;
+    if(supply) closeY=(mid+room*(.858/2-.055)-5.33*rem-outer.position.y)/(scale*squeeze);
+    if(shortParty) closeY=(Math.min(room*.98,69.48*rem)/2-6.52*rem)/scale;
+    tap(body, 'Close', closeX, closeY, 52.065, 52.065/squeeze, dismiss);
   }
   return { body, mask, dismiss, cy:y + h / 2, cut };
 }

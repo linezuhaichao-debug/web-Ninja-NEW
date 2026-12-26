@@ -7,6 +7,13 @@ import { tap, textAt } from './Layout';
 import { brown, crimson, dot, key, part, sheet, title } from './Skin';
 import { history } from './Records';
 
+/** @param p 页面。@param outerY 纸张实际中心。@param scale 纸张纵向缩放。
+ * @returns 原始 CSS 卷轴顶部在裁切底图内的坐标。按钮不跟随贴图的透明边缘移动。
+ */
+function supplyTop(p: Page, outerY: number, scale: number) {
+  return ((p.top+p.bottom)/2 + (p.top-p.bottom)*(.858/2-.055) - outerY) / scale;
+}
+
 /** @param p 主页。@returns 无。领取后按最新存档刷新五个进度条，不退出任务列表。 */
 export function quests(p: Page): void {
   // 关闭时原页仍在，保留背包材料页、货架分页和滚动位置。余额已由 confirm 刷新。
@@ -15,6 +22,11 @@ export function quests(p: Page): void {
   const squeeze=body.parent!.scale.y;
   const pitch=((p.top-p.bottom)*.858-12.63*9.75)/1412;
   const top=cy-p.art.boxes.tasks[1];
+  const rowTop=supplyTop(p,body.parent!.position.y,squeeze);
+  // 浏览器的 grid 以 1/64 像素为布局单位，行高和间距分别截断，逐行累加。
+  const css = (n: number) => Math.floor(n*64)/64;
+  const first = css(10.15*9.75+66*pitch);
+  const row = css(Math.max(7.4*9.75,228*pitch)), gap=css(19*pitch);
   tasks.forEach(([, , get, max, count], i) => {
     const y=top-(10.15*9.75+(180+247*i)*pitch)/squeeze;
     const progress = Math.min(max, get(p.s));
@@ -27,7 +39,7 @@ export function quests(p: Page): void {
     value.enableOutline = true; value.outlineColor = brown; value.outlineWidth = 1.5;
     const available = ready(p.s, i);
     const btn = key(p, body, 'Claim' + i, p.s.tasks.includes(i) ? '已领取' : available ? '领取' : '未完成',
-      120.5, y, 69, 37, () => {
+      119.97, rowTop-(first+row/2+i*(row+gap))/squeeze, 69, 37, () => {
         if (!ready(p.s, i) || !p.confirm({ type:'task', id:i })) return;
         mask.active = false; mask.destroy(); quests(p); p.toast('获得抽卡券 ×' + count);
       }, available?'mini.sun':'mini.sky');
@@ -48,21 +60,21 @@ export function supplies(p: Page): void {
   const pitch=((p.top-p.bottom)*.858-12.63*9.75)/1412;
   const top=cy-p.art.boxes.daily[1];
   const rewardY=top-(10.15*9.75+1137*pitch)/squeeze;
-  const keysY=top-(10.15*9.75+1324*pitch)/squeeze;
+  const keysY=supplyTop(p,body.parent!.position.y,squeeze)-(10.15*9.75+1324*pitch)/squeeze;
   [dailyGrant[2],dailyGrant[1],dailyGrant[0]].forEach((n,i) =>
     textAt(body,'Reward' + i, '×' + n, (i-1)*108, rewardY,23,crimson).node.setScale(1,1/squeeze,1));
   part(p, body, 'dailyKeys', 4, keysY).node.setScale(1,1/squeeze,1);
   if (done) {
-    const claimed=key(p,body,'Claimed','今日已领取',63,keysY,193,59,() => {},'art.sun');
+    const claimed=key(p,body,'Claimed','今日已领取',62.14,keysY,193,59,() => {},'art.sun');
     claimed.node.parent!.setScale(1,1/squeeze,1);
     claimed.node.parent!.children[0].getComponent(Sprite)!.grayscale=true;
   }
-  else tap(body,'Daily',63,keysY,192,59/squeeze,() => {
+  else tap(body,'Daily',62.14,keysY,193,59/squeeze,() => {
     if (p.s.daily === p.session.date() || !p.confirm({ type:'daily' })) return;
     dismiss(); supplies(p); p.toast('补给已领取');
   });
   if (tasks.some((_, i) => ready(p.s,i))) dot(p,body,-41,keysY+24/squeeze);
-  tap(body,'Tasks',-95,keysY,112,50/squeeze,() => { dismiss(); quests(p); });
+  tap(body,'Tasks',-94.44,keysY,113,50/squeeze,() => { dismiss(); quests(p); });
 }
 
 /** @param p 主页。@returns 无。等级和战力按当前出战阵容计算。 */
@@ -76,6 +88,9 @@ export function profile(p: Page): void {
     title(badge,'Label',label,0,0,16,Color.WHITE);
     textAt(row,'Amount', (i ? power(p.s) : p.s.cleared + 1).toLocaleString('en-US'),27,0,18,brown);
   });
-  tap(body,'History',-80,-94,157,53,() => { dismiss(); history(p); });
-  tap(body,'Tasks',82,-94,157,53,() => { dismiss(); quests(p); });
+  // accountSheet 左右各 3.33rem，两枚等宽按钮间隔 .45rem。短屏行高按实测值保留。
+  const x = (39.33-2*3.33+0.45)*9.75/4;
+  const y = (p.top+p.bottom)/2 - body.parent!.position.y - (p.height*18<p.width*35 ? 95.06 : 94.23);
+  tap(body,'History',-x,y,157.1,53,() => { dismiss(); history(p); });
+  tap(body,'Tasks',x,y,157.1,53,() => { dismiss(); quests(p); });
 }

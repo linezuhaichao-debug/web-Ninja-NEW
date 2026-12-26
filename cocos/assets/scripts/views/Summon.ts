@@ -78,14 +78,15 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
   const tags: { tick(dt: number): void }[] = [];
   for (const side of [-1, 1]) {
     const id = side < 0 ? 'pool' : 'daily';
-    const tag = tap(group, id, 155 * side, height - 120, 67, 80, () => {
+    // 吊牌锚点与 ui/summon.css 的 .65rem 左右内边距、8.275rem 顶边和 8.2rem 高度相同。
+    const tag = tap(group, id, 15.9*rem*side, height - 12.375*rem, 67.28, 80, () => {
       if (locked()) return;
       page.sound(0);
       side < 0 ? odds(page,multiple) : supplies(page);
     });
     // SVG 以吊绳钉位为轴，按钮本身不跟随旋转，保证热区和原版一致。
     const x = side < 0 ? 10.31 : -13.06;
-    const pivot = node(tag, 'Cord', x, 57.71);
+    const pivot = node(tag, 'Cord', x, 58.37);
     part(page, pivot, side < 0 ? 'left' : 'right', -x, -45.16);
     let pressed = 0, start = 0, target = 0, time = 0.14;
     const turn = (value: number) => { start = pressed; time = 0; target = value; };
@@ -102,8 +103,11 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
   const rates = node(group, 'Rates', 0, shelf * 0.701);
   const cost = textAt(group, 'Fare', '', 25, shelf * 0.302, 24, brown);
   const token = art.pic(group, 'money.ticket', -22, shelf * 0.302, 47.29);
+  // 四档共用同一 CSS grid，左右留白非对称。保留小数直至绘制，避免外侧按键跨过取整边界。
+  const step = (40 - 6.92 - 7.035 + .24) * rem / multipliers.length;
+  const center = (7.035 - 6.92) * rem / 2;
   const buttons = multipliers.map((m, i) => {
-    const target = tap(rates, 'Rate' + m, (i - 1.5) * 64 + 0.5, 0, 62, 50, () => {
+    const target = tap(rates, 'Rate' + m, (i - 1.5) * step + center, 0, 62, 50, () => {
       if (locked()) return;
       page.sound(0);
       multiple = m;

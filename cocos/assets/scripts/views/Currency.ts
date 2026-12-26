@@ -1,15 +1,16 @@
-import { Color, EditBox, Label, Sprite, UITransform, UIOpacity } from 'cc';
+import { EditBox, Label, Node, Sprite, UITransform, UIOpacity } from 'cc';
 import { node, plate } from '../arena/Controls';
 import { ticketCost, ticketLimit, ticketPrice } from '../domain/Economy';
 import { RewardedVideo } from '../platform/RewardedVideo';
 import { sheet, key, title, crimson, brown } from './Skin';
-import { tap, textAt } from './Layout';
+import { tap, textAt, wine } from './Layout';
 import type { Page } from './Layout';
 import { supplies } from './Supplies';
 
 /** 每种货币使用原页面各自的弹窗、来源和操作。演武场独立保留回调诊断钱包。 */
 export class Currency {
   private amount!: Label;
+  private wide?: Node;
   private hint?: Label;
   private watch?: Label;
   private quantity?: EditBox;
@@ -29,18 +30,22 @@ export class Currency {
       this.video.leave(); close();
     });
     const daily = () => { dismiss(); supplies(p); };
-    this.amount = title(body, 'Balance', '', 24, cy - (kind === 2 ? 438 : 450), 28, crimson, 135);
-    if (kind === 0) tap(body,'Go',0,cy-574,245,64,() => { dismiss(); p.navigate(4); });
+    // 原版余额使用 2.67rem 的 MoonDigits 粗体，字形已包含笔画粗细，禁止再次合成粗体。
+    // 数字的可见基线和纸签中心有一至两个设计像素的差，三种余额共用相同的数字宽度。
+    this.amount = title(body, 'Balance', '', 24.5, cy - (kind === 2 ? 440 : 451), 26, wine, 135);
+    this.amount.isBold=false;
+    if (kind === 0) tap(body,'Go',0,cy-573.85,245,65,() => { dismiss(); p.navigate(4); });
     else if (kind === 1) {
-      this.hint = textAt(body,'Notice','',0,cy-495,16,brown,320);
+      this.hint = textAt(body,'Notice','',0,cy-495,16,brown,326);
       tap(body,'Daily',0,cy-541,256,58,daily);
-      this.watch = key(p,body,'Watch','看广告',0,cy-605,256,58,() => video.activate());
+      this.watch = key(p,body,'Watch','看广告',0,cy-605,256,58,() => video.activate(),'trim.yellow');
     } else {
       const field = node(body,'Order',-45,cy-499.5);
       field.getComponent(UITransform)!.setContentSize(106,53);
       const inset=p.art.pic(field,'trim.ticket',0,0,106,53);
       const box = this.quantity = field.addComponent(EditBox);
-      const number = textAt(field,'Number','1',0,1,25,brown);
+      const number = textAt(field,'Number','1',0,-6,25,brown);
+      number.isBold=false;
       number.horizontalAlign = Label.HorizontalAlign.CENTER;
       box.textLabel = number;
       box.inputMode = EditBox.InputMode.NUMERIC;
@@ -76,8 +81,6 @@ export class Currency {
         const limit=ticketLimit(p.s);
         if (limit && limit!==this.count) adjust(limit);
       },'mid.sky');
-      max.color=Color.WHITE;
-      max.enableOutline=true; max.outlineColor=brown; max.outlineWidth=1;
       const maxButton=max.node.parent!;
       maxButton.addComponent(UIOpacity);
       this.maximum=maxButton.children[0].getComponent(Sprite)!;
@@ -86,8 +89,9 @@ export class Currency {
         textAt(row,'Label',row===total?'合计':'单价',-48,0,17.5,brown);
         p.art.pic(row,'money.ruby',-15,0,26,26);
       }
-      const each=textAt(unit,'Unit',String(ticketPrice),19,0,21,brown);
-      const sum=this.price=textAt(total,'Price','',19,0,21,crimson);
+      const each=textAt(unit,'Unit',String(ticketPrice),19,-1,21,brown);
+      const sum=this.price=textAt(total,'Price','',19,-1,21,wine);
+      each.isBold=sum.isBold=false;
       const supply=tap(body,'Daily',-94,cy-604,122,58,daily);
       this.buy = key(p,body,'Exchange','',64,cy-604,183,58,() => {
         const count = this.count;
@@ -116,8 +120,8 @@ export class Currency {
         const w=digits*(large?10:12.3)+(amount.length-digits)*(large?6:8);
         const mid=(66+w)/2-66;
         each.fontSize=sum.fontSize=large?17:21;
-        each.node.setPosition(large?17:20,0);
-        sum.node.setPosition(w/2+2,0);
+        each.node.setPosition(large?17:20,-1);
+        sum.node.setPosition(w/2+2,-1);
         if (large) {
           unit.setPosition(-11,cy-533);
           total.setPosition(-29-mid,cy-559);
@@ -127,7 +131,7 @@ export class Currency {
         }
         const buttons=cy-(large?607:604);
         supply.setPosition(-94,buttons);
-        this.buy!.node.parent!.setPosition(63.5,buttons);
+        this.buy!.node.parent!.setPosition(63.4,buttons);
       };
     }
     this.refresh();
@@ -154,11 +158,36 @@ export class Currency {
       '兑换 ' + this.count.toLocaleString('en-US') + ' 张';
   }
 
+  /** @param value 已入账的余额。@returns 无。百万以上的持有栏改用原版宽纸签并保留所有千位分组。 */
+  private balance(value:number):void {
+    const large=value>=1000000;
+    const label=this.amount, body=label.node.parent!;
+    if (large&&!this.wide) {
+      this.wide=node(body,'WideBalance',0,label.node.position.y+(this.kind===2?2:1));
+      this.wide.setSiblingIndex(label.node.getSiblingIndex());
+      this.p.art.pic(this.wide,'art.label',0,0,326,49);
+      title(this.wide,'Holding','持有',-74,0,15.6);
+    }
+    label.string=value.toLocaleString('en-US');
+    if (this.wide) {
+      this.wide.active=large;
+      if (large) {
+        // 与 .holding.longAmount 的居中弹性布局一致，标题给更长的千分位金额让出空间。
+        const digits=String(value).length;
+        const width=Math.max(101.5,digits*9.2+(label.string.length-digits)*6);
+        this.wide.getChildByName('Holding')!.setPosition(-(width+5.85)/2,0);
+      }
+    }
+    label.fontSize=large?15.6:26;
+    label.node.getComponent(UITransform)!.width=large?218:135;
+    label.node.setPosition(large?18.5:24.5,label.node.position.y);
+  }
+
   /** @returns 无。按当前有效进度显示余额，无广告位不展示可点击的发奖按钮。 */
   refresh() {
     const { p } = this;
     const { phase, message, rubies } = this.video.snapshot();
-    this.amount.string = [p.s.gold,rubies ?? p.s.rubies,p.s.tickets][this.kind].toLocaleString('en-US');
+    this.balance([p.s.gold,rubies ?? p.s.rubies,p.s.tickets][this.kind]);
     if (this.quantity) {
       this.quantity.enabled = ticketLimit(p.s) > 0;
       if (!this.quantity.enabled) this.count = 0;
@@ -166,6 +195,7 @@ export class Currency {
     }
     this.quote();
     if (this.hint && this.watch) {
+      this.hint.fontSize = phase === 'disabled' ? 16 : 17;
       this.hint.string = phase === 'disabled' ? '每日补给可领取 100 红玉。' : message;
       this.watch.node.parent!.active = ['ready','pending','blocked','unavailable'].includes(phase);
       this.watch.string = phase === 'pending' ? '重新入账' : phase === 'unavailable' ? '重新加载广告' :

@@ -4,6 +4,7 @@ const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const { check } = require('./player.cjs');
 const { verifyOperations } = require('./actions.cjs');
+const { verifyWatch } = require('../../tools/cocos/skin/audit.cjs');
 
 const ids = [0,1,2,3,4,5,7,8,9,10,11];
 const routes = ['records','wallet','gear','forge','maps','battle','collection','victory','defeat'];
@@ -199,11 +200,16 @@ async function verifyOffsets(page,data) {
   await verify([...entries].sort((a,b)=>b.max-a.max),'最大距离优先');
   await page.selectOption('#order','step');
   await verify(entries,'全部点按');
-  const filters={shift:r=>r.max>0,390:r=>r.dist[0]>0,360:r=>r.dist[1]>0,repeat:r=>r.repeat,
+  const filters={shift:r=>r.max>0,zero:r=>r.dist.every(d=>d===0),390:r=>r.dist[0]>0,360:r=>r.dist[1]>0,repeat:r=>r.repeat,
     outside:r=>r.outside,disabled:r=>r.disabled,different:()=>false};
   for(const [key,match] of Object.entries(filters)) {
     await page.selectOption('#filter',key);
-    await verify(entries.filter(match),key);
+    const hits=entries.filter(match);
+    await verify(hits,key);
+    assert.equal(await page.isVisible('#offsets'),hits.length>0,key+' 明细显示');
+    const status=await page.textContent('#shown');
+    assert(status.includes(hits.length+' / '+entries.length+' 步'),key+' 计数');
+    assert.equal(status.includes('没有符合条件的点按'),hits.length===0,key+' 空结果');
   }
   await page.selectOption('#filter','repeat');
   await page.selectOption('#scope','collection');
@@ -215,6 +221,46 @@ async function verifyOffsets(page,data) {
   await verify([],'无匹配');
   assert.match(await page.textContent('#shown'),/没有符合条件的点按/);
   return stats.map(s=>s.shifted);
+}
+
+/** @param page 离线页。@param data 报告数据。@returns 无。按真实记录逐项核对补测信息及常规路线的统计边界。 */
+async function verifyAds(page,data) {
+  assert.deepEqual(Object.keys(data.watch).sort(),['360','390']);
+  assert.match(await page.textContent('#watchNote'),/模拟微信广告回调，未请求真实广告/);
+  const normal=await page.textContent('#summary');
+  const counts=await page.textContent('#stats');
+  const coverage=[];
+  for(const width of [390,360]){
+    const w=verifyWatch(width,data.watch[width]),s=data[width].summary;
+    for(const tap of w.touches)assert.deepEqual(tap.cocos,tap.html,width+' 广告路径中心变化 '+tap.target);
+    assert.equal(s.counts.watchAd,0);
+    assert.deepEqual(s.missing,['watchAd']);
+    const taps=w.touches.filter(t=>t.action==='watchAd');
+    coverage.push([width+' × '+w.height,s.covered+' / '+s.commands,taps.length+' 次',w.touches.length+' 次']);
+    await page.setViewportSize({width,height:w.height});
+    await page.selectOption('#watchSize',String(width));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' 补测表溢出页面');
+    const {created,loads,shows,closes}=w.signals;
+    assert.equal(await page.textContent('#watchSummary'),'初始红玉 '+w.initial+'，关闭钱包后顶栏显示 '+w.header+
+      '。模拟组件创建 '+created+' 次、加载 '+loads+' 次、展示 '+shows+' 次。');
+    const state=['cancelled','paid','duplicate','restored'].map((key,i)=>{
+      const item=w[key],timer=[w.early,w.complete][i];
+      return [['提前退出','观看完成','重复关闭','重启后再开钱包'][i],String(item.rubies),String(item.lastAd),
+        String(item.revision),i<3?String(closes[i]):'—',timer?timer.seconds.join(' → '):'—',timer?timer.elapsedMs+' ms':'—'];
+    });
+    assert.deepEqual(await rows(page,'#watchState'),state);
+    assert.deepEqual(await rows(page,'#watchTaps'),w.touches.map((t,i)=>
+      [String(i+1),t.action,t.html.join(', '),t.cocos.join(', '),t.target]));
+    for(const change of [v=>v.cancelled.rubies++,v=>v.duplicate.revision++,v=>v.complete.seconds.pop(),
+      v=>v.signals.closes[0]=true,v=>v.touches.splice(1,1),v=>v.restored.lastAd--]) {
+      const invalid=structuredClone(w);
+      change(invalid);
+      assert.throws(()=>verifyWatch(width,invalid),{code:'ERR_ASSERTION'});
+    }
+  }
+  assert.deepEqual(await rows(page,'#watchCoverage'),coverage);
+  assert.equal(await page.textContent('#summary'),normal);
+  assert.equal(await page.textContent('#stats'),counts);
 }
 
 /** @param page 验收页。@param clips 原版骨架逐片段结果。@returns 无。只核对数据与显示，不代替实机动画验收。 */
@@ -241,6 +287,8 @@ async function run(browser) {
   const small = await verifyRecords(page,360,data);
   await verifyRejections(data[390]);
   const shifted=await verifyOffsets(page,data);
+  assert.deepEqual(shifted,[0,0],'双尺寸点按中心偏移，请到离线报告查看对应路线和节点');
+  await verifyAds(page,data);
   await verifyClips(page,data.clips);
   assert.deepEqual(errors,[]);
   const different=data.frames.filter(r=>!r.exact).length;
