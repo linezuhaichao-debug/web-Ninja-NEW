@@ -36,18 +36,18 @@ window.pixelReport = {
       "exact": false
     },
     "04L": {
-      "mae": 12.38,
-      "changed": 15.74,
+      "mae": 12.25,
+      "changed": 15.67,
       "exact": false
     },
     "04C": {
-      "mae": 13.08,
-      "changed": 16.39,
+      "mae": 12.5,
+      "changed": 16.04,
       "exact": false
     },
     "04R": {
-      "mae": 13.09,
-      "changed": 17.51,
+      "mae": 12.96,
+      "changed": 17.43,
       "exact": false
     },
     "05L": {
@@ -96,53 +96,53 @@ window.pixelReport = {
       "exact": false
     },
     "08L": {
-      "mae": 12.71,
-      "changed": 16.29,
+      "mae": 12.22,
+      "changed": 15.41,
       "exact": false
     },
     "08C": {
-      "mae": 14.06,
-      "changed": 17.66,
+      "mae": 13.28,
+      "changed": 16.53,
       "exact": false
     },
     "08R": {
-      "mae": 15.78,
-      "changed": 20.68,
+      "mae": 14.25,
+      "changed": 18.71,
       "exact": false
     },
     "09L": {
-      "mae": 14.63,
-      "changed": 17.36,
+      "mae": 8.47,
+      "changed": 11.31,
       "exact": false
     },
     "09C": {
-      "mae": 11.73,
-      "changed": 13.3,
+      "mae": 2.4,
+      "changed": 2.31,
       "exact": false
     },
     "09R": {
-      "mae": 12.29,
-      "changed": 13.22,
+      "mae": 7.54,
+      "changed": 9.01,
       "exact": false
     },
     "10L": {
-      "mae": 11.08,
-      "changed": 12.85,
+      "mae": 7.13,
+      "changed": 7.87,
       "exact": false
     },
     "10C": {
-      "mae": 12.2,
-      "changed": 14.47,
+      "mae": 7.8,
+      "changed": 8.51,
       "exact": false
     },
     "10R": {
-      "mae": 6.27,
-      "changed": 6.29,
+      "mae": 1.4,
+      "changed": 0.92,
       "exact": false
     },
     "11L": {
-      "mae": 14.1,
-      "changed": 18.7,
+      "mae": 14.01,
+      "changed": 18.54,
       "exact": false
     },
     "11R": {
@@ -227,7 +227,7 @@ window.pixelReport = {
     },
     "17L": {
       "mae": 10.23,
-      "changed": 11.9,
+      "changed": 11.89,
       "exact": false
     },
     "17C": {
@@ -278,18 +278,18 @@ window.pixelReport = {
       "exact": false
     },
     "04L": {
-      "mae": 8.74,
-      "changed": 9.27,
+      "mae": 8.53,
+      "changed": 9.14,
       "exact": false
     },
     "04C": {
-      "mae": 9.41,
-      "changed": 10.3,
+      "mae": 9.23,
+      "changed": 10.24,
       "exact": false
     },
     "04R": {
-      "mae": 8.45,
-      "changed": 8.5,
+      "mae": 8.35,
+      "changed": 8.45,
       "exact": false
     },
     "05L": {
@@ -338,53 +338,53 @@ window.pixelReport = {
       "exact": false
     },
     "08L": {
-      "mae": 10.89,
-      "changed": 12.73,
+      "mae": 10.37,
+      "changed": 11.6,
       "exact": false
     },
     "08C": {
-      "mae": 12.9,
-      "changed": 15.56,
+      "mae": 12.13,
+      "changed": 14.25,
       "exact": false
     },
     "08R": {
-      "mae": 14.27,
-      "changed": 17.79,
+      "mae": 12.66,
+      "changed": 15.59,
       "exact": false
     },
     "09L": {
-      "mae": 11.58,
-      "changed": 13.34,
+      "mae": 7.92,
+      "changed": 8.9,
       "exact": false
     },
     "09C": {
-      "mae": 4.42,
-      "changed": 2.58,
+      "mae": 4.01,
+      "changed": 2.24,
       "exact": false
     },
     "09R": {
-      "mae": 10.28,
-      "changed": 10.85,
+      "mae": 7.24,
+      "changed": 7.69,
       "exact": false
     },
     "10L": {
-      "mae": 9.42,
-      "changed": 10.25,
+      "mae": 6.11,
+      "changed": 5.1,
       "exact": false
     },
     "10C": {
-      "mae": 10.87,
-      "changed": 12.52,
+      "mae": 7.11,
+      "changed": 5.97,
       "exact": false
     },
     "10R": {
-      "mae": 3.39,
-      "changed": 0.99,
+      "mae": 3.33,
+      "changed": 0.95,
       "exact": false
     },
     "11L": {
-      "mae": 10.15,
-      "changed": 12.24,
+      "mae": 10.05,
+      "changed": 11.99,
       "exact": false
     },
     "11R": {

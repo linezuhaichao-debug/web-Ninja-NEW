@@ -103,8 +103,8 @@ function growth({p,id,root,mode,show,focus,cut}:Info) {
     const rank=s.pets[id].rank;
     const next=petValue({...s,pets:{...s.pets,[id]:{...s.pets[id],rank:rank+add}}},id);
     const y=233-cut;
-    alignCaption(title(root,'Rank','阶级',-51,y,30));
-    alignCaption(title(root,'Power','技能威力',-99,y-42,25));
+    alignCaption(title(root,'Rank','阶级',-53,y+2,30));
+    alignCaption(title(root,'Power','技能威力',-99,y-41,25));
     plate(root,'Rule',325,1,y-21,new Color(190,149,87,119));
     [[rank,rank+add],[petValue(s,id),next]].forEach(([now,after],i)=>{
       const row=y-i*42,size=i?35:44;
@@ -162,8 +162,8 @@ function growth({p,id,root,mode,show,focus,cut}:Info) {
     } else part(p,root,i?'coin':'scroll',cx,y,size,size);
     const number=short(have);
     const width=number.length*9.8-(number.includes('.')?5:0);
-    alignCaption(textAt(root,'Label',name,x+name.length*7,y+9,14,brown));
-    alignCaption(textAt(root,'Have',number,x+width/2,y-10,17,have<cost?crimson:green),true);
+    alignCaption(textAt(root,'Label',name,x+name.length*7,y+(pet?11:9),14,brown));
+    alignCaption(textAt(root,'Have',number,x+width/2,y-(pet?9:10),17,have<cost?crimson:green),true);
     const need='/ '+short(cost);
     alignCaption(textAt(root,'Need',need,x+width+4+need.length*3.9,y-10,15,brown),true);
   });

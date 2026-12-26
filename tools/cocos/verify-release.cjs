@@ -16,7 +16,7 @@ const digest = data => createHash('sha256').update(data).digest('hex');
  */
 function fingerprint(name) {
   const data = fs.readFileSync(path.join(root, name));
-  assert(/\.(atlas|bin|jpg|js|json|mp3|png|ttf|wasm)$/.test(name), '请核实新增文件类型 ' + name);
+  assert(/\.(atlas|bin|jpg|js|json|mp3|png|ttf|wasm|webp)$/.test(name), '请核实新增文件类型 ' + name);
   if (name.endsWith('.ttf')) {
     assert(name.startsWith('subpackages/shrine/'), '字体须在界面分包');
     assert(data.equals(fs.readFileSync(path.join(project,'assets/bundles/shrine/MoonDigits.ttf'))), '字体内容与工程不符');
@@ -62,8 +62,10 @@ function verify() {
     .map(n => n.replaceAll('\\', '/')).sort().map(fingerprint);
   assert.equal(files.length, report.files);
   assert.equal(files.reduce((n, f) => n + f.bytes, 0), total);
-  assert.equal(files.filter(f => f.name.startsWith('subpackages/scenery/') && f.sha256 === scenery.sha256).length,
-    1, '远程候选静态图与分包内原图不一致');
+  assert.equal(files.filter(f => f.name.startsWith('subpackages/scenery/') && f.sha256 === scenery.localSha256).length,
+    1, '分包桥面与对应格式的原图不一致');
+  assert.equal(digest(fs.readFileSync(path.join(project,'build/static',scenery.file))),scenery.sha256,
+    '远程候选静态图与工程 PNG 不一致');
   const startup = packages.filter(p => ['home', 'shrine'].includes(p.name)).reduce((n, p) => n + p.bytes, main);
   const summary = { main, remainingTo4MB, startup, combat, total, ...counts, fileCount: files.length,
     libVersion: projectConfig.libVersion, ...deployment(files) };

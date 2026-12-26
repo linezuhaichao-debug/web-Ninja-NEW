@@ -1,5 +1,5 @@
-import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UITransform } from 'cc';
-import { node, paper, plate } from '../arena/Controls';
+import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UITransform, view as viewport } from 'cc';
+import { alignCaption, node, paper, plate, refreshLabel } from '../arena/Controls';
 import { names, nightBoss, stages } from '../domain/Catalog';
 import { progress } from './Tome';
 import { BASIC_GAIN, BREAK_DURATION, CHAKRA_MAX, COMBO_WINDOW, bossTraits, breakBonus,
@@ -12,7 +12,7 @@ import { seal, skill } from '../views/Artwork';
 import { abilityEffect, inspectAbility } from '../views/Ability';
 import type { Page } from '../views/Layout';
 import { tap, textAt } from '../views/Layout';
-import { brown, crimson, part, scroll, sheet, title, veil } from '../views/Skin';
+import { brown, compactBox, crimson, part, scroll, sheet, title, veil } from '../views/Skin';
 
 /** @param p 页面。@param row 队员行。@returns 文字展开时只拉伸内页，不压扁折角。 */
 function memberPaper(p:Page,row:Node) {
@@ -23,6 +23,23 @@ function memberPaper(p:Page,row:Node) {
   paper.spriteFrame=frame;paper.type=Sprite.Type.SLICED;
   row.on(Node.EventType.NODE_DESTROYED,()=>frame.destroy());
   return paper.node.getComponent(UITransform)!;
+}
+
+/**
+ * @param p 当前战场。@param row 角色所在行。@param parent 按钮或行本身。
+ * @param key 独立透明切片。@param offset 第二个技能相对首个技能的间距。
+ * @returns 图像节点。按原版行内相对位置渲染，标题和边框使用匹配当前画布密度的图。
+ */
+function rowArt(p:Page,row:Node,parent:Node,key:string,offset=0) {
+  const small=compactBox(p,key),u=small?390/360:1;
+  const frame=small||p.art.boxes[key];
+  const [cx,cy,cw,ch]=compactBox(p,'memberCard')||p.art.boxes.memberCard;
+  const [x,y,w,h]=frame;
+  const hd=key!=='memberCard'&&viewport.getScaleX()*u>1.001;
+  const prefix=hd?(small?'battleSmall.':'battleWide.'):(small?'short.':'ui.');
+  const dx=(x+w/2-cx-cw/2)*u+offset,dy=(cy+ch/2-y-h/2)*u;
+  return p.art.pic(parent,prefix+key,dx-(parent===row?0:parent.position.x),
+    dy-(parent===row?0:parent.position.y),w*u,h*u).node;
 }
 
 /** @param p 页面。@param body 纸面。@param f 当前对局。@param mask 技能弹窗挂点。
@@ -44,12 +61,21 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
     view.elastic=h>366;
     view.stopAutoScroll();
     content.setPosition(0,Math.max(183,Math.min(h-183,content.position.y)));
+    // 装入名单和展开详情都会移动后续行。按最终世界位置对齐字形，热区保留原始坐标。
+    for (const {row} of rows) {
+      for (const child of row.children) {
+        const caption=child.getComponent(Label);
+        if(caption) refreshLabel(caption);
+      }
+    }
   };
   for(let i=0;i<4;i++) {
     const pet=i===3, u=f.units[i];
     const id=pet?f.pet:u.id;
     const row=node(content,'Member'+i);
     const background=memberPaper(p,row);
+    const card=rowArt(p,row,row,'memberCard');
+    background.node.active=false;
     const details=node(row,'Details');
     const position=pet?'通灵兽':laneNames[u.lane];
     const level=pet?p.s.pets[id].rank+' 阶':'Lv.'+p.s.roster[id].lv+' · '+p.s.roster[id].star+' 星';
@@ -65,6 +91,8 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
     // summary 和双技能属于同一网格行，中心均在首张卡片上边沿以下 42.45。
     tap(row,'Summary',-67.16,1.35,170.92,79.45,()=>{
       details.active=!details.active;
+      card.active=!details.active;
+      background.node.active=details.active;
       const extra=details.active?size:0;
       background.height=176+extra*2;
       background.node.setPosition(0,-extra/2);
@@ -72,7 +100,7 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
     });
     const face=roundPortrait(p,row,-122,1,62,id);
     face.grayscale=!pet&&!u.hp;
-    title(row,'Name',names[id],-80+names[id].length*11.46,pet?11:18,22.9);
+    alignCaption(title(row,'Name',names[id],-80.42+names[id].length*11.46,pet?11.3:19.6,22.9));
     const arrow=p.art.pic(row,'road.cursor',-80+names[id].length*22.9+11,pet?11:18,12,10.6).node;
     rows.push({row,details,size,arrow});
     if (!pet) {
@@ -86,10 +114,10 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
         hp.spriteFrame=cropped;
         bar.on(Node.EventType.NODE_DESTROYED,()=>cropped.destroy());
       }
-      textAt(row,'Stat',(u.hp?fmt(u.hp):'倒下')+' / '+fmt(u.max),-33,-22.5,15.6,brown).isBold=false;
+      alignCaption(textAt(row,'Stat',(u.hp?fmt(u.hp):'倒下')+' / '+fmt(u.max),-33.15,-22.15,15.6,brown),true);
     } else {
-      textAt(row,'Power','威力',-50,-15,15.6,crimson);
-      textAt(row,'Stat',fmt(f.value),-15,-15,15.6,crimson).isBold=false;
+      alignCaption(textAt(row,'Power','威力',-50,-16,15.6,crimson));
+      alignCaption(textAt(row,'Stat',fmt(f.value),-15.95,-15.6,15.6,crimson),true);
     }
 
     for (const big of [false,true]) {
@@ -100,8 +128,8 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
       const g=icon.getComponent(Graphics)??icon.addComponent(Graphics);
       g.clear();g.roundRect(-25,-25,50,50,8);g.fill();
       p.art.pic(icon,skill(id,big),0,0,50,50);
-      p.art.pic(b,'detail.skillFrame',0,10,50,50);
-      part(p,b,big?'skillTag1':'skillTag0',0,-26,59,20);
+      rowArt(p,row,b,'moveRim',big?65.95:0);
+      rowArt(p,row,b,big?'specialBrush':'basicBrush');
     }
   }
   arrange();
@@ -114,10 +142,14 @@ function lineup(p:Page, body:Node, f:Fight, mask:Node) {
 function description(parent:Node,value:string,x:number,y:number,width:number,size:number,highlight=false) {
   const lines:{word:string;red:boolean;w:number}[][]=[[]];
   let used=0;
-  for(const word of value.match(/\d+(?:\.\d+)?%?|./gu)??[]) {
+  const words=value.match(/\d+(?:\.\d+)?%?|./gu)??[];
+  for(const [index,word] of words.entries()) {
     const red=highlight||/^\d/.test(word);
     const w=Array.from(word).reduce((sum,c)=>sum+size*(c===' '?0.26:c==='%'?.92:c.charCodeAt(0)<128?.59:1),0);
-    if(used+w>width&& !/[。！、，]/.test(word)) {lines.push([]);used=0;}
+    // HTML 的 pretty 换行会将句尾百分比和前一个汉字留在同一行，避免标点单独占行。
+    const suffix=words[index+1]===' '&&/^\d+%$/.test(words[index+2])&&words[index+3]==='。'
+      ?size*(.26+(words[index+2].length-1)*.59+.92+1):0;
+    if(used&&used+w+suffix>width&& !/[。！、，]/.test(word)) {lines.push([]);used=0;}
     const line=lines[lines.length-1],prev=line[line.length-1];
     if(prev&&prev.red===red){prev.word+=word;prev.w+=w;}
     else line.push({word,red,w});
@@ -126,9 +158,8 @@ function description(parent:Node,value:string,x:number,y:number,width:number,siz
   lines.forEach((line,i)=>{
     let left=x;
     for(const run of line) {
-      const label=textAt(parent,'Description',run.word,left,y+((lines.length-1)/2-i)*size*1.17,size,run.red?crimson:brown);
-      label.node.getComponent(UITransform)!.setAnchorPoint(0,.5);
-      if(/^\d/.test(run.word)) label.isBold=false;
+      const label=textAt(parent,'Description',run.word,left+run.w/2,y+((lines.length-1)/2-i)*size*1.17-1,size,run.red?crimson:brown);
+      alignCaption(label,/^\d/.test(run.word));
       left+=run.w;
     }
   });
@@ -138,7 +169,7 @@ function description(parent:Node,value:string,x:number,y:number,width:number,siz
 function tag(p:Page,row:Node,name:string,x:number,y:number) {
   const long=name.length>2,w=long?118:92;
   p.art.pic(row,long?'tome.long':'tome.short',x+w/2,y,w,29.5);
-  title(row,'Name',name,x+w/2,y,21);
+  alignCaption(title(row,'Name',name,x+w/2,y-1,21));
 }
 
 /** @param p 当前页面。@param parent 遮罩挂点。@param name 路径。@param f 当前战斗。@param resume 恢复先前画面。
@@ -147,20 +178,29 @@ function tag(p:Page,row:Node,name:string,x:number,y:number) {
 export function learned(p:Page,parent:Node,name:string,f:Fight,resume:()=>void) {
   const empty=!f.scrolls.length;
   const {body,mask,dismiss}=sheet(p,parent,name,empty?'empty':'scrolls',resume,false,empty?428.5-(p.bottom+299.5-(p.top+p.bottom)/2):undefined);
-  if (!empty) p.art.pic(body,'guide.stagePlate',0,192,201,32);
-  if (!empty) title(body,'Count','已习得 '+f.scrolls.length+' 卷',0,192,17,paper);
+  if (!empty) p.art.pic(body,'guide.stagePlate',0,192,201,29);
+  if (!empty) alignCaption(title(body,'Count','已习得 '+f.scrolls.length+' 卷',-1,192,16.77,paper));
   const marks:Record<string,[string,string]>={
     fire:['tome.flame','普攻点燃目标。'],guard:['recap.shield',scrollBook.guard[2].replace('受到的伤害降低','减伤')],
     sun:['tome.rain','忍者技能召唤火雨。'],fortune:['tome.wind',''],
   };
   f.scrolls.forEach((k,i)=>{
     const row=node(body,'Owned'+i,0,119-100.6*i);
-    p.art.pic(row,'tome.paper',0,0,329,95);
-    p.art.pic(row,seal(k),-106,0,84,84);
+    const small=compactBox(p,'learnedRow');
+    if(p.art.boxes.learnedRow||small) {
+      const unit=small?390/360:1, [,top,,h]=small||p.art.boxes.learnedRow;
+      // 首行以图集真实透明边界定位，后续各行由 CSS 网格的 23.6% 高度和 1.65% 外边距决定。
+      const center=small?320:428.5;
+      const y=(center-top-h/2-Math.round(i*100.6/unit))*unit;
+      part(p,row,'learnedRow',0,y-row.position.y);
+    }
+    else p.art.pic(row,'tome.paper',0,0,329,95);
+    const art=p.art.get(seal(k)).rect,scale=Math.min(100/art.width,84/art.height);
+    p.art.pic(row,seal(k),-106,0,art.width*scale,art.height*scale);
     const [,name,full]=scrollBook[k],mark=marks[k],state=progress(f,k);
     tag(p,row,name,-51,mark?11:19);
     if(mark) p.art.pic(row,mark[0],126,0,54,54);
-    description(row,mark?mark[1]||state:full+(state?' '+state:''),-51,-17,mark?148:206,mark?17:15,k==='fortune');
+    description(row,mark?mark[1]||state:full+(state?' '+state:''),-51,-16,mark?148:206,mark?17.16:15.6,k==='fortune');
   });
   const resumeKey=tap(body,'Resume',0,empty?-200.13:-269.5,empty?294:248,empty?101:51,dismiss);
   if(f.phase==='draft') {
@@ -196,14 +236,19 @@ function activeEffects(f:Fight):string[] {
  */
 function guide(p:Page,body:Node,f:Fight) {
   // 对齐原版首张图解上边框。图集裁切去掉了一行空白，滚动视口也要相应下移。
-  const {content,view}=scroll(body,'Guide',0,-52.5,328,372,1208);
+  const compact=compactBox(p,'rulesList'), unit=compact?390/360:1;
+  const width=compact?compact[2]*unit:328;
+  const top=compact?Math.round((.5-.29)*65.78*9.75/unit)*unit:133.5;
+  const {content,view}=scroll(body,'Guide',0,top-186,width,372,1208);
   let offset=0;
   /** @param from,to 原 328 × 1196 图解中的起止行。@returns 无，裁切帧随滚动区一起释放。 */
   const diagram=(from:number,to:number)=>{
-    const height=to-from;
-    const img=p.art.pic(content,'ui.rulesList',0,-offset-height/2,328,height);
+    // 切片以当前图集的原生像素为单位，两个相邻段共享取整后的分界行，不重复缩放。
+    const first=Math.round(from/unit),rows=Math.round(to/unit)-first;
+    const height=rows*unit;
+    const img=p.art.pic(content,compact?'short.rulesList':'ui.rulesList',0,-offset-height/2,width,height);
     const frame=img.spriteFrame!.clone(),r=frame.rect;
-    frame.rect=new Rect(r.x,r.y+from,r.width,height);
+    frame.rect=new Rect(r.x,r.y+first,r.width,rows);
     img.spriteFrame=frame;
     content.on(Node.EventType.NODE_DESTROYED,()=>frame.destroy());
     offset+=height;
@@ -269,7 +314,7 @@ export function pause(p:Page, f:Fight,rules:boolean,resume:()=>void,leave:()=>vo
   const {body,mask,dismiss}=sheet(p,p.root,'Pause',rules?'rules':'paused',resume,false);
   const board=body.children[0];
   p.art.pic(body,'guide.stagePlate',0,192,201,32);
-  title(body,'Wave',stages[f.index].name+'  ·  第'+(f.transition?.wave??f.wave)+'/5波',0,192,17,paper);
+  alignCaption(title(body,'Wave',stages[f.index].name+' · 第'+(f.transition?.wave??f.wave)+'/5波',0,191,16.77,paper),true);
   const team=lineup(p,body,f,mask);
   const view=guide(p,body,f);
   const toggle=(show:boolean)=>{
@@ -278,8 +323,8 @@ export function pause(p:Page, f:Fight,rules:boolean,resume:()=>void,leave:()=>vo
     other.active=show;
     squad.active=!show;
   };
-  const other=rules?board:part(p,body,'rules',0,0).node;
-  const squad=rules?part(p,body,'paused',0,0).node:board;
+  const other=rules?board:part(p,body,'rules',board.position.x,board.position.y).node;
+  const squad=rules?part(p,body,'paused',board.position.x,board.position.y).node:board;
   other.setSiblingIndex(0); squad.setSiblingIndex(0);
   toggle(rules);
   tap(body,'Info2',-77.65,156.25,155.3,53.4,()=>toggle(false));
@@ -294,20 +339,27 @@ export function draft(p:Page,f:Fight,learn:(k:string)=>void) {
   const mask=plate(p.root,'Draft',p.width+20,p.height+20,0,veil);
   mask.on(Node.EventType.TOUCH_START,()=>{});
   const cy=p.bottom+299.5;
-  part(p,mask,f.wave===4?'forbidden':'draft',0,cy);
+  const skin=f.wave===4?'forbidden':'draft',compact=compactBox(p,skin);
+  // 透明边界按原画布取整，底部保留 1.4rem 的安全区间距，触控仍以未裁切的面板为准。
+  const [left,top,w,h]=compact||p.art.boxes[skin], unit=compact?390/360:1;
+  const base=compact?640:844-8.2963*9.75*.42;
+  part(p,mask,skin,(left+w/2)*unit-195,p.bottom+(base-top-h/2)*unit);
   f.options.forEach((k,i)=>{
     const card=node(mask,'Pick'+i,0,cy+94.4-114.1*i);
-    p.art.pic(card,'tome.paper',0,0,337,109);
-    p.art.pic(card,'glyph.next',145,0,22.91,22.91);
+    // 空白行切图已含右侧箭头，末尾百分比在紧凑排版中会略微收窄正文区域。
+    const narrow=/\d+%。$/.test(scrollBook[k][2]);
+    const shortRow=compactBox(p,'row');
+    if(shortRow) part(p,card,'row',0,0);
+    else part(p,card,'row',narrow?-1.5:0,0,narrow?333:336,106);
     const icon=p.art.pic(card,seal(k),-109,0,91,91);
     const r=icon.spriteFrame!.rect;
     icon.node.getComponent(UITransform)!.width=Math.min(102,91*r.width/r.height);
     const [,name,desc]=scrollBook[k],boss=stages[f.index].boss;
     const counter=bossTraits[boss]?.counters.includes(k);
     const y=desc.length<12?11:20;
-    tag(p,card,name,-53,y);
+    tag(p,card,name,narrow?-54:-53,y);
     if(counter) title(card,'Counter','克制'+names[boss],name.length>2?98:72,y,14,crimson);
-    description(card,desc,-53,-16,184,15.6);
+    description(card,desc,narrow?-54:-53,-16,narrow?182:184,15.6);
     tap(card,'Learn',0,0,336,109,()=>learn(k));
   });
   const owned=f.scrolls.map(k=>scrollBook[k][1]).join(' · ')||'暂无';
@@ -322,6 +374,6 @@ export function draft(p:Page,f:Fight,learn:(k:string)=>void) {
     });
   });
   part(p,button,'owned',0,0);
-  title(button,'Caption','已习得　'+owned,0,1,16,paper,251);
+  alignCaption(title(button,'Caption','已习得　'+owned,0,0,16,paper,251));
   return mask;
 }

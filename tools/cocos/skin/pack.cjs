@@ -21,10 +21,11 @@ group(760, 'art.akafull v10.wispfox');
 
 /**
  * @param blocks 可复用 CSS 组件和美术切图列表。@param prefix 分组图集文件前缀。@param options 调色板压缩参数。
+ * @param directory 目标分包目录，默认使用主界面分包。
  * @param previous 已生成的页索引。续页单独量化，避免新增控件影响原有色板。@returns 图集信息，按行填补剩余宽度。
  * 为相邻图像预留透明边缘，并避免将控件跨纹理裁断。
  */
-async function pack(blocks, prefix = 'skin', options = {}, previous) {
+async function pack(blocks, prefix = 'skin', options = {}, previous, directory = target) {
   const pages = [], cells = {...previous?.cells};
   const start = previous?.count ?? 0;
   for (const b of blocks.sort((a, b) => b.h - a.h || b.w - a.w)) {
@@ -44,7 +45,7 @@ async function pack(blocks, prefix = 'skin', options = {}, previous) {
   for (const page of pages) {
     const { size } = await sharp({ create:{ width:2048, height:page.h, channels:4, background:'#00000000' } })
       .composite(page.pieces).png({ palette:true, effort:5, dither:0.18, ...options })
-      .toFile(path.join(target,prefix + page.i + '.png'));
+      .toFile(path.join(directory,prefix + page.i + '.png'));
     console.log(page.i, page.h, size);
   }
   return { count: start+pages.length, cells };

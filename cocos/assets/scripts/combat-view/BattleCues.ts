@@ -1,4 +1,4 @@
-import { Color, Graphics, Label, Mask, Node, Sprite, UITransform } from 'cc';
+import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UITransform } from 'cc';
 import { gold, ink, node, paper, plate } from '../arena/Controls';
 import { names } from '../domain/Catalog';
 import { breakBonus, hasBossArmor, laneNames } from '../domain/battle/BattleConfig';
@@ -57,8 +57,21 @@ export class BattleCues {
 
   /** @param p 当前画布。@param info 目标名一行。@param bar 顶部操作栏。@param height 战场高度。 */
   constructor(private readonly p:Page, info:Node, bar:Node, height:number) {
-    this.poise=p.art.pic(info,'bar.enemy.track',25.2,-63.03,288.13,7.31).node;
-    this.guard=p.art.pic(this.poise,'bar.enemy.guard',0,0,286.18,5.36).node;
+    // 韧性槽与生命槽使用同一底图，保留两端的金色包边，只拉伸中间部分。
+    const track=p.art.pic(info,'bar.enemy.track',25.2,-63.03+(p.width/p.height>18/35?.25:-.25),288.13,7.31);
+    this.poise=track.node;
+    const border=track.spriteFrame!.clone();
+    border.insetLeft=border.insetRight=3.31;
+    border.insetBottom=border.insetTop=3.2;
+    track.spriteFrame=border;
+    track.type=Sprite.Type.SLICED;
+    const fill=p.art.pic(this.poise,'bar.enemy.guard',0,0,286.18,5);
+    this.guard=fill.node;
+    // CSS 中心背景尺寸 115% × 133.33%，色条缩短时仍使用相同高光区域。
+    const crop=fill.spriteFrame!.clone(),r=crop.rect;
+    crop.rect=new Rect(r.x+r.width*.065,r.y+r.height*.125,r.width/1.15,r.height*.75);
+    fill.spriteFrame=crop;
+    info.on(Node.EventType.NODE_DESTROYED,()=>{border.destroy();crop.destroy();});
     // 数值切换不改变血量和韧性。按住显示，松开或滑出时恢复增伤标签。
     this.details=plate(info,'Details',320,26,-29.5,new Color(11,25,53,189),6);
     this.details.setPosition(8,-29.5);

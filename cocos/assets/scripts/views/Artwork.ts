@@ -43,6 +43,20 @@ export class Artwork {
   readonly boxes: Record<string, number[]> = {};
   readonly compact: Record<string, number[]> = {};
 
+  /**
+   * @param bundle 本局拥有的战场分包。
+   * @returns 本局专用索引。首页纹理和切片仅借用引用，退出战斗后不会在首页残留失效的战场纹理。
+   */
+  async forBattle(bundle: AssetManager.Bundle): Promise<Artwork> {
+    const art = new Artwork();
+    this.frames.forEach((frame, id) => art.frames.set(id,frame));
+    Object.assign(art.boxes,this.boxes);
+    Object.assign(art.compact,this.compact);
+    const [banner] = await Promise.all([loadFrame(bundle,'banner'), art.loadSheets(bundle,'panels')]);
+    art.frames.set('art.strip',banner);
+    return art;
+  }
+
   /** @param bundle 公共 UI 包。@param key 索引名。@returns 从共享页创建矩形引用，无额外纹理拷贝。 */
   private async loadSheets(bundle: AssetManager.Bundle, key: string): Promise<void> {
     const index = await new Promise<JsonAsset>((resolve, reject) =>

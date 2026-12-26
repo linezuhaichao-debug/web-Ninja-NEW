@@ -114,7 +114,8 @@ export class Contact {
       const r=this.rising[i], t=now-r.at;
       if (t>=0.62) {r.text.node.destroy(); this.rising.splice(i,1); continue;}
       r.alpha.opacity=Math.round(255*Math.min(1,(0.62-t)*5)*(this.field.reduced?1:ease(t,2/60,0.08)));
-      r.text.node.setPosition(r.x,r.y+64*unit*Math.sqrt(t));
+      // 统一 Georgia 描边字的视觉中线与原 Canvas 文本基线，不改变跳字曲线和消失时刻。
+      r.text.node.setPosition(r.x,r.y+unit*(1.7+64*Math.sqrt(t)));
       const scale=r.size*(1+0.2*Math.max(0,1-7*t))/21;
       r.text.node.setScale(scale,scale,1);
     }

@@ -89,15 +89,15 @@ export class Actors {
   private animate(f: Fight, u: Unit, b: Body): void {
     const p=this.field.sample(f,u);
     const a=f.awake,id=a?.cast.id??0;
-    // 忍者觉醒的受击只改变当次采样，不推进时停中的普攻时钟。霸体和减动沿用原姿势。
-    if(a&&id>=1&&id<=5&&u.enemy&&!this.field.reduced&&!hasBossArmor(u,f.time)&&a.cast.targets?.includes(u)) {
+    // 觉醒受击只改变当次采样，不推进时停中的普攻时钟。通灵兽直接显示受击姿势，忍者有 40ms 过渡。
+    if(a&&id>=1&&u.enemy&&!this.field.reduced&&!hasBossArmor(u,f.time)&&a.cast.targets?.includes(u)) {
       const age=a.elapsed-awakeningTiming(id).hit;
       if(age>=0&&age<.28) {p.clip='hurt';p.seconds=age;}
     }
     const clip=p.clip;
     const repeat=clip==='idle'||clip==='run'||clip==='win';
     if (b.motion!==clip||(!repeat&&p.seconds<b.elapsed)) {
-      if (b.motion&&b.motion!==clip) b.sk.setMix(b.motion,clip,a&&u.enemy&&clip==='hurt'?.04:.095);
+      if (b.motion&&b.motion!==clip) b.sk.setMix(b.motion,clip,a&&u.enemy&&clip==='hurt'?(id>=7?0:.04):.095);
       b.motion=clip;
       b.sk.setAnimation(0,clip,repeat);
       b.elapsed=0;

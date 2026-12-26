@@ -6,15 +6,25 @@ const { execFileSync } = require('node:child_process');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '../..');
 const scripts = path.join(root, 'cocos/assets/scripts');
-const out = path.join(root, 'cocos/local/logic-test');
+// 两个视口同时导出时 tsc 会先截断目标文件。每次编译只读取本进程自己的模块。
+const temp = path.join(root, 'cocos/local/logic-test');
+fs.mkdirSync(temp, { recursive:true });
+const out = fs.mkdtempSync(path.join(temp, 'run-'));
 const modules = ['domain', 'app'].flatMap(folder => fs.readdirSync(path.join(scripts, folder), { recursive: true })
   .filter(file => file.endsWith('.ts')).map(file => path.join(folder, file)))
   .concat('platform/SaveStore.ts', 'platform/RewardLedger.ts');
 const editor = process.env.COCOS_CREATOR || 'C:/ProgramData/cocos/editors/Creator/3.8.8/CocosCreator.exe';
 const tsc = path.join(path.dirname(editor), 'resources/resources/3d/engine/node_modules/typescript/lib/tsc.js');
-execFileSync(process.execPath, [tsc, '--target', 'es2019', '--module', 'commonjs', '--strict', '--skipLibCheck',
-  '--outDir', out, ...modules], { cwd: scripts, stdio: 'inherit', windowsHide: true });
-const ts = Object.assign({}, ...modules.map(file => require(path.join(out, file.replace(/\.ts$/, '.js')))));
+let ts;
+try {
+  execFileSync(process.execPath, [tsc, '--target', 'es2019', '--module', 'commonjs', '--strict', '--skipLibCheck',
+    '--outDir', out, ...modules], { cwd: scripts, stdio: 'inherit', windowsHide: true });
+  ts = Object.assign({}, ...modules.map(file => require(path.join(out, file.replace(/\.ts$/, '.js')))));
+} finally {
+  if (path.dirname(fs.realpathSync(out)) === fs.realpathSync(temp) && /^run-[\w-]{6}$/.test(path.basename(out))) {
+    fs.rmSync(out, {recursive:true,force:true});
+  }
+}
 const source = ['game.js', 'battle.js'].map(file => fs.readFileSync(path.join(root, file), 'utf8')).join('\n');
 const web = vm.runInNewContext(source + '\n({' + Object.keys(ts).filter(k => new RegExp('\\b' + k + '\\b').test(source))
   .map(k => k + ':typeof ' + k + '==="undefined"?undefined:' + k).join(',') + '})');

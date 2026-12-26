@@ -8,7 +8,7 @@ const root = path.resolve(__dirname, '../..');
 const file = 'docs/cocos-wechat/preview/metrics.js';
 const ids = Object.keys(require('../../design/ui-review/10-match/screens.json'));
 const widths = ['390', '360'];
-const before = '3d07e97', last = '567a3bc', baseline = '19c83c2';
+const before = '3d07e97', last = '567a3bc', prior = '19c83c2', baseline = 'a348cca';
 
 /** @param value 待核对的对象。@param expected 允许且必需的键。@param label 数据位置。@returns 无。 */
 function keys(value, expected, label) {
@@ -62,9 +62,9 @@ function summary(name, rows) {
   const exact = k => rows.filter(r=>r[k].exact).length;
   const counts = k => [-1,0,1].map(sign=>rows.filter(r=>Math.sign(r.now.mae-r[k].mae)===sign).length).join('/');
   const sum = k => rows.reduce((n,r)=>n+r.now[k],0);
-  console.log(name,rows.length+' 组，平均 MAE', ['base','prev','baseline','now'].map(mean).join(' → '),
-    '逐像素一致组数', ['base','prev','baseline','now'].map(exact).join(' → '),
-    'MAE 降/平/升，相对 '+before,counts('base'),'相对 '+last,counts('prev'),'相对 '+baseline,counts('baseline'),
+  console.log(name,rows.length+' 组，平均 MAE', ['base','prev','prior','baseline','now'].map(mean).join(' → '),
+    '逐像素一致组数', ['base','prev','prior','baseline','now'].map(exact).join(' → '),
+    'MAE 降/平/升，相对 '+before,counts('base'),'相对 '+last,counts('prev'),'相对 '+prior,counts('prior'),'相对 '+baseline,counts('baseline'),
     rows[0].now.pixels?'相同像素 '+sum('equal')+'/'+sum('pixels'):'');
 }
 
@@ -72,7 +72,7 @@ function summary(name, rows) {
 async function run(args) {
   process.chdir(root);
   assert.equal(ids.length,48,'原屏数量不符');
-  const base=report(before), prev=report(last), baselineRows=report(baseline), all=[...base.keys()];
+  const base=report(before), prev=report(last), previousRows=report(prior), baselineRows=report(baseline), all=[...base.keys()];
   const seven=all.filter(k=>prev.get(k).mae>base.get(k).mae);
   assert.equal(seven.length,7,'两轮历史退步项数量不符');
   const direct=args[0]==='--png';
@@ -83,12 +83,12 @@ async function run(args) {
   for(const key of selected) {
     const a=base.get(key), b=prev.get(key), now=direct?await png(key):current.get(key);
     const focus=seven.includes(key), change=now.mae-b.mae, gap=now.mae-a.mae;
-    const previous=baselineRows.get(key);
-    const lost=(b.exact||previous.exact)&&!now.exact;
-    rows.push({key,base:a,prev:b,baseline:previous,now,focus,gap,change,lost,failed:lost||now.mae>previous.mae||(focus?gap>=0:change>0)});
+    const previous=baselineRows.get(key), earlier=previousRows.get(key);
+    const lost=(b.exact||earlier.exact||previous.exact)&&!now.exact;
+    rows.push({key,base:a,prev:b,prior:earlier,baseline:previous,now,focus,gap,change,lost,failed:lost||now.mae>earlier.mae||now.mae>previous.mae||(focus?gap>=0:change>0)});
   }
   console.log(direct?'原始 PNG':'工作区 metrics.js',rows.length===96?'全量':'局部复核，不能代替 96 组验收',
-    '顺序 '+before+' → '+last+' → '+baseline+' → 当前');
+    '顺序 '+before+' → '+last+' → '+prior+' → '+baseline+' → 当前');
   for(const w of widths) {
     const group=rows.filter(r=>r.key.startsWith(w+'/'));
     if(group.length)summary(w,group);
@@ -98,11 +98,11 @@ async function run(args) {
   const focus=rows.filter(r=>r.focus).sort((a,b)=>b.gap-a.gap);
   const rest=rows.filter(r=>!r.focus).sort((a,b)=>b.change-a.change);
   for(const r of [...focus,...rest]) {
-    const {key,base:a,prev:b,baseline:c,now,failed}=r;
+    const {key,base:a,prev:b,prior:e,baseline:c,now,failed}=r;
     if(rows.length===96&&!r.focus&&!failed&&now.changed<=c.changed)continue;
     const status=failed?'未达成':r.focus?'已低于退步前':now.changed>c.changed?'变化占比上升':'未回退';
-    console.log(r.focus?'重点':'其他',key,status,'MAE',[a,b,c,now].map(s=>s.mae.toFixed(2)).join(' → '),
-      '较首轮',delta(r.gap),'较上轮',delta(now.mae-c.mae),'明显变化',[a,b,c,now].map(s=>s.changed.toFixed(2)+'%').join(' → '),
+    console.log(r.focus?'重点':'其他',key,status,'MAE',[a,b,e,c,now].map(s=>s.mae.toFixed(2)).join(' → '),
+      '较首轮',delta(r.gap),'较上轮',delta(now.mae-c.mae),'明显变化',[a,b,e,c,now].map(s=>s.changed.toFixed(2)+'%').join(' → '),
       now.exact?'逐像素一致':r.lost?'失去逐像素一致':'像素不同');
   }
   const failed=rows.filter(r=>r.failed).length;

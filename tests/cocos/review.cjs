@@ -160,6 +160,7 @@ async function capture(browser, width, height) {
   }
   console.log(width, height, ids.length, '张对照截图通过');
 }
-check(async browser => {
+module.exports = { visitPage };
+if (require.main === module) check(async browser => {
   for (const w of (process.env.REVIEW_WIDTH ? [+process.env.REVIEW_WIDTH] : [390, 360])) await capture(browser, w, w === 390 ? 844 : 640);
 }).catch(e => { console.error(e); process.exitCode = 1; });

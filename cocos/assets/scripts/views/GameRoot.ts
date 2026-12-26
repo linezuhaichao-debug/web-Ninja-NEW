@@ -216,10 +216,12 @@ export class GameRoot {
       const bridge = await assets.background(url);
       const rigs = await assets.skeletons('arena', true);
       if (this.assets !== assets) return;
+      const art = await p.art.forBattle(await assets.scenery());
+      if (this.assets !== assets) return;
       const raid = this.session.start(index);
       if (!raid) throw new Error('关卡不可用');
       const root = node(this.canvas, 'Battle');
-      this.encounter = new Encounter({ ...p, root }, raid, rigs, bridge, (tab, next, retry) => {
+      this.encounter = new Encounter({ ...p, root, art }, raid, rigs, bridge, (tab, next, retry) => {
         this.session.leave();
         this.encounter = undefined;
         root.active = false;

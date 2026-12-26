@@ -94,10 +94,11 @@ function flames(b:Brush,near:Brush,a:number,z:number,k:number,fox:boolean) {
 /** @param b 阵后画笔。@param near 贴近前排的画笔。@param a 命中时差。@param z,k 三路半深和高度比例。@returns 无。@param stamped 已载入冰峰图集时只补底环。前排冰沿比后排晚 30 毫秒。 */
 function frost(b:Brush,near:Brush,a:number,z:number,k:number,stamped:boolean) {
   const v=ease(a,-.44,-.061)*(1-ease(a,.09,.33));
-  for(const s of [-1,1]) {
-    b.sweep(sky,v,10,-105,0,0,s*(z+15)*2,105,0);
-    b.sweep(paper,v,4,-103,0,0,s*(z+15)*2,103,0);
-  }
+  const opacity=b.alpha;
+  b.alpha*=v;
+  ripple(b,102,a*1.9,sky,8,(z+15)/100,6);
+  ripple(b,90,-a,paper,5,(z+15)/100);
+  b.alpha=opacity;
   if(stamped) return;
   for(let i=0;i<iceRows.length;i++) {
     if(i===5) b=near;
@@ -116,13 +117,14 @@ function frost(b:Brush,near:Brush,a:number,z:number,k:number,stamped:boolean) {
   }
 }
 
-/** @param b 局部画笔。@param r,turn 半径与转角。@param c,w 颜色与笔宽。@param sy 纵深压缩。@returns 无。契印的三段渐细水纹。 */
-function ripple(b:Brush,r:number,turn:number,c:Color,w:number,sy:number) {
+/** @param b 局部画笔。@param r,turn 半径与转角。@param c,w 颜色与笔宽。@param sy 纵深压缩。
+ * @param count 环形笔锋分段数。@returns 无。蛙仙用三段水纹，雪狛用六段冰裂与三段亮边。 */
+function ripple(b:Brush,r:number,turn:number,c:Color,w:number,sy:number,count=3) {
   if(w<=.04||!b.paint(c,1)) return;
   const g=b.g;
-  for(let j=0;j<3;j++) {
+  for(let j=0;j<count;j++) {
     for(let i=0;i<40;i++) {
-      const t=(i<=20?i:40-i)/20,a=turn+(j+t*.925)*2*Math.PI/3;
+      const t=(i<=20?i:40-i)/20,a=turn+(j+t*.925)*2*Math.PI/count;
       const d=b.scale*(r+(i<=20?w*(1-t)*Math.sin(Math.PI*t):0));
       const x=b.x+d*Math.cos(a),y=b.y-d*Math.sin(a)*sy;
       if(i) g.lineTo(x,y); else g.moveTo(x,y);
@@ -277,11 +279,13 @@ function maple(b:Brush,near:Brush,a:number,z:number,k:number,quiet:boolean,stamp
 
 /** @param g 前景画笔。@param f 当前对局。@param field 战场投影。@param x,y 受击者中心。@param rear 受击者身后的画笔。
  * @param backArt,frontArt 受击者前后景共用的契约图集，分别由调用方在当帧结束后回收贴片。
+ * @param contactAt 该次觉醒首次结算命中的演出时间，未命中时留空。
  * @returns 无。范围纹样锚定原版三路半场，接触闪光单独跟随受击者。仅表现，不改变伤害或治疗。
  */
-export function spiritImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,rear?:Graphics,backArt?:Stamps,frontArt?:Stamps):void {
+export function spiritImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,rear?:Graphics,backArt?:Stamps,frontArt?:Stamps,contactAt?:number):void {
   if(!f.awake) return;
   const {cast,elapsed}=f.awake,id=cast.id,age=elapsed-awakeningTiming(id).hit;
+  const contact=contactAt==null?-1:elapsed-contactAt;
   // contracts.js 在场景和人物之间画契印。随召唤点缩放，独立于敌阵中心。
   if(rear) {
     const full=realmFraction(id,elapsed)===1,h=(full?field.viewport:field.height)/unit;
@@ -331,10 +335,10 @@ export function spiritImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,re
       taikoField(age,h*.13,Math.min(1,h/475),cx,cy,quiet,backArt,frontArt);
       taikoRings(age,h*.13,cx,cy,quiet,rear??g,g);
     }
-    if(age>=0) for(const u of cast.targets??f.enemies) {
-      const p=field.foot(f,u),scale=field.scale(u),hitY=p.y+50*scale;
-      if(fox) inariHit(p.x,hitY,scale/unit,age,quiet,frontArt);
-      else taikoContact(age,p.x,hitY,scale/unit,quiet,frontArt,g);
+    if(contact>=0) for(const u of cast.targets??f.enemies) {
+      const p=field.foot(f,u),scale=field.scale(u),hitY=p.y+55*scale;
+      if(fox) inariHit(p.x,hitY,scale/unit,contact,quiet,frontArt);
+      else taikoContact(contact,p.x,hitY,scale/unit,quiet,frontArt,g);
     }
     return;
   }
@@ -356,21 +360,29 @@ export function spiritImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,re
       b.x=p.x;b.y=p.y;b.scale=Math.max(.71*unit,field.scale(u));
       lotus(b,age,quiet,frontArt);
     }
-    if(frontArt) {
-      if(age<0||age>=.275) return;
-      const q=age/.275,v=quiet?.65:.51+.52*ease(q,0,.22),fade=1-ease(q,.33,1);
+  }
+  if(frontArt&&id>=9) {
+      if(contact<0||contact>=.275) return;
+      const q=contact/.275,v=quiet?.65:.51+.52*ease(q,0,.22),fade=1-ease(q,.33,1);
+      const particle=id===9?4:id===10?6:2;
       for(const u of cast.targets??f.enemies) {
         const p=field.foot(f,u),k=field.scale(u),size=Math.max(.72,k/unit)*1.15;
-        const cy=p.y+50*k,phase=quiet?.25:q,d=v*(20+13*phase)*size;
+        const cy=p.y+55*k,phase=quiet?.25:q,d=v*(20+13*phase)*size;
         if(!quiet) for(let j=0;j<5;j++) {
           const theta=j*2.4-.61,r=(14+j*4)*(1-(1-q)**3)*size*unit;
           const w=(j===1?16:10)*(1-q*.68)*size;
-          frontArt.stamp(6,p.x+r*Math.cos(theta),cy-r*Math.sin(theta),w,w,-theta-q*2,fade);
+          frontArt.stamp(particle,p.x+r*Math.cos(theta),cy-r*Math.sin(theta),w,w,-theta-q*2,fade);
         }
-        frontArt.stamp(6,p.x,cy-(6-phase*7)*size*unit,d*1.25,d,.34,fade);
+        if(id===10) frontArt.stamp(6,p.x,cy-(6-phase*7)*size*unit,d*1.25,d,.34,fade);
+        else if(id===9) for(let i=1;i<=6;i++) {
+          const turn=i*Math.PI/3,r=(6+10*phase)*size*unit;
+          frontArt.stamp(4,p.x+r*Math.sin(turn),cy+r*Math.cos(turn),9*v*size,18*v*size,-turn,fade);
+        } else {
+          const mark=new Brush(g,p.x,cy,size*unit,fade);
+          for(const s of [-1,1]) mark.sweep(s>0?gold:red,1,7*v,-17,19*s,2,-5*s,20,-14*s,phase*.82);
+        }
       }
       return;
-    }
   }
   if(age<0||age>=.23) return;
   b.x=x;b.y=y;b.scale=unit;

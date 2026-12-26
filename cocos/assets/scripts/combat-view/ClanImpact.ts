@@ -278,7 +278,7 @@ function hammer({marks,g,x,floor,field,t,age,quiet}:Stage) {
 }
 
 /** @param s 夜蝶镜头。@returns 无。两次掠斩留痕，合翼时展成大蝶，减动时保留双刀方向与固定蝶形。 */
-function moth({marks,g,x,y,t,age,quiet,field}:Stage) {
+function moth({marks,g,x,y,t,age,quiet,field}:Stage,front=marks) {
   if(t<.35||t>=2.59) return;
   const hit=1-(1-burst(age,.126))**(4/3),release=ease(t,2.05,2.59);
   const spread=ease(t,.36,.71)*(1-ease(t,1.48,1.79));
@@ -305,14 +305,16 @@ function moth({marks,g,x,y,t,age,quiet,field}:Stage) {
   }
   const close=ease(t,1.34,1.58),z=76+82*close+55*hit;
   const w=z*(quiet?1:1-.91*ease(t,1.55,1.8)+.91*hit);
-  marks.stamp(5,x,y,w,z*.77,.12,close*(1-ease(t,1.96,2.23)));
-  if(!quiet) marks.stamp(5,x,y,w*1.52,z*1.18,-.15,hit*(1-ease(t,1.89,2.1))*.36);
+  // 主蝶最后合翼，遮住两条斩线的交叉点。散蝶继续保持在斩线后。
+  front.stamp(5,x,y,w,z*.77,.12,close*(1-ease(t,1.96,2.23)));
+  if(!quiet) front.stamp(5,x,y,w*1.52,z*1.18,-.15,hit*(1-ease(t,1.89,2.1))*.36);
 }
 
 /** @param g 觉醒前景。@param f 对局。@param field 战场投影。@param x,y 敌阵中心，Y 轴向上。
- * @param marks 原生图集笔触。@returns 无。与原版相同，雪樱、岩藏的命中演出按实秒采样，其余按分镜时钟；不写入战斗状态。
+ * @param marks 原生图集笔触。@param petals 雪樱花瓣。@param tip 刀尖挂点。@param front 斩线前方的合翼笔触。
+ * @returns 无。雪樱、岩藏的命中演出按实秒采样，其余按分镜时钟，不写入战斗状态。
  */
-export function clanImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,marks:Stamps,petals?:Stamps,tip?:[number,number]):void {
+export function clanImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,marks:Stamps,petals?:Stamps,tip?:[number,number],front?:Stamps):void {
   const awake=f.awake;
   if(!awake||awake.cast.id<1||awake.cast.id>5) return;
   const {cast:{id},elapsed}=awake;
@@ -322,7 +324,7 @@ export function clanImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,mark
   switch(id) {
     case 1: return sakura(s,f);
     case 2: return hammer(s);
-    case 3: return moth(s);
+    case 3: return moth(s,front);
     case 4: return thunder(s);
     case 5: return reflection(s);
   }

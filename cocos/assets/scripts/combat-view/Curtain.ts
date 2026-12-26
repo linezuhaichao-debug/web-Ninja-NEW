@@ -82,6 +82,7 @@ export class Curtain {
   private readonly backArt?:Stamps;
   private readonly frontArt?:Stamps;
   private readonly petals?:Stamps;
+  private contactAt?:number;
   private readonly digits:{x:number;y:number;radius:number;alpha:UIOpacity;rim?:ReturnType<typeof label>}[]=[];
   /** @param root 觉醒演员前景。@param field 战斗投影。@param sheet 赤影图集。@param rig 其他忍者的分镜骨架。
    * @param elements 原版通灵兽九格与狐火图集。@param rear 角色背后的阵法层，跟随本次演出释放。 */
@@ -206,7 +207,6 @@ export class Curtain {
         this.trim?.stamp(5,x*.975,center-y*.975,d*(.22+.78*Math.abs(Math.sin(j+at*9))),d*.85,s*.4,ease(at,.01,.12));
       }
     }
-    this.trim?.finish();
     // 以实际受击行胸口的平均位置为施术中心，击倒时保留本次施法的目标。
     const targets=f.enemies.filter(u=>u.hp||f.awake!.cast.targets?.includes(u));
     if(targets.length) {
@@ -219,9 +219,14 @@ export class Curtain {
       x/=targets.length;
       y/=targets.length;
       if(id===0) this.lotus?.render(f,x,y);
-      else if(id>=7) spiritImpact(g,f,this.field,x,y,rear,this.backArt,this.frontArt);
-      else if(this.marks) clanImpact(g,f,this.field,x,y,this.marks,this.petals,tip);
+      else if(id>=7) {
+        // 范围效果沿用觉醒时钟。受击笔锋从首次收到结算事件的帧起算，低帧率也保留起笔。
+        if(this.contactAt==null&&f.events.some(e=>e.type==='hit'&&e.kind==='awakening')) this.contactAt=t;
+        spiritImpact(g,f,this.field,x,y,rear,this.backArt,this.frontArt,this.contactAt);
+      }
+      else if(this.marks) clanImpact(g,f,this.field,x,y,this.marks,this.petals,tip,this.trim);
     } else this.lotus?.finish();
+    this.trim?.finish();
     this.marks?.finish();
     this.petals?.finish();
     this.backArt?.finish();

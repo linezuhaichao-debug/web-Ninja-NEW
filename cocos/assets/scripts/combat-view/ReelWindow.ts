@@ -1,4 +1,4 @@
-import { Color, Graphics, Mask, Node, Sprite, UITransform } from 'cc';
+import { Color, Graphics, Mask, Node, Sprite, UITransform, view } from 'cc';
 import { node, plate } from '../arena/Controls';
 import { reelStops, SKILL_REVEAL } from '../domain/battle/BattleConfig';
 import type { Fight, Spin } from '../domain/battle/Model';
@@ -9,6 +9,29 @@ import { icon, skill } from '../views/Artwork';
 const order = [2, 0, 1];
 const dim = new Color(204, 204, 204);
 const side = 258 * 0.29, cellSize = side * 0.89;
+
+/** @param sprite 只在创建时对齐图像的四条边，翻面轴、点击和卷带高度保持原值。 */
+export function snapBattleImage(sprite:Sprite) {
+  const n=sprite.node, box=n.getComponent(UITransform)!;
+  const {x,y}=n.worldPosition, {x:sx,y:sy}=n.worldScale;
+  const scale=view.getScaleX()||1;
+  const snap=(v:number)=>Math.round(v*scale)/scale;
+  const l=snap(x-sx*box.width/2),r=snap(x+sx*box.width/2);
+  const d=snap(y-sy*box.height/2),u=snap(y+sy*box.height/2);
+  box.setContentSize((r-l)/sx,(u-d)/sy);
+  n.setPosition(n.position.x+((r+l)/2-x)/sx,n.position.y+((u+d)/2-y)/sy);
+}
+
+/**
+ * 原版 perspective(35rem) rotateX 翻面时，近边投影大于远边。
+ * @param turn 从 0 到 1 的翻面进度。@param h 未翻面时的 CSS 逻辑高度。
+ * @returns 两条边投影中点在 Cocos 纵轴的偏移，不改变切面时刻。
+ */
+export function flipOffset(turn:number,h:number):number {
+  if (turn<=0||turn>=1) return 0;
+  const angle=Math.PI*turn, depth=.5*h*Math.sin(angle)/(35*9.75);
+  return .5*h*Math.cos(angle)*depth/(1-depth*depth);
+}
 
 /** @param id 战斗单位编号。@returns 战斗专用头像，保留新通灵兽在原网页上的映射。 */
 export function portrait(id: number) {
@@ -65,6 +88,8 @@ export class ReelWindow {
       return { tile, star, sprite };
     });
     this.frame = art.pic(this.plane, 'art.slot', 0, 0, side, side);
+    // 长屏底板按原尺寸渲染。短屏底板经过一次整体缩放，保留内部纹理的分数像素。
+    if (root.scale.x>=1) snapBattleImage(this.frame);
     this.spent = art.pic(this.plane, 'road.spent', 0, 0, side * 0.96).node;
     this.cursor = art.pic(this.plane, 'road.cursor', 0, cellSize * 0.41, cellSize * 0.34).node;
   }
@@ -89,6 +114,8 @@ export class ReelWindow {
     const step = rolling && !this.reduced ? last * (1 - (1 - Math.max(0, elapsed / reelStops[i])) ** 1.65) : 0;
     const flip = r && !r.triple ? Math.max(0, Math.min(1, ((elapsed - reelStops[2]) / SKILL_REVEAL - 0.18 - i * 0.09) / 0.48)) : 0;
     this.cues(r, rolling, flip >= 0.5);
+    const zoom=this.plane.parent!.scale.x;
+    this.plane.setPosition(0,this.reduced?0:flipOffset(flip,side*zoom)/zoom);
     this.plane.setScale(1, this.reduced ? 1 : Math.max(0.001, Math.abs(Math.cos(flip * Math.PI))), 1);
     const spent = !!r && !r.triple && r.slot > i;
     this.lit.active = !!r?.index && (r.triple || r.slot === i);

@@ -3,7 +3,13 @@ import { unpackSpine } from './SpineBlock';
 import { loadFrame } from '../boot/StartupAssets';
 
 type Bundle = AssetManager.Bundle;
-export type Rigs = Map<string, sp.SkeletonData> & { realms?: SpriteFrame; lotus?: SpriteFrame; elements?: SpriteFrame; sakura?: SpriteFrame };
+export type Rigs = Map<string, sp.SkeletonData> & {
+    realms?: SpriteFrame;
+    lotus?: SpriteFrame;
+    elements?: SpriteFrame;
+    sakura?: SpriteFrame;
+    ember?: SpriteFrame;
+};
 
 /**
  * @param url 版本化的公开 HTTPS 图片直链，脚本不走远程。
@@ -59,6 +65,11 @@ export class ArenaAssets {
         return frame;
     }
 
+    /** @returns 由本场战斗托管的布景包。复用背景的加载结果，结束后连同控件纹理一起释放。 */
+    scenery(): Promise<Bundle> {
+        return this.bundle('scenery');
+    }
+
     /** @param name 战斗或立绘资源组。@param cinematic 仅实战请求觉醒背景，演武场仍可单独验证远程桥图。
      * @returns 检查过纹理引用、可直接切换的骨架表。 */
     async skeletons(name: 'arena' | 'gallery', cinematic=false): Promise<Rigs> {
@@ -80,8 +91,9 @@ export class ArenaAssets {
         }
         if (cinematic) {
             const scene=await this.bundle('scenery');
-            [rigs.realms,rigs.lotus,rigs.elements,rigs.sakura]=await Promise.all([
-              loadFrame(scene,'realms'),loadFrame(scene,'lotus'),loadFrame(scene,'elements'),loadFrame(scene,'sakura')
+            [rigs.realms,rigs.lotus,rigs.elements,rigs.sakura,rigs.ember]=await Promise.all([
+              loadFrame(scene,'realms'),loadFrame(scene,'lotus'),loadFrame(scene,'elements'),loadFrame(scene,'sakura'),
+              loadFrame(scene,'ember')
             ]);
         }
         return rigs;

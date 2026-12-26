@@ -168,7 +168,7 @@ function detail(p: Page, id: number): void {
       const plaque=node(box,'Scroll',pet?-151:-157,top-bottom-(pet?142:113));
       if (pet) art.pic(plaque,'trim.name',0,0,51,153);
       else art.pic(plaque,'art.redpaint',0,0,146,56).node.angle=83;
-      const name=title(plaque,'Name',names[id].split('').join('\n'),0,0,27,pet?ink:paper);
+      const name=title(plaque,'Name',names[id].split('').join('\n'),pet?-2.45:0,pet?2:0,27,pet?ink:paper);
       if (pet) alignCaption(name);
       if(!pet) art.pic(plaque,'art.moon',0,45,29);
       jewel(plaque,id,0,pet?-66:-57);

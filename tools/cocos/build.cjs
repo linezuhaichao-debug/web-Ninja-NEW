@@ -111,6 +111,7 @@ function build() {
   if (dir === project) {
     const bundles = path.join(dest, stage === 'web' ? 'assets' : 'subpackages');
     console.log('Spine', require('./pack-spine.cjs').packSpine(bundles));
+    console.log('原版纹理节省字节', require('./native-art.cjs').nativeArt(bundles));
   }
   console.log(dest);
   if (stage !== 'web') saveReport(inspect(dest, stage, appid), path.join(local, stage + '-size.json'));
