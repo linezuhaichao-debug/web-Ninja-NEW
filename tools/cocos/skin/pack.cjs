@@ -18,10 +18,10 @@ group(515, 'art.hero v10.equipduo art.fox art.rockbase bg.river');
 group(760, 'art.akafull v10.wispfox');
 
 /**
- * @param blocks 可复用 CSS 组件和美术切图列表。@returns 图集信息，按行填补剩余宽度。
+ * @param blocks 可复用 CSS 组件和美术切图列表。@param prefix 分组图集文件前缀。@returns 图集信息，按行填补剩余宽度。
  * 为相邻图像预留透明边缘，并避免将控件跨纹理裁断。
  */
-async function pack(blocks) {
+async function pack(blocks, prefix = 'skin') {
   const pages = [], cells = {};
   for (const b of blocks.sort((a, b) => b.h - a.h || b.w - a.w)) {
     let line = pages.flatMap(p => p.rows).find(r => r.h >= b.h && r.x + b.w + 3 <= 2048);
@@ -39,7 +39,7 @@ async function pack(blocks) {
   for (const page of pages) {
     const { size } = await sharp({ create:{ width:2048, height:page.h, channels:4, background:'#00000000' } })
       .composite(page.pieces).png({ palette:true, effort:5, dither:0.18 })
-      .toFile(path.join(target,'skin' + page.i + '.png'));
+      .toFile(path.join(target,prefix + page.i + '.png'));
     console.log(page.i, page.h, size);
   }
   return { count: pages.length, cells };
@@ -72,4 +72,5 @@ async function run() {
   const result = await pack(blocks);
   fs.writeFileSync(path.join(target,'skin.json'), JSON.stringify({ ...result, bounds }));
 }
-run().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { pack };
+if (require.main === module) run().catch(error => { console.error(error); process.exitCode = 1; });

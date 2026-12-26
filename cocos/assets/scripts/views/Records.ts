@@ -39,7 +39,11 @@ function mini(p: Page, root: Node, r: DrawResult, x: number, y: number, side: nu
 /** @param p 当前主页。@param r 已入账记录。@param back 来自历史时恢复原滚动位置。@returns 无。 */
 export function showDraw(p: Page, r: DrawResult, back?: () => void) {
   const n = r.rewards.length, won = n > 0;
-  const { body, dismiss, cy } = sheet(p,p.root,'Result',won?'win':'miss',back,false);
+  p.ledger?.(true);
+  const { body, dismiss, cy } = sheet(p,p.root,'Result',won?'win':'miss',()=>{
+    p.ledger?.(false);
+    back?.();
+  },false);
   if (won) {
     const num = textAt(body,'Lines',String(n),0,cy-240,53,crimson);
     num.enableOutline = true; num.outlineColor = paper; num.outlineWidth = 2;
@@ -75,26 +79,29 @@ export function showDraw(p: Page, r: DrawResult, back?: () => void) {
 /** @param p 当前主页。@returns 无，原概率说明和玩法图解为可滚动的图文，右侧打开实时记录。 */
 export function odds(p: Page) {
   const { body, dismiss, cy } = sheet(p,p.root,'Odds','odds');
-  const { content, view } = scroll(body,'Guide',0,cy-490,317,494,p.art.boxes.chances[3]);
+  // 导出的长图按 alpha 紧裁，第一行透明留白同样属于可滚动正文。
+  const [,top,,height]=p.art.boxes.chances;
+  const { content, view } = scroll(body,'Guide',0,cy-492,317,500,top+height);
   for (const offset of [0,1100]) {
     const id = 'ui.chances'+offset;
     const h = p.art.get(id).rect.height;
-    p.art.pic(content,id,0,-offset-h/2,317,h);
+    p.art.pic(content,id,0,-top-offset-h/2,317,h);
   }
   tap(body,'Jump',-93,cy-768,130,53,() => {
     const pos = view.getScrollOffset();
-    view.scrollToPercentVertical(pos.y > 250 ? 1 : 1-500/view.getMaxScrollOffset().y,0.2);
+    view.scrollToPercentVertical(pos.y > 250 ? 1 : 1-500/view.getMaxScrollOffset().y,0);
   });
   tap(body,'Log',67,cy-768,176,57,() => { dismiss(); history(p); });
 }
 
 /** @param p 主页。@param offset 从回放恢复时的滚动偏移。@returns 无，最多 60 盘，只渲染窗口前后两行。 */
 export function history(p: Page, offset = 0) {
-  const { body, dismiss, cy } = sheet(p,p.root,'History','log');
+  p.ledger?.(true);
+  const { body, dismiss, cy } = sheet(p,p.root,'History','log',()=>p.ledger?.(false));
   const list = p.s.history, pitch = 131;
   const count = p.art.pic(body,'mark.bar',0,cy-286,183,27).node;
   title(count,'Label','最近 '+ list.length +' 次',0,0,15,paper);
-  if (!list.length) title(body,'Empty','还没有召集记录',0,-60,18,brown);
+  if (!list.length) title(body,'Empty','暂无转盘记录',0,-60,18,brown);
   const { content, view } = scroll(body,'Records',-3,cy-500,327,393,pitch*list.length);
   const visible = new Map<number,Node>();
   const update = () => {

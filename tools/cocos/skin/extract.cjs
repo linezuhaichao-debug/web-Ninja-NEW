@@ -123,4 +123,5 @@ async function extract(browser) {
   await page.close();
   if (!process.env.LAYERS) fs.writeFileSync(path.join(work, 'boxes.json'), JSON.stringify(boxes));
 }
-runChrome(extract).catch(e => { console.error(e); process.exitCode = 1; });
+module.exports = { isolate, trim };
+if (require.main === module) runChrome(extract).catch(e => { console.error(e); process.exitCode = 1; });

@@ -2,8 +2,7 @@ import { Color, Node } from 'cc';
 import { paper, plate } from '../arena/Controls';
 import { heroes, names, petInfo } from '../domain/Catalog';
 import { equippedItem, gearSlots, growthHints, improvement, petValue, stats } from '../domain/Growth';
-import { finisher, slotSkill } from '../domain/battle/Reels';
-import { skill } from './Artwork';
+import { abilityCards } from './Ability';
 import { brown, crimson, dot, face, green, key, part, stars, title } from './Skin';
 import { short, tap, textAt } from './Layout';
 import type { Page } from './Layout';
@@ -14,6 +13,7 @@ interface Info {
   p: Page; id: number; root: Node; layer: Node; mode: number;
   ability(big:boolean):void;
   show(tab:number):void;
+  focus():void;
 }
 
 /** @param ctx 当前角色和纸面。@returns 无。原始属性与装备加成使用战斗同一函数。 */
@@ -24,34 +24,35 @@ function overview({p,id,root,ability,show}:Info) {
     title(root,'Power','威力',-56,beast?233:211,24);
     textAt(root,'Value',String(power),34,beast?233:211,34,crimson);
     if (!beast) title(root,'Lock','🔒 未获得',0,248,17);
-    key(p,root,'Tab2',!beast?'前往转盘':p.s.pet===id?'出战中':'设为出战',0,57,245,59,()=>{
+    key(p,root,'Tab2',!beast?'前往转盘':p.s.pet===id?'已出战':'设为出战',0,57,245,59,()=>{
       if (!beast) { p.navigate(2); return; }
-      if (p.s.pet!==id && p.confirm({type:'deploy',slot:3,id})) { show(0); p.toast(names[id]+'已出战'); }
+      if (p.s.pet!==id && p.confirm({type:'deploy',slot:3,id})) { show(0); }
     });
+  } else if (!hero) {
+    [heroes[id][4],heroes[id][5]].forEach((n,i)=>{
+      const x=(i-.5)*161;
+      plate(root,'Stat',157,38,279,new Color(243,218,184),7).setPosition(x,279);
+      p.art.pic(root,i?'trim.heart':'nav.battle',x-57,279,31,31);
+      title(root,'Attribute',i?'生命':'攻击',x-21,279,18);
+      textAt(root,'Number',String(n),x+46,279,29,crimson);
+    });
+    key(p,root,'Summon','前往转盘',0,118,245,59,()=>p.navigate(2));
   } else {
-    const stat=hero?stats(p.s,id):{atk:heroes[id][4],hp:heroes[id][5]};
+    const stat=stats(p.s,id);
     [stat.atk,stat.hp].forEach((value,i)=>{
-      const y=267-i*41;
+      const y=267-i*42;
+      plate(root,'AttributeRow',317,38,y,new Color(167,87,39,38),7);
       p.art.pic(root,i?'trim.heart':'nav.battle',-125,y,31,31);
       title(root,'Attribute',i?'生命':'攻击',-62,y,24);
       textAt(root,'Number',String(value),103,y,29,crimson);
     });
-    plate(root,'Rule',300,1,247,new Color(179,125,75));
+
   }
-  [false,true].forEach((big,i)=>{
-    const cell=tap(root,big?'Awaken':'Skill',(i-0.5)*162,pet?148:138,157,80,()=>ability(big));
-    part(p,cell,'skillPlate',0,0,156,78);
-    p.art.pic(cell,skill(id,big),-39,0,62,62);
-    p.art.pic(cell,'detail.skillFrame',-39,0,63,63);
-    const brush=p.art.pic(cell,'detail.skillBrush',34,12,76,24);
-    if (big) brush.color=new Color(244,110,119);
-    title(cell,'Kind',big?'觉醒技':'技能',34,12,15,paper);
-    title(cell,'Title',big?finisher(id):slotSkill(id),34,-13,17,brown,79);
-  });
+  abilityCards(p,root,id,pet?148:hero?138:203,ability);
 }
 
 /** @param ctx 当前角色。@returns 无。升级预览在独立对象上估算，确认时再按原报价扣费。 */
-function growth({p,id,root,mode,show}:Info) {
+function growth({p,id,root,mode,show,focus}:Info) {
   const {s}=p, pet=id>6, star=pet||mode===2;
   const q=improvement(s,id,star);
   const add=q.full?0:1;
@@ -94,8 +95,13 @@ function growth({p,id,root,mode,show}:Info) {
     });
   } else title(root,'Full','已满级',0,y,18,green);
   key(p,root,'Grow',q.full?'已满级':'确认'+q.title,0,pet?57:105,245,59,()=>{
-    if (q.missing) return p.toast(q.missing);
-    if (p.confirm({type:'grow',id,star})) { show(mode); p.toast(q.title+'成功'); }
+    if (q.full) return;
+    if (q.missing) return p.toast(q.missing+'，可通过'+(q.material==='修行卷轴'||q.missing==='铜钱不足'?'战斗':'转盘')+'获取');
+    if (p.confirm({type:'grow',id,star})) {
+      show(mode);
+      if (id!==0 && id!==8) focus();
+      p.toast(names[id]+q.title+'成功');
+    }
   });
 }
 
@@ -128,12 +134,17 @@ export function dossier(ctx: Info) {
     if (hints.pets.has(id)) dot(p,root,149,323);
   } else {
     part(p,root,mode===3?'mountPaper':'heroPaper',0,mode===3?168:161);
+    if (!owned) {
+      part(p,root,'unowned',0,33);
+      overview(ctx);
+      return;
+    }
     part(p,root,['heroTabs','levelTabs','starTabs','gearTabs'][mode],0,18);
     [false,hints.level.has(id),hints.star.has(id),hints.owners.has(id)||hints.fillable.some(items=>items.has(id))]
       .forEach((ready,i)=>{ if(ready) dot(p,root,(i-1.5)*92+34,55); });
   }
   for(let i=0;i<(pet?2:4);i++) tap(root,'Tab'+i,pet?(i-0.5)*162:(i-1.5)*92,pet?300:33,pet?162:89,58,()=>{
-    if(!owned && i) return p.toast('请先通过召集获得角色');
+    if(!owned && i) return;
     show(i);
   });
   if (!mode) overview(ctx);

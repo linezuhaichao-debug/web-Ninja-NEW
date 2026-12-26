@@ -8,11 +8,13 @@ import { Actors } from './Actors';
 import { BattleHud } from './BattleHud';
 import { Field } from './Field';
 import { draft, learned, pause } from './BattleSheets';
+import { tome } from './Tome';
 import { report } from './Report';
 
 /** 分片按原规则执行，屏幕仅消费当前帧的事件。战报与撤退都交由上级释放分包。 */
 export class Encounter {
   private readonly actors: Actors;
+  private readonly camera:Node;
   private readonly effects: Effects;
   private readonly hud: BattleHud;
   private dialog?: Node;
@@ -21,7 +23,7 @@ export class Encounter {
 
   /** @param p 画面。@param raid 单场会话。@param rigs 骨架。@param bridge 场景背景。@param leave 返回页签或指定下一关。 */
   constructor(private readonly p: Page, readonly raid: Raid, rigs: Rigs, bridge: SpriteFrame,
-    private readonly leave: (tab: number, next?: number) => void) {
+    private readonly leave: (tab: number, next?: number, retry?: boolean) => void) {
     const { root, width, height } = p;
     const layout = new Field(p);
     const bgHeight = Math.max(692.25, (height/2-layout.horizon)/0.616);
@@ -31,8 +33,9 @@ export class Encounter {
     bg.sizeMode = Sprite.SizeMode.CUSTOM;
     bg.spriteFrame = bridge;
     field.getComponent(UITransform)!.setContentSize(width, bgHeight);
-    this.actors = new Actors(root, rigs, layout);
-    this.effects = new Effects(root, p.art, layout);
+    this.camera=node(root,'Camera');
+    this.actors = new Actors(this.camera, rigs, layout);
+    this.effects = new Effects(this.camera, p.art, layout);
     this.hud = new BattleHud(p, layout, raid, section => this.inspect(section));
     this.tick(0);
   }
@@ -44,7 +47,7 @@ export class Encounter {
     this.raid.frame(this.clock += seconds * 1000);
     this.actors.render(f);
     const shake = this.effects.render(f);
-    this.p.root.setPosition(f.over || f.phase === 'draft' ? 0 : shake, 0);
+    this.camera.setPosition(f.over || f.phase === 'draft' ? 0 : shake, 0);
     this.hud.render();
     if (f.events.some(e => e.type === 'hit')) this.p.sound(2);
     else if (f.events.some(e => e.type === 'awaken' || e.type === 'summon' || e.type === 'heal')) this.p.sound(3);
@@ -52,6 +55,7 @@ export class Encounter {
     if (f.phase === 'draft') {
       this.dialog = draft(this.p, f, k => {
         if (!this.raid.choose(k)) return;
+        this.p.sound(3);
         this.dialog?.destroy();
         this.dialog = undefined;
       });
@@ -67,7 +71,7 @@ export class Encounter {
     if (!this.dialog && !this.ended && !this.raid.fight.outro) this.inspect(0);
   }
 
-  /** @param section 0 暂停，1 秘卷，2 阵容，3 说明。@returns 无，合上面板时恢复本局时钟。 */
+  /** @param section 0 暂停，1 已习得列表，3 说明，4–7 各枚卷印。@returns 无，合上面板时恢复本局时钟。 */
   private inspect(section: number): void {
     const f = this.raid.fight;
     if (this.ended || this.dialog || f.outro) return;
@@ -76,7 +80,7 @@ export class Encounter {
       this.dialog = undefined;
       this.raid.pause(false);
     };
-    this.dialog = section === 1 ? learned(this.p,this.p.root,'Pause',f,resume) :
+    this.dialog = section>=4 ? tome(this.p,f,section-4,resume) : section === 1 ? learned(this.p,this.p.root,'Pause',f,resume) :
       pause(this.p,f,section===3,resume,()=>this.leave(4));
   }
 }

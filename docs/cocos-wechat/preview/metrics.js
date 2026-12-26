@@ -1,582 +1,486 @@
 window.pixelReport = {
   "360": {
     "01": {
-      "mae": 28.46,
-      "changed": 37.14,
-      "exact": false,
-      "previous": 67.6
+      "mae": 21.17,
+      "changed": 25.86,
+      "exact": false
     },
     "02L": {
-      "mae": 39.07,
-      "changed": 51.35,
-      "exact": false,
-      "previous": 74.62
+      "mae": 32.28,
+      "changed": 37.15,
+      "exact": false
     },
     "02C": {
-      "mae": 38.38,
-      "changed": 49.38,
-      "exact": false,
-      "previous": 77.07
+      "mae": 28.41,
+      "changed": 32.4,
+      "exact": false
     },
     "02R": {
-      "mae": 43.2,
-      "changed": 52.73,
-      "exact": false,
-      "previous": 75.76
+      "mae": 27.73,
+      "changed": 34.19,
+      "exact": false
     },
     "03L": {
-      "mae": 23.79,
-      "changed": 26.92,
-      "exact": false,
-      "previous": 107.46
+      "mae": 21.24,
+      "changed": 23.78,
+      "exact": false
     },
     "03C": {
-      "mae": 23.54,
-      "changed": 27.32,
-      "exact": false,
-      "previous": 104.37
+      "mae": 22.07,
+      "changed": 24.49,
+      "exact": false
     },
     "03R": {
-      "mae": 25.61,
-      "changed": 28.77,
-      "exact": false,
-      "previous": 104.47
+      "mae": 24.2,
+      "changed": 26,
+      "exact": false
     },
     "04L": {
-      "mae": 22.6,
-      "changed": 29.01,
-      "exact": false,
-      "previous": 106.06
+      "mae": 21.39,
+      "changed": 26.48,
+      "exact": false
     },
     "04C": {
-      "mae": 23.6,
-      "changed": 29.18,
-      "exact": false,
-      "previous": 106.33
+      "mae": 22.51,
+      "changed": 26.58,
+      "exact": false
     },
     "04R": {
-      "mae": 31.48,
-      "changed": 37.57,
-      "exact": false,
-      "previous": 103.41
+      "mae": 30.19,
+      "changed": 35.21,
+      "exact": false
     },
     "05L": {
-      "mae": 22.4,
-      "changed": 26.95,
-      "exact": false,
-      "previous": 101.69
+      "mae": 19.99,
+      "changed": 23.29,
+      "exact": false
     },
     "05C": {
-      "mae": 38.62,
-      "changed": 38.58,
-      "exact": false,
-      "previous": 94.3
+      "mae": 36.39,
+      "changed": 38,
+      "exact": false
     },
     "05R": {
-      "mae": 24.4,
-      "changed": 39.18,
-      "exact": false,
-      "previous": 93.96
+      "mae": 17.01,
+      "changed": 21.56,
+      "exact": false
     },
     "06L": {
-      "mae": 32.55,
-      "changed": 41.89,
-      "exact": false,
-      "previous": 108.91
+      "mae": 27.08,
+      "changed": 32.54,
+      "exact": false
     },
     "06C": {
-      "mae": 29.36,
-      "changed": 37.58,
-      "exact": false,
-      "previous": 88.14
+      "mae": 16.41,
+      "changed": 19.74,
+      "exact": false
     },
     "06R": {
-      "mae": 34.15,
-      "changed": 41.82,
-      "exact": false,
-      "previous": 93.38
+      "mae": 22.7,
+      "changed": 24.79,
+      "exact": false
     },
     "07L": {
-      "mae": 41.49,
-      "changed": 56.7,
-      "exact": false,
-      "previous": 89.24
+      "mae": 31.5,
+      "changed": 39,
+      "exact": false
     },
     "07C": {
-      "mae": 26.19,
-      "changed": 29.8,
-      "exact": false,
-      "previous": 86.38
+      "mae": 24.48,
+      "changed": 28.94,
+      "exact": false
     },
     "07R": {
-      "mae": 32.96,
-      "changed": 43.47,
-      "exact": false,
-      "previous": 90.77
+      "mae": 27.46,
+      "changed": 29.08,
+      "exact": false
     },
     "08L": {
-      "mae": 28.9,
-      "changed": 34.55,
-      "exact": false,
-      "previous": 58.91
+      "mae": 20.39,
+      "changed": 25.27,
+      "exact": false
     },
     "08C": {
-      "mae": 30.55,
-      "changed": 38.73,
-      "exact": false,
-      "previous": 53.76
+      "mae": 19.78,
+      "changed": 25.42,
+      "exact": false
     },
     "08R": {
-      "mae": 37.53,
-      "changed": 48.44,
-      "exact": false,
-      "previous": 66.67
+      "mae": 32.6,
+      "changed": 41.32,
+      "exact": false
     },
     "09L": {
-      "mae": 29.98,
-      "changed": 32.22,
-      "exact": false,
-      "previous": 96.26
+      "mae": 26.9,
+      "changed": 28.8,
+      "exact": false
     },
     "09C": {
-      "mae": 19.53,
-      "changed": 21.87,
-      "exact": false,
-      "previous": 99.48
+      "mae": 17.95,
+      "changed": 19.91,
+      "exact": false
     },
     "09R": {
-      "mae": 19.92,
-      "changed": 22.23,
-      "exact": false,
-      "previous": 105.29
+      "mae": 18.39,
+      "changed": 20.32,
+      "exact": false
     },
     "10L": {
-      "mae": 22.22,
-      "changed": 34.08,
-      "exact": false,
-      "previous": 99.42
+      "mae": 21.05,
+      "changed": 32.34,
+      "exact": false
     },
     "10C": {
-      "mae": 23.74,
-      "changed": 35.84,
-      "exact": false,
-      "previous": 89.98
+      "mae": 22.63,
+      "changed": 33.94,
+      "exact": false
     },
     "10R": {
-      "mae": 15.05,
-      "changed": 27.37,
-      "exact": false,
-      "previous": 87.79
+      "mae": 13.54,
+      "changed": 25.18,
+      "exact": false
     },
     "11L": {
-      "mae": 30.07,
-      "changed": 38.76,
-      "exact": false,
-      "previous": 99.19
+      "mae": 29.21,
+      "changed": 36.15,
+      "exact": false
     },
     "11R": {
-      "mae": 28.8,
-      "changed": 38.46,
-      "exact": false,
-      "previous": 86.41
+      "mae": 28.28,
+      "changed": 37.37,
+      "exact": false
     },
     "12L": {
-      "mae": 31.22,
-      "changed": 37.51,
-      "exact": false,
-      "previous": 80.12
+      "mae": 28.58,
+      "changed": 33.96,
+      "exact": false
     },
     "12C": {
-      "mae": 35.01,
-      "changed": 41.96,
-      "exact": false,
-      "previous": 82.49
+      "mae": 31.12,
+      "changed": 33.02,
+      "exact": false
     },
     "12R": {
-      "mae": 40.39,
-      "changed": 44.82,
-      "exact": false,
-      "previous": 95.73
+      "mae": 35.53,
+      "changed": 38.34,
+      "exact": false
     },
     "13L": {
-      "mae": 35.09,
-      "changed": 44.12,
-      "exact": false,
-      "previous": 99.55
+      "mae": 29.04,
+      "changed": 38.74,
+      "exact": false
     },
     "13C": {
-      "mae": 31.91,
-      "changed": 42.6,
-      "exact": false,
-      "previous": 94.42
+      "mae": 31.32,
+      "changed": 41.62,
+      "exact": false
     },
     "13R": {
-      "mae": 35.7,
-      "changed": 45.36,
-      "exact": false,
-      "previous": 100.02
+      "mae": 35.23,
+      "changed": 44.29,
+      "exact": false
     },
     "14L": {
-      "mae": 12.08,
-      "changed": 14.3,
-      "exact": false,
-      "previous": 90.45
+      "mae": 9.1,
+      "changed": 11.02,
+      "exact": false
     },
     "14C": {
-      "mae": 14.14,
-      "changed": 17.1,
-      "exact": false,
-      "previous": 60.85
+      "mae": 11.64,
+      "changed": 14.94,
+      "exact": false
     },
     "14R": {
-      "mae": 14.71,
-      "changed": 16.38,
-      "exact": false,
-      "previous": 65.52
+      "mae": 11.05,
+      "changed": 13.36,
+      "exact": false
     },
     "15L": {
-      "mae": 13,
-      "changed": 15.4,
-      "exact": false,
-      "previous": 73.12
+      "mae": 10.89,
+      "changed": 13.81,
+      "exact": false
     },
     "15C": {
-      "mae": 15.78,
-      "changed": 19.36,
-      "exact": false,
-      "previous": 71.62
+      "mae": 13.89,
+      "changed": 18.53,
+      "exact": false
     },
     "15R": {
-      "mae": 15.46,
-      "changed": 18.6,
-      "exact": false,
-      "previous": 71.71
+      "mae": 13.49,
+      "changed": 17.24,
+      "exact": false
     },
     "16L": {
-      "mae": 35.57,
-      "changed": 48.89,
-      "exact": false,
-      "previous": 75.58
+      "mae": 19.26,
+      "changed": 24.04,
+      "exact": false
     },
     "16C": {
-      "mae": 11.86,
-      "changed": 13.15,
-      "exact": false,
-      "previous": 80.89
+      "mae": 8.54,
+      "changed": 8.85,
+      "exact": false
     },
     "16R": {
-      "mae": 9.97,
-      "changed": 12.86,
-      "exact": false,
-      "previous": 89.1
+      "mae": 8.45,
+      "changed": 10.19,
+      "exact": false
     },
     "17L": {
-      "mae": 31.05,
-      "changed": 40.34,
-      "exact": false,
-      "previous": 89.4
+      "mae": 21.42,
+      "changed": 26.61,
+      "exact": false
     },
     "17C": {
-      "mae": 37.03,
-      "changed": 37.03,
-      "exact": false,
-      "previous": 94.26
+      "mae": 36.29,
+      "changed": 38.04,
+      "exact": false
     },
     "17R": {
-      "mae": 31.12,
-      "changed": 37.18,
-      "exact": false,
-      "previous": 91.91
+      "mae": 22.75,
+      "changed": 24.27,
+      "exact": false
     }
   },
   "390": {
     "01": {
-      "mae": 14.06,
-      "changed": 18.12,
-      "exact": false,
-      "previous": 55.53
+      "mae": 10.57,
+      "changed": 10.92,
+      "exact": false
     },
     "02L": {
-      "mae": 25.75,
-      "changed": 36.33,
-      "exact": false,
-      "previous": 85.24
+      "mae": 14.21,
+      "changed": 16.32,
+      "exact": false
     },
     "02C": {
-      "mae": 27.49,
-      "changed": 36.24,
-      "exact": false,
-      "previous": 85.13
+      "mae": 12.72,
+      "changed": 12.94,
+      "exact": false
     },
     "02R": {
-      "mae": 33.7,
-      "changed": 40.86,
-      "exact": false,
-      "previous": 85.52
+      "mae": 17.52,
+      "changed": 20.31,
+      "exact": false
     },
     "03L": {
-      "mae": 14.49,
-      "changed": 16.28,
-      "exact": false,
-      "previous": 99.58
+      "mae": 10.14,
+      "changed": 10.92,
+      "exact": false
     },
     "03C": {
-      "mae": 12.39,
-      "changed": 14.51,
-      "exact": false,
-      "previous": 98.77
+      "mae": 9.95,
+      "changed": 10.49,
+      "exact": false
     },
     "03R": {
-      "mae": 15.78,
-      "changed": 17.58,
-      "exact": false,
-      "previous": 98.7
+      "mae": 13.42,
+      "changed": 13.46,
+      "exact": false
     },
     "04L": {
-      "mae": 15.53,
-      "changed": 19.72,
-      "exact": false,
-      "previous": 106.76
+      "mae": 14.05,
+      "changed": 16.99,
+      "exact": false
     },
     "04C": {
-      "mae": 16.83,
-      "changed": 20.66,
-      "exact": false,
-      "previous": 105.65
+      "mae": 15.7,
+      "changed": 18.3,
+      "exact": false
     },
     "04R": {
-      "mae": 23.85,
-      "changed": 28.37,
-      "exact": false,
-      "previous": 107
+      "mae": 22.71,
+      "changed": 26.46,
+      "exact": false
     },
     "05L": {
-      "mae": 17.25,
-      "changed": 18.74,
-      "exact": false,
-      "previous": 99.09
+      "mae": 14.88,
+      "changed": 15.1,
+      "exact": false
     },
     "05C": {
-      "mae": 24.56,
-      "changed": 23.51,
-      "exact": false,
-      "previous": 80.83
+      "mae": 17.74,
+      "changed": 18.95,
+      "exact": false
     },
     "05R": {
-      "mae": 22.27,
-      "changed": 37.2,
-      "exact": false,
-      "previous": 83.32
+      "mae": 12.68,
+      "changed": 15.01,
+      "exact": false
     },
     "06L": {
-      "mae": 21.07,
-      "changed": 26.35,
-      "exact": false,
-      "previous": 113.63
+      "mae": 10.88,
+      "changed": 10.84,
+      "exact": false
     },
     "06C": {
-      "mae": 25.9,
-      "changed": 36.59,
-      "exact": false,
-      "previous": 77.29
+      "mae": 10.49,
+      "changed": 10.42,
+      "exact": false
     },
     "06R": {
-      "mae": 30.29,
-      "changed": 42.41,
-      "exact": false,
-      "previous": 81.92
+      "mae": 15.78,
+      "changed": 15.04,
+      "exact": false
     },
     "07L": {
-      "mae": 27.61,
-      "changed": 39.04,
-      "exact": false,
-      "previous": 87.81
+      "mae": 8.76,
+      "changed": 7.36,
+      "exact": false
     },
     "07C": {
-      "mae": 12.95,
-      "changed": 13.5,
-      "exact": false,
-      "previous": 79.9
+      "mae": 10.2,
+      "changed": 11.87,
+      "exact": false
     },
     "07R": {
-      "mae": 29.46,
-      "changed": 44.38,
-      "exact": false,
-      "previous": 80.85
+      "mae": 21.48,
+      "changed": 21.63,
+      "exact": false
     },
     "08L": {
-      "mae": 20.91,
-      "changed": 26.23,
-      "exact": false,
-      "previous": 72.75
+      "mae": 18.7,
+      "changed": 21.88,
+      "exact": false
     },
     "08C": {
-      "mae": 25.88,
-      "changed": 32.54,
-      "exact": false,
-      "previous": 67.54
+      "mae": 17.19,
+      "changed": 22.19,
+      "exact": false
     },
     "08R": {
-      "mae": 32.52,
-      "changed": 41.25,
-      "exact": false,
-      "previous": 76.21
+      "mae": 29.01,
+      "changed": 36.39,
+      "exact": false
     },
     "09L": {
-      "mae": 24.74,
-      "changed": 25.34,
-      "exact": false,
-      "previous": 85.16
+      "mae": 21.74,
+      "changed": 22.03,
+      "exact": false
     },
     "09C": {
-      "mae": 15.7,
-      "changed": 16.94,
-      "exact": false,
-      "previous": 87.4
+      "mae": 13.91,
+      "changed": 14.97,
+      "exact": false
     },
     "09R": {
-      "mae": 17.19,
-      "changed": 17.85,
-      "exact": false,
-      "previous": 92.26
+      "mae": 15.42,
+      "changed": 16.04,
+      "exact": false
     },
     "10L": {
-      "mae": 21.75,
-      "changed": 36.02,
-      "exact": false,
-      "previous": 88.47
+      "mae": 20.91,
+      "changed": 34.83,
+      "exact": false
     },
     "10C": {
-      "mae": 23.73,
-      "changed": 38.25,
-      "exact": false,
-      "previous": 82.74
+      "mae": 22.96,
+      "changed": 37.04,
+      "exact": false
     },
     "10R": {
-      "mae": 15.83,
-      "changed": 30.4,
-      "exact": false,
-      "previous": 78.99
+      "mae": 14.58,
+      "changed": 28.44,
+      "exact": false
     },
     "11L": {
-      "mae": 16.68,
-      "changed": 20.26,
-      "exact": false,
-      "previous": 93.05
+      "mae": 15.2,
+      "changed": 17.29,
+      "exact": false
     },
     "11R": {
-      "mae": 18.05,
-      "changed": 20.71,
-      "exact": false,
-      "previous": 82.64
+      "mae": 17.27,
+      "changed": 19.08,
+      "exact": false
     },
     "12L": {
-      "mae": 16.83,
-      "changed": 18.47,
-      "exact": false,
-      "previous": 77.1
+      "mae": 12.79,
+      "changed": 12.5,
+      "exact": false
     },
     "12C": {
-      "mae": 14.88,
-      "changed": 20.77,
-      "exact": false,
-      "previous": 75.28
+      "mae": 7.59,
+      "changed": 6.75,
+      "exact": false
     },
     "12R": {
-      "mae": 21.48,
-      "changed": 21.94,
-      "exact": false,
-      "previous": 89.57
+      "mae": 17.48,
+      "changed": 16.22,
+      "exact": false
     },
     "13L": {
-      "mae": 26.56,
-      "changed": 32.85,
-      "exact": false,
-      "previous": 96.01
+      "mae": 11.19,
+      "changed": 18.62,
+      "exact": false
     },
     "13C": {
-      "mae": 11.48,
-      "changed": 16.11,
-      "exact": false,
-      "previous": 88.11
+      "mae": 9.74,
+      "changed": 14.58,
+      "exact": false
     },
     "13R": {
-      "mae": 15.83,
-      "changed": 21.33,
-      "exact": false,
-      "previous": 94.89
+      "mae": 13.84,
+      "changed": 19.13,
+      "exact": false
     },
     "14L": {
-      "mae": 11.18,
-      "changed": 12.69,
-      "exact": false,
-      "previous": 51.64
+      "mae": 8.17,
+      "changed": 9.55,
+      "exact": false
     },
     "14C": {
-      "mae": 7.6,
-      "changed": 3.51,
-      "exact": false,
-      "previous": 54.83
+      "mae": 4.25,
+      "changed": 1.36,
+      "exact": false
     },
     "14R": {
-      "mae": 9.16,
-      "changed": 5.32,
-      "exact": false,
-      "previous": 57.67
+      "mae": 5.02,
+      "changed": 2.89,
+      "exact": false
     },
     "15L": {
-      "mae": 7.89,
-      "changed": 5.85,
-      "exact": false,
-      "previous": 64.35
+      "mae": 5.06,
+      "changed": 4.35,
+      "exact": false
     },
     "15C": {
-      "mae": 10.81,
-      "changed": 9.39,
-      "exact": false,
-      "previous": 63.12
+      "mae": 8.21,
+      "changed": 8.41,
+      "exact": false
     },
     "15R": {
-      "mae": 10.25,
-      "changed": 8.38,
-      "exact": false,
-      "previous": 62.9
+      "mae": 7.51,
+      "changed": 7.01,
+      "exact": false
     },
     "16L": {
-      "mae": 30.81,
-      "changed": 47.03,
-      "exact": false,
-      "previous": 68.57
+      "mae": 14.32,
+      "changed": 16.05,
+      "exact": false
     },
     "16C": {
-      "mae": 13.56,
-      "changed": 15.41,
-      "exact": false,
-      "previous": 81.51
+      "mae": 10.71,
+      "changed": 11.78,
+      "exact": false
     },
     "16R": {
-      "mae": 10.37,
-      "changed": 13.92,
-      "exact": false,
-      "previous": 84.65
+      "mae": 8.93,
+      "changed": 11.06,
+      "exact": false
     },
     "17L": {
-      "mae": 16.39,
-      "changed": 20.76,
-      "exact": false,
-      "previous": 85.94
+      "mae": 11.05,
+      "changed": 12.16,
+      "exact": false
     },
     "17C": {
-      "mae": 23.97,
-      "changed": 22.8,
-      "exact": false,
-      "previous": 80.22
+      "mae": 18.58,
+      "changed": 19.5,
+      "exact": false
     },
     "17R": {
-      "mae": 27.71,
-      "changed": 36.34,
-      "exact": false,
-      "previous": 80.62
+      "mae": 15.89,
+      "changed": 14.43,
+      "exact": false
     }
   }
 };

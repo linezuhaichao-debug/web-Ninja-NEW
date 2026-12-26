@@ -9,7 +9,8 @@ import { history } from './Records';
 
 /** @param p 主页。@returns 无。领取后按最新存档刷新五个进度条，不退出任务列表。 */
 export function quests(p: Page): void {
-  const { body, mask, cy } = sheet(p, p.root, 'Tasks', 'tasks', () => p.navigate(p.tab));
+  // 关闭时原页仍在，保留背包材料页、货架分页和滚动位置。余额已由 confirm 刷新。
+  const { body, mask, cy } = sheet(p, p.root, 'Tasks', 'tasks');
   tasks.forEach(([, , get, max, count], i) => {
     const y = cy - 310 - i * 93;
     const progress = Math.min(max, get(p.s));
@@ -39,7 +40,7 @@ export function supplies(p: Page): void {
   if (done) key(p,body,'Claimed','今日已领取',63,cy-741,201,62,() => {},'mid.sky');
   else tap(body,'Daily',63,cy-741,192,59,() => {
     if (p.s.daily === p.session.date() || !p.confirm({ type:'daily' })) return;
-    dismiss(); p.navigate(p.tab); p.toast('补给已到账');
+    dismiss(); supplies(p); p.toast('补给已领取');
   });
   if (tasks.some((_, i) => ready(p.s,i))) dot(p,body,-41,cy-717);
   tap(body,'Tasks',-95,cy-741,112,50,() => { dismiss(); quests(p); });

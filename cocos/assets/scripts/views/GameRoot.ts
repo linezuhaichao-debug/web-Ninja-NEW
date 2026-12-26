@@ -82,6 +82,8 @@ export class GameRoot {
         try {
           if (!this.session.submit(p.revision, order)) { this.toast('条件不足或进度已变更'); return false; }
           this.reload(p);
+          // 保持弹窗位于顶层，避免更新后的顶栏挡住纸页，或关闭后仍显示旧余额。
+          this.header(p);
           p.sound(order.type === 'sound' || order.type === 'equip' ? 3 : 1);
           return true;
         } catch { this.toast('保存失败，请检查存储后重试'); return false; }
@@ -90,12 +92,12 @@ export class GameRoot {
       fight: index => this.enter(p, index, this.config.bridgeUrl),
     };
     this.page = p;
-    const scene = ['collection','profile','summon','bag','summon'][tab];
+    const scene = ['collection','scene.spirits','scene.home','bag','scene.chapters'][tab];
     const rect = this.art.get(scene).rect;
     const scale = Math.max(p.width / rect.width, p.height / rect.height);
     this.art.pic(root, scene, 0, 0, rect.width * scale, rect.height * scale);
     if (tab === 2) this.board = summon(p, this.multiple, n => { this.multiple = n; }, () => {
-      this.reload(p); this.header(p); this.dock(p); p.sound(3);
+      this.reload(p); this.header(p); this.dock(p);
     });
     else if (tab === 4) journey(p);
     else if (tab === 3) inventory(p);
@@ -115,8 +117,11 @@ export class GameRoot {
 
   /** @param p 页面。@returns 无。顶栏每项货币都能进入钱包。 */
   private header(p: Page): void {
-    p.root.getChildByName('Header')?.destroy();
+    const previous = p.root.getChildByName('Header');
+    const index = previous?.getSiblingIndex();
+    if (previous) { previous.active = false; previous.destroy(); }
     const bar = node(p.root, 'Header', 0, p.top - 31.5);
+    if (index != null) bar.setSiblingIndex(index);
     part(p, bar, 'hud', -2, 0);
     tap(bar, 'Profile', -165, 0, 57, 63, () => { if (!this.board?.locked()) profile(p); });
     ['coin', 'ruby', 'ticket'].forEach((name, i) => {
@@ -148,49 +153,49 @@ export class GameRoot {
     });
   }
 
-  /** @param p 页面。@returns 无。微信无全屏接口时保留演武场。 */
+  /** @param p 页面。@returns 无。全屏状态变化后保留设置页，诊断演武场仅由测试夹具直接开启。 */
   private settings(p: Page): void {
     if (this.board?.locked()) return;
     const { body, dismiss } = sheet(p, p.root, 'Settings', 'settings');
     const sound = tap(body, 'Sound', 75, 38, 117, 49, () => {
       if (p.confirm({ type: 'sound' })) { dismiss(); this.settings(p); }
     });
-    if (p.s.sound) part(p, sound, 'audioOn', 0, 0);
-    else {
-      p.art.pic(sound, 'btn.switch.off', 0, 0, 117, 48);
-      textAt(sound, 'Off', '已关闭', 14, 0, 15, brown);
-    }
-    const web = typeof document !== 'undefined' && document.fullscreenEnabled;
-    const training = () => { dismiss(); p.training(); };
-    if (web) key(p, body, 'Full', document.fullscreenElement ? '退出全屏' : '进入全屏', 75, -48, 117, 52,
-      () => {
-        const req = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-        req.then(dismiss, () => p.toast('当前环境不支持全屏'));
-      }, 'mid.sky');
-    key(p, body, 'Training', '演武场', web ? 91 : 75, web ? -126 : -48, web ? 96 : 117, 49, training, 'mid.sky');
-    textAt(body, 'Hint', '进度自动保存在本机。', web ? -55 : 0, -125, 15, brown);
+    part(p,sound,p.s.sound?'audioOn':'audioOff',0,0);
+    const web = typeof document !== 'undefined' && typeof document.documentElement !== 'undefined';
+    const toggle = () => {
+      if (!web || !document.fullscreenEnabled) return p.toast('浏览器不支持全屏');
+      const req = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      req.then(() => { dismiss(); this.settings(p); }, () => p.toast('浏览器不支持全屏'));
+    };
+    if (web && document.fullscreenElement) key(p,body,'Full','退出全屏',75,-48,117,52,toggle,'mid.sky');
+    else part(p,tap(body,'Full',75,-48,117,53,toggle),'full',0,0);
+    textAt(body,'Hint',web?'进度自动保存在本机当前浏览器。':'进度自动保存在本机。',0,-126,15,brown);
   }
 
   /** @param message 未入账原因等即时反馈。@returns 无。 */
   private toast(message: string): void {
-    const toast = node(this.canvas, 'Toast', 0, message === '抽卡券不足' ? -78 : 200);
+    this.canvas.getChildByName('Toast')?.destroy();
+    const toast = node(this.canvas, 'Toast', 0, 200);
+    setTimeout(() => { if (toast.isValid) toast.destroy(); }, 2050);
+    if (message === '抽卡券不足') {
+      const { top, bottom } = bounds();
+      toast.setPosition(-1, (top+bottom)/2-76);
+      this.art.pic(toast,'ui.shortage',0,0,335,138);
+      return;
+    }
     if (/^(强化|升星)成功/.test(message)) {
       const { top, bottom } = bounds();
       toast.setPosition(0,top-Math.max(25,(top-bottom-this.art.boxes.train[3])/4));
       this.art.pic(toast,'fx.toast.ink',0,0,305,50);
       this.art.pic(toast,'status.check',-107,0,34,34);
       textAt(toast,'Message',message,20,0,28,new Color(255,209,100));
-      setTimeout(()=>{if(toast.isValid) toast.destroy();},1800);
       return;
     }
-    const lack = message === '抽卡券不足';
-    this.art.pic(toast, lack ? 'art.redpaint' : 'fx.toast.ink', 0, 0, 347, lack ? 115 : 68);
-    if (lack) {
-      toast.angle = 5.16;
-      this.art.pic(toast, 'trim.alert', -109, 0, 56, 56);
-    }
-    textAt(toast, 'Message', message, lack ? 25 : 0, 1, lack ? 35 : 19, Color.WHITE, lack ? 240 : 298);
-    setTimeout(() => { if (toast.isValid) toast.destroy(); }, 1800);
+    const { top, bottom } = bounds();
+    toast.setPosition(0, top-(top-bottom)*.09);
+    const length = Math.min(374, 70 + message.length*21);
+    this.art.pic(toast, 'fx.toast.ink', 0, 0, length, message.length>14 ? 87 : 58);
+    textAt(toast, 'Message', message, 0, 1, 20, new Color(255,202,71), 305);
   }
 
   /** @param p 出战页面。@param index 关卡序号。@param url 场景地址。@returns 无。全部资源可用后才创建战斗时钟。 */
@@ -203,19 +208,26 @@ export class GameRoot {
     const status = label(wait, 'Status', '正在前往战场…', 57);
     try {
       const bridge = await assets.background(url);
-      const rigs = await assets.skeletons('arena');
+      const rigs = await assets.skeletons('arena', true);
       if (this.assets !== assets) return;
       const raid = this.session.start(index);
       if (!raid) throw new Error('关卡不可用');
       const root = node(this.canvas, 'Battle');
-      this.encounter = new Encounter({ ...p, root }, raid, rigs, bridge, (tab, next) => {
+      this.encounter = new Encounter({ ...p, root }, raid, rigs, bridge, (tab, next, retry) => {
         this.session.leave();
         this.encounter = undefined;
         root.active = false;
         root.destroy();
         this.assets = undefined;
-        director.once(Director.EVENT_AFTER_DRAW, () => assets.release());
-        this.navigate(tab, next);
+        this.navigate(tab, retry ? undefined : next);
+        const destination = this.page;
+        // 旧战场的纹理要保留到本帧结束。若提前重开，两个会话会同时使用即将被释放的分包。
+        director.once(Director.EVENT_AFTER_DRAW, () => {
+          assets.release();
+          if (retry && next != null && destination === this.page && destination?.root.isValid) {
+            destination.fight(next);
+          }
+        });
       });
       p.root.active = false;
       wait.destroy();

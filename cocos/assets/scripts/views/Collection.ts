@@ -2,40 +2,14 @@ import { Color, director, Director, Node, sp, UITransform } from 'cc';
 import { actor } from '../arena/Squad';
 import { ArenaAssets } from '../arena/ArenaAssets';
 import { action, gold, ink, node, paper, plate } from '../arena/Controls';
-import { heroes, ids, names, petInfo } from '../domain/Catalog';
-import { skillFactor } from '../domain/battle/Damage';
-import { finisher, slotSkill } from '../domain/battle/Reels';
+import { heroes, ids, names } from '../domain/Catalog';
+import { inspectAbility } from './Ability';
 import { growthHints } from '../domain/Growth';
-import { skill } from './Artwork';
 import { dossier } from './Dossier';
 import { part, stars, dot, title, dockHeight } from './Skin';
-import { panel, tap, textAt, wine } from './Layout';
+import { tap, textAt, wine } from './Layout';
 import type { Page } from './Layout';
 
-
-/** 觉醒附加效果按角色编号查找，治疗倍率为普通治疗的 3.4 倍。 */
-const finisherExtras: Record<number, string> = {
-  1: '为全队每人恢复相当于雪樱攻击力 425% 的生命。',
-  2: '全队减伤 65%，持续 5 秒。',
-  3: '全体敌人受到的伤害提高 45%，持续 6 秒，本次攻击也生效。',
-  4: '对生命不高于一半的目标，伤害提高至攻击力的 560%。',
-  5: '全队攻击提高 35%，持续 6 秒，本次攻击也生效。',
-  9: '冰封全体敌人 4.5 秒。',
-  10: '为全队每人恢复相当于蛙仙威力 340% 的生命。',
-  11: '获得 55 点查克拉。',
-};
-
-/**
- * @param {number} id 角色编号。@param {boolean} big 是否查看觉醒技。
- * @returns {string} 图鉴与战斗暂停页共用的基础效果，不计入本局秘卷和临时增益。
- */
-export function abilityEffect(id: number, big: boolean) {
-  if (!big) return id < 6 ? heroes[id][3] : petInfo(id)[2];
-  const stat = id < 6 ? '攻击力' : '威力';
-  const rate = Math.round(100 * skillFactor(id, true));
-  return `对全体敌人造成${stat} ${rate}% 的伤害。${finisherExtras[id] || ''}`;
-
-}
 
 /** @param p 图鉴页。@param id 角色号。@returns 无，进入完整详情时独立管理立绘分包和各层返回。 */
 function detail(p: Page, id: number): void {
@@ -119,20 +93,33 @@ function detail(p: Page, id: number): void {
   load();
   const focus = () => {
     if (!figure||reduced) return;
-    figure.setAnimation(0, 'focus', false);
-    figure.addAnimation(0, 'idle', true);
+    // motion.js 的点击偏转叠加在正在循环的呼吸上。独立轨道不重置待机相位和位移。
+    const pulse=figure.setAnimation(1,'focus',false);
+    if (pulse) {
+      pulse.mixBlend=3; // Spine 3.8 MixBlend.add
+      pulse.mixDuration=0;
+      pulse.trackEnd=.87;
+    }
   };
   const pose=tap(layer,'Pose',0,(top+bottom)/2,width,top-bottom,()=>{
-    if (staticArt && full) { animated=!animated; position(); }
+    if (staticArt) {
+      if (!full) return;
+      animated=!animated; position();
+      if (!animated) return;
+      figure?.setAnimation(0,'idle',true);
+    }
     focus();
   });
   pose.setSiblingIndex(controls.getSiblingIndex());
+  part(p,layer,'bar',0,top-33);
+  const restore=part(p,layer,'restore',160,top-33).node;
+  restore.active=false;
   const zoom=()=>{
     full=!full; animated=false;
     controls.active=!full; position();
-    if (!full) focus();
+    restore.active=full;
   };
-  part(p,layer,'bar',0,top-33);
+
   tap(layer,'Back',-151,top-33,66,56,()=>{
     if (full) return zoom();
     if (closed) return;
@@ -141,13 +128,10 @@ function detail(p: Page, id: number): void {
     if (!loading) director.once(Director.EVENT_AFTER_DRAW,()=>res.release());
   });
   tap(layer,'Zoom',159,top-33,59,55,zoom);
-  const ability=(big:boolean)=>{
-    const info=panel(layer,'Ability',big?finisher(id):slotSkill(id),320);
-    art.pic(info.body,skill(id,big),0,45,75,75);
-    textAt(info.body,'Text',abilityEffect(id,big),0,-65,16,undefined,306);
-  };
+  const ability=(big:boolean)=>inspectAbility(p,layer,id,big);
   let info:Node|undefined;
   const show=(tab:number)=>{
+    p.root.parent?.getChildByName('Toast')?.destroy();
     if (info) { info.active=false; info.destroy(); }
     mode=tab; position();
     const box=info=node(controls,'Info',0,bottom);
@@ -164,18 +148,20 @@ function detail(p: Page, id: number): void {
         art.pic(box,'trim.inkName',-126,386,134,61);
         title(box,'Name',names[id],-126,386,33,paper);
       }
-      art.pic(box,'art.redpaint',-36,406,99,38);
+      art.pic(box,'detail.tag',-32,406,91,36);
       title(box,'Type',heroes[id][1],-38,406,20,paper);
       if(hero) {
-        const badge=plate(box,'Level',89,30,372,new Color(255,234,189),4);
-        badge.setPosition(-39,372);
-        textAt(badge,'LevelText','Lv. '+ hero.lv,0,0,21,wine);
-        stars(p,box,hero.star,hero.star,65,372,Math.min(23,112/hero.star));
+        const span=Math.min(170,hero.star*23.2);
+        const badge=plate(box,'Level',101+span,33,372,new Color(23,31,56,238),8);
+        badge.setPosition(-85+(101+span)/2,372);
+        art.pic(box,'detail.level',-38,372,94,33);
+        textAt(box,'LevelText','Lv. '+ hero.lv,-38,372,22,wine);
+        stars(p,box,hero.star,hero.star,9+span/2,372,span/hero.star);
       }
     }
     const panel=pet?node(box,'PetSheet'):box;
     if (pet) panel.setScale(1,petSheet/376,1);
-    dossier({p,id,root:panel,layer,mode,ability,show});
+    dossier({p,id,root:panel,layer,mode,ability,show,focus});
   };
   show(0);
 }

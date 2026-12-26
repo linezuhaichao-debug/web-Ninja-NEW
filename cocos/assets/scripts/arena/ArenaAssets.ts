@@ -2,7 +2,7 @@ import { assetManager, AssetManager, ImageAsset, sp, SpriteFrame, Texture2D } fr
 import { loadFrame } from '../boot/StartupAssets';
 
 type Bundle = AssetManager.Bundle;
-export type Rigs = Map<string, sp.SkeletonData>;
+export type Rigs = Map<string, sp.SkeletonData> & { realms?: SpriteFrame; lotus?: SpriteFrame };
 
 /**
  * @param url 版本化的公开 HTTPS 图片直链，脚本不走远程。
@@ -58,8 +58,9 @@ export class ArenaAssets {
         return frame;
     }
 
-    /** @param name 战斗或立绘资源组。@returns 检查过纹理引用、可直接切换的骨架表。 */
-    async skeletons(name: 'arena' | 'gallery'): Promise<Rigs> {
+    /** @param name 战斗或立绘资源组。@param cinematic 仅实战请求觉醒背景，演武场仍可单独验证远程桥图。
+     * @returns 检查过纹理引用、可直接切换的骨架表。 */
+    async skeletons(name: 'arena' | 'gallery', cinematic=false): Promise<Rigs> {
         const bundle = await this.bundle(name);
         const data = await new Promise<sp.SkeletonData[]>((resolve, reject) =>
             bundle.loadDir('', sp.SkeletonData, (err, assets) => err ? reject(err) : resolve(assets)));
@@ -70,6 +71,10 @@ export class ArenaAssets {
         if (!sheet || shared.some(key => rigs.get(key)?.textures[0] !== sheet)) throw new Error('共享图集异常');
         if (name === 'arena' && (!rigs.get('combat-8')?.textures[0] || !rigs.get('signs')?.textures[0])) {
             throw new Error('缺少狐火或手印图集');
+        }
+        if (cinematic) {
+            const scene=await this.bundle('scenery');
+            [rigs.realms,rigs.lotus]=await Promise.all([loadFrame(scene,'realms'),loadFrame(scene,'lotus')]);
         }
         return rigs;
     }

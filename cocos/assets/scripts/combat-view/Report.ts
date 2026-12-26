@@ -11,7 +11,7 @@ import { portrait } from './ReelWindow';
 /** @param p 战场。@param raid 对局。@param leave 跳转到页签或开始指定关卡。
  * @returns 无。仅用本次实际入账的结果绘制奖励，写入失败时保留重试入口。
  */
-export function report(p:Page,raid:Raid,leave:(tab:number,next?:number)=>void) {
+export function report(p:Page,raid:Raid,leave:(tab:number,next?:number,retry?:boolean)=>void) {
   const {width,height,top,bottom,art}=p;
   const f=raid.fight, won=f.over==='胜利';
   const mask=plate(p.root,'Report',width,height,0,ink);
@@ -85,7 +85,8 @@ export function report(p:Page,raid:Raid,leave:(tab:number,next?:number)=>void) {
   part(p,mask,won?'next':'again',0,y);
   tap(mask,'Return',won?-109:-129,y,won?143:104,52,()=>leave(4));
   if (!won) tap(mask,'Grow',-24,y,104,52,()=>leave(0));
-  tap(mask,'Next',won?74:105,y,won?210:152,60,()=>leave(4,next));
+  // HTML 胜利的 nextRaid 先展示编队，败北的 start 直接用原阵容开战。
+  tap(mask,'Next',won?74:105,y,won?210:152,60,()=>leave(4,next,!won));
 
   /** @returns 可重试保存异常不能吞掉后续的贴图或渲染错误。 */
   function claim() {

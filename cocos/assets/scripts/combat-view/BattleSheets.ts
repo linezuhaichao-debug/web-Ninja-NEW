@@ -1,52 +1,75 @@
-import { Color, Node } from 'cc';
-import { gold, ink, node, paper, plate } from '../arena/Controls';
+import { Color, Label, Node, UITransform } from 'cc';
+import { ink, node, paper, plate } from '../arena/Controls';
 import { names, stages } from '../domain/Catalog';
-import { scrollBook } from '../domain/battle/BattleConfig';
-import { finisher, slotSkill } from '../domain/battle/Reels';
+import { laneNames, scrollBook } from '../domain/battle/BattleConfig';
 import type { Fight } from '../domain/battle/Model';
-import { portrait } from './ReelWindow';
+import { roundPortrait } from './BattleCues';
+import { finisher, slotSkill } from '../domain/battle/Reels';
 import { seal, skill } from '../views/Artwork';
-import { abilityEffect } from '../views/Collection';
+import { abilityEffect, inspectAbility } from '../views/Ability';
 import type { Page } from '../views/Layout';
 import { tap, textAt } from '../views/Layout';
 import { brown, crimson, part, scroll, sheet, title, veil } from '../views/Skin';
 
-/** @param p 页面。@param body 纸面。@param f 当前对局。@returns 无。点击头像或招式展开说明，再点一次折叠。 */
-function lineup(p:Page, body:Node, f:Fight) {
-  let tip: Node | undefined;
-  for (let i=0;i<4;i++) {
-    const y=85-89*i;
-    const pet=i===3;
-    const id=pet?f.pet:f.units[i].id;
-    const row=tap(body,'Member'+i,0,y,326,86);
-    const border=plate(row,'Border',326,86,0,brown,11);
-    plate(border,'Card',323,83,0,new Color(255,238,206),10);
-    p.art.pic(row,portrait(id),-119,0,60,60);
-    title(row,'Name',names[id]+' ▿',-34,16,20);
+/** @param p 页面。@param body 纸面。@param f 当前对局。@param mask 技能弹窗挂点。
+ * @returns 暂停名单的可滚动视口。摘要可独立展开，点击技能不触发折叠。
+ */
+function lineup(p:Page, body:Node, f:Fight, mask:Node) {
+  const {content,view}=scroll(body,'Lineup',0,-50,330,363,363);
+  const rows:{row:Node;details:Node;size:number;arrow:Node}[]=[];
+  const arrange=()=>{
+    let offset=0;
+    for(const {row,details,size,arrow} of rows) {
+      row.setPosition(0,-43-offset);
+      arrow.angle=details.active?180:0;
+      offset+=89+(details.active?size:0);
+    }
+    const h=Math.max(363,offset);
+    const box=content.getComponent(UITransform)!;
+    box.height=h;
+    view.elastic=h>363;
+    view.stopAutoScroll();
+    content.setPosition(0,Math.max(181.5,Math.min(h-181.5,content.position.y)));
+  };
+  for(let i=0;i<4;i++) {
+    const pet=i===3, u=f.units[i];
+    const id=pet?f.pet:u.id;
+    const row=node(content,'Member'+i);
+    part(p,row,'row',0,0,326,86);
+    const details=node(row,'Details');
+    const position=pet?'通灵兽':laneNames[u.lane];
+    const level=pet?p.s.pets[id].rank+' 阶':'Lv.'+p.s.roster[id].lv+' · '+p.s.roster[id].star+' 星';
+    const stat=pet?'威力 '+f.value:'攻击 '+u.atk;
+    const lines=[position+'　'+level+'　'+stat,slotSkill(id)+'　'+abilityEffect(id,false),
+      '觉醒技 · '+finisher(id)+'　'+abilityEffect(id,true)];
+    const size=lines.reduce((n,line)=>n+Math.ceil(line.length/19)*21,15);
+    part(p,details,'row',0,-40-size/2,326,size+5);
+    const desc=textAt(details,'Description',lines.join('\n'),0,-40-size/2,15,brown,294);
+    desc.horizontalAlign=Label.HorizontalAlign.LEFT;
+    details.active=false;
+    tap(row,'Summary',-68,0,172,82,()=>{details.active=!details.active;arrange();});
+    const face=roundPortrait(p,row,-119,0,60);
+    face.grayscale=!pet&&!u.hp;
+    title(row,'Name',names[id],-40,16,21);
+    const arrow=part(p,row,'cursor',-40+names[id].length*10.5+10,16,13,12).node;
+    rows.push({row,details,size,arrow});
     if (!pet) {
-      const u=f.units[i];
-      const bar=plate(row,'Hp',100,11,-3,ink,5);
+      const bar=plate(row,'Hp',100,12,-3,ink,5);
       bar.setPosition(-32,-3);
       const width=96*u.hp/u.max;
-      if (width>0) plate(bar,'Fill',width,7,0,new Color(30,194,123),3).setPosition((width-96)/2,0);
-      title(row,'Stat',u.hp+' / '+u.max,-32,-22,15);
-    } else title(row,'Stat','威力 '+f.value,-32,-13,17,crimson);
+      if (width>0) plate(bar,'Fill',width,8,0,new Color(30,194,123),3).setPosition((width-96)/2,0);
+      title(row,'Stat',(u.hp||'倒下')+' / '+u.max,-32,-22,15);
+    } else title(row,'Stat',stat,-32,-13,17,crimson);
 
-    const explain=(big:boolean)=>{
-      if (tip) {tip.destroy(); tip=undefined; return;}
-      tip=tap(body,'Ability',0,y+(i>=2?100:-100),322,122,()=>{tip?.destroy(); tip=undefined;});
-      plate(tip,'Ink',322,120,0,ink,12);
-      title(tip,'Name',names[id]+' · '+(big?finisher(id):slotSkill(id)),0,36,20,gold);
-      textAt(tip,'Effect',abilityEffect(id,big),0,-15,15,paper,298);
-    };
-    row.on(Node.EventType.TOUCH_END,(e:{target:Node})=>{if (e.target===row) explain(false);});
     for (const big of [false,true]) {
-      const b=tap(row,big?'Special':'Basic',big?123:56,0,62,78,()=>explain(big));
-      p.art.pic(b,skill(id,big),0,8,57,57);
-      plate(b,'Tag',57,17,-30,big?crimson:ink,8);
-      title(b,'Name',big?'觉醒技':pet?'召唤':'忍术',0,-30,14,paper);
+      const b=tap(row,big?'Special':'Basic',big?123:56,0,62,78,()=>inspectAbility(p,mask,id,big));
+      p.art.pic(b,skill(id,big),0,10,51,51);
+      p.art.pic(b,'detail.skillFrame',0,10,54,54);
+      part(p,b,big?'skillTag1':'skillTag0',0,-28,61,19);
     }
   }
+  arrange();
+  return view.node;
 }
 
 /** @param p 当前页面。@param parent 遮罩挂点。@param name 路径。@param f 当前战斗。@param resume 恢复先前画面。
@@ -75,9 +98,8 @@ export function pause(p:Page, f:Fight,rules:boolean,resume:()=>void,leave:()=>vo
   const {body,mask,dismiss}=sheet(p,p.root,'Pause',rules?'rules':'paused',resume,false);
   const board=body.children[0];
   p.art.pic(body,'guide.stagePlate',0,192,201,32);
-  title(body,'Wave',stages[f.index].name+'  ·  第'+f.wave+'/5波',0,192,17,paper);
-  const team=node(body,'Lineup');
-  lineup(p,team,f);
+  title(body,'Wave',stages[f.index].name+'  ·  第'+(f.transition?.wave??f.wave)+'/5波',0,192,17,paper);
+  const team=lineup(p,body,f,mask);
   const {content,view}=scroll(body,'Guide',0,-51,328,372,1196);
   part(p,content,'rulesList',0,-598);
   const toggle=(show:boolean)=>{

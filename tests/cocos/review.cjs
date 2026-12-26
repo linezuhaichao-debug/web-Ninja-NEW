@@ -124,6 +124,8 @@ async function visitPage(ui, id) {
 /** @param browser 独立 Chrome。@param width 视口宽。@param height 视口高。@returns 无，输出两档尺寸的真实截图。 */
 async function capture(browser, width, height) {
   const folder = path.resolve('docs/cocos-wechat/preview', String(width));
+  const raw = path.resolve('cocos/local/actual', String(width));
+  fs.mkdirSync(raw, { recursive: true });
   fs.mkdirSync(folder, { recursive: true });
   for (const id of ids) {
     const ui = await player(browser, width, height);
@@ -134,10 +136,12 @@ async function capture(browser, width, height) {
       await ui.page.waitForTimeout(210);
       if (id==='14L') await ui.page.waitForFunction(() => window.find('Opening')?.activeInHierarchy &&
         !window.appReview.page.root.active && window.textAt('Opening/Status')==='正在载入 99%');
-      const png = await ui.page.screenshot();
+      // 保留同时刻的无损原始帧。仅预览图使用有损压缩。
+      const png = await ui.page.screenshot({ path:path.join(raw, id + '.png') });
       execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', '-', '-c:v', 'libwebp', '-quality', '86',
         path.join(folder, id + '.webp')], { input: png, windowsHide: true });
       await ui.close();
+      if (process.env.VERBOSE) console.log(width,id);
     } catch (err) { console.error(width, id); throw err; }
   }
   console.log(width, height, ids.length, '张对照截图通过');

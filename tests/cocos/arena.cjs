@@ -77,8 +77,9 @@ async function exercise(browser, site) {
   const a = 'Rehearsal/Arena/';
   const wallet = 'Rehearsal/WalletDialog/Sheet/';
   const open = async () => {
-    await tap('Game/Header/Settings');
-    await tap('Game/Settings/Border/Sheet/Training');
+    await wait('Game/Header/Settings');
+    // HTML 设置页无演武场。仅测试环境从会话打开诊断页。
+    await page.evaluate(() => window.engine.find('Canvas').components.find(c => c.play?.session).play.page.training());
   };
   await open();
   if (site) {

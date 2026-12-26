@@ -1,6 +1,6 @@
 import { Color, EditBox, Label } from 'cc';
 import { plate } from '../arena/Controls';
-import { ticketLimit, ticketPrice } from '../domain/Economy';
+import { ticketCost, ticketLimit, ticketPrice } from '../domain/Economy';
 import { RewardedVideo } from '../platform/RewardedVideo';
 import { sheet, key, title, crimson, brown } from './Skin';
 import { tap, textAt } from './Layout';
@@ -39,25 +39,32 @@ export class Currency {
       number.horizontalAlign = Label.HorizontalAlign.CENTER;
       box.textLabel = number;
       box.inputMode = EditBox.InputMode.NUMERIC;
-      box.maxLength = 14;
+      box.maxLength = -1;
       const adjust = (value: number) => {
-        this.count = Math.max(1, Math.min(ticketLimit(p.s), Number.isSafeInteger(value) ? value : 1));
+        this.count = Math.min(ticketLimit(p.s), Math.max(1, value));
         this.refresh();
       };
-      field.on(EditBox.EventType.EDITING_DID_ENDED, () => adjust(Number(box.string)));
-      field.on(EditBox.EventType.TEXT_CHANGED, () => {
-        const value = Number(box.string);
-        if (Number.isSafeInteger(value)) { this.count = value; this.quote(); }
+      // 同 HTML 的 ticketCount。非法输入必须保留原文，失焦时不能偷偷改成另一笔可成交的订单。
+      const update = () => {
+        const text = box.string.trim();
+        this.count = /^\d+$/.test(text) ? Number(text) : NaN;
+        this.quote();
+      };
+      field.on(EditBox.EventType.EDITING_DID_ENDED, update);
+      field.on(EditBox.EventType.TEXT_CHANGED, update);
+      tap(body,'Minus',-129,cy-499,54,54,() => { if (this.count > 1) adjust(this.count-1); });
+      tap(body,'Plus',40,cy-499,54,54,() => {
+        if (!(this.count >= ticketLimit(p.s))) adjust((this.count || 0)+1);
       });
-      tap(body,'Minus',-129,cy-499,54,54,() => adjust(this.count-1));
-      tap(body,'Plus',40,cy-499,54,54,() => adjust(this.count+1));
       tap(body,'Max',114,cy-499,84,51,() => adjust(ticketLimit(p.s)));
       this.price = title(body,'Price','',0,cy-547,19,brown,306);
       tap(body,'Daily',-94,cy-604,122,58,daily);
       this.buy = key(p,body,'Exchange','',64,cy-604,183,58,() => {
-        if (this.count <= 0 || this.count > ticketLimit(p.s)) return p.toast('红玉不足或数量无效');
-        if (p.confirm({ type:'exchange', count:this.count })) {
-          dismiss(); p.navigate(p.tab); p.toast('获得抽卡券 ×' + this.count);
+        const count = this.count;
+        if (ticketCost(p.s, count) === null) return;
+        if (p.confirm({ type:'exchange', count })) {
+          adjust(1);
+          p.toast('获得抽卡券 ×' + count.toLocaleString('en-US'));
         }
       });
     }
@@ -67,8 +74,12 @@ export class Currency {
   /** @returns 无。输入变化只更新标价，不提前扣款。 */
   private quote() {
     if (!this.price || !this.buy) return;
-    this.price.string = '单价 ◆ ' + ticketPrice + '     合计 ◆ ' + ticketPrice * this.count;
-    this.buy.string = '兑换 ' + this.count + ' 张';
+    const limit = ticketLimit(this.p.s), cost = ticketCost(this.p.s, this.count);
+    this.price.string = '单价 ◆ ' + ticketPrice + '     合计 ◆ ' + (cost === null ? '—' : cost.toLocaleString('en-US'));
+    this.buy.string = !limit ? '红玉不足' : this.count > limit ?
+      (limit >= 10000 ? '超出上限' : '最多 ' + limit.toLocaleString('en-US') + ' 张') :
+      cost === null ? '请输入正整数' : this.count >= 10000 ? '确认兑换' :
+      '兑换 ' + this.count.toLocaleString('en-US') + ' 张';
   }
 
   /** @returns 无。按当前有效进度显示余额，无广告位不展示可点击的发奖按钮。 */
@@ -76,7 +87,11 @@ export class Currency {
     const { p } = this;
     const { phase, message, rubies } = this.video.snapshot();
     this.amount.string = [p.s.gold,rubies ?? p.s.rubies,p.s.tickets][this.kind].toLocaleString('en-US');
-    if (this.quantity) this.quantity.string = String(this.count);
+    if (this.quantity) {
+      this.quantity.enabled = ticketLimit(p.s) > 0;
+      if (!this.quantity.enabled) this.count = 0;
+      this.quantity.string = String(this.count);
+    }
     this.quote();
     if (this.hint && this.watch) {
       this.hint.string = phase === 'disabled' ? '每日补给可领取 100 红玉。' : message;

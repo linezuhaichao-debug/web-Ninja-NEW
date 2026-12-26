@@ -19,6 +19,8 @@ export interface Page {
   wallet(currency?: number): void;
   toast(text: string): void;
   sound(index: number): void;
+  /** 记录和结算展开后，首页下移机柜并收起双人立绘，退出时还原。 */
+  ledger?(shown: boolean): void;
   training(): void;
   fight(index: number): void;
 }
@@ -75,7 +77,11 @@ export function panel(root: Node, name: string, title: string, h: number, close?
 
 /** @param n 非负整数。@returns 顶栏数字缩写，库存详情保留原值。 */
 export function short(n: number): string {
-  let level = 0;
-  while (n >= 1000 && level < 5) { n /= 1000; level++; }
-  return String(Math.floor(n * 10) / 10) + ['', 'K', 'M', 'B', 'T', 'Q'][level];
+  const units = ['', 'K', 'M', 'B', 'T'];
+  let base = 1, tier = 0;
+  while (n >= base * 1000 && tier < units.length - 1) { base *= 1000; tier++; }
+  if (!tier) return String(n);
+  const whole = Math.floor(n/base);
+  const tenth = whole < 100 ? Math.floor((n%base)/(base/10)) : 0;
+  return String(whole) + (tenth ? '.' + tenth : '') + units[tier];
 }

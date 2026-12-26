@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>转个忍者 · 操作和动画核对</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101328;color:#fff2cf;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}
+main{max-width:1000px;margin:auto;padding:18px}h1{font-size:23px}h2{font-size:19px;color:#ffca47;margin-top:28px}a,summary{color:#53e0b0}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}select,button{color:inherit;background:#252c4e;border:1px solid #596e9f;border-radius:8px;min-height:44px;padding:9px;font:inherit;cursor:pointer}
+section{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:790px;margin:auto}section a{text-align:center}img{width:100%;display:block;object-fit:contain;max-height:72vh}
+strong{color:#ffda83}#result,article{overflow:auto;max-height:58vh;border:1px solid #485c86;border-radius:8px;margin-top:12px}
+table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:7px 10px;text-align:left;border-bottom:1px solid #363e61;white-space:nowrap}
+th{background:#252c4e;position:sticky;top:0}tr:hover{background:#22294b}summary{cursor:pointer;padding:10px}small{font-size:14px;color:#ccd7f6}
+@media(max-width:550px){main{padding:12px}button,select{font-size:14px}h1{font-size:20px}}
+</style>
+<main>
+<a href="compare.html">‹ 返回 48 屏对照</a>
+<h1>转个忍者 · 操作和动画核对</h1>
+<nav><a href="#controls">操作记录</a>　<a href="#poses">立绘动作</a>　<a href="parity.md">验证说明</a></nav>
+<h2>觉醒动画 · 390 × 844</h2>
+<nav><select id="actor" aria-label="角色"></select><select id="phase" aria-label="阶段"><option>特写</option><option>揭幕</option><option>命中</option></select>
+<button id="prev">‹ 上一帧</button><button id="next">下一帧 ›</button></nav>
+<p id="frame"></p>
+<section><a id="web">HTML 原版<img alt="原版觉醒帧"></a><a id="cocos">Creator Web Mobile<img alt="迁移版觉醒帧"></a></section>
+<p><small>在同一觉醒时刻采样，点击图片可查看原始尺寸。误差来自未压缩的 PNG，展示图已压缩。特效、人物轮廓和镜头仍有差异。</small></p>
+<h2 id="controls">操作记录</h2>
+<nav><select id="size" aria-label="屏幕"><option value="390">390 × 844</option><option value="360">360 × 640</option></select>
+<select id="route" aria-label="测试路线"></select></nav>
+<p id="summary"></p>
+<p><small>点击位置取自 HTML 按钮的中心，单位为 CSS 像素。另列 Cocos 热区中心用于检查偏移。表中包含启动、输入、滑动和等待战斗阶段。对照范围包括页面、弹窗、存档和相关显示状态。未接入的广告另测回调。</small></p>
+<div id="result"></div><details><summary>原版点击指令覆盖</summary><p id="counts"></p></details>
+<h2 id="poses">立绘动作</h2>
+<p>在全身立绘上点击，分别读取 8 个时刻的骨骼世界矩阵。坐标误差使用原始骨架单位，取各角色所有采样中的最大值。这里检验待机与点击偏转能否同时播放。</p>
+<article id="posesTable"></article>
+<details><summary id="clipCount">Spine 动作</summary>
+<p>核对原版与导入文件的骨骼、皮肤和动画通道。觉醒按原版战斗时钟换算命中和结束时刻。表中统计包含显式 time 字段的时间键。资源一致性与实机渲染分别检查。</p>
+<article id="clipTable"></article></details>
+</main>
+<script src="preview/audit.js"></script>
+<script>
+'use strict';
+const el=k=>document.getElementById(k);
+const data=window.auditData;
+const routes={records:'记录与设置',wallet:'钱包与补给',gear:'装备与翻页',forge:'强化与升星',maps:'关卡与首领',battle:'战斗与暂停',collection:'图鉴与养成',victory:'首通与选卷',defeat:'败北与再战'};
+const actors=data.frames.filter(f=>f.shot===1);
+for(const f of actors)el('actor').add(new Option(f.name+' · '+f.title,f.id));
+for(const [k,label] of Object.entries(routes))el('route').add(new Option(label,k));
+/** 切换原版与迁移版同一时间的图片，时间来自战斗时钟。 */
+function show(){
+ const f=data.frames.find(f=>f.id===+el('actor').value&&f.shot===el('phase').selectedIndex+1);
+ el('frame').textContent='觉醒后 '+f.elapsed+' 秒　RGB 平均绝对误差 '+f.mae+'　任一通道差值超过 32 的像素占 '+f.changed+'%';
+ for(const key of ['web','cocos']){
+   const a=el(key);
+   a.href=a.querySelector('img').src='preview/awake/'+key+'-'+f.id+'-'+f.shot+'.webp';
+ }
+}
+/** @param delta 相邻采样次序。跨角色从下一组第一帧继续。 */
+function step(delta){
+ const n=actors.length*3,i=(el('actor').selectedIndex*3+el('phase').selectedIndex+n+delta)%n;
+ el('actor').selectedIndex=Math.floor(i/3);el('phase').selectedIndex=i%3;show();
+}
+/** @param id 表格挂点。@param header 列名。@param rows 各行的值，所有字段使用纯文本。 */
+function table(id,header,rows){
+ const tbl=document.createElement('table');
+ for(const [i,row] of [header,...rows].entries()){
+   const tr=tbl.insertRow();
+   for(const item of row){
+     const cell=document.createElement(i?'td':'th');cell.textContent=item;tr.append(cell);
+   }
+ }
+ el(id).replaceChildren(tbl);el(id).scrollTop=0;
+}
+function update(){
+ const current=data[el('size').value], s=current.summary, group=current.routes[el('route').value];
+ el('summary').textContent='当前尺寸共 '+s.steps+' 步，含 '+s.taps+' 次点按、'+s.inputs+' 次输入和 '+s.swipes+' 次横滑。覆盖 '+s.covered+' / '+s.commands+' 类点击指令。当前路线 '+group.length+' 步。';
+ el('counts').textContent=Object.entries(s.counts).map(([k,n])=>k+' × '+n).join('　');
+ table('result',['步骤','操作','HTML 坐标','Cocos 中心','操作后弹层','对应节点'],
+   group.map((r,i)=>[i+1,r.action+(r.disabled?'（已禁用）':''),r.html?.join(', ')||'—',r.cocos?.join(', ')||'—',r.modal||'—',r.target||r.value||'—']));
+ table('posesTable',['角色','采样时刻','骨骼数','最大坐标误差','最大旋转矩阵误差'],
+   current.portraits.map(r=>[actors.find(a=>a.id===r.id).name,r.frames,r.bones,r.distance.toFixed(6),r.rotation.toExponential(3)]));
+}
+el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('phase').onchange=el('actor').onchange=show;
+el('route').onchange=el('size').onchange=update;
+el('clipCount').textContent='展开 '+new Set(data.clips.map(c=>c.asset)).size+' 份骨架的 '+data.clips.length+' 个动作，共 '+data.clips.reduce((n,c)=>n+c.keys,0)+' 个时间键';
+table('clipTable',['骨架','动作','时间键'],data.clips.map(c=>[c.asset,c.clip,c.keys]));
+show();update();
+</script>
+</html>

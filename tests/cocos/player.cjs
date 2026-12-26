@@ -3,7 +3,8 @@ const path = require('node:path');
 const fs = require('node:fs');
 const assert = require('node:assert/strict');
 const { chromium } = require(require.resolve('playwright-core', { paths: [process.cwd(), '.test'] }));
-const dir = path.resolve('cocos/build/web-mobile');
+// 隔离构建可直接对照仓库的 index.html，无需复制 HTML 资源或改写编辑器正在使用的输出。
+const dir = path.resolve(process.env.COCOS_WEB_MOBILE || 'cocos/build/web-mobile');
 
 /** @param browser Chrome。@param width 宽度。@param height 高度。@param seed 可选 Web 档。@returns 独立页面与触摸操作。 */
 async function player(browser, width, height, seed) {

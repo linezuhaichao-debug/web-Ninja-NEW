@@ -5,34 +5,42 @@ import { stageRewards, unlocked } from '../domain/Economy';
 import { bossTraits, FINAL_WAVE, waveHealth } from '../domain/battle/BattleConfig';
 import { power } from '../domain/Growth';
 import { icon } from './Artwork';
-import { panel, tap, textAt } from './Layout';
+import { tap, textAt } from './Layout';
 import type { Page } from './Layout';
-import { brown, crimson, dockHeight, face, key, part, scroll, sheet, stars, title } from './Skin';
+import { brown, dockHeight, face, key, part, scroll, sheet, stars, title } from './Skin';
 
 /** @param p 页面。@param slot 当前替换的阵位。@param done 已确认后刷新上一层。@returns 无，取消时不动原队。 */
 function swap(p: Page, slot: number, done: () => void): void {
   const pet = slot === 3;
   const { body, dismiss, cy } = sheet(p,p.root,'Swap',pet?'summonPet':'squad');
+  const choices = [...ids[pet?1:0]];
+  if (pet) choices.sort((a,b)=>Number(!!p.s.pets[b])-Number(!!p.s.pets[a]));
   const origin = pet ? p.s.pet : p.s.team[slot];
   let selected = origin;
-  const area = scroll(body,'Grid',0,cy-(pet?456:413),308,pet?374:416,pet?564:416);
+  const area = scroll(body,'Grid',0,cy-(pet?456:415),308,pet?374:416,pet?564:416);
   const rowHeight = pet ? 188 : 136;
   const pick = node(area.content,'Selected');
-  const status = title(body,'State','',0,cy-645,16,brown,301);
+  const status = title(body,'State','',-25,cy-645,16,brown,225);
   status.node.active = !pet;
+  if (!pet) {
+    const badge=plate(body,'Lane',47,22,cy-645,new Color(181,32,39),7);
+    badge.setPosition(102,cy-645);
+    title(badge,'Label',['中路','下路','上路'][slot],0,0,15,paper);
+  }
   const select = (id: number) => {
-    const index = ids[pet ? 1 : 0].indexOf(id);
+    const index = choices.indexOf(id);
+    if (!pet) confirm.string = id!==origin && p.s.team.includes(id) ? '交换位置' : '出战';
     selected = id;
     pick.setPosition(pet && index === 4 ? 0 : index%2 ? 79 : -79, -rowHeight * (Math.floor(index/2)+0.5)+15);
-    if (!pet) status.string = (id === origin ? '当前出战　' : '选择　') + names[id] + '　' + heroes[id][1] + ' Lv.' +
-      p.s.roster[id].lv + '　' + ['中路','下路','上路'][slot];
+    if (!pet) status.string = (id === origin ? '当前出战　' : '准备出战　') + names[id] + '　' + heroes[id][1] + ' Lv.' +
+      p.s.roster[id].lv;
   };
-  ids[pet?1:0].forEach((id,i) => {
+  choices.forEach((id,i) => {
     const h = p.s.roster[id], beast = p.s.pets[id];
     const x = pet && i === 4 ? 0 : i%2 ? 79 : -79;
-    const y = -rowHeight*(Math.floor(i/2)+0.5);
+    const y = -rowHeight*(Math.floor(i/2)+0.5)+(pet?6:0);
     const card = tap(area.content,'Choose'+id,x,y,138,rowHeight-5,() => {
-      if (!h && !beast) return p.toast('尚未获得');
+      if (!h && !beast) return;
       select(id);
     });
     const image = p.art.pic(card,icon(id),0,pet?16:0,pet?132:124,pet?133:116);
@@ -41,15 +49,16 @@ function swap(p: Page, slot: number, done: () => void): void {
     const caption = plate(card,'Name',114,25,pet?-35:-43,ink,10);
     title(caption,'Text',names[id],0,0,18,paper);
     if (pet) stars(p,card,beast?.rank||0,8,0,-73,17);
-    if (p.s.team.includes(id) || p.s.pet === id) part(p,card,'tag',-39,pet?66:42,55);
+    if (!pet && p.s.team.includes(id)) part(p,card,'tag',-39,pet?66:42,55);
   });
   pick.setSiblingIndex(area.content.children.length-1);
-  p.art.pic(pick,'trim.check',43,24,36);
-  select(origin);
-  key(p,body,'Confirm',pet?'确认出战':'出战',0,cy-(pet?681:694),pet?263:185,pet?64:50,() => {
+  p.art.pic(pick,'trim.check',pet?52:49,pet?58:31,37);
+  const confirm=key(p,body,'Confirm',pet?'确认出战':'出战',0,cy-(pet?681:694),pet?263:185,pet?64:50,() => {
     if (selected !== origin && !p.confirm({ type:'deploy', id:selected, slot })) return;
     dismiss(); done();
   });
+  select(origin);
+  if (pet && choices.indexOf(origin)>=4) area.view.scrollToBottom(0);
 }
 
 /** @param p 当前页。@param parent 关卡或战报。@param index 关卡号。@param y 奖励区域中心。
@@ -73,25 +82,35 @@ export function loot(p: Page, parent: Node, index: number, y: number, tickets: b
 
 /** @param p 关卡页。@param index 关卡序号。@returns 无，侦查、编队、首通奖励与正式出战共用一份存档。 */
 export function formation(p: Page,index: number): void {
-  const chrome = p.root.children.filter(n => n.name !== 'summon' && n.active);
+  const chrome = p.root.children.filter(n => !['scene.chapters','summon','Formation','Swap'].includes(n.name) && n.active);
   chrome.forEach(n => { n.active=false; });
-  const { body, dismiss, cy, cut } = sheet(p,p.root,'Formation','party',() => chrome.forEach(n => { n.active=true; }));
+  const bg=p.root.getChildByName('scene.chapters')!;
+  const clear=p.art.get('summon').rect;
+  const ratio=Math.max(p.width/clear.width,p.height/clear.height);
+  const cover=p.art.pic(p.root,'summon',0,0,clear.width*ratio,clear.height*ratio);
+  bg.active=false;
+  const { body, dismiss, cy, cut } = sheet(p,p.root,'Formation','party',() => {
+    cover.node.destroy(); bg.active=true; chrome.forEach(n => { n.active=true; });
+  });
   const head=cy-cut/2, lower=cy+cut/2;
   const { boss } = stages[index], info = bossTraits[boss];
   p.art.pic(body,'road.brush',0,head-160,220,53);
-  if (boss === 23) p.art.pic(body,'road.scene'+(index+1),0,cy-281,266,180-cut);
   title(body,'Heading',stages[index].name,0,head-160,36,paper);
-  if (boss === 6) part(p,body,'enemy',-94,head-242);
-  const bossName = plate(body,'Seal',44,90,head-242,crimson,22);
-  bossName.setPosition(-94,head-242);
-  bossName.active=boss!==6;
-  title(bossName,'Name',names[boss].split('').join('\n'),0,0,21,paper);
-  tap(body,'Scout',0,cy-280,266,180-cut,() => {
-    const dialog = panel(p.root,'Scout',names[boss],330);
-    label(dialog.body,'Move',info.move,66,22,gold);
-    label(dialog.body,'Hp','生命 ' + waveHealth(index,FINAL_WAVE),20);
-    textAt(dialog.body,'Hint',info.hint,0,-60,17,paper,305);
-  });
+  const night = boss !== 6;
+  const height = 180-cut;
+  const scout=tap(body,'Scout',0,cy-281,266,height,()=>{ detail.active=!detail.active; });
+  if (night) {
+    p.art.pic(scout,'road.scene'+(index+1),0,0,266,height);
+    part(p,scout,'raider',18,0,229,height);
+    part(p,scout,'raiderName',-94,height/2-51);
+    part(p,scout,'question',113,19-height/2);
+  } else part(p,scout,'enemy',-94,height/2-51);
+  // 侦查原位展开，底部阵位与开战按钮仍可使用，再点同一张图收起。
+  const detail=plate(scout,'Info',266,height,0,new Color(9,15,35,212),6);
+  detail.active=false;
+  title(detail,'Move','第'+FINAL_WAVE+'波 · '+info.move,0,height/2-27,21,gold);
+  textAt(detail,'Stats','生命 '+waveHealth(index,FINAL_WAVE).toLocaleString('en-US')+'　攻击 '+stages[index].atk,0,height/2-58,16,paper);
+  textAt(detail,'Hint',night?'上挑后现身 1.2 秒，受伤 +35%\n分身或接力追击可直接破防':'蓄力时削韧翻倍，破防打断重击',0,-32,16,paper,255);
   textAt(body,'Power',String(power(p.s)),38,lower-422,24,gold);
   [...p.s.team,p.s.pet].forEach((id,slot) => {
     const item = tap(body,'Slot'+slot,(slot-1.5)*70.2,lower-480,69,87,() => swap(p,slot,() => {
@@ -105,16 +124,19 @@ export function formation(p: Page,index: number): void {
 
 /** @param p 关卡页。@returns 无，动态切换已通关、挑战、未解锁三种状态。 */
 export function journey(p: Page): void {
-  const room = p.top - p.bottom - dockHeight(p) - 98 - 62;
-  const step = (room-14)/6;
-  let y = p.top - 151;
+  // ui/journey.css 使用 40rem 宽画布。挑战行占 1.18 份，其他五行各一份。
+  const rem=390/40;
+  const gap=.57*rem;
+  const height = p.top-p.bottom-dockHeight(p)-(6.48+8.7+.28+1.2)*rem-gap*5;
+  const step=height/(p.s.cleared<stages.length?6.18:6);
+  let y=p.top-(6.48+8.7+.28)*rem;
   stages.forEach((_stage,i) => {
     const open = unlocked(p.s,i);
     const state = i < p.s.cleared ? 2 : open ? 1 : 0;
-    const h = step + (state===1?14:0);
-    const row = tap(p.root,'Stage'+i,0,y-h/2,360,h-4,() => open ? formation(p,i) : p.toast('先通关上一关'));
-    part(p,row,'road'+i+state,0,0,state===1?378:362,h-3);
-    y -= h;
+    const h = step * (state===1?1.18:1);
+    const row = tap(p.root,'Stage'+i,0,y-h/2,state===1?377:360,h,open ? () => formation(p,i) : undefined);
+    part(p,row,'road'+i+state,0,-1.5,state===1?378:362,h+3);
+    y -= h+gap;
   });
   part(p,p.root,'roadTitle',0,p.top-111);
   textAt(p.root,'Count',p.s.cleared+'/6',67,p.top-105,21,gold);

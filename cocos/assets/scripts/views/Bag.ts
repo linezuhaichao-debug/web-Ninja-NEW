@@ -1,4 +1,4 @@
-import { EventTouch, Node } from 'cc';
+import { Color, EventTouch, Mask, Node, tween, UITransform } from 'cc';
 import { ink, label, node, paper, plate } from '../arena/Controls';
 import { ids, names } from '../domain/Catalog';
 import { gearGroups, growthHints } from '../domain/Growth';
@@ -8,6 +8,50 @@ import { brown, crimson, dockHeight, dot, face, part, scroll, title } from './Sk
 import { train } from './Forge';
 
 import { gearIcon, stacks } from './GearArt';
+
+/**
+ * @param box 独立货架。@param current 当前页。@param pages 总页数。@param turn 翻动一页。
+ * @param slide 当前货架跟随手指的横向位移。@returns 无。原版仅箭头可循环，横滑停在首尾。
+ * Creator 把格子外松手变为 TOUCH_CANCEL，
+ * 因此只在确认横滑后临时扩张格子热区，保留真实松手与系统取消的区别。
+ */
+function bindShelfSwipe(box: Node, current: number, pages: number, turn: (by: number) => void,
+  slide: (distance: number) => void): void {
+  if (pages < 2) return;
+  let drag: { id: number; area: UITransform; w: number; h: number; captured: boolean; time: number } | undefined;
+  box.on(Node.EventType.TOUCH_START, (e: EventTouch) => {
+    const id = e.getID(), target = e.target as Node;
+    if (drag || id == null || target.name === 'Prev' || target.name === 'Next') return;
+    const area = target.getComponent(UITransform)!;
+    drag = { id, area, w: area.width, h: area.height, captured: false, time: Date.now() };
+  }, box, true);
+  box.on(Node.EventType.TOUCH_MOVE, (e: EventTouch) => {
+    if (!drag || drag.id !== e.getID()) return;
+    const delta = e.getUILocation().subtract(e.getUIStartLocation());
+    if (!drag.captured) {
+      if (Math.abs(delta.x) <= Math.max(10, Math.abs(delta.y))) return;
+      drag.captured = true;
+      drag.area.setContentSize(780, 1560);
+    }
+    slide(Math.max(current===pages-1?0:-368,Math.min(current===0?0:368,delta.x)));
+  }, box, true);
+  const release = (e: EventTouch) => {
+    if (!drag || drag.id !== e.getID()) return;
+    const point = drag;
+    drag = undefined;
+    if (!point.captured) return;
+    point.area.setContentSize(point.w, point.h);
+    e.propagationStopped = true;
+    if (e.type === Node.EventType.TOUCH_CANCEL) { slide(0); return; }
+    const distance = e.getUILocation().x - e.getUIStartLocation().x;
+    const by = distance < 0 ? 1 : -1;
+    const speed = Math.abs(distance) / Math.max(1, Date.now() - point.time);
+    const snap = Math.abs(distance) >= 184 || (Math.abs(distance) >= 28 && speed >= .35);
+    turn(snap && current + by >= 0 && current + by < pages ? by : 0);
+  };
+  box.on(Node.EventType.TOUCH_END, release, box, true);
+  box.on(Node.EventType.TOUCH_CANCEL, release, box, true);
+}
 
 /** @param p 背包。@param layer 页签。@param size 纸张高度。@returns 无。按角色顺序仅列已有碎片。 */
 function materials(p: Page, layer: Node, size: number) {
@@ -55,31 +99,34 @@ export function inventory(p: Page): void {
     const room = p.top-p.bottom-dockHeight(p);
     const layer = shelf = node(p.root,'Bag',0,p.top-63);
     const hints = growthHints(p.s);
-    const height = room - 210;
+    const rem = 390/40;
+    const height = room - 21.59*rem;
     if (mat) materials(p,layer,room-232);
     else {
       part(p,layer,'rack',0,-132-height/2,380,height-5);
       const groups = gearGroups(p.s);
       const { equips } = p.s;
       groups.equipped.sort((a,b)=>equips[a].owner!-equips[b].owner! || equips[a].kind-equips[b].kind);
-      [groups.equipped,groups.idle].forEach((list,row) => {
-        const h=height/2, entries=stacks(p,list), size=Math.min(110,h-50);
+      const rows=[groups.equipped,groups.idle].map(list=>stacks(p,list));
+      // 对应 ui/inventory.css 的 --step、--headroom 与 --center。任一架需要翻页就为两行留出箭头。
+      const headroom=rows.some(entries=>entries.length>3)?p.top-p.bottom < 735 ? 43.33 : 40:2.86*rem;
+      const h=height/2;
+      const size=Math.min(11.296*rem,(h-headroom-2.25*rem)*.782);
+      const center=Math.max(h/2-.02*rem,headroom+size*.629);
+      rows.forEach((entries,row) => {
         const pages=Math.ceil(entries.length/3);
         const current=starts[row]=Math.max(0,Math.min(starts[row],pages-1));
-        const box=node(layer,row?'Idle':'Worn',0,-136-h*(row+0.5));
-        const turn=(by:number)=>{ starts[row]=(current+pages+by)%pages; draw(false); };
-        let start = 0;
-        const moved=(event:EventTouch)=>event.getUILocation().x-start;
-        box.on(Node.EventType.TOUCH_START,(event:EventTouch)=>{ start=event.getUILocation().x; },box,true);
-        box.on(Node.EventType.TOUCH_END,(event:EventTouch)=>{
-          if (pages>1 && Math.abs(moved(event))>28) {
-            event.propagationStopped=true; turn(moved(event)<0?1:-1);
-          }
-        },box,true);
+        const box=node(layer,row?'Idle':'Worn',0,-13.445*rem-row*h-center-.042*size);
+        if (pages>1) {
+          box.getComponent(UITransform)!.setContentSize(368,h+64);
+          box.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
+        }
         tap(box,'Drag',0,0,368,h-5);
-        if (!list.length) title(box,'Empty','暂无忍具',0,-10,17,brown);
-        entries.slice(current*3,current*3+3).forEach(({id,count},i) => {
-          const cell=tap(box,'Gear'+id,(i-1)*116,0,112,size+29,() => train(p,layer,id,()=>{
+        if (!entries.length) title(box,'Empty','暂无忍具',0,-10,17,brown);
+        const cells:{item:Node;x:number}[]=[];
+        const renderPage=(page:number,offset:number)=>entries.slice(page*3,page*3+3).forEach(({id,count},i,list) => {
+          const x=(i-(list.length-1)/2)*11.74*rem+offset;
+          const cell=offset ? node(box,'Preview',x,0) : tap(box,'Gear'+id,x,0,size,size*1.27,() => train(p,layer,id,()=>{
             const updated=gearGroups(p.s);
             const sorted=stacks(p,row?updated.idle:updated.equipped);
             const item=equips[id];
@@ -88,17 +135,47 @@ export function inventory(p: Page): void {
             if (k>=0) starts[row]=Math.floor(k/3);
             draw(false);
           }));
-          const name=plate(cell,'Name',size,43,-size/2+5,ink,10);
-          title(name,'Title',names[equips[id].kind],0,-7,Math.min(18,size/5.6),paper,size-4);
-          gearIcon(p,cell,id,0,15,size,true);
-          if (hints.gear.has(id)) dot(p,cell,size*0.45,size/2+10);
+          cells.push({item:cell,x});
+          const name=plate(cell,'Name',size*.95,.99*size,-.14*size,new Color(41,27,44),10);
+          title(name,'Title',names[equips[id].kind],0,-.317*size,Math.min(17.35,size*.174),paper,size-4);
+          gearIcon(p,cell,id,0,size*.135,size,true);
+          if (hints.gear.has(id)) dot(p,cell,size*.5-8,size*.665-8);
           if (count>1) {
             const badge=plate(cell,'Badge',43,21,0,ink,7);
             badge.setPosition(size/2-13,-9); label(badge,'Count','×'+count,0,14,paper);
           }
         });
+        renderPage(current,0);
+        // 仅在拖动时生成相邻页，预览格不接收触摸。静止时仍只挂载当前三个可交互实例。
+        let offset=0, preview=0, moving=false;
+        const slide=(dx:number)=>{
+          const side=Math.sign(-dx);
+          if (preview!==side) {
+            for (const {item} of cells.splice(Math.min(3,entries.length-current*3))) item.destroy();
+            if (side) renderPage((current+pages+side)%pages,side*368);
+            preview=side;
+          }
+          offset=dx;
+          for (const {item,x} of cells) item.setPosition(x+dx,0);
+        };
+        const turn=(by:number)=>{
+          // 迅速连点上下页时按目标页继续计数，不丢第二次点击。
+          starts[row]=(starts[row]+pages+by)%pages;
+          if (moving) return draw(false);
+          moving=true;
+          const finish=()=>{
+            if (!box.isValid || !box.activeInHierarchy) return;
+            moving=false;
+            if (!by) return slide(0);
+            draw(false);
+          };
+          if (typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return finish();
+          const from=offset;
+          tween(box).to(.19,{}, {onUpdate:(_,t=0)=>slide(from+(-by*368-from)*(1-(1-t)**3))}).call(finish).start();
+        };
+        bindShelfSwipe(box,current,pages,turn,slide);
         if (pages>1) for (const side of [-1,1]) {
-          const button=tap(box,side<0?'Prev':'Next',side*117,h/2-24,63,46,()=>turn(side));
+          const button=tap(box,side<0?'Prev':'Next',side*149.5,center+.042*size-18,57,48,()=>turn(side));
           title(button,'Arrow',side<0?'◀':'▶',0,0,23,crimson);
         }
       });

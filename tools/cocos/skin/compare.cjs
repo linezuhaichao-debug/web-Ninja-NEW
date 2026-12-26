@@ -1,7 +1,6 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { execFileSync } = require('node:child_process');
 const assert = require('node:assert/strict');
 const sharp = require(path.resolve('cocos/local/packer/node_modules/sharp'));
 const scenes = require('../../../design/ui-review/10-match/screens.json');
@@ -26,7 +25,7 @@ function measure(a,b) {
   return { mae:+(total/a.length).toFixed(2), changed:+(300*changed/a.length).toFixed(2), exact:exact===a.length/3 };
 }
 
-/** @param width 画布宽度。@returns 每个状态的尺寸、误差和可选的旧版基准。 */
+/** @param width 画布宽度。@returns 每个状态的尺寸、误差及逐像素结果。 */
 async function compare(width) {
   const folder=path.join(review,'web',String(width));
   fs.mkdirSync(folder,{recursive:true});
@@ -35,26 +34,24 @@ async function compare(width) {
     const file=width+'/'+id+'.webp';
     const source='cocos/local/original/'+width+'/'+id+'.png';
     const reference=await pixels(source,width);
-    const row=measure(reference,await pixels(path.join(review,file),width));
-    if (process.env.BASELINE) {
-      assert.match(process.env.BASELINE,/^[0-9a-f]{7,40}$/);
-      const old=execFileSync('git',['show',process.env.BASELINE+':docs/cocos-wechat/preview/'+file],{windowsHide:true});
-      row.previous=measure(reference,await pixels(old,width)).mae;
-    }
-    // PNG 是实际比较基准。网页查看器另存 WebP，仅用于缩小 Git 中的预览体积。
+    const actual='cocos/local/actual/'+width+'/'+id+'.png';
+    const row=measure(reference,await pixels(actual,width));
+
+    // 双方的无损 PNG 是实际比较基准。网页查看器另存 WebP，仅用于缩小 Git 中的预览体积。
     await sharp(source).webp({quality:93}).toFile(path.join(folder,id+'.webp'));
     rows[id]=row;
   }
   return rows;
 }
-(async()=>{
+module.exports={pixels,measure};
+if(require.main===module) (async()=>{
   const data={};
   for(const w of [390,360]) {
     data[w]=await compare(w);
     const rows=Object.values(data[w]);
     const mean=k=>+(rows.reduce((n,r)=>n+r[k],0)/rows.length).toFixed(2);
-    console.log(w,rows.length,'MAE',mean('mae'),'旧版',mean('previous'),'通道差超 32 的像素占比',mean('changed'),
-      '逐像素完全相同',rows.filter(r=>r.exact).length,'改善',rows.filter(r=>r.mae<r.previous).length);
+    console.log(w,rows.length,'MAE',mean('mae'),'通道差超 32 的像素占比',mean('changed'),
+      '逐像素完全相同',rows.filter(r=>r.exact).length);
     console.log(Object.entries(data[w]).sort((a,b)=>b[1].mae-a[1].mae).slice(0,7).map(([k,v])=>k+' '+v.mae));
   }
   fs.writeFileSync(path.join(review,'metrics.js'),'window.pixelReport = '+JSON.stringify(data,null,2)+';\n');

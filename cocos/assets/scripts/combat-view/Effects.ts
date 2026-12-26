@@ -25,6 +25,7 @@ export class Effects {
   /** @param parent 战斗场景。@param art 图集引用。@param field 桥面投影。 */
   constructor(parent: Node, private readonly art: Artwork, private readonly field: Field) {
     this.artLayer = node(parent, 'Realms');
+    this.artLayer.setSiblingIndex(0);
     this.pen = node(parent, 'Slashes').addComponent(Graphics);
   }
 
@@ -39,7 +40,7 @@ export class Effects {
   /** @param unit 战斗角色。@returns 角色身体中心。 */
   private point(f: Fight, unit: Unit) {
     const { x, y } = this.field.foot(f, unit);
-    return { x, y: y + 52 * this.field.size };
+    return { x, y: y + 55 * this.field.scale(unit) };
   }
 
   /** @param f 战场事件。@returns 本帧短促的水平镜头偏移，减动时固定为零。 */
@@ -67,22 +68,9 @@ export class Effects {
     }
     const g = this.pen;
     g.clear();
-    for (const foe of f.enemies) {
-      const a = foe.action;
-      if (!a?.target || a.done || a.ult) continue;
-      const target = this.point(f, a.target);
-      const { x, y } = this.point(f, foe);
-      g.lineWidth = a.all ? 4 : 2;
-      g.strokeColor = a.all ? fire : gold;
-      const reach = this.reduced ? 1 : Math.min(1, (f.time - a.start) / (a.hit - a.start));
-      g.moveTo(x, y);
-      g.lineTo(x + (target.x - x) * reach, y + (target.y - y) * reach);
-      g.stroke();
-      g.circle(target.x, target.y, a.all ? 23 : 11);
-      g.stroke();
-    }
+    // 普攻只显示出招者脚下的蓄力圈，群攻另由 BattleCues 给出重击提示。
     this.strokes = this.strokes.filter(s => this.clock - s.at < 0.32);
-    if (this.reduced) return 0;
+    if (this.reduced||f.awake) return 0;
     for (const s of this.strokes) this.draw(s);
     const t = (this.clock - this.impact) / 0.18;
     return t < 1 ? Math.sin(t * 12) * (1 - t) * 4 : 0;

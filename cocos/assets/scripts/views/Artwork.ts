@@ -27,7 +27,7 @@ export class Artwork {
     this.frames.set('summon', bg);
     const bundle = await new Promise<AssetManager.Bundle>((resolve, reject) =>
       assetManager.loadBundle('shrine', (err, b) => err ? reject(err) : resolve(b)));
-    await Promise.all(['cells', 'skin'].map(key => this.loadSheets(bundle, key)));
+    await Promise.all(['cells', 'skin', 'parts'].map(key => this.loadSheets(bundle, key)));
     await Promise.all(['collection', 'bag', 'profile', 'stage-01', 'sun', 'moon', 'star'].map(async id => {
       this.frames.set(id, await loadFrame(bundle, id));
     }));
@@ -39,10 +39,10 @@ export class Artwork {
   private async loadSheets(bundle: AssetManager.Bundle, key: string): Promise<void> {
     const index = await new Promise<JsonAsset>((resolve, reject) =>
       bundle.load(key, JsonAsset, (err, data) => err ? reject(err) : resolve(data)));
-    if (key === 'skin') Object.assign(this.boxes, index.json!.bounds);
+    if (index.json!.bounds) Object.assign(this.boxes, index.json!.bounds);
     const { cells, count } = index.json as { cells: Record<string, number[]>; count: number };
     const pages = await Promise.all(Array.from({ length: count }, (_, i) =>
-      new Promise<Texture2D>((resolve, reject) => bundle.load((key === 'cells' ? 'sheet' : 'skin') + i + '/texture', Texture2D,
+      new Promise<Texture2D>((resolve, reject) => bundle.load((key === 'cells' ? 'sheet' : key) + i + '/texture', Texture2D,
         (err, texture) => err ? reject(err) : resolve(texture)))));
     for (const [name, [page, x, y, w, h]] of Object.entries(cells)) {
       const frame = new SpriteFrame();

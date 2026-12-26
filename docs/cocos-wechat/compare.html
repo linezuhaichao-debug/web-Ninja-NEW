@@ -21,7 +21,7 @@ section.overlay figure:last-child img{clip-path:inset(0 0 0 var(--cut,50%))}
 section.overlay::after{position:absolute;top:0;bottom:0;width:1px;background:#fff;left:var(--cut,50%);content:"";pointer-events:none}
 </style>
 <main>
-<h1>转个忍者　<small>48 屏迁移对照</small></h1>
+<h1>转个忍者　<small>48 屏迁移对照</small>　<a href="audit.html" style="font-size:14px;color:#53e0b0">核对操作和觉醒动画 ›</a></h1>
 <nav><select aria-label="选择场景" id="scene"></select><select id="size" aria-label="画面尺寸"><option value="390">390 × 844</option><option value="360">360 × 640</option></select>
 <button id="prev">‹ 上一屏</button><button id="next">下一屏 ›</button></nav>
 <p id="caption"></p>
@@ -29,7 +29,7 @@ section.overlay::after{position:absolute;top:0;bottom:0;width:1px;background:#ff
 <small id="metric"></small></div>
 <section><figure><figcaption>当前 HTML 原版</figcaption><a id="web"><img alt="Web 参考画面"></a></figure>
 <figure><figcaption>Creator 3.8.8 · Web Mobile</figcaption><a id="creator"><img alt="Cocos 迁移画面"></a></figure></section>
-<p>左右方向键换场景。点击图片查看原尺寸，叠图时可拖动分界线。误差按原始 HTML PNG 和 Creator WebP 的 RGB 通道平均绝对差计算，范围 0–255。旧版取自 Git 提交 28b819b。压缩、字体、动画帧和测试状态都影响结果。<a style="color:#ffca47" href="parity.md">查看验证记录</a></p>
+<p>左右方向键换场景。点击图片查看原尺寸，叠图时可拖动分界线。误差取 HTML 与 Creator 同尺寸原始 PNG 的 RGB 通道平均绝对差，范围 0–255。图中为压缩预览。字体、动画帧和测试状态都会影响结果。<a style="color:#ffca47" href="parity.md">查看验证记录</a></p>
 </main>
 <script src="../../output/Moonrise-Review/screens.js"></script>
 <script src="preview/metrics.js"></script>
@@ -51,7 +51,7 @@ const remarks={
  '11':'战斗结束。战报沿用示例统计，首通和再战由真实进度决定。',
  '12':'召集 → 结果或左侧吊牌 → 转盘记录。多线奖励按连线排列，上下滑动查看。',
  '13':'左吊牌 → 概率说明，右吊牌 → 补给和任务。概率由同一规则计算。',
- '14':'启动页、左上角个人资料和右上角设置。演武场入口位于设置中。',
+ '14':'启动页、左上角个人资料和右上角设置。设置项以原版为准。',
  '15':'顶栏货币 → 钱包。铜钱、红玉和券分开操作，未开通广告时隐藏观看按钮。',
  '16':'关卡 → 通灵兽头像，或从图鉴详情进入全屏。立绘按需加载。',
  '17':'券不足时可补充或兑换，装配页可选护具，满级忍具保留独立升星入口。'
@@ -65,7 +65,7 @@ function update(){
   link.firstElementChild.src=dir+key
  }
  const r=window.pixelReport?.[size.value]?.[id]
- document.getElementById('metric').textContent=r?'平均误差 '+(r.previous!=null?'旧版 '+r.previous+' → ':'')+r.mae+'　任一通道差值超过 32 的像素占 '+r.changed+'%':''
+ document.getElementById('metric').textContent=r?'平均误差 '+r.mae+'　任一通道差值超过 32 的像素占 '+r.changed+'%':''
  document.querySelector('section').style.maxWidth=document.querySelector('section').classList.contains('overlay')?size.value+'px':''
  history.replaceState(null,'','#'+id+'-'+size.value)
 }

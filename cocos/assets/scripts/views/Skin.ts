@@ -1,4 +1,4 @@
-import { Color, Label, Mask, Node, ScrollView, Sprite, UITransform } from 'cc';
+import { Color, Graphics, Label, Mask, Node, ScrollView, Sprite, UITransform } from 'cc';
 import { node, plate } from '../arena/Controls';
 import { quality } from '../domain/Catalog';
 import { icon } from './Artwork';
@@ -8,7 +8,7 @@ import { tap, textAt } from './Layout';
 export const brown = new Color(43, 26, 30);
 export const crimson = new Color(151, 32, 51);
 export const green = new Color(6, 116, 45);
-export const veil = new Color(12, 18, 42, 154);
+export const veil = new Color(8, 14, 39, 160);
 
 /** @param p 页面。@returns 当前屏的底栏高度，对应 CSS 的两档 --dockHeight。 */
 export const dockHeight = (p: Page) => p.top - p.bottom < 758 ? 92 : 105;
@@ -78,6 +78,14 @@ export function sheet(p: Page, parent: Node, name: string, skin: string, close?:
   const shortParty=skin==='party'&&p.top-p.bottom<735;
   const cut=shortParty?Math.max(0,h-(p.top-p.bottom-19)):0;
   const scale = Math.min(1, (p.top - p.bottom - 6) / (h-cut));
+  // 原版二次确认会替换旧纸页。只有编队保留底层卷轴，此时原卷轴不再绘制第二层遮罩。
+  const below = parent.children.find(n=>n.active && n.getChildByPath('Border/Sheet'));
+  const dimmer = skin==='squad'||skin==='summonPet' ? below?.getComponent(Graphics) : null;
+  if (dimmer) dimmer.enabled=false;
+  else if (below) below.active=false;
+  // 货架是顶栏的兄弟节点，弹窗打开时须连同遮罩一起放到顶层，否则顶栏会穿透。
+  const previousIndex = parent.name==='Bag' ? parent.getSiblingIndex() : -1;
+  if (previousIndex>=0) parent.setSiblingIndex(-1);
   const mask = plate(parent, name, p.width + 20, p.height + 20, 0, veil);
   // 货架原点在标题下沿，详情与战场以屏幕为原点。遮罩始终对齐本页画布。
   mask.setWorldPosition(p.root.worldPosition);
@@ -90,7 +98,9 @@ export function sheet(p: Page, parent: Node, name: string, skin: string, close?:
   const outer = node(mask, 'Border', 0, mid + (shortParty?0:offset));
   // 记录与结算的纸张在短屏上纵向压缩，保持原来的宽度和点击范围。
   const book = (skin==='log'||skin==='miss'||skin==='win') && p.top-p.bottom<735;
-  outer.setScale(scale,book?scale*(skin==='win'?0.90:skin==='miss'?0.94:0.92):scale*squeeze,1);
+  // CSS 记录列表固定显示三行。用可用正文高度算压缩量，保持卷轴脚不偏移。
+  if (book && skin==='log') outer.setPosition(0,mid);
+  outer.setScale(scale,book?scale*(skin==='win'?0.91:skin==='miss'?0.97:0.876):scale*squeeze,1);
   const body = tap(outer, 'Sheet', 0, 0, w, h-cut);
   const panel=part(p,body,skin,0,0,w,h-cut);
   if (cut>0) {
@@ -102,14 +112,22 @@ export function sheet(p: Page, parent: Node, name: string, skin: string, close?:
   }
   const dismiss = () => {
     if (!mask.isValid || !mask.active) return;
-    mask.active = false; mask.destroy(); close?.();
+    mask.active=false; mask.destroy();
+    if (below?.isValid) {
+      if (dimmer) dimmer.enabled=true;
+      else below.active=true;
+    }
+    if (previousIndex>=0) parent.setSiblingIndex(previousIndex);
+    close?.();
   };
   mask.on(Node.EventType.TOUCH_START, () => {});
-  if (cross) {
+  if (cross || skin==='win' || skin==='miss') {
     mask.on(Node.EventType.TOUCH_END, (e: { target: Node }) => { if (e.target === mask) dismiss(); });
+  }
+  if (cross) {
     const pos: Record<string, number[]> = {
       party:[140,160], squad:[143,169], summonPet:[131,234], picker:[143,201], transfer:[143,223],
-      train:[143,198], confirm:[143,198], player:[147,296], settings:[147,296], log:[151,205],
+      train:[143,198], confirm:[143,198], player:[147,296], settings:[147,296], technique:[147,296], log:[151,205],
       tasks:[154,195], daily:[154,195], odds:[154,195],
     };
     const [x, cy] = pos[skin] ?? [154,248];

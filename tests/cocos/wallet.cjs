@@ -17,6 +17,8 @@ async function exercise(browser,width,height) {
   await tap(supplies+'Daily');
   const first=await read();
   assert.deepEqual([first.gold,first.rubies,first.tickets],[14800,780,35]);
+  await wait(supplies+'Claimed');
+  await tap(supplies+'Close');
   await tap('Game/Cabinet/daily');
   await tap(supplies+'Claimed');
   assert.deepEqual(await read(),first);
@@ -26,6 +28,9 @@ async function exercise(browser,width,height) {
   await tap(wallet+'Exchange');
   const after=await read();
   assert.deepEqual([after.gold,after.rubies,after.tickets],[14800,580,37]);
+  assert.equal(await page.evaluate(path=>window.textAt(path+'Balance'),wallet),'37');
+  assert.equal(await page.evaluate(path=>window.textAt(path+'Exchange/Title'),wallet),'兑换 1 张');
+  await tap(wallet+'Close');
   await start();
   assert.deepEqual(await read(),after);
   await tap('Game/Header/coin');
