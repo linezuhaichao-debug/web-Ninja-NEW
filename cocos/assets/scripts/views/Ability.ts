@@ -33,18 +33,21 @@ export function abilityEffect(id: number, big: boolean) {
 
 /**
  * @param p 页面。@param root 图鉴或弹窗。@param id 角色编号。@param y 技能行中心。
- * @param choose 点选技能。@returns 更新选中框的函数，保留原来的两个触摸节点。
+ * @param choose 点选技能。@param width 两张卡共用的纸面宽度。@returns 更新选中框的函数，保留原来的两个触摸节点。
  */
-export function abilityCards(p: Page, root: Node, id: number, y: number, choose: (big: boolean) => void) {
+export function abilityCards(p: Page, root: Node, id: number, y: number, choose: (big: boolean) => void,width=317) {
+  // 同 profile.css 的两列网格和内边距。图标占内容区的 42%，卡片高度跟随正方形图标。
+  const w=(width-3.7)/2,icon=(w-12.87)*.42,h=icon+17.55;
+  const x=8+(icon-w)/2,caption=1.56+icon/2;
   const frames = [false,true].map((big,i) => {
-    const cell=tap(root,big?'Awaken':'Skill',(i-.5)*161,y,157,78,()=>choose(big));
-    part(p,cell,'skillPlate',0,0);
+    const cell=tap(root,big?'Awaken':'Skill',(i-.5)*(w+3.7),y,w,h,()=>choose(big));
+    part(p,cell,'skillPlate',0,0,w-3,h-2);
     const selected=part(p,cell,'activeSkill',0,-6.5).node;
     selected.active=false;
-    p.art.pic(cell,skill(id,big),-39,0,61,61);
-    p.art.pic(cell,'detail.skillFrame',-39,0,63,63);
-    part(p,cell,'skillTag'+i,32,12);
-    title(cell,'Title',big?finisher(id):slotSkill(id),32,-13,18,brown,79);
+    p.art.pic(cell,skill(id,big),x,0,icon,icon);
+    p.art.pic(cell,'detail.skillFrame',x,0,icon*1.06,icon*1.06);
+    part(p,cell,'skillTag'+i,caption,12);
+    title(cell,'Title',big?finisher(id):slotSkill(id),caption,-13,18.6,brown,80);
     return selected;
   });
   return (big: boolean) => { frames[0].active=!big; frames[1].active=big; };

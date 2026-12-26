@@ -1,5 +1,5 @@
-import { Color, EditBox, Label } from 'cc';
-import { plate } from '../arena/Controls';
+import { Color, EditBox, Label, Sprite, UITransform, UIOpacity } from 'cc';
+import { node, plate } from '../arena/Controls';
 import { ticketCost, ticketLimit, ticketPrice } from '../domain/Economy';
 import { RewardedVideo } from '../platform/RewardedVideo';
 import { sheet, key, title, crimson, brown } from './Skin';
@@ -15,7 +15,11 @@ export class Currency {
   private quantity?: EditBox;
   private price?: Label;
   private buy?: Label;
+  private decrease?: Sprite;
+  private increase?: Sprite;
+  private maximum?: Sprite;
   private count = 1;
+  private layoutOrder?: (large:boolean,total:string) => void;
 
   /** @param p 当前页面。@param video 共用的激励视频适配器。@param close 释放弹层互斥锁。
    * @param kind 铜钱、红玉或券。 */
@@ -32,10 +36,11 @@ export class Currency {
       tap(body,'Daily',0,cy-541,256,58,daily);
       this.watch = key(p,body,'Watch','看广告',0,cy-605,256,58,() => video.activate());
     } else {
-      const field = plate(body,'Order',106,50,cy-500,new Color(255,247,224),8);
-      field.setPosition(-45,cy-500);
+      const field = node(body,'Order',-45,cy-499.5);
+      field.getComponent(UITransform)!.setContentSize(106,53);
+      const inset=p.art.pic(field,'trim.ticket',0,0,106,53);
       const box = this.quantity = field.addComponent(EditBox);
-      const number = title(field,'Number','1',0,0,22,brown);
+      const number = textAt(field,'Number','1',0,1,25,brown);
       number.horizontalAlign = Label.HorizontalAlign.CENTER;
       box.textLabel = number;
       box.inputMode = EditBox.InputMode.NUMERIC;
@@ -52,13 +57,38 @@ export class Currency {
       };
       field.on(EditBox.EventType.EDITING_DID_ENDED, update);
       field.on(EditBox.EventType.TEXT_CHANGED, update);
-      tap(body,'Minus',-129,cy-499,54,54,() => { if (this.count > 1) adjust(this.count-1); });
-      tap(body,'Plus',40,cy-499,54,54,() => {
-        if (!(this.count >= ticketLimit(p.s))) adjust((this.count || 0)+1);
-      });
-      tap(body,'Max',114,cy-499,84,51,() => adjust(ticketLimit(p.s)));
-      this.price = title(body,'Price','',0,cy-547,19,brown,306);
-      tap(body,'Daily',-94,cy-604,122,58,daily);
+      // 两个铜牌共享同一底图，禁用时保留原位置，直接读取当前报价。
+      const step = (delta:number) => {
+        const cell=tap(body,delta>0?'Plus':'Minus',delta>0?40:-129,cy-499,54,54,()=>{
+          const limit=ticketLimit(p.s);
+          if (!limit || (delta>0 ? this.count>=limit : !(this.count>1))) return;
+          adjust((this.count || 0)+delta);
+        });
+        cell.addComponent(UIOpacity);
+        const token = p.art.pic(cell,'art.token',0,0,49);
+        plate(cell,'Dash',21,5,0,brown,1.5);
+        if (delta>0) plate(cell,'Stem',5,21,0,brown,1.5);
+        return token;
+      };
+      this.decrease=step(-1);
+      this.increase=step(1);
+      const max=key(p,body,'Max','最大',114,cy-499,84,51,()=>{
+        const limit=ticketLimit(p.s);
+        if (limit && limit!==this.count) adjust(limit);
+      },'mid.sky');
+      max.color=Color.WHITE;
+      max.enableOutline=true; max.outlineColor=brown; max.outlineWidth=1;
+      const maxButton=max.node.parent!;
+      maxButton.addComponent(UIOpacity);
+      this.maximum=maxButton.children[0].getComponent(Sprite)!;
+      const unit=node(body,'UnitPrice'), total=node(body,'TotalPrice');
+      for (const row of [unit,total]) {
+        textAt(row,'Label',row===total?'合计':'单价',-48,0,17.5,brown);
+        p.art.pic(row,'money.ruby',-15,0,26,26);
+      }
+      const each=textAt(unit,'Unit',String(ticketPrice),19,0,21,brown);
+      const sum=this.price=textAt(total,'Price','',19,0,21,crimson);
+      const supply=tap(body,'Daily',-94,cy-604,122,58,daily);
       this.buy = key(p,body,'Exchange','',64,cy-604,183,58,() => {
         const count = this.count;
         if (ticketCost(p.s, count) === null) return;
@@ -66,7 +96,39 @@ export class Currency {
           adjust(1);
           p.toast('获得抽卡券 ×' + count.toLocaleString('en-US'));
         }
-      });
+      },'art.sun');
+      this.buy.fontSize=22;
+      // largeOrder 只由当前库存上限决定。输入或删除数字不挪动热区，兑换后若余额跨过阈值则立即恢复横排。
+      this.layoutOrder=(large,amount)=>{
+        const y=cy-(large?489:499), width=large?195:106;
+        field.setPosition(large?0:-44.5,y);
+        field.getComponent(UITransform)!.setContentSize(width,53);
+        inset.node.getComponent(UITransform)!.width=width;
+        number.fontSize=large?18.5:25;
+        this.decrease!.node.parent!.setPosition(-129,y);
+        this.increase!.node.parent!.setPosition(large?129:40,y);
+        maxButton.setPosition(large?129:114,large?cy-546:y);
+        maxButton.getComponent(UITransform)!.width=large?54:84;
+        this.maximum!.node.getComponent(UITransform)!.width=large?54:84;
+        max.fontSize=large?17:20;
+        // 按数字与分组符分别计算报价总宽，使两组以整行为中心，红玉图标不受金额长度影响。
+        const digits=amount.replace(/,/g,'').length;
+        const w=digits*(large?10:12.3)+(amount.length-digits)*(large?6:8);
+        const mid=(66+w)/2-66;
+        each.fontSize=sum.fontSize=large?17:21;
+        each.node.setPosition(large?17:20,0);
+        sum.node.setPosition(w/2+2,0);
+        if (large) {
+          unit.setPosition(-11,cy-533);
+          total.setPosition(-29-mid,cy-559);
+        } else {
+          unit.setPosition(-29-w/2,cy-547.5);
+          total.setPosition(76-(w-37)/2,cy-547.5);
+        }
+        const buttons=cy-(large?607:604);
+        supply.setPosition(-94,buttons);
+        this.buy!.node.parent!.setPosition(63.5,buttons);
+      };
     }
     this.refresh();
   }
@@ -75,7 +137,17 @@ export class Currency {
   private quote() {
     if (!this.price || !this.buy) return;
     const limit = ticketLimit(this.p.s), cost = ticketCost(this.p.s, this.count);
-    this.price.string = '单价 ◆ ' + ticketPrice + '     合计 ◆ ' + (cost === null ? '—' : cost.toLocaleString('en-US'));
+    this.price.string = cost === null ? '—' : cost.toLocaleString('en-US');
+    this.layoutOrder?.(limit>=10000,this.price.string);
+    this.buy.node.parent!.children[0].getComponent(Sprite)!.grayscale=cost===null;
+    const disable=(skin:Sprite,off:boolean)=>{
+      skin.grayscale=off;
+      skin.node.parent!.getComponent(UIOpacity)!.opacity=off?148:255;
+    };
+    disable(this.decrease!,!limit || !(this.count>1));
+    disable(this.increase!,!limit || this.count>=limit);
+    disable(this.maximum!,!limit || this.count===limit);
+    this.quantity!.textLabel!.color=limit>0&&cost===null?crimson:brown;
     this.buy.string = !limit ? '红玉不足' : this.count > limit ?
       (limit >= 10000 ? '超出上限' : '最多 ' + limit.toLocaleString('en-US') + ' 张') :
       cost === null ? '请输入正整数' : this.count >= 10000 ? '确认兑换' :

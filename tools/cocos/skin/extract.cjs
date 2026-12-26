@@ -70,17 +70,21 @@ async function isolate(page, selector, hide, index, long) {
   return sharp({ create:{width:w,height:h,channels:4,background:'#00000000'} }).composite(parts).png().toBuffer();
 }
 
-/** @param browser 无头 Chrome。@returns 无，生成独立的图块、状态和原 CSS 量尺。 */
-async function extract(browser) {
-  const { page, load } = await open(browser, 390);
+/** @param browser 无头 Chrome。@param width CSS 画布宽度。@param selected 需要重排的控件。@param density 屏幕倍率。@returns 控件透明边界，单位为实际像素。 */
+async function extract(browser,width=390,selected,density=1) {
+  const { page, load } = await open(browser, width, density);
+  assert(density===1 || selected, '高清图必须按控件导出，保留原始布局数据');
+  const prefix=density!==1?(width===390?'hd-':'hd-short-'):selected?'compact-':'';
   const boxes = {};
   for (const [id, items] of Object.entries(layers)) {
-    if (process.env.LAYERS && !process.env.LAYERS.split(',').includes(id)) continue;
+    if(selected && !items.some(([key])=>selected.has(key))) continue;
+    if (!selected && process.env.LAYERS && !process.env.LAYERS.split(',').includes(id)) continue;
     await page.evaluate(() => document.getElementById('isolation')?.remove());
     await load(id);
     for (const [key, selector, hide, mode] of items) {
+      if(selected && !selected.has(key)) continue;
       const save = async (name, i = 0) => {
-        const box = await trim(await isolate(page, selector, hide, i, mode === 'long'), name);
+        const box = await trim(await isolate(page, selector, hide, i, mode === 'long'), prefix+name);
         assert(!boxes[name], name + ' 控件重名');
         assert(box, name + ' 没有可见内容');
         boxes[name] = box;
@@ -121,7 +125,8 @@ async function extract(browser) {
 
   }
   await page.close();
-  if (!process.env.LAYERS) fs.writeFileSync(path.join(work, 'boxes.json'), JSON.stringify(boxes));
+  if (!selected && !process.env.LAYERS) fs.writeFileSync(path.join(work, 'boxes.json'), JSON.stringify(boxes));
+  return boxes;
 }
-module.exports = { isolate, trim };
+module.exports = { isolate, trim, extract };
 if (require.main === module) runChrome(extract).catch(e => { console.error(e); process.exitCode = 1; });

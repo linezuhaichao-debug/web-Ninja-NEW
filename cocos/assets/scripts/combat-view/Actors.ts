@@ -1,5 +1,5 @@
 import { ease } from './Field';
-import { clanTime, closeShot, realmFraction, spiritPlace } from './Shot';
+import { clanShade, clanTime, closeShot, poseTime, realmFraction, spiritPlace, thunderCharge } from './Shot';
 import { awakeningTiming } from '../domain/battle/BattleConfig';
 import type { Field } from './Field';
 import { Color, Graphics, Label, Mask, Node, Rect, sp, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
@@ -23,26 +23,9 @@ function move(sk: sp.Skeleton, dt: number): void {
   sk.paused = true;
 }
 
-const drums=['drumL','drum','drumR'];
-const mirrors=['mirrorL','mirrorR','mirror'];
-
-/** @param sk 当前特写骨架。@param id 雷牙或空山。@param clock 原版分镜秒。@returns 无。
- * clanScene 跳过骨架内的三件附件，再按分镜逐个绘制。这里沿用原插槽，只接管显隐。
- * 轨道会在推进时重新挂回附件，因此必须在 move 之后处理，命中刀光仍由原轨道控制。
- */
-function chargeSlots(sk:sp.Skeleton,id:number,clock:number):void {
-  const thunder=id===4;
-  const names=thunder?drums:mirrors;
-  const remain=1-(thunder?ease(clock,.83,1.03):ease(clock,1.86,1.985));
-  for(let i=0;i<names.length;i++) {
-    const slot=sk.findSlot(names[i]);
-    if(!slot) continue;
-    const start=thunder ? .09+i*.17 : .19+i*.19;
-    // 入场前保持挂接，以便蓄力首帧正常点亮。退场后解除挂接，避免后续动画键写回。
-    if(remain>0) slot.color.a=remain*ease(clock,start,start+(thunder ? .125 : .33));
-    else slot.setAttachment(null as unknown as sp.spine.Attachment);
-  }
-}
+// 原作由独立图层绘制这些附件。每次推进轨道后解绑，避免短动作的原始效果叠入分镜。
+const detached=[['cloud','arc'],['blossom','arc'],['ridge','ridgeL','ridgeR','burst','arc'],
+  ['butterfly','arc'],['drumL','drum','drumR','arc'],['mirrorL','mirrorR','mirror','arc']];
 
 /** 固定侧视战场。每个敌人以规则对象为键，避免同编号增援复用阵亡者状态。 */
 export class Actors {
@@ -54,6 +37,7 @@ export class Actors {
   private petAt = 0;
   private finish?: Node;
   private finisher?: sp.Skeleton;
+  private charge?:sp.Skeleton;
   private realm?:UIOpacity;
   private moonCut?:Graphics;
   private setting?:Node;
@@ -62,7 +46,7 @@ export class Actors {
   private scene?:SpriteFrame;
   private veil?:UIOpacity;
   private fade?:UIOpacity;
-  private sign?: sp.Skeleton;
+  private rear?:Graphics;
   private stamp = 0;
 
   /** @param parent 战场。@param rigs 战斗分包。@param field 桥面投影。 */
@@ -112,6 +96,7 @@ export class Actors {
     b.opacity.opacity=Math.round(255*p.opacity*visible);
     b.depth=p.y-(u.id===2&&clip==='attack'&&u.action?.basic==='close'?p.air+0.00975:0);
     this.contact.observe(f,u,p,b.ground,b.sk,b.state);
+    if(f.awake) b.state.string='';
   }
 
   /** @param f 本局战斗。@returns 无。按队列消费表现，不从动画事件修改生命或库存。 */
@@ -154,7 +139,7 @@ export class Actors {
   private enter(id:number) {
     this.finish=node(this.front,'Awaken'+id);
     this.fade=this.finish.addComponent(UIOpacity);
-    this.veil=plate(id===0?this.plane:this.finish,'Shade',400,this.field.viewport,0,new Color(16,19,40,id===0?255:150)).addComponent(UIOpacity);
+    this.veil=plate(id<6?this.plane:this.finish,'Shade',400,this.field.viewport,0,ink).addComponent(UIOpacity);
     if (this.rigs.realms) {
       this.scene=new SpriteFrame();
       this.scene.texture=this.rigs.realms.texture;
@@ -166,6 +151,7 @@ export class Actors {
         this.setting.setSiblingIndex(this.plane.getSiblingIndex());
         this.setting.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
       }
+      if(id>0&&id<6) this.setting=node(this.plane,'Landscape');
       let backdrop=this.setting??this.finish;
       if(id===0&&!this.field.reduced) {
         // 只让月景进入模板。演员、火焰、命中数字均为同级节点，独立交给 Curtain 合成。
@@ -180,14 +166,17 @@ export class Actors {
       sprite.spriteFrame=this.scene;
       sky.getComponent(UITransform)!.setContentSize(wide,wide*598/398);
       this.realm=sky.addComponent(UIOpacity);
-      if(this.setting) this.filter=plate(this.setting,'Shade',420,this.field.viewport,0,new Color(16,19,40,id===8?112:id===9?83:74)).addComponent(UIOpacity);
+      if(id>=7&&this.setting) this.filter=plate(this.setting,'Shade',420,this.field.viewport,0,new Color(16,19,40,id===8?112:id===9?83:74)).addComponent(UIOpacity);
     }
-    this.sign=actor(this.finish,this.rigs.get('signs')!,'Seal',0,this.field.middle+80,1);
-    this.sign.setAnimation(0,'awaken-'+id,false);
+    if(id>=7) {
+      const behind=node(this.plane.parent!,'SpiritField');
+      behind.setSiblingIndex(this.plane.getSiblingIndex());
+      this.rear=behind.addComponent(Graphics);
+    }
     this.finisher=actor(this.finish,this.rigs.get('awaken-'+id)!,'Finisher',0,0,1);
     this.finisher.setAnimation(0,'awaken',false);
-    this.curtain=new Curtain(this.finish,this.field,id===0?this.rigs.lotus:undefined);
-    this.elapsed=0;
+    this.curtain=new Curtain(this.finish,this.field,id===0?this.rigs.lotus:undefined,id>0&&id<6?this.rigs.get('awaken-'+id):undefined);
+    this.pose=0;
   }
 
   /** @param fraction 尚未揭开的比例。@param top 战场上沿。@param h 原版 400 宽画幅高度。
@@ -198,13 +187,13 @@ export class Actors {
     const g=this.moonCut!;
     g.node.active=fraction>0;
     if(!fraction) return;
-    if(fraction===1&&this.elapsed>0) return;
-    if(fraction<1) {
+    {
       // 切回桥面时画幅变短，按 lotusCloseUp 的退出段重新取景，让切口下缘露出屋脊。
       const exit=ease(t*1.28,1.085,1.245);
-      const width=Math.max(410,h/1.5+10)+36*exit;
+      const push=1-ease(t*1.28,.27,.56);
+      const width=Math.max(410,h/1.5+10)+58*push+36*exit;
       const left=(400-width)*(.36+exit*.58);
-      const y=Math.min(0,Math.max(h-width*1.5,h*.568-width*.675-13));
+      const y=Math.min(0,Math.max(h-width*1.5,h*.568-width*.675-13+15*push));
       const sky=this.realm!.node;
       sky.getComponent(UITransform)!.setContentSize(width*.975,width*1.5*.975);
       sky.setPosition((left+width/2-200)*.975,top-(y+width*.75)*.975);
@@ -236,12 +225,15 @@ export class Actors {
         if(this.veil?.node.parent===this.plane) this.veil.node.destroy();
         this.veil=undefined;
         this.finish.destroy();
+        this.charge=undefined;
         this.finish=undefined;
         this.scene?.destroy();
         this.scene=undefined;
         this.realm=undefined;
         this.moonCut=undefined;
         this.curtain=undefined;
+        this.rear?.node.destroy();
+        this.rear=undefined;
         this.setting?.destroy();
         this.setting=undefined;
         this.filter=undefined;
@@ -258,20 +250,27 @@ export class Actors {
     const end=duration-t;
     const focus=id===0?ease(t,0,.082):bigPet?ease(t,0,.26):quiet?1:ease(t,0,.06);
     this.fade!.opacity=Math.round(255*focus*ease(end,0,bigPet?.17:.29));
-    this.veil!.opacity=Math.round(255*(1-fraction));
+    const clock=id>0&&!bigPet?clanTime(id,t):t;
+    this.veil!.opacity=id>0&&!bigPet?Math.round(this.fade!.opacity*clanShade(id,t)):0;
     if(this.realm) {
       this.realm.opacity=this.moonCut?255:Math.round(255*fraction);
       if(this.moonCut) this.cutMoon(fraction,top,h,t);
-      const k=quiet?1:1+.10*(1-ease(t,.03,.28));
-      this.realm.node.setScale(k,k,1);
+      if(!bigPet&&id>0) {
+        // clanLandscape 近景与回场使用不同画幅，取景始终锚定原画各自的主体。
+        const travel=quiet?0:ease(clock,.09,[0,1.28,.82,.61,.8,.86][id]);
+        const zoom=1.015+.105*(quiet?0:1-ease(clock,.03,.28))+.024*travel;
+        const wide=Math.max(390,h*.975*398/598)*zoom,tall=wide*598/398;
+        const focusY=[0,.49,.61,.48,.54,.49][id]+[0,.098,-.21,.109,-.11,.11][id]*travel;
+        this.realm.node.getComponent(UITransform)!.setContentSize(wide,tall);
+        this.realm.node.setPosition((.02-.15*travel)*(wide-390),top-h*.975/2+(focusY-.5)*(tall-h*.975));
+      }
     }
     if(bigPet&&this.setting&&this.realm) {
-      // 场景需覆盖刘海区背后的整段天际线。角色脚底仍按原战斗视口投影。
-      const extendedTop=this.field.viewport/2;
-      const height=h*.975+extendedTop-top;
+      // 原版收镜后只替换战场矩形，顶部安全区仍透出桥景。
+      const height=h*.975;
       const age=t-hit;
       const alpha=id===8?ease(t,0,.42)*(1-ease(age,.08,.51)):ease(t,-.38,.36)*(1-ease(age,.15,.55));
-      this.setting.setPosition(0,extendedTop-height/2);
+      this.setting.setPosition(0,top-height/2);
       const area=this.setting.getComponent(UITransform)!;
       if(area.height!==height) area.setContentSize(390,height);
       this.veil!.opacity=0;
@@ -285,18 +284,15 @@ export class Actors {
       this.realm.node.setPosition(id===8?0:(.5-[.67,0,.69,.72,.66][id-7])*(wide-390),
         id===8?height*.1:([.5,0,.34,.46,.40][id-7]-.5)*(tall-height));
     }
-    move(this.sign!,t-this.elapsed);
-    move(sk,t-this.elapsed);
-    if(id===4||id===5) chargeSlots(sk,id,clanTime(id,t));
-    this.elapsed=t;
-    this.curtain!.render(f);
-    if(id===0) {
-      // lotusScene 的 skip 同时传给特写和突进。刀光与飞瓣由前景单独合成，避免穿过切口。
-      const empty=null as unknown as sp.spine.Attachment;
-      sk.findSlot('cloud')?.setAttachment(empty);
-      sk.findSlot('arc')?.setAttachment(empty);
+    const sample=poseTime(id,t,quiet),prev=this.pose;
+    this.pose=sample;
+    if(sample<prev) sk.setAnimation(0,'awaken',false);
+    move(sk,sample<prev?sample:sample-prev);
+    if(!bigPet) {
+      sk._skeleton.updateWorldTransform();
+      for(const name of detached[id]) sk.findSlot(name)?.setAttachment(null as unknown as sp.spine.Attachment);
     }
-    this.sign!.node.active=fraction<1&&t<hit;
+    this.curtain!.render(f,this.rear);
     const head=sk.findBone('head');
     const targets=f.enemies.filter(u=>u.hp||a.cast.targets?.includes(u));
     let x=0,y=0;
@@ -306,14 +302,39 @@ export class Actors {
     }
     const p=bigPet?spiritPlace(id,true,t,h,quiet):closeShot(id,t,h,quiet,head!,
       targets.length?x/targets.length:251,targets.length?y/targets.length:h*.69);
+    if(id===1||id===5) {
+      const alpha=id===1?(1-ease(t-hit,.526,.599))*(quiet?Math.abs(1-2*fraction):1):1-ease(clock,2.55,3);
+      sk.color=new Color(255,255,255,Math.round(255*alpha));
+    }
+    if(id===3) {
+      const pass=clock>=.73&&clock<=1.02,back=clock>=1.15&&clock<=1.44;
+      const alpha=clock<.73?1-ease(clock,.465,.64):pass||back?1:ease(clock,1.34,1.49)*(1-ease(clock,2.26,2.54));
+      sk.color=new Color(255,255,255,Math.round(255*alpha));
+      sk.node.angle=quiet?0:pass?7.45:back?-7.45:0;
+    }
     if(id===4) {
-      const clock=clanTime(id,t);
-      const dive=clock>=1.125;
+      const dive=fraction<1;
+      // thunderScene 在切镜的 100 毫秒内同时画两种姿势。共用骨架资源，蓄力层不接收战斗事件。
+      const overlap=dive&&fraction>0;
+      if(overlap) {
+        if(!this.charge) {
+          this.charge=actor(this.finish!,this.rigs.get('awaken-4')!,'Charge',0,0,1);
+          this.charge.node.setSiblingIndex(sk.node.getSiblingIndex());
+        }
+        const old=this.charge,at=poseTime(4,t,quiet,true),q=thunderCharge(clock,h,quiet);
+        old.node.active=true;
+        const previous=old.getCurrent(0)?.trackTime??-1;
+        if(previous<0||at<previous) old.setAnimation(0,'awaken',false);
+        move(old,previous<0||at<previous?at:at-previous);
+        for(const name of detached[4]) old.findSlot(name)?.setAttachment(null as unknown as sp.spine.Attachment);
+        old.node.setPosition((q.x-200)*.975,top-q.y*.975);
+        old.node.setScale(q.z*.975,q.z*.975,1);
+        old.color=new Color(255,255,255,Math.round(255*fraction));
+      } else if(this.charge) this.charge.node.active=false;
       const alpha=dive?(1-fraction)*(1-ease(clock,1.5,1.64)):fraction;
       sk.color=new Color(255,255,255,Math.round(255*alpha));
       if(dive) {
         // 取刚推进过的骨位。原站位在 400 宽、Y 向下的画布里，Spine 局部 Y 向上。
-        sk._skeleton.updateWorldTransform();
         const edge=sk.findBone('edge')!;
         const angle=quiet?0:Math.atan2(h*.395,(targets.length?x/targets.length:251)+47);
         const ex=edge.worldX+55*edge.a,ey=-edge.worldY-55*edge.c;
@@ -323,16 +344,23 @@ export class Actors {
       }
     }
     sk.node.setPosition((p.x-200)*.975,top-p.y*.975);
-    sk.node.setScale(p.z*.975,p.z*.975,1);
-    if(id===0) {
+    sk.node.setScale(p.z*.975*(id===3&&clock>=1.15&&clock<=1.44?-1:1),p.z*.975,1);
+    if(!bigPet) {
       // 原作先绘暗场，再画受击者。沿用当帧的深度排序，把敌人移到遮罩前，退场后恢复混排。
-      this.veil!.opacity=Math.round(lotusShade(t,quiet)*255);
-      if(this.veil!.opacity) {
+      if(id===0) this.veil!.opacity=Math.round(lotusShade(t,quiet)*255);
+      if(t>.25||quiet) {
         const enemies=targets.map(u=>this.bodies.get(u)!).filter(Boolean).sort((a,b)=>b.depth-a.depth);
-        for(const body of enemies) body.root.setSiblingIndex(this.plane.children.length-1);
+        const age=t-hit,loft=id===2&&!quiet?(1-(1-Math.max(0,Math.min(1,age/.17)))**3)*(1-ease(t,1.99,2.36)):0;
+        for(const body of enemies) {
+          if(loft) {
+            const q=body.root.position;
+            body.root.setPosition(q.x+7.8*loft,q.y+41*loft);
+          }
+          body.root.setSiblingIndex(this.plane.children.length-1);
+          if(id) body.opacity.opacity=Math.round(body.opacity.opacity*(1-fraction));
+        }
       }
-      this.sign!.node.active=false;
     }
   }
-  private elapsed=0;
+  private pose=0;
 }

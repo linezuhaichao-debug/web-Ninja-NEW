@@ -1,4 +1,4 @@
-import { Color, Node } from 'cc';
+import { Color, Node, Rect, Sprite } from 'cc';
 import { paper, plate } from '../arena/Controls';
 import { heroes, names, petInfo } from '../domain/Catalog';
 import { equippedItem, gearSlots, growthHints, improvement, petValue, stats } from '../domain/Growth';
@@ -10,24 +10,30 @@ import { gearIcon } from './GearArt';
 import { equip } from './Forge';
 
 interface Info {
-  p: Page; id: number; root: Node; layer: Node; mode: number;
+  p: Page; id: number; root: Node; layer: Node; mode: number; cut:number;
   ability(big:boolean):void;
   show(tab:number):void;
   focus():void;
 }
 
 /** @param ctx 当前角色和纸面。@returns 无。原始属性与装备加成使用战斗同一函数。 */
-function overview({p,id,root,ability,show}:Info) {
+function overview({p,id,root,ability,show,cut}:Info) {
   const hero=p.s.roster[id], beast=p.s.pets[id], pet=id>6;
   if (pet) {
     const power = beast ? petValue(p.s,id) : petInfo(id)[3];
-    title(root,'Power','威力',-56,beast?233:211,24);
-    textAt(root,'Value',String(power),34,beast?233:211,34,crimson);
-    if (!beast) title(root,'Lock','🔒 未获得',0,248,17);
-    key(p,root,'Tab2',!beast?'前往转盘':p.s.pet===id?'已出战':'设为出战',0,57,245,59,()=>{
+    const y=beast?233-cut:209-cut*2/3;
+    title(root,'Power','威力',beast?-52:-38,y,beast?32:27);
+    textAt(root,'Value',String(power),beast?39:34,y,beast?48:37,crimson);
+    if (!beast) {
+      p.art.pic(root,'trim.slate',0,253-cut,122,27);
+      p.art.pic(root,'trim.lock',-29,253-cut,17);
+      title(root,'Lock','未获得',12,253-cut,17,paper);
+    }
+    const deploy=key(p,root,'Tab2',!beast?'前往转盘':p.s.pet===id?'已出战':'设为出战',0,56,245,59,()=>{
       if (!beast) { p.navigate(2); return; }
       if (p.s.pet!==id && p.confirm({type:'deploy',slot:3,id})) { show(0); }
     });
+    if(beast&&p.s.pet===id) deploy.node.parent!.children[0].getComponent(Sprite)!.grayscale=true;
   } else if (!hero) {
     [heroes[id][4],heroes[id][5]].forEach((n,i)=>{
       const x=(i-.5)*161;
@@ -40,62 +46,97 @@ function overview({p,id,root,ability,show}:Info) {
   } else {
     const stat=stats(p.s,id);
     [stat.atk,stat.hp].forEach((value,i)=>{
-      const y=267-i*42;
-      plate(root,'AttributeRow',317,38,y,new Color(167,87,39,38),7);
-      p.art.pic(root,i?'trim.heart':'nav.battle',-125,y,31,31);
-      title(root,'Attribute',i?'生命':'攻击',-62,y,24);
-      textAt(root,'Number',String(value),103,y,29,crimson);
+      const y=267.6-i*42.8-cut*2/3;
+      plate(root,'AttributeRow',317,38,y,new Color(197,123,70,38),7);
+      p.art.pic(root,i?'trim.heart':'nav.battle',-123.5,y,31,31);
+      title(root,'Attribute',i?'生命':'攻击',-58,y,23);
+      textAt(root,'Number',String(value),139-String(value).length*8.8,y,30,crimson);
     });
 
   }
-  abilityCards(p,root,id,pet?148:hero?138:203,ability);
+  abilityCards(p,root,id,pet?(beast?148-cut/2:139-cut/3):hero?138-cut/3:203-cut/2,ability,pet?325:317);
+}
+
+/** @param p 页面。@param root 纸页。@param x,y 中心。@param w 箭头宽度。@returns 无。
+ * 沿用升级行的金色箭头，截取独立的帧引用，不改整张共享图集。
+ */
+function arrow(p:Page,root:Node,x:number,y:number,w:number) {
+  const sprite=part(p,root,'costSheet',x,y,w,w*.76);
+  const frame=sprite.spriteFrame!.clone(),r=frame.rect;
+  frame.rect=new Rect(r.x+205,r.y+50,26,20);
+  sprite.spriteFrame=frame;
+  root.once(Node.EventType.NODE_DESTROYED,()=>frame.destroy());
 }
 
 /** @param ctx 当前角色。@returns 无。升级预览在独立对象上估算，确认时再按原报价扣费。 */
-function growth({p,id,root,mode,show,focus}:Info) {
+function growth({p,id,root,mode,show,focus,cut}:Info) {
   const {s}=p, pet=id>6, star=pet||mode===2;
   const q=improvement(s,id,star);
   const add=q.full?0:1;
   if (pet) {
     const rank=s.pets[id].rank;
     const next=petValue({...s,pets:{...s.pets,[id]:{...s.pets[id],rank:rank+add}}},id);
-    title(root,'Rank','阶级  '+rank+'  ➜  '+(rank+add),0,232,28,crimson);
-    title(root,'Power','技能威力  '+petValue(s,id)+'  ➜  '+next,0,191,23,crimson);
+    const y=233-cut;
+    title(root,'Rank','阶级',-51,y,30);
+    title(root,'Power','技能威力',-99,y-42,25);
+    plate(root,'Rule',325,1,y-21,new Color(190,149,87,119));
+    [[rank,rank+add],[petValue(s,id),next]].forEach(([now,after],i)=>{
+      const row=y-i*42,size=i?35:44;
+      textAt(root,'From',String(now),q.full?63:1,row,size,crimson);
+      if(q.full) return;
+      arrow(p,root,i?55:41,row,i?26:36);
+      textAt(root,'To',String(after),i?117:81,row,size,crimson);
+    });
   } else {
     const hero=s.roster[id], old=stats(s,id);
     const next=stats({...s,roster:{...s.roster,[id]:{...hero,lv:hero.lv+(star?0:add),star:hero.star+(star?add:0)}}},id);
-    if (!star) part(p,root,'costSheet',0,211);
-    else {
-      stars(p,root,hero.star,hero.star,-79,296,Math.min(24,133/hero.star));
-      stars(p,root,hero.star+add,hero.star+add,82,296,Math.min(24,133/(hero.star+add)));
-      title(root,'Arrow','➜',0,296,22,crimson);
-      title(root,'Costs','进阶消耗',0,207,16);
+    const offset=cut*.8;
+    if (!star&&!q.full) part(p,root,'costSheet',0,211-offset,388,290);
+    else if(!q.full) {
+      stars(p,root,hero.star,hero.star,-86,295-offset,Math.min(25.35,145/hero.star));
+      stars(p,root,hero.star+add,hero.star+add,86,295-offset,Math.min(25.35,145/(hero.star+add)));
+      arrow(p,root,0,295-offset,28);
+      plate(root,'Rule',317,1,206-offset/2,new Color(170,115,70));
+      plate(root,'Strip',119,20,206-offset/2,new Color(155,101,56),9);
+      title(root,'Costs','进阶消耗',0,206-offset/2,17,paper);
     }
     [[hero.lv,hero.lv+add],[old.atk,next.atk],[old.hp,next.hp]].forEach(([now,after],i)=>{
-      const y=295-i*30;
+      const y=295-i*30-offset-(star?1.5:0);
+      if(q.full) {
+        title(root,'Type',[star?'星级':'等级','攻击','生命'][i],-65,y,20);
+        textAt(root,'Value',String(!i&&star?hero.star:now),91,y,23,brown);
+        return;
+      }
       if (star && !i) return;
       if (star) {
-        p.art.pic(root,i===1?'nav.battle':'trim.heart',-131,y,23,23);
-        title(root,'Type',i===1?'攻击':'生命',-94,y,18);
-        title(root,'Change','➜',23,y,18,crimson);
+        plate(root,'AttributeRow',317,28.9,y,new Color(167,87,39,38),7);
+        p.art.pic(root,i===1?'nav.battle':'trim.heart',-129,y,26,26);
+        title(root,'Type',i===1?'攻击':'生命',-90,y,20);
+        arrow(p,root,24,y,26);
+        if(after>now) title(root,'Change','↑',139,y,23,green);
       }
-      textAt(root,'From',String(now),-28,y,19,brown);
-      textAt(root,'To',String(after),85,y,19,green);
+      textAt(root,'From',String(now),-28.5,y,23,brown);
+      textAt(root,'To',String(after),85.5,y,23,green);
     });
   }
-  const y=pet?133:166;
-  if (!q.full) {
-    if (star) face(p,root,id,-129,y,47);
-    else part(p,root,'scroll',-129,y,47);
-    part(p,root,'coin',33,y,47);
-    [q.material,'铜钱'].forEach((name,i)=>{
-      const x=-59+158*i, have=i?s.gold:q.have, cost=i?q.gold!:q.cost;
-      title(root,'Label',name,x,y+10,14,brown,94);
-      textAt(root,'Sum',short(have)+' / '+short(cost),x,y-10,14,have<cost?crimson:green);
-    });
-  } else title(root,'Full','已满级',0,y,18,green);
-  key(p,root,'Grow',q.full?'已满级':'确认'+q.title,0,pet?57:105,245,59,()=>{
-    if (q.full) return;
+  if(q.full) {
+    title(root,'Full','已达最高'+(pet?'阶级':star?'星级':'等级'),0,pet?100:145,28,crimson);
+    return;
+  }
+  const y=pet?128-cut/2:166-cut*.4-(star?1:0);
+  [q.material,'铜钱'].forEach((name,i)=>{
+    const x=i?57:pet?-108:-104, have=i?s.gold:q.have, cost=i?q.gold!:q.cost;
+    if(pet) p.art.pic(root,'trim.paper',i?82:-82,y,160,54);
+    if (!i&&star) face(p,root,id,x-27.5,y,47);
+    else part(p,root,i?'coin':'scroll',x-27.5,y,47);
+    const number=short(have);
+    const width=number.length*9-(number.includes('.')?4:0);
+    title(root,'Label',name,x+name.length*7,y+10,14,brown);
+    textAt(root,'Have',number,x+width/2,y-9,17,have<cost?crimson:green);
+    const need='/ '+short(cost);
+    textAt(root,'Need',need,x+width+4+need.length*3.9,y-9,15,brown);
+  });
+  const button=key(p,root,'Grow','确认'+q.title,0,pet?56:105-cut*.2,245,59,()=>{
     if (q.missing) return p.toast(q.missing+'，可通过'+(q.material==='修行卷轴'||q.missing==='铜钱不足'?'战斗':'转盘')+'获取');
     if (p.confirm({type:'grow',id,star})) {
       show(mode);
@@ -103,37 +144,42 @@ function growth({p,id,root,mode,show,focus}:Info) {
       p.toast(names[id]+q.title+'成功');
     }
   });
+  if(!q.missing) dot(p,button.node.parent!,106,20);
 }
 
 /** @param ctx 角色详情。@returns 无。两个槽位按实例维护，状态变化刷新当前页。 */
 function mounted({p,id,root,layer,show}:Info) {
-  const values=stats(p.s,id);
+  const values=stats(p.s,id),hints=growthHints(p.s);
+  plate(root,'Rule',1,20,269,new Color(174,107,60));
   gearSlots.forEach(({type,stat},slot)=>{
-    const x=(slot-0.5)*178;
-    p.art.pic(root,slot?'trim.heart':'nav.battle',x-59,269,33,32);
-    title(root,'Attr',stat,x-15,269,21);
-    textAt(root,'Point',String(slot?values.hp:values.atk),x+41,269,21,crimson);
+    const x=(slot-.5)*185;
+    const center=(slot-.5)*163;
+    p.art.pic(root,slot?'trim.heart':'nav.battle',center-53,269,31,31);
+    title(root,'Attr',stat,center-11,269,19.5);
+    textAt(root,'Point',String(slot?values.hp:values.atk),center+42,269,30,crimson);
     const item=equippedItem(p.s,id,slot);
-    const btn=tap(root,'Slot'+slot,x,163,172,169,()=>equip(p,layer,id,slot,()=>show(3)));
-    p.art.pic(btn,'mount.paper',0,0,172,169);
-    if (item!=null) gearIcon(p,btn,item,0,16,117);
-    else p.art.pic(btn,'mount.plus',0,9,68);
-    p.art.pic(btn,'mount.name',0,-61,145,36);
-    title(btn,'Item',item==null?type:names[p.s.equips[item].kind],0,-61,18,paper);
+    const btn=tap(root,'Slot'+slot,x,163.5,174,169,()=>equip(p,layer,id,slot,()=>show(3)));
+    p.art.pic(btn,'mount.paper',0,0,174,169);
+    if (item!=null) gearIcon(p,btn,item,0,11,140);
+    else p.art.pic(btn,'mount.plus',0,10,61);
+    p.art.pic(btn,'mount.name',0,-67.5,item==null?139:152,31);
+    title(btn,'Item',item==null?type:names[p.s.equips[item].kind],0,-67.5,19,paper);
+    if(item==null?hints.fillable[slot].has(id):hints.gear.has(item)) dot(p,btn,73,73);
   });
 }
 
 /** @param ctx 角色和选中的页签。@returns 无。坐标原点在安全区底边，保留底栏和上层立绘重叠。 */
 export function dossier(ctx: Info) {
-  const {p,id,root,mode,show}=ctx;
+  const {p,id,root,mode,show,cut}=ctx;
   const pet=id>6, owned=!!(p.s.roster[id]||p.s.pets[id]);
   const hints=growthHints(p.s);
   if (pet) {
-    part(p,root,'petPaper',0,188);
-    part(p,root,mode?'evolveTabs':'petTabs',0,300);
-    if (hints.pets.has(id)) dot(p,root,149,323);
+    part(p,root,'petPaper',0,188-cut/2,389,373-cut);
+    part(p,root,mode?'evolveTabs':'petTabs',0,300-cut);
+    if (hints.pets.has(id)) dot(p,root,152,320-cut);
   } else {
-    part(p,root,mode===3?'mountPaper':'heroPaper',0,mode===3?168:161);
+    if(mode===3) part(p,root,'mountPaper',0,168);
+    else part(p,root,'heroPaper',0,161-cut/2,390,389-cut);
     if (!owned) {
       part(p,root,'unowned',0,33);
       overview(ctx);
@@ -143,7 +189,7 @@ export function dossier(ctx: Info) {
     [false,hints.level.has(id),hints.star.has(id),hints.owners.has(id)||hints.fillable.some(items=>items.has(id))]
       .forEach((ready,i)=>{ if(ready) dot(p,root,(i-1.5)*92+34,55); });
   }
-  for(let i=0;i<(pet?2:4);i++) tap(root,'Tab'+i,pet?(i-0.5)*162:(i-1.5)*92,pet?300:33,pet?162:89,58,()=>{
+  for(let i=0;i<(pet?2:4);i++) tap(root,'Tab'+i,pet?(i-0.5)*162:(i-1.5)*92,pet?300-cut:33,pet?162:89,60,()=>{
     if(!owned && i) return;
     show(i);
   });

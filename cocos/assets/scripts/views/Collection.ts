@@ -1,15 +1,23 @@
-import { Color, director, Director, Node, sp, UITransform } from 'cc';
+import { Color, director, Director, Graphics, Mask, Node, sp, UITransform } from 'cc';
 import { actor } from '../arena/Squad';
 import { ArenaAssets } from '../arena/ArenaAssets';
-import { action, gold, ink, node, paper, plate } from '../arena/Controls';
-import { heroes, ids, names } from '../domain/Catalog';
+import { alignCaption, action, gold, ink, node, paper, plate } from '../arena/Controls';
+import { heroes, ids, names, quality } from '../domain/Catalog';
 import { inspectAbility } from './Ability';
 import { growthHints } from '../domain/Growth';
 import { dossier } from './Dossier';
 import { part, stars, dot, title, dockHeight } from './Skin';
-import { tap, textAt, wine } from './Layout';
+import { tap, textAt, tiers, wine } from './Layout';
 import type { Page } from './Layout';
 
+/** @param parent 立绘名签。@param id 图鉴编号。@param x,y 菱形中心。@returns 无，颜色取角色品质。 */
+function jewel(parent:Node,id:number,x:number,y:number) {
+  const gem=node(parent,'Quality',x,y);
+  gem.angle=45;
+  const tier=quality[id],colors=[ink,gold,ink,tier?tiers[tier]:new Color(227,236,246)];
+  [19,16,13,10].forEach((size,i)=>plate(gem,'Rim',size,size,0,colors[i]));
+  plate(gem,'Light',1.5,7,1,paper).setPosition(-3,1);
+}
 
 /** @param p 图鉴页。@param id 角色号。@returns 无，进入完整详情时独立管理立绘分包和各层返回。 */
 function detail(p: Page, id: number): void {
@@ -23,7 +31,10 @@ function detail(p: Page, id: number): void {
   const illustration = node(layer,'Artwork');
   const stage = node(layer,'Portrait');
   const foot = node(layer,'Eaves');
-  const petSheet = Math.min(376,Math.max(343,(top-bottom)*0.519));
+  // 与 profile.css 的容器断点一致。只缩短纸面，技能卡和页签不跟着纵向拉伸。
+  const compact=width*35>(top-bottom)*18;
+  const petSheet = (compact?36.89:38.52)*9.75;
+  const heroSheet = ((compact?29.37:29.96)+6.704)*9.75;
   const controls = node(layer,'Controls');
   let loading=false,closed=false,full=false,mode=0,animated=false;
   let figure:sp.Skeleton|undefined;
@@ -36,7 +47,7 @@ function detail(p: Page, id: number): void {
     const ratio=Math.max(width/rect.width,height/rect.height);
     bg.node.getComponent(UITransform)!.setContentSize(rect.width*ratio,rect.height*ratio);
     for(const parent of [backdrop,illustration,foot]) for(const child of [...parent.children]) child.destroy();
-    const base=full?bottom:bottom+(pet?petSheet:mode===3?370:Math.min(357,(top-bottom)*0.508));
+    const base=full?bottom:bottom+(pet?petSheet:mode===3?370.15:heroSheet);
     const room=top-base;
     // motion.js 在 512 宽骨骼外加左右各 64、上下各 44 像素透明区。
     // 缩放守住原版画布的边界，脚底是骨架原点。半身和全身视图各自计算。
@@ -51,12 +62,16 @@ function detail(p: Page, id: number): void {
     stage.active=!staticArt||animated;
     illustration.active=staticArt&&!animated;
     if (full&&!pet) {
-      art.pic(foot,'scene.eaves',0,bottom+6,438);
+      const eaves=art.get('scene.eaves').rect;
+      art.pic(foot,'scene.eaves',0,bottom-37.15+219*eaves.height/eaves.width,438);
       art.pic(foot,'art.moon',0,bottom+59,64);
     }
     if (pet&&full) art.pic(backdrop,'art.rockbase',0,base+136,572,177);
-    else if (pet) part(p,backdrop,'crest',0,base+49);
-    else if (!full && mode!==3) part(p,backdrop,'leaves',-16,top-room*0.36);
+    else if (pet) {
+      const locked=!p.s.pets[id];
+      if(locked) art.pic(backdrop,'art.rockbase',0,base+39,447,138);
+      else part(p,backdrop,'crest',0,base+49);
+    } else if (!full && mode!==3) part(p,backdrop,'leaves',-11,top-145);
     if (!staticArt) return;
     const asset = pet ? full?'v10.wispfox':'art.fox' : full?'art.akafull':mode===3?'v10.equipduo':'art.hero';
     // CSS object-fit:contain 先按原图长宽比求交，再按画框中心定位。禁止单轴拉伸角色。
@@ -101,7 +116,7 @@ function detail(p: Page, id: number): void {
       pulse.trackEnd=.87;
     }
   };
-  const pose=tap(layer,'Pose',0,(top+bottom)/2,width,top-bottom,()=>{
+  const pose=tap(layer,'Pose',0,(top+bottom-68)/2,width,top-bottom-68,()=>{
     if (staticArt) {
       if (!full) return;
       animated=!animated; position();
@@ -120,14 +135,14 @@ function detail(p: Page, id: number): void {
     restore.active=full;
   };
 
-  tap(layer,'Back',-151,top-33,66,56,()=>{
+  tap(layer,'Back',-150.25,top-32.5,65.3,53.6,()=>{
     if (full) return zoom();
     if (closed) return;
     closed=true;
     p.navigate(p.tab);
     if (!loading) director.once(Director.EVENT_AFTER_DRAW,()=>res.release());
   });
-  tap(layer,'Zoom',159,top-33,59,55,zoom);
+  tap(layer,'Zoom',159.65,top-32.5,57,53.6,zoom);
   const ability=(big:boolean)=>inspectAbility(p,layer,id,big);
   let info:Node|undefined;
   const show=(tab:number)=>{
@@ -140,28 +155,31 @@ function detail(p: Page, id: number): void {
       const plaque=node(box,'Scroll',pet?-151:-157,top-bottom-(pet?142:113));
       if (pet) art.pic(plaque,'trim.name',0,0,51,153);
       else art.pic(plaque,'art.redpaint',0,0,146,56).node.angle=83;
-      title(plaque,'Name',names[id].split('').join('\n'),0,0,26,pet?ink:paper);
-      if (beast) stars(p,box,beast.rank,beast.rank,0,petSheet+13,28);
+      title(plaque,'Name',names[id].split('').join('\n'),0,0,27,pet?ink:paper);
+      if(!pet) art.pic(plaque,'art.moon',0,45,29);
+      jewel(plaque,id,0,pet?-66:-57);
+      if (beast) stars(p,box,beast.rank,beast.rank,0,petSheet+14,30.7);
     } else {
-      if (!id) part(p,box,'identity',-128,385);
+      const label=node(box,'Labels',0,heroSheet-357.5);
+      if (!id) part(p,label,'identity',-128,385);
       else {
-        art.pic(box,'trim.inkName',-126,386,134,61);
-        title(box,'Name',names[id],-126,386,33,paper);
+        art.pic(label,'trim.inkName',-126,386,134,61);
+        title(label,'Name',names[id],-126,386,41,paper);
       }
-      art.pic(box,'detail.tag',-32,406,91,36);
-      title(box,'Type',heroes[id][1],-38,406,20,paper);
+      art.pic(label,'detail.tag',-33,406,91,36);
+      title(label,'Type',heroes[id][1],-33,406,22,paper);
+      jewel(label,id,8,406);
       if(hero) {
         const span=Math.min(170,hero.star*23.2);
-        const badge=plate(box,'Level',101+span,33,372,new Color(23,31,56,238),8);
+        const badge=plate(label,'Level',101+span,33,372,new Color(23,31,56,238),8);
         badge.setPosition(-85+(101+span)/2,372);
-        art.pic(box,'detail.level',-38,372,94,33);
-        textAt(box,'LevelText','Lv. '+ hero.lv,-38,372,22,wine);
-        stars(p,box,hero.star,hero.star,9+span/2,372,span/hero.star);
+        art.pic(label,'detail.level',-38,372,94,33);
+        textAt(label,'LevelText','Lv. '+ hero.lv,-38,372,23,wine);
+        stars(p,label,hero.star,hero.star,9+span/2,372,span/hero.star);
       }
     }
     const panel=pet?node(box,'PetSheet'):box;
-    if (pet) panel.setScale(1,petSheet/376,1);
-    dossier({p,id,root:panel,layer,mode,ability,show,focus});
+    dossier({p,id,root:panel,layer,mode,ability,show,focus,cut:pet?376-petSheet:357.5-heroSheet});
   };
   show(0);
 }
@@ -172,27 +190,42 @@ export function collection(p: Page): void {
   const hints = growthHints(p.s);
   const count = pool.filter(id => p.s.roster[id] || p.s.pets[id]).length;
   const start = p.top - 145;
-  const h = Math.max(118, (start - p.bottom - dockHeight(p) - 12) / 3);
+  const h = Math.max(124.8, (p.top-p.bottom-dockHeight(p)-157.08) / 3);
   pool.forEach((id,i) => {
     const wide = pool.length % 2 && i === pool.length - 1;
     const w = wide ? 223 : 183;
     const x = wide ? 0 : i % 2 ? 95.5 : -95.5;
     const card = tap(p.root, 'Character' + id, x, start - h * (Math.floor(i / 2) + 0.5), w,h-1, () => detail(p,id));
-    const image = part(p,card,'card' + id,0,0,w,h-1);
+    part(p,card,'card' + id,0,0,w,h-1);
     const hero = p.s.roster[id], pet = p.s.pets[id];
     if (!hero && !pet) {
-      image.grayscale = true;
-      image.color = new Color(151,151,151);
+      // 仅灰化绘马内窗。卡框已与头像合图，按木檐折线裁出第二层，不影响名签和锁。
+      const crop=node(card,'Window');
+      crop.getComponent(UITransform)!.setContentSize(w,h);
+      crop.addComponent(Mask).type=Mask.Type.GRAPHICS_STENCIL;
+      const g=crop.getComponent(Graphics)!;
+      g.clear();
+      g.moveTo(0,.403*h);
+      g.lineTo(.435*w,.274*h);g.lineTo(.435*w,-.39*h);
+      g.lineTo(-.435*w,-.39*h);g.lineTo(-.435*w,.274*h);
+      g.close();g.fill();
+      const image=part(p,crop,'card'+id,0,0,w,h-1);
+      image.grayscale=true;
+      image.color=new Color(130,130,135);
       p.art.pic(card,'trim.lock',0,2,41);
     }
     const name = plate(card,'Caption', w-12,32,-h*0.34,gold,6);
     plate(name,'Ink',w-14,30,0,new Color(20,20,36),6);
-    title(name,'Name',names[id], -(w-12)/2 + (hero ? 25 : p.tab ? 32 : 26),0,p.tab ? 18 : 20,paper);
-    if (hero || pet) textAt(name,'Level',hero ? 'Lv.' + hero.lv : pet.rank + '阶',hero ? -15 : (w-12)/2-21,0,14,paper);
-    stars(p,name,hero?.star || pet?.rank || 0,8,hero ? 44 : pet ? 11 : 25,0,wide ? 12 : 9.5);
+    const length=names[id].length*(p.tab?19.3:21.15);
+    const level=hero?32+(hero.lv>=10?9:0):pet?25:0;
+    const bar=Math.min(94.6,w-22-length-level-(level?6:3));
+    const left=-(length+bar+level+(level?6:3))/2;
+    alignCaption(title(name,'Name',names[id],left+length/2,0,p.tab?19:21,paper));
+    if(level) alignCaption(textAt(name,'Level',hero?'Lv.'+hero.lv:pet.rank+'阶',left+length+3+level/2+(pet?bar+3:0),0,15.4,paper), true);
+    stars(p,name,hero?.star || pet?.rank || 0,8,left+length+3+(hero?level+3:0)+bar/2,0,bar/8);
     if (p.s.team.includes(id) || p.s.pet === id) part(p,card,'team',w/2-31,h/2-23);
     if (hints.heroes.has(id) || hints.pets.has(id)) dot(p,card,10-w/2,h*0.32);
   });
   part(p,p.root,p.tab ? 'petTitle':'ninjaTitle',0,p.top-108);
-  textAt(p.root,'Count',count+'/'+pool.length,p.tab?54:46,p.top-102,22);
+  alignCaption(textAt(p.root,'Count',count+'/'+pool.length,p.tab?54:46,p.top-102,24), true);
 }

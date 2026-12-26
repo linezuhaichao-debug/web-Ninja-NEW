@@ -22,9 +22,12 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
   const { root, s, art, top, bottom, session } = page;
   const room = top - bottom, dock = dockHeight(page);
   const base = bottom + dock;
-  const shelf = dock === 105 ? 123.53 : 115.15;
-  const well = dock === 105 ? 215.96 : 200.46;
-  const height = 106.18 + well + shelf;
+  // 同 ui/summon.css、ui/ledger.css 的 18:35 断点，保留 rem 小数，不能从取整后的底栏高度反推。
+  const short = page.height < page.width * 35 / 18;
+  const rem = 9.75;
+  const shelf = (short ? 11.81 : 12.67) * rem;
+  const well = (short ? 20.56 : 22.15) * rem;
+  const height = 10.89 * rem + well + shelf;
   const group = node(root, 'Cabinet', 0, base);
   const cast = Math.min(437, Math.max(205, (room - dock - height - 23.79) / 0.467));
   const ratio = cast / 405;
@@ -78,7 +81,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
     const tag = tap(group, id, 155 * side, height - 120, 67, 80, () => {
       if (locked()) return;
       page.sound(0);
-      side < 0 ? odds(page) : supplies(page);
+      side < 0 ? odds(page,multiple) : supplies(page);
     });
     // SVG 以吊绳钉位为轴，按钮本身不跟随旋转，保证热区和原版一致。
     const x = side < 0 ? 10.31 : -13.06;
@@ -97,7 +100,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
     } });
   }
   const rates = node(group, 'Rates', 0, shelf * 0.701);
-  const cost = textAt(group, 'Fare', '', 26, shelf * 0.302, 24, brown);
+  const cost = textAt(group, 'Fare', '', 25, shelf * 0.302, 24, brown);
   const token = art.pic(group, 'money.ticket', -22, shelf * 0.302, 47.29);
   const buttons = multipliers.map((m, i) => {
     const target = tap(rates, 'Rate' + m, (i - 1.5) * 64 + 0.5, 0, 62, 50, () => {
@@ -121,7 +124,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
       const active = multipliers[i] === multiple;
       img.spriteFrame = art.get(active ? 'trim.ticketOn' : 'trim.ticket');
       tick.node.active = active;
-      title.node.setPosition(active ? -7 : 0, 2);
+      title.node.setPosition(active ? -7 : 0, 1.8);
       title.fontSize = active ? 19 : 21;
     });
   }
@@ -131,7 +134,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
   page.ledger = (shown: boolean) => {
     const foot = ledgerDock(page, dock, shown);
     const lower = shown ? room * 0.218 - foot : shelf;
-    const middle = shown ? (dock === 105 ? 45.704 : 43.26) * 9.75 - 106.18 - lower : well;
+    const middle = shown ? (short ? 43.26 : 45.704) * rem - 10.89 * rem - lower : well;
     group.setPosition(0, bottom + foot);
     twins.node.active = cost.node.active = token.node.active = !shown;
     fit(middle, lower);

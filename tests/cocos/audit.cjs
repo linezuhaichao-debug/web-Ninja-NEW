@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const { pathToFileURL } = require('node:url');
 const path = require('node:path');
 const { check } = require('./player.cjs');
+const { verifyOperations } = require('./actions.cjs');
 
 const ids = [0,1,2,3,4,5,7,8,9,10,11];
 const routes = ['records','wallet','gear','forge','maps','battle','collection','victory','defeat'];
@@ -53,6 +54,16 @@ async function verifyAwakening(page, frames) {
   await verifyFrame(page,actors[0]);
   await page.click('#next');
   await verifyFrame(page,frames.find(f=>f.id===actors[0].id && f.shot===2));
+  assert(frames.every(r=>typeof r.exact==='boolean' && (!r.exact||(!r.mae&&!r.changed))),'缺少无损对比结论');
+  const different=frames.filter(f=>!f.exact).sort((a,b)=>b.mae-a.mae);
+  assert.equal(await page.textContent('#pixelStatus'),'共 '+frames.length+' 组采样，逐像素相同 '+(frames.length-different.length)+
+    ' 组，仍有差异 '+different.length+' 组。采样不覆盖整段动画。');
+  assert.deepEqual(await page.locator('#differences option').evaluateAll(opts=>opts.map(o=>o.value)),
+    ['',...different.map(f=>f.id+'-'+f.shot)]);
+  if(different.length) {
+    await page.selectOption('#differences',{index:1});
+    await verifyFrame(page,different[0]);
+  }
 }
 
 /** @param page 离线验收页。@param selector 表格所在容器。@returns 界面上按行排列的数据单元格，不含表头。 */
@@ -76,12 +87,35 @@ async function verifySummary(page, { routes:groups, summary:s }) {
   assert.equal(await page.textContent('#counts'),counts.map(([key,n])=>key+' × '+n).join('　'));
 }
 
+/** @param report 已通过完整性校验的报告。@returns 无。仅破坏内存副本，验证重复节点、错序及缺失字段不会被当作正常记录。 */
+async function verifyRejections(report) {
+  const changes=[
+    r=>r.collection.splice(4,1),
+    r=>{r.collection[2]=r.collection[3];},
+    r=>{r.collection[4].target='Game/Profile/Back';},
+    r=>{r.collection[4].action='select:1';},
+    r=>{r.wallet.find(s=>s.action==='input').value='0';},
+    r=>{r.gear.find(s=>s.action==='swipe').direction=1;},
+    r=>{delete r.wallet.find(s=>s.disabled).disabled;},
+    r=>{delete r.gear[1].html;},
+    r=>{r.gear[1].size=[0,0];}
+  ];
+  for(const mutate of changes) {
+    const copy=structuredClone(report.routes);
+    mutate(copy);
+    await assert.rejects(verifyOperations(copy,report.summary),{code:'ERR_ASSERTION'},String(mutate));
+  }
+  await assert.rejects(verifyOperations(report.routes,{...report.summary,covered:-1}),{code:'ERR_ASSERTION'});
+}
+
 /** @param page 离线验收页。@param width 设备宽度。@param data 离线报告。@returns 九条路线实际显示的总步数。 */
 async function verifyRecords(page, width, data) {
   await page.setViewportSize({width,height:width===390?844:640});
   await page.selectOption('#size',String(width));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'页面横向溢出 '+width);
   const { routes:groups, summary:s, portraits } = data[width];
   assert.deepEqual(Object.keys(groups).sort(),[...routes].sort());
+  await verifyOperations(groups,s);
   await verifySummary(page,data[width]);
   assert.deepEqual(portraits.map(r=>r.id).sort((a,b)=>a-b),ids);
   assert(portraits.every(r=>r.frames===8 && r.bones>0 && r.distance<.01 && r.rotation<.0001));
@@ -97,8 +131,9 @@ async function verifyRecords(page, width, data) {
     assert(steps.length,label+' 无操作记录');
     assert.equal(actual.length,steps.length,label);
     for (const [i,r] of steps.entries()) {
+      const parameter=r.value!==undefined?JSON.stringify(r.value):({1:'下一页','-1':'上一页'})[r.direction];
       assert.deepEqual(actual[i],[String(i+1),r.action+(r.disabled?'（已禁用）':''),
-        r.html?.join(', ')||'—',r.cocos?.join(', ')||'—',r.modal||'—',r.target||r.value||'—'],label+' 第 '+(i+1)+' 步');
+        r.html?.join(', ')||'—',r.cocos?.join(', ')||'—',r.modal||'—',r.target||parameter||'—'],label+' 第 '+(i+1)+' 步');
     }
     assert.equal(await page.textContent('#summary'),'当前尺寸共 '+s.steps+' 步，含 '+s.taps+' 次点按、'+s.inputs+
       ' 次输入和 '+s.swipes+' 次横滑。覆盖 '+s.covered+' / '+s.commands+' 类点击指令。当前路线 '+actual.length+' 步。',label);
@@ -106,6 +141,90 @@ async function verifyRecords(page, width, data) {
   }
   assert.equal(total,s.steps,width+' 总步数');
   return total;
+}
+
+/** @param groups 原始操作数组。@returns 依原始步骤重新计算偏移与全局节点频次，不读取页面生成的统计对象。 */
+function tapStats(groups) {
+  const taps=Object.values(groups).flat().filter(r=>r.target);
+  const counts=new Map();
+  let shifted=0,max=0,total=0,outside=0;
+  const moved=new Set();
+  for(const r of taps) {
+    const [dx,dy]=r.html.map((v,i)=>r.cocos[i]-v);
+    const distance=Math.sqrt(dx*dx+dy*dy);
+    total+=distance;
+    max=Math.max(max,distance);
+    counts.set(r.target,1+(counts.get(r.target)||0));
+    if(distance) { shifted++; moved.add(r.target); }
+    if(!r.inside) outside++;
+  }
+  return {shifted,counts,max,outside,mean:total/taps.length,moved:moved.size,n:taps.length,
+    repeated:[...counts.values()].filter(n=>n>1).length};
+}
+
+/** @param page 浏览器。@param data 原始离线日志。@returns 两档偏移次数。逐步核对两档坐标、重复次数、排序、禁用、搜索及空结果。 */
+async function verifyOffsets(page,data) {
+  const stats=[tapStats(data[390].routes),tapStats(data[360].routes)];
+  for(const [index,s] of stats.entries()) {
+    const card=page.locator('#stats p').nth(index);
+    assert.equal(await card.locator('strong').textContent(),(index?'360 × 640':'390 × 844')+'　偏移 '+s.shifted+' / '+s.n+' 次');
+    assert.equal(await card.locator('small').textContent(),'平均 '+s.mean.toFixed(2)+' px · 最大 '+s.max.toFixed(2)+' px · 热区外 '+s.outside+' 次');
+    assert((await card.textContent()).endsWith(s.counts.size+' 个节点 · '+s.moved+' 个偏移 · '+s.repeated+' 个重复'));
+  }
+  const labels=await page.locator('#route option').allTextContents();
+  const entries=[];
+  for(const [j,route] of routes.entries()) {
+    for(const [i,a] of data[390].routes[route].entries()) {
+      const b=data[360].routes[route][i];
+      for(const k of ['action','target','value','direction','disabled','modal','tab']) {
+        assert.equal(a[k],b[k],route+' 第 '+(i+1)+' 步，双尺寸 '+k+' 不一致');
+      }
+      if(!a.target)continue;
+      const d=[a,b].map(r=>r.html.map((n,k)=>r.cocos[k]-n));
+      const dist=d.map(([x,y])=>Math.sqrt(x*x+y*y));
+      const count=stats.map(s=>s.counts.get(a.target));
+      const cells=[a.action+(a.disabled?'（已禁用）':''),
+        ...d.map((pair,k)=>pair.map(v=>v>0?'+'+v:String(v)).join(', ')+' · '+dist[k].toFixed(2)),
+        labels[j]+' · '+(i+1),count.join(' / '),a.target,
+        ...[a,b].map(r=>r.size.join('×')+(r.inside?'':'（热区外）'))];
+      entries.push({cells,route,dist,max:Math.max(...dist),repeat:count.some(n=>n>1),
+        outside:!a.inside||!b.inside,disabled:a.disabled,target:a.target});
+    }
+  }
+  const verify=async (list,label)=>{
+    const actual=await rows(page,'#offsets');
+    assert.equal(actual.length,list.length,label);
+    for(const [i,r] of list.entries())assert.deepEqual(actual[i],r.cells,label+' '+r.cells[3]);
+  };
+  await verify([...entries].sort((a,b)=>b.max-a.max),'最大距离优先');
+  await page.selectOption('#order','step');
+  await verify(entries,'全部点按');
+  const filters={shift:r=>r.max>0,390:r=>r.dist[0]>0,360:r=>r.dist[1]>0,repeat:r=>r.repeat,
+    outside:r=>r.outside,disabled:r=>r.disabled,different:()=>false};
+  for(const [key,match] of Object.entries(filters)) {
+    await page.selectOption('#filter',key);
+    await verify(entries.filter(match),key);
+  }
+  await page.selectOption('#filter','repeat');
+  await page.selectOption('#scope','collection');
+  await page.fill('#search','profile/pose');
+  const pose=entries.filter(r=>r.route==='collection'&&r.repeat&&r.target.toLowerCase().includes('profile/pose'));
+  assert(pose.length>1);
+  await verify(pose,'重复点按不可合并');
+  await page.fill('#search','__absent__');
+  await verify([],'无匹配');
+  assert.match(await page.textContent('#shown'),/没有符合条件的点按/);
+  return stats.map(s=>s.shifted);
+}
+
+/** @param page 验收页。@param clips 原版骨架逐片段结果。@returns 无。只核对数据与显示，不代替实机动画验收。 */
+async function verifyClips(page,clips) {
+  assert.equal(new Set(clips.map(r=>r.asset)).size,37);
+  assert.equal(new Set(clips.map(r=>r.asset+'/'+r.clip)).size,129);
+  assert.equal(clips.length,129);
+  assert(clips.every(c=>Number.isInteger(c.keys)&&c.keys>=0));
+  assert.deepEqual(await rows(page,'#clipTable'),clips.map(c=>[c.asset,c.clip,String(c.keys)]));
+  assert.equal(await page.textContent('#clipCount'),'展开 37 份骨架的 129 个动作，共 '+clips.reduce((n,c)=>n+c.keys,0)+' 个时间键');
 }
 
 /** @param browser 无头 Chrome。@returns 无。使用本地文件和离线网络环境验证交付目录可独立打开。 */
@@ -120,8 +239,13 @@ async function run(browser) {
   assert.deepEqual(await page.locator('#route option').evaluateAll(opts=>opts.map(o=>o.value)),routes);
   const large = await verifyRecords(page,390,data);
   const small = await verifyRecords(page,360,data);
+  await verifyRejections(data[390]);
+  const shifted=await verifyOffsets(page,data);
+  await verifyClips(page,data.clips);
   assert.deepEqual(errors,[]);
-  console.log('离线验收通过，33 对觉醒图及切帧，双尺寸各 9 条路线',large,'+',small,'步，各 11 组立绘');
+  const different=data.frames.filter(r=>!r.exact).length;
+  console.log('离线页核对通过，双尺寸各 9 条路线',large,'+',small,'步，各 11 组立绘，129 个动作。');
+  console.log('实测差异仍单列，390 / 360 取整中心偏移',shifted.join(' / '),'次，觉醒帧像素不同',different,'/ 33 组。');
 }
 
 check(run).catch(error=>{ console.error(error); process.exitCode=1; });

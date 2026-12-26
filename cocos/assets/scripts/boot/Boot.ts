@@ -1,4 +1,5 @@
-import { _decorator, Component, game, Game, Node, resources, UITransform, view } from 'cc';
+import { _decorator, Component, game, Game, Label, Node, resources, UITransform, view } from 'cc';
+import { refreshLabel } from '../arena/Controls';
 import { readDeployment } from '../platform/Deployment';
 import { GameRoot } from '../views/GameRoot';
 import { Artwork } from '../views/Artwork';
@@ -14,6 +15,8 @@ export class Boot extends Component {
     private loading = false;
     private interrupted = false;
     private play?: GameRoot;
+    private labelScale = 0;
+    private refreshPending = false;
 
     /** @param dt 自上帧以来的秒数。@returns 无。 */
     protected update(dt: number): void { this.play?.tick(dt); }
@@ -26,6 +29,8 @@ export class Boot extends Component {
         this.opening.addComponent(UITransform);
         this.opening.parent = this.node;
         this.screen = new BootView(this.opening, () => this.begin());
+        // 初次绘制已使用当前倍率，首个同尺寸事件无需再次生成字图。
+        this.labelScale = view.getScaleX();
         game.on(Game.EVENT_HIDE, this.hide, this);
         game.on(Game.EVENT_SHOW, this.resume, this);
         view.on('canvas-resize', this.resize, this);
@@ -50,9 +55,23 @@ export class Boot extends Component {
         }
     }
 
-    /** @returns 无。响应视口和安全区变化。 */
+    /** @returns 无。安全区立即布局，同一帧内的多次倍率变化只安排一次文字刷新。 */
     private resize(): void {
         this.screen.layout();
+        if (this.refreshPending || view.getScaleX() === this.labelScale) return;
+        this.refreshPending = true;
+        this.scheduleOnce(this.refreshLabels);
+    }
+
+    /** @returns 无。Creator 3.8.8 按横向倍率生成 Label 纹理，已有文字需按最终倍率重绘。 */
+    private refreshLabels(): void {
+        this.refreshPending = false;
+        const scale = view.getScaleX();
+        if (scale === this.labelScale) return;
+        this.labelScale = scale;
+        for (const label of this.node.getComponentsInChildren(Label)) {
+            if (label.enabledInHierarchy && label.string) refreshLabel(label);
+        }
     }
 
     /** @returns 无。失效旧回调并撤销前台计时。 */
@@ -119,5 +138,6 @@ export class Boot extends Component {
         game.off(Game.EVENT_HIDE, this.hide, this);
         game.off(Game.EVENT_SHOW, this.resume, this);
         view.off('canvas-resize', this.resize, this);
+        this.unschedule(this.refreshLabels);
     }
 }

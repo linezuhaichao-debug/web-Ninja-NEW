@@ -1,4 +1,4 @@
-import { Label, Mask, Node, Sprite, UITransform } from 'cc';
+import { Color, Graphics, Label, Mask, Node, Sprite, UITransform } from 'cc';
 import { gold, ink, node, paper, plate } from '../arena/Controls';
 import { names } from '../domain/Catalog';
 import { breakBonus, hasBossArmor, laneNames } from '../domain/battle/BattleConfig';
@@ -26,12 +26,12 @@ export function castSummary(cast:Cast) {
 }
 
 /** @param p 当前画面。@param root 父节点。@param x,y 中点。@param size 淡金圆框宽。@returns 圆形裁切的头像。 */
-export function roundPortrait(p:Page,root:Node,x:number,y:number,size:number) {
+export function roundPortrait(p:Page,root:Node,x:number,y:number,size:number,id=0) {
   p.art.pic(root,'hud.avatar',x,y,size,size);
   const area=node(root,'Face',x,y+1);
   area.getComponent(UITransform)!.setContentSize(size*.82,size*.82);
   area.addComponent(Mask).type=Mask.Type.GRAPHICS_ELLIPSE;
-  return p.art.pic(area,portrait(0),0,0,size*.82,size*.82);
+  return p.art.pic(area,portrait(id),0,0,size*.82,size*.82);
 }
 
 /** 同一帧刷新首领与我方提示。命中后只保留当前招式到收势，不能按真实时间自动清除。 */
@@ -42,6 +42,11 @@ export class BattleCues {
   private readonly bonus:Node;
   private readonly amount:Label;
   private readonly state:Label;
+  private readonly details:Node;
+  private readonly health:Label;
+  private readonly progress:Label;
+  private readonly line:Sprite;
+  private readonly marker:Node;
   private readonly warning:Node;
   private readonly charge:Node;
   private readonly cue:Node;
@@ -52,8 +57,24 @@ export class BattleCues {
 
   /** @param p 当前画布。@param info 目标名一行。@param bar 顶部操作栏。@param height 战场高度。 */
   constructor(private readonly p:Page, info:Node, bar:Node, height:number) {
-    this.poise=p.art.pic(info,'bar.enemy.track',25,-63,288,8).node;
-    this.guard=plate(this.poise,'Poise',286,5,0,gold,2);
+    this.poise=p.art.pic(info,'bar.enemy.track',25,-63.5,288,7.4).node;
+    this.guard=p.art.pic(this.poise,'bar.enemy.guard',0,0,286,5.4).node;
+    // 数值切换不改变血量和韧性。按住显示，松开或滑出时恢复增伤标签。
+    this.details=plate(info,'Details',320,26,-29.5,new Color(11,25,53,189),6);
+    this.details.setPosition(8,-29.5);
+    this.details.setSiblingIndex(1);
+    this.details.active=false;
+    this.health=textAt(this.details,'Health','',0,0,13.6);
+    this.progress=textAt(this.details,'Progress','',125,0,13.6);
+    const touch=node(info,'HealthArea',25,-48);
+    touch.getComponent(UITransform)!.setContentSize(288,44);
+    const reveal=()=>{this.details.active=true;};
+    const dismiss=()=>{this.details.active=false;};
+    touch.on(Node.EventType.TOUCH_START,reveal);
+    touch.on(Node.EventType.TOUCH_END,dismiss);
+    touch.on(Node.EventType.TOUCH_CANCEL,dismiss);
+    touch.on(Node.EventType.MOUSE_ENTER,reveal);
+    touch.on(Node.EventType.MOUSE_LEAVE,dismiss);
     this.rage=plate(info,'Rage',46,18,-65,wine,2);
     this.rage.setPosition(-151,-65);
     textAt(this.rage,'Caption','狂暴',0,0,14);
@@ -65,10 +86,12 @@ export class BattleCues {
 
     const y=2-Math.max(102.18,height*.23);
     this.cue=node(bar,'Cast',-106,y);
-    p.art.pic(this.cue,'road.brush',0,0,176,52);
+    this.line=p.art.pic(this.cue,'road.brush',0,0,170,52);
+    this.marker=plate(this.cue,'Accent',126,2.8,-23.5,gold);
     this.face=roundPortrait(p,this.cue,-57,0,50);
-    this.move=title(this.cue,'Skill','',7,10,22,gold,98);
-    this.detail=title(this.cue,'Aim','',17,-10,14,paper,112);
+    this.move=title(this.cue,'Skill','',-27,9,22.3,gold);
+    this.detail=textAt(this.cue,'Aim','',-27,-10,13.85,paper);
+    for(const l of [this.move,this.detail]) l.node.getComponent(UITransform)!.setAnchorPoint(0,.5);
     this.warning=node(bar,'Forecast',118,y);
     p.art.pic(this.warning,'detail.skillBrush',-13,0,190,57).node.setScale(-1,-1,1);
     title(this.warning,'Alert','!',-49,1,29,gold);
@@ -77,11 +100,21 @@ export class BattleCues {
   }
 
   /** @param f 战斗。@param boss 首领。@param covered 入场或横幅已占用提示区。@returns 无。 */
-  refresh(f:Fight,boss:Enemy|null|undefined,covered:boolean) {
+  refresh(f:Fight,boss:Enemy|null|undefined,covered:boolean,meter:{hp:number;max:number;progress:number;name:string}) {
+    if(this.details.active) {
+      const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+      const label=fmt(meter.hp)+' / '+fmt(meter.max);
+      this.health.node.getComponent(UITransform)!.setAnchorPoint(0,.5);
+      this.health.node.setPosition(-121+meter.name.length*18.62,0);
+      this.health.string=boss?'':label;
+      this.progress.node.getComponent(UITransform)!.setAnchorPoint(1,.5);
+      this.progress.node.setPosition(155.5,0);
+      this.progress.string=boss?label:'守关 '+meter.progress+'%';
+    }
     this.poise.active=!!boss;
     this.rage.active=!!boss?.hp&&!!f.enraged;
     const broken=!!boss?.hp&&!hasBossArmor(boss,f.time);
-    this.bonus.active=broken;
+    this.bonus.active=broken&&!this.details.active;
     this.state.string='';
     if (boss?.hp) {
       const ratio=broken?0:Math.max(0,1-boss.poise/boss.breakMax);
@@ -105,8 +138,18 @@ export class BattleCues {
       if (cast!==this.current) {
         this.move.string=cast.super?finisher(cast.id):slotSkill(cast.id);
         this.face.spriteFrame=this.p.art.get(portrait(cast.id));
+        const shades=['#FF503D','#53E0B0','#FFCA47','#D39AFF','#65CFFF','#FFCA47','#FF503D','#FF503D',
+          '#FF9C58','#65CFFF','#53E0B0','#FFCA47'];
+        const line=this.marker.getComponent(Graphics)!;
+        line.clear();line.fillColor=new Color().fromHEX(shades[cast.id]);
+        line.moveTo(-63,1.4);line.lineTo(63,1.4);line.lineTo(6,-1.4);line.lineTo(-63,-.7);line.close();line.fill();
       }
       this.detail.string=castSummary(cast);
+      const w=88+Math.max(66,this.move.string.length*22.3,this.detail.string.length*13);
+      this.line.node.setPosition(w/2-84,-1);
+      this.line.node.getComponent(UITransform)!.width=w;
+      this.marker.setScale(w/170,1,1);
+      this.marker.setPosition(w/2-85,-23.5);
     }
     this.current=cast;
   }

@@ -26,17 +26,17 @@ export function lotusShade(t:number,quiet:boolean) {
   return (.76+.2*tension)*(1-ease(age,.38,.69))*(quiet?ease(t,.88,.96):1);
 }
 
-/** 独立的揭幕、停刀、斩痕及飞瓣。计时取自 lotusFinish.js，所有节点随本次觉醒销毁。 */
-export class LotusImpact {
+/** 复用分包中的原画，矩形引用和精灵节点只存活到当次觉醒结束。 */
+export class Stamps {
   private readonly cells:SpriteFrame[];
   private readonly tiles:Sprite[]=[];
   private used=0;
 
-  /** @param root 本次觉醒的前景。@param field 角色投影。@param sheet 分包共享的红莲图集。 */
-  constructor(private root:Node,private field:Field,sheet:SpriteFrame) {
-    this.cells=cells.map(([x,y,w,h])=>{
+  /** @param root 本次觉醒的前景。@param texture 共用贴图。@param areas 各笔触的原图矩形。 */
+  constructor(private root:Node,texture:SpriteFrame["texture"],areas:number[][]) {
+    this.cells=areas.map(([x,y,w,h])=>{
       const frame=new SpriteFrame();
-      frame.texture=sheet.texture;
+      frame.texture=texture;
       frame.rect=new Rect(x,y,w,h);
       return frame;
     });
@@ -44,11 +44,11 @@ export class LotusImpact {
   }
 
   /** @param part 图集序号。@param x,y 场景位置。@param w,h 画布尺寸。@param angle 逆时针弧度。@param alpha 可见度。 */
-  private stamp(part:number,x:number,y:number,w:number,h:number,angle:number,alpha=1) {
-    if(alpha<=.004||Math.abs(h)<.1||w<.1) return;
+  stamp(part:number,x:number,y:number,w:number,h:number,angle:number,alpha=1) {
+    if(alpha<=.004||Math.abs(h)<.1||Math.abs(w)<.1||!this.cells[part]) return;
     let tile=this.tiles[this.used++];
     if(!tile) {
-      const n=node(this.root,'Lotus');
+      const n=node(this.root,'Stamp');
       n.addComponent(UIOpacity);
       tile=n.addComponent(Sprite);
       tile.sizeMode=Sprite.SizeMode.CUSTOM;
@@ -59,15 +59,26 @@ export class LotusImpact {
     n.active=true;
     n.setPosition(x,y);
     n.angle=angle*rad;
-    n.setScale(1,Math.sign(h),1);
-    n.getComponent(UITransform)!.setContentSize(w*px,Math.abs(h)*px);
+    n.setScale(Math.sign(w),Math.sign(h),1);
+    n.getComponent(UITransform)!.setContentSize(Math.abs(w)*px,Math.abs(h)*px);
     n.getComponent(UIOpacity)!.opacity=Math.round(255*alpha);
   }
+
+  /** @returns 无。隐藏上一帧剩余节点并将复用游标归零。 */
+  finish() {
+    for(let i=this.used;i<this.tiles.length;i++) this.tiles[i].node.active=false;
+    this.used=0;
+  }
+}
+
+/** 独立的揭幕、停刀、斩痕及飞瓣。计时取自 lotusFinish.js。 */
+export class LotusImpact extends Stamps {
+  /** @param root 前景。@param field 角色投影。@param sheet 红莲图集。 */
+  constructor(root:Node,private field:Field,sheet:SpriteFrame) {super(root,sheet.texture,cells);}
 
   /** @param f 当前战斗。@param x,y 敌阵中心。@returns 无。按战斗实秒求值，不积累帧差。 */
   render(f:Fight,x:number,y:number) {
     const t=f.awake!.elapsed,quiet=this.field.reduced;
-    this.used=0;
     if(!quiet&&t>.88&&t<.96) {
       const edge=(-265+540*ease(t,.88,.96))*px;
       const h=this.field.height/px;
@@ -85,7 +96,7 @@ export class LotusImpact {
       if(!quiet&&u>.74) this.stamp(4,...beam(Math.min(end-14,112-x/px)+23),111,13,.199,.76);
     }
     if(t>=hit) this.bloom(f,x,y,t-hit,quiet);
-    for(let i=this.used;i<this.tiles.length;i++) this.tiles[i].node.active=false;
+    this.finish();
   }
 
   /** @param f 当前战斗。@param x,y 敌阵中心。@param elapsed 命中后实秒。@param quiet 减动时关闭飞散和闪光。 */

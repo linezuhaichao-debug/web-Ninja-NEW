@@ -8,7 +8,7 @@ import type { Page } from '../views/Layout';
 import { brown, crimson, part, title, veil } from '../views/Skin';
 
 /** @param f 暂停时的战场。@param key 已习得的卷轴。@returns 与 HTML tomeProgress 一致的动态说明。 */
-function progress(f: Fight, key: string): string {
+export function progress(f: Fight, key: string): string {
   if (key === 'fortune') return f.misses === 3 ? '下次必出三连' : '连续未中 ' + f.misses + ' / 3';
   if (key === 'rebound') return f.waveAwoke ? '本波已返还' : '本波可返还';
   return '';

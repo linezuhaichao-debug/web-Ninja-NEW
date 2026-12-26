@@ -11,18 +11,47 @@ section{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:790px;marg
 strong{color:#ffda83}#result,article{overflow:auto;max-height:58vh;border:1px solid #485c86;border-radius:8px;margin-top:12px}
 table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:7px 10px;text-align:left;border-bottom:1px solid #363e61;white-space:nowrap}
 th{background:#252c4e;position:sticky;top:0}tr:hover{background:#22294b}summary{cursor:pointer;padding:10px}small{font-size:14px;color:#ccd7f6}
-@media(max-width:550px){main{padding:12px}button,select{font-size:14px}h1{font-size:20px}}
+input{min-width:0;width:220px;max-width:100%;min-height:44px;padding:9px;font:inherit;color:inherit;background:#101328;border:1px solid #596e9f;border-radius:8px}
+input::placeholder{color:#ccd7f6}select{max-width:100%}#counts{overflow-wrap:anywhere}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+#stats p{margin:0;padding:12px;background:#1b213f;border-left:3px solid #ffca47}
+#stats strong,#stats small{display:block}#offsets{max-height:46vh}
+#offsets td:nth-child(2),#offsets td:nth-child(3){color:#ffda83}
+#offsets td:nth-child(1){white-space:normal;overflow-wrap:anywhere;min-width:88px;max-width:145px}
+#shown{margin:9px 0 0}#offsets:has(tr:only-child){display:none}
+@media(max-width:550px){main{padding:12px}input,button,select{font-size:14px}h1{font-size:20px}
+#stats{grid-template-columns:1fr}#offsets :is(td,th){padding:7px 5px}#offsets td:nth-child(1){min-width:76px;max-width:76px}
+#search{flex:1;min-width:135px}}
 </style>
 <main>
 <a href="compare.html">‹ 返回 48 屏对照</a>
 <h1>转个忍者 · 操作和动画核对</h1>
-<nav><a href="#controls">操作记录</a>　<a href="#poses">立绘动作</a>　<a href="parity.md">验证说明</a></nav>
+<nav><a href="#buttons">按钮偏移</a>　<a href="#controls">操作记录</a>　<a href="#poses">立绘动作</a>　<a href="parity.md">验证说明</a></nav>
 <h2>觉醒动画 · 390 × 844</h2>
+<p id="pixelStatus"></p>
+<nav><select id="differences" aria-label="按觉醒帧误差跳转"><option value="">按平均误差从大到小查看</option></select></nav>
 <nav><select id="actor" aria-label="角色"></select><select id="phase" aria-label="阶段"><option>特写</option><option>揭幕</option><option>命中</option></select>
 <button id="prev">‹ 上一帧</button><button id="next">下一帧 ›</button></nav>
 <p id="frame"></p>
 <section><a id="web">HTML 原版<img alt="原版觉醒帧"></a><a id="cocos">Creator Web Mobile<img alt="迁移版觉醒帧"></a></section>
 <p><small>在同一觉醒时刻采样，点击图片可查看原始尺寸。误差来自未压缩的 PNG，展示图已压缩。特效、人物轮廓和镜头仍有差异。</small></p>
+<h2 id="buttons">按钮偏移 · 双尺寸对照</h2>
+<p>对照同一路线、同一步的点按。Cocos 中心减去 HTML 中心，均先取整，单位为 CSS 像素。Δx 向右为正，Δy 向下为正。距离按直线计算。</p>
+<div id="stats"></div>
+<nav>
+<select id="scope" aria-label="偏移路线"><option value="">全部路线</option></select>
+<select id="filter" aria-label="偏移条件">
+<option value="all">全部点按</option><option value="shift">任一中心偏移</option>
+<option value="390">390 宽有偏移</option><option value="360">360 宽有偏移</option>
+<option value="repeat">重复目标</option><option value="outside">落点在热区外</option>
+<option value="disabled">已禁用按钮</option><option value="different">操作或目标不一致</option>
+</select>
+<select id="order" aria-label="偏移排序"><option value="max">最大距离优先</option><option value="step">按路线和步骤</option></select>
+<input type="search" id="search" aria-label="搜索按钮" placeholder="搜索操作或节点路径">
+</nav>
+<p id="shown" role="status"></p>
+<article id="offsets" tabindex="0" aria-label="按钮偏移明细"></article>
+<small>次数按各尺寸所有路线中的完整节点路径统计。重复点击逐次列出。落点在热区内仍可能存在中心偏移。手机可横滑表格查看路径和热区。</small>
 <h2 id="controls">操作记录</h2>
 <nav><select id="size" aria-label="屏幕"><option value="390">390 × 844</option><option value="360">360 × 640</option></select>
 <select id="route" aria-label="测试路线"></select></nav>
@@ -44,10 +73,14 @@ const data=window.auditData;
 const routes={records:'记录与设置',wallet:'钱包与补给',gear:'装备与翻页',forge:'强化与升星',maps:'关卡与首领',battle:'战斗与暂停',collection:'图鉴与养成',victory:'首通与选卷',defeat:'败北与再战'};
 const actors=data.frames.filter(f=>f.shot===1);
 for(const f of actors)el('actor').add(new Option(f.name+' · '+f.title,f.id));
-for(const [k,label] of Object.entries(routes))el('route').add(new Option(label,k));
+for(const [k,label] of Object.entries(routes))for(const key of ['route','scope'])el(key).add(new Option(label,k));
+const differing=data.frames.filter(f=>!f.exact).sort((a,b)=>b.mae-a.mae);
+el('pixelStatus').textContent='共 '+data.frames.length+' 组采样，逐像素相同 '+(data.frames.length-differing.length)+' 组，仍有差异 '+differing.length+' 组。采样不覆盖整段动画。';
+for(const f of differing)el('differences').add(new Option(f.name+' · '+el('phase').options[f.shot-1].text+'　误差 '+f.mae,f.id+'-'+f.shot));
 /** 切换原版与迁移版同一时间的图片，时间来自战斗时钟。 */
 function show(){
  const f=data.frames.find(f=>f.id===+el('actor').value&&f.shot===el('phase').selectedIndex+1);
+ el('differences').value=f.exact?'':f.id+'-'+f.shot;
  el('frame').textContent='觉醒后 '+f.elapsed+' 秒　RGB 平均绝对误差 '+f.mae+'　任一通道差值超过 32 的像素占 '+f.changed+'%';
  for(const key of ['web','cocos']){
    const a=el(key);
@@ -70,20 +103,89 @@ function table(id,header,rows){
  }
  el(id).replaceChildren(tbl);el(id).scrollTop=0;
 }
+/** @param width 设备宽度。@returns 每个点按的取整差值、距离和全路线节点频次，保留原始步号。 */
+function measure(width){
+ const counts=new Map(), taps=new Map();
+ for(const route of Object.keys(routes))data[width].routes[route].forEach((r,i)=>{
+   if(!r.target)return;
+   const dx=r.cocos[0]-r.html[0],dy=r.cocos[1]-r.html[1];
+   counts.set(r.target,(counts.get(r.target)||0)+1);
+   taps.set(route+'/'+(i+1),{...r,route,step:i+1,dx,dy,distance:Math.hypot(dx,dy)});
+ });
+ const all=[...taps.values()];
+ for(const t of all)t.count=counts.get(t.target);
+ const card=document.createElement('p'),title=document.createElement('strong'),note=document.createElement('small');
+ const shifted=all.filter(t=>t.distance>0);
+ title.textContent=width+' × '+(width===390?844:640)+'　偏移 '+shifted.length+' / '+all.length+' 次';
+ const max=Math.max(0,...all.map(t=>t.distance)),mean=all.reduce((sum,t)=>sum+t.distance,0)/all.length;
+ note.textContent='平均 '+mean.toFixed(2)+' px · 最大 '+max.toFixed(2)+' px · 热区外 '+all.filter(t=>!t.inside).length+' 次';
+ card.append(title,note,counts.size+' 个节点 · '+new Set(shifted.map(t=>t.target)).size+' 个偏移 · '+[...counts.values()].filter(n=>n>1).length+' 个重复');
+ el('stats').append(card);
+ return taps;
+}
+const large=measure(390),small=measure(360);
+// 以路线和步号对应，不能按节点去重。同一节点在不同弹层状态下的偏移可能不同。
+const pairs=[...new Set([...large.keys(),...small.keys()])].map(key=>{
+ const a=large.get(key),b=small.get(key),t=a||b;
+ const different=!a||!b||a.target!==b.target||a.action!==b.action||a.disabled!==b.disabled;
+ return {a,b,route:t.route,step:t.step,different,max:Math.max(a?.distance||0,b?.distance||0)};
+});
+/** @param t 单档点按。@returns 带方向的横纵偏移和欧氏距离，不为缺测补零。 */
+function delta(t){
+ const sign=n=>n>0?'+'+n:String(n);
+ return t?sign(t.dx)+', '+sign(t.dy)+' · '+t.distance.toFixed(2):'缺测';
+}
+/** @returns 无。按当前筛选渲染两档数据，保留重复、缺测和禁用操作。 */
+function offsets(){
+ const filter=el('filter').value,scope=el('scope').value,q=el('search').value.trim().toLowerCase();
+ const selected=pairs.filter(({a,b,route,different,max})=>{
+   const taps=[a,b].filter(Boolean);
+   if(scope&&route!==scope)return false;
+   if(q&&!taps.some(t=>(t.action+' '+t.target+' '+routes[route]).toLowerCase().includes(q)))return false;
+   switch(filter){
+     case 'shift':return max>0;
+     case '390':return a?.distance>0;
+     case '360':return b?.distance>0;
+     case 'repeat':return taps.some(t=>t.count>1);
+     case 'outside':return taps.some(t=>!t.inside);
+     case 'disabled':return taps.some(t=>t.disabled);
+     case 'different':return different;
+     default:return true;
+   }
+ });
+ if(el('order').value==='max')selected.sort((p,q)=>q.max-p.max);
+ el('shown').textContent=(selected.length?'显示 '+selected.length+' / '+pairs.length+' 步':'没有符合条件的点按')+
+   '　全局操作或目标不一致 '+pairs.filter(p=>p.different).length+' 步';
+ const action=t=>t?t.action+(t.disabled?'（已禁用）':''):'缺测';
+ const size=t=>t?t.size.join('×')+(t.inside?'':'（热区外）'):'缺测';
+ table('offsets',['操作','390 偏移 · 距离','360 偏移 · 距离','路线 · 步骤','次数 390 / 360','对应节点','390 热区','360 热区'],
+   selected.map(({a,b,route,step,different})=>[
+     different?action(a)+' / '+action(b):action(a),delta(a),delta(b),routes[route]+' · '+step,
+     (a?.count||'—')+' / '+(b?.count||'—'),different?(a?.target||'缺测')+' / '+(b?.target||'缺测'):a.target,size(a),size(b)
+   ]));
+}
+/** @returns 无。输入保留空字符串，滑动区分前后翻页。 */
 function update(){
  const current=data[el('size').value], s=current.summary, group=current.routes[el('route').value];
  el('summary').textContent='当前尺寸共 '+s.steps+' 步，含 '+s.taps+' 次点按、'+s.inputs+' 次输入和 '+s.swipes+' 次横滑。覆盖 '+s.covered+' / '+s.commands+' 类点击指令。当前路线 '+group.length+' 步。';
  el('counts').textContent=Object.entries(s.counts).map(([k,n])=>k+' × '+n).join('　');
- table('result',['步骤','操作','HTML 坐标','Cocos 中心','操作后弹层','对应节点'],
-   group.map((r,i)=>[i+1,r.action+(r.disabled?'（已禁用）':''),r.html?.join(', ')||'—',r.cocos?.join(', ')||'—',r.modal||'—',r.target||r.value||'—']));
+ table('result',['步骤','操作','HTML 坐标','Cocos 中心','操作后弹层','对应节点或参数'],
+   group.map((r,i)=>[i+1,r.action+(r.disabled?'（已禁用）':''),r.html?.join(', ')||'—',r.cocos?.join(', ')||'—',r.modal||'—',
+     r.action==='input'?JSON.stringify(r.value):r.action==='swipe'?(r.direction>0?'下一页':'上一页'):r.target||'—']));
  table('posesTable',['角色','采样时刻','骨骼数','最大坐标误差','最大旋转矩阵误差'],
    current.portraits.map(r=>[actors.find(a=>a.id===r.id).name,r.frames,r.bones,r.distance.toFixed(6),r.rotation.toExponential(3)]));
 }
 el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
 el('phase').onchange=el('actor').onchange=show;
+el('differences').onchange=()=>{
+ const [id,shot]=el('differences').value.split('-');
+ if(!shot)return;
+ el('actor').value=id;el('phase').selectedIndex=Number(shot)-1;show();
+};
+el('scope').onchange=el('filter').onchange=el('order').onchange=el('search').oninput=offsets;
 el('route').onchange=el('size').onchange=update;
 el('clipCount').textContent='展开 '+new Set(data.clips.map(c=>c.asset)).size+' 份骨架的 '+data.clips.length+' 个动作，共 '+data.clips.reduce((n,c)=>n+c.keys,0)+' 个时间键';
 table('clipTable',['骨架','动作','时间键'],data.clips.map(c=>[c.asset,c.clip,c.keys]));
-show();update();
+show();update();offsets();
 </script>
 </html>

@@ -1,4 +1,4 @@
-import { Color, Graphics, Label, Node, Sprite, UIOpacity } from 'cc';
+import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UIOpacity, UITransform } from 'cc';
 import { gold, ink, label, node, paper, plate } from '../arena/Controls';
 import { BANNER_DURATION, RESULT_HOLD, WAVE_INTRO_DURATION, waveStatus, reelStops } from '../domain/battle/BattleConfig';
 import { finisher } from '../domain/battle/Reels';
@@ -13,7 +13,7 @@ import { realmFraction } from './Shot';
 import type { Field } from './Field';
 import { BattleCues, roundPortrait } from './BattleCues';
 
-const dim = new Color(209,198,181);
+const dim = new Color(224,224,224);
 
 /** 战斗 HUD 对应原版 orders 和 waveInfo。只读取对局状态，资源消耗由 Raid 完成。 */
 export class BattleHud {
@@ -36,6 +36,9 @@ export class BattleHud {
   private digits = -1;
   private readonly info:Node;
   private readonly intro: Sprite;
+  private readonly introClip:UITransform;
+  private readonly faded:Sprite;
+  private previous=-1;
   private readonly banner: Node;
   private readonly strip: Sprite;
   private readonly heading: Label;
@@ -50,26 +53,40 @@ export class BattleHud {
   /** @param p 画布。@param field 战场尺寸。@param raid 本局。@param inspect 查看暂停、卷印或技能。 */
   constructor(private readonly p: Page, private readonly field: Field, private readonly raid: Raid, inspect: (section: number) => void) {
     const { root, top, bottom, art } = p;
-    this.short=p.height<758;
-    const bar = this.bar = node(root, 'Hud', 0, top - 27);
+    this.short=p.width/p.height>18/35;
+    const bar = this.bar = node(root, 'Hud', 0, top - 27.4);
     const info = this.info = node(bar,'WaveInfo');
     part(p, tap(bar,'Pause',-157,0,58,44,()=>inspect(0)), 'pause', 0,0);
     part(p,info,'wave',-93,0);
-    this.wave = textAt(info,'Wave','',-85,0,15);
+    this.wave = textAt(info,'Wave','',-84,1,16.4);
+    this.wave.isBold=false;
     const control = (name:string,x:number,fn:()=>void) => {
       const b = tap(bar,name,x,0,60,44,fn);
-      plate(b,'Edge',56,27,0,gold,13);
-      plate(b,'Lacquer',53,24,0,ink,12);
+      art.pic(b,'road.pill',0,0,56.55,28.18);
       return title(b,'Value','',0,1,19,paper);
     };
     this.speed = control('Speed',93,()=>{raid.speed = raid.speed === 1 ? 2 : 1;});
     this.auto = control('Auto',157,()=>{raid.auto = !raid.auto;});
+    const backing=node(info,'Shadow',8,-29.5);
+    for(let i=0;i<17;i++){
+      const c=new Color(11,25,53,Math.round(i<7?225-5*i:190*(17-i)/10));
+      plate(backing,'Tone',13.1,26,0,c).setPosition(-153+i*13,0);
+    }
     part(p,info,'unit',-151,-43);
     this.face=node(info,'Boss');
     this.portrait = roundPortrait(p,this.face,-151,-43,54);
     this.enemy = title(info,'Name','',-81,-29,19,paper,90);
-    const track = art.pic(info,'bar.enemy.track',25,-50,288,17).node;
-    this.life = art.pic(track,'bar.enemy.hp',0,0,284,13).node;
+    const track = art.pic(info,'bar.enemy.track',25,-49.6,288,17);
+    const border=track.spriteFrame!.clone();
+    border.insetLeft=border.insetRight=7;
+    border.insetBottom=border.insetTop=5;
+    track.spriteFrame=border;track.type=Sprite.Type.SLICED;
+    info.on(Node.EventType.NODE_DESTROYED,()=>border.destroy());
+    const hp=art.pic(track.node,'bar.enemy.hp',0,0,284,13);
+    const cropHp=hp.spriteFrame!.clone(),r=cropHp.rect;
+    cropHp.rect=new Rect(r.x+r.width*.065,r.y+r.height*.125,r.width/1.15,r.height*.75);
+    hp.spriteFrame=cropHp;this.life=hp.node;
+    info.on(Node.EventType.NODE_DESTROYED,()=>cropHp.destroy());
     this.combo = node(bar,'Combo',-154,27-Math.max(184.275,field.height*.445));
     this.cues=new BattleCues(p,info,bar,field.height);
     this.enemy.enableOutline=true; this.enemy.outlineColor=ink;
@@ -78,28 +95,51 @@ export class BattleHud {
     deck.setScale(1,field.dock/258,1);
     part(p,deck,'deck',0,129,390,258);
     this.tomes=new TomeRail(p,deck,inspect,field.reduced);
-    this.chakra=node(deck,'Chakra',0,190).addComponent(Graphics);
-    for (const x of [-164,164]) art.pic(deck,'road.energy',x,190,23,23);
+    this.chakra=node(deck,'Chakra',0,191.06).addComponent(Graphics);
+    this.chakra.lineCap=Graphics.LineCap.ROUND;
+    for (const x of [-163.8,163.8]) {
+      const seal=node(deck,'End',x,189.24);
+      seal.setScale(1,1/deck.scale.y,1);
+      for(const [w,c] of [[31,ink],[28,gold],[25,new Color(102,48,16)]] as const) plate(seal,'Ring',w,w,0,c,w/2);
+      art.pic(seal,'road.energy',0,0,22.62,22.62).node.setScale(x>0?-1:1,1,1);
+    }
     for (let i=0;i<3;i++) {
-      const cell=node(deck,'Cell'+i,109.5*(i-1),139.5);
+      const cell=node(deck,'Cell'+i,109.421*(i-1),139.32);
       this.slots.push(new ReelWindow(cell,art,i,p.sound));
     }
     const btn=tap(deck,'Spin',0,51,215,72,()=>raid.spin());
-    art.pic(btn,'art.spin',0,0,215,72).color=dim;
+    btn.setScale(1,1/deck.scale.y,1);
+    art.pic(btn,'art.spin',0,0,214.5,71.28).color=dim;
     this.ready=part(p,btn,'key',0,0);
+    this.faded=part(p,btn,'key',0,0);
+    this.faded.grayscale=true;
+    this.faded.color=new Color(224,224,224,115);
     this.command=title(btn,'Command','',0,15,25);
-    const badge=plate(btn,'Pill',55,16,-8,new Color(85,32,14),7);
-    this.charges=label(badge,'Charges','',0,13);
-    this.intro=art.pic(root,'battle.wave1',0,top-field.height*.431,this.short?234:257);
-    this.banner=node(root,'Banner',0,top-field.height*0.37);
-    const h=Math.min(112,field.height*.25);
+    const badge=art.pic(btn,'detail.counter',0,-8.2,55.8,16.4).node;
+    this.charges=label(badge,'Charges','',0,13.65);
+    this.charges.isBold=false;
+    this.charges.node.getComponent(UITransform)!.setContentSize(55,17);
+    const clip=node(root,'WaveClip',0,top-field.height*.431);
+    this.introClip=clip.getComponent(UITransform)!;
+    this.introClip.setContentSize(this.short?234:257.4,160);
+    clip.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
+    this.intro=art.pic(clip,'battle.wave1',0,0,this.short?234:257.4);
+    this.banner=node(root,'Banner',0,top-field.height*.365);
+    const h=Math.min(112.125,field.height*.25);
     plate(this.banner,'Border',424,h+4,0,paper);
     plate(this.banner,'Frame',422,h+2,0,ink);
-    this.strip=art.pic(this.banner,'art.strip',0,0,421,h-3);
-    this.stripFace=art.pic(this.banner,portrait(0),-116,0,202,h-3);
+    const crop=node(this.banner,'Art');
+    crop.getComponent(UITransform)!.setContentSize(421,h-5);
+    crop.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
+    this.strip=art.pic(crop,'art.strip',0,0,421);
+    const faceMask=node(crop,'Portrait',-109.5,0);
+    faceMask.getComponent(UITransform)!.setContentSize(202,h-5);
+    faceMask.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
+    this.stripFace=art.pic(faceMask,portrait(0),0,-(207-h)*.15,202,202);
     this.banner.angle=5;
-    this.caption=title(this.banner,'Mark','觉醒 ·',12,-h/2+29,24,Color.WHITE);
-    this.heading=title(this.banner,'Title','',106,-h/2+29,30,new Color(255,214,65));
+    this.caption=title(this.banner,'Mark','觉醒　·',11,-h*.4+15,24,Color.WHITE);
+    this.heading=title(this.banner,'Title','',181,-h*.4+15,30.42,new Color(255,214,65));
+    this.heading.node.getComponent(UITransform)!.setAnchorPoint(1,.5);
     const result=node(root,'Finish',0,top-Math.max(144,field.height*.35));
     art.pic(result,'fx.toast.ink',0,0,314,59);
     const outcome=title(result,'Result','',0,0,35,gold);
@@ -116,19 +156,20 @@ export class BattleHud {
     this.mana=value;
     const g=this.chakra;
     g.clear();
-    const stroke=(pct:number,width:number,color:Color)=>{
+    const stroke=(pct:number,width:number,color:Color,dy=0)=>{
       if (pct<=0) return;
       g.lineWidth=width; g.strokeColor=color;
-      g.moveTo(-154,0);
+      g.moveTo(-154,dy);
       for (let i=1;i<=Math.ceil(pct);i++) {
         const t=Math.min(i,pct)/100;
-        g.lineTo(-154+308*t,51*t*(1-t));
+        g.lineTo(-154+308*t,dy+50.8*t*(1-t));
       }
       g.stroke();
     };
-    stroke(100,24,ink); stroke(100,22,gold); stroke(100,19,ink); stroke(100,14,new Color(24,55,85));
-    stroke(value,13,new Color(0,142,188)); stroke(value,11,new Color(4,223,237));
-    stroke(value,6,new Color(115,251,255)); stroke(value,2,new Color(225,255,255));
+    stroke(100,24.9,ink,-.92);stroke(100,22.6,new Color(133,51,20),-.92);stroke(100,21.7,gold,.46);
+    stroke(100,18,paper,-.46);stroke(100,18,new Color(11,13,36),.46);stroke(100,13.85,new Color(24,55,85),-.46);
+    stroke(value,12.93,new Color(0,142,188));stroke(value,11.08,new Color(4,223,237),.92);
+    stroke(value,6.46,new Color(115,251,255),2.77);stroke(value,2.31,new Color(225,255,255),4.62);
     g.lineWidth=1.6;g.strokeColor=new Color(8,36,65,166);
     for (let i=1;i<=5;i++) {
       const x=-154+308*i/6, y=51*i/6*(1-i/6);
@@ -156,7 +197,7 @@ export class BattleHud {
     if (w.boss) this.portrait.spriteFrame=art.get(portrait(w.boss.id));
     this.enemy.string=w.name;
     this.enemy.node.setPosition(-119+9.5*w.name.length,-29);
-    this.cues.refresh(f,w.boss,covered);
+    this.cues.refresh(f,w.boss,covered,w);
     this.auto.string=this.raid.auto?'自动中':'自动';
     this.auto.fontSize=this.raid.auto?15:19;
     this.auto.color=this.raid.auto?gold:paper;
@@ -166,34 +207,44 @@ export class BattleHud {
       this.digits=f.combo;
       for (const n of [...this.combo.children]) n.destroy();
       const num=String(f.combo);
-      const size=Math.min(this.short?56:66,125/num.length);
-      num.split('').forEach((d,i)=>art.pic(this.combo,'battle.digit'+d,(size-12)*i,0,size,size*1.18));
-      art.pic(this.combo,'battle.combo',size*.97+(size-12)*(num.length-1),0,77,48);
+      const h=this.short?Math.min(67.275,this.field.height*.145):Math.min(73.125,this.field.height*.18);
+      const width=77*h/73.125, size=Math.min(h*.9,(164-width+12.675*(num.length-1))/num.length);
+      num.split('').forEach((d,i)=>art.pic(this.combo,'battle.digit'+d,(size-12.675)*i+size/2-33,0,size,h));
+      art.pic(this.combo,'battle.combo',size+(size-12.675)*(num.length-1)+width/2-40.8,0,width,h*.65);
     }
     const r=f.spin;
     this.ready.node.active=!r&&!f.transition;
-    this.ready.color=f.chances&&f.phase==='battle'?Color.WHITE:dim;
+    const enabled=!r&&f.chances>0&&f.phase==='battle';
+    this.ready.color=enabled?Color.WHITE:dim;
+    this.faded.node.active=!enabled;
+    this.faded.spriteFrame=art.get(this.ready.node.active?'ui.key':'art.spin');
+    if(this.previous>=0&&f.chances>this.previous&&!r&&!f.outro) this.p.sound(3);
+    this.previous=f.chances;
     this.command.string=f.transition?'待 战':!r?'':f.activeTime-r.start<reelStops[2]?'转动中':
       r.triple?'觉醒中':r.index?'施放中':'结印中';
     this.charges.string='×'+f.chances;
     this.gauge(!f.outro&&f.activeTime<(f.fullUntil??0)?100:f.chakra);
     this.slots.forEach(slot=>slot.render(f));
     this.tomes.render(f);
-    this.intro.node.active=show;
+    this.introClip.node.active=show;
     if (show) {
       this.intro.spriteFrame=art.get(wave===5?'battle.boss':'battle.wave'+wave);
       const t=(f.transition?.elapsed??f.sceneTime)/WAVE_INTRO_DURATION;
-      const dx=this.field.reduced?0:(ease(t,0,.18)+ease(t,.82,1)-1)*18;
-      this.intro.node.setPosition(dx,this.p.top-this.field.height*.431);
+      const enter=this.field.reduced?1:ease(t,0,.18),leave=this.field.reduced?0:ease(t,.82,1);
+      const wide=this.short?234:257.4, x=(enter+leave-1)*wide/2;
+      this.introClip.width=Math.max(.01,(enter-leave)*wide);
+      this.introClip.node.setPosition(x,this.p.top-this.field.height*.431);
+      this.intro.node.setPosition((enter+leave-1)*18-x,0);
     }
     if (cut&&turn>=.5&&!this.banner.active) this.p.sound(1);
     this.banner.active=!!cut&&turn>=.5;
     if (cut) {
       this.banner.setScale(1,this.field.reduced?1:Math.max(.001,-Math.cos(turn*Math.PI)),1);
-      this.strip.spriteFrame=art.get(cut.cast.id===0?'art.strip':'fx.toast.ink');
+      this.strip.spriteFrame=art.get(cut.cast.id===0?'art.strip':'fx.cast.speed');
       this.stripFace.node.active=cut.cast.id!==0;
       if (cut.cast.id!==0) this.stripFace.spriteFrame=art.get(portrait(cut.cast.id));
       this.heading.string=finisher(cut.cast.id);
+      this.caption.node.setPosition(135-this.heading.string.length*30.42,this.caption.node.position.y);
     }
     const age=f.outro?f.time-f.outro.titleAt:-1;
     this.finished.node.active=age>=0;

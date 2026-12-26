@@ -15,6 +15,7 @@ import { report } from './Report';
 export class Encounter {
   private readonly actors: Actors;
   private readonly camera:Node;
+  private readonly preview:(show:boolean)=>void;
   private readonly effects: Effects;
   private readonly hud: BattleHud;
   private dialog?: Node;
@@ -37,6 +38,21 @@ export class Encounter {
     this.actors = new Actors(this.camera, rigs, layout);
     this.effects = new Effects(this.camera, p.art, layout);
     this.hud = new BattleHud(p, layout, raid, section => this.inspect(section));
+    // 选卷和空卷册使用同一块真实战场。以原网页左上角为缩放原点，桥面与人物脚底共用地平线。
+    this.preview=(show:boolean)=>{
+      const glance=p.bottom+Math.min(572.03,(p.top-p.bottom)*.843)+15.6+layout.height*.07;
+      this.camera.setScale(show?.75:1,show?.75:1,1);
+      this.camera.setPosition(show?-width/8:0,show?glance-layout.horizon*.75:0);
+      const h=show?Math.max(692.25,(height/2-glance)/.616):bgHeight;
+      field.getComponent(UITransform)!.height=h;
+      field.setPosition(0,(show?glance:layout.horizon)+h*.116);
+      const hud=root.getChildByName('Hud')!;
+      if(show) {
+        hud.getChildByName('WaveInfo')!.active=false;
+        hud.getChildByName('Combo')!.active=false;
+        root.getChildByName('WaveClip')!.active=false;
+      } else this.hud.render();
+    };
     this.tick(0);
   }
 
@@ -53,8 +69,10 @@ export class Encounter {
     else if (f.events.some(e => e.type === 'awaken' || e.type === 'summon' || e.type === 'heal')) this.p.sound(3);
     f.events.length = 0;
     if (f.phase === 'draft') {
+      this.preview(true);
       this.dialog = draft(this.p, f, k => {
         if (!this.raid.choose(k)) return;
+        this.preview(false);
         this.p.sound(3);
         this.dialog?.destroy();
         this.dialog = undefined;
@@ -76,9 +94,12 @@ export class Encounter {
     const f = this.raid.fight;
     if (this.ended || this.dialog || f.outro) return;
     this.raid.pause(true);
+    const empty=section===1&&!f.scrolls.length;
+    if(empty) this.preview(true);
     const resume = () => {
       this.dialog = undefined;
       this.raid.pause(false);
+      if(empty) this.preview(false);
     };
     this.dialog = section>=4 ? tome(this.p,f,section-4,resume) : section === 1 ? learned(this.p,this.p.root,'Pause',f,resume) :
       pause(this.p,f,section===3,resume,()=>this.leave(4));

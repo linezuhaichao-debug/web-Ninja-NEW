@@ -3,8 +3,7 @@
 // 默认串行验证 390×844 和 360×640。REVIEW_WIDTH=360 可单跑一档，ACTIONS=gear,defeat 可按路线重跑。
 // 完整日志及命令覆盖写至 cocos/local/actions-<宽度>{,-coverage}.json。单项重跑另存 -partial.json。
 const fs = require('node:fs');
-const { check } = require('./player.cjs');
-const { openPair } = require('./actions-pair.cjs');
+const assert = require('node:assert/strict');
 const sheet = name => name + '/Border/Sheet/';
 const nav = (tap, i) => tap('nav:' + i,'Dock/Tab' + i);
 
@@ -250,9 +249,51 @@ function coverage(report) {
     commands:commands.size, counts, missing };
 }
 
+const routes = { gear, defeat, records, wallet, forge, maps, battle, collection, victory };
+
+/**
+ * @param groups 各条路线的实测步骤数组。@param summary 原始计数。
+ * @returns 无。独立走一次测试脚本生成操作清单，不能靠日志与按同一日志统计的总数互证。
+ * 仅校验动作、参数、目标和采样字段，弹层、存档和点击结果由两端实际执行时比较。
+ */
+async function verifyOperations(groups,summary) {
+  assert.deepEqual(Object.keys(groups).sort(),Object.keys(routes).sort(),'操作路线不完整');
+  for (const [name,script] of Object.entries(routes)) {
+    const expected = [{action:'boot'}];
+    await script({
+      tap(action,key,{disabled=false}={}) {
+        expected.push({action,target:key.startsWith('Battle/')?key:'Game/'+key,...(disabled?{disabled}: {})});
+      },
+      quantity(value) { expected.push({action:'input',value}); },
+      swipe(direction) { expected.push({action:'swipe',direction}); },
+      restart() { expected.push({action:'reload'}); },
+      fixRolls() {},
+      awaitFight(action) { expected.push({action}); return 'learn:*'; }
+    });
+    assert.equal(groups[name].length,expected.length,name+' 操作数');
+    for(const [i,plan] of expected.entries()) {
+      const step=groups[name][i],label=name+' 第 '+(i+1)+' 步';
+      // 首个可选秘卷来自 HTML 的实时选项，名称不写死，双尺寸间仍逐项核对实际名称。
+      if(plan.action==='learn:*') {
+        assert.match(step.action,/^learn:[\w-]+$/,label);
+        plan.action=step.action;
+      }
+      for(const key of ['action','target','value','direction','disabled']) assert.equal(step[key],plan[key],label+' '+key);
+      if(!plan.target) continue;
+      for(const key of ['html','cocos','size']) {
+        const pair=step[key];
+        assert(Array.isArray(pair)&&pair.length===2&&pair.every(Number.isFinite),label+' '+key+' 缺失');
+      }
+      assert(step.size.every(n=>n>0)&&typeof step.inside==='boolean',label+' 热区未记录');
+    }
+  }
+  const report=Object.fromEntries(Object.entries(groups).map(([name,steps])=>[name,{steps}]));
+  assert.deepEqual(summary,coverage(report),'操作汇总与 HTML 指令或实际步骤不符');
+}
+
 /** @param browser 无头 Chrome。@returns 无。每条路线独立新开一组用户数据，某条失败不截断其余核对。 */
 async function run(browser) {
-  const routes = { gear, defeat, records, wallet, forge, maps, battle, collection, victory };
+  const { openPair } = require('./actions-pair.cjs');
   const selected = process.env.ACTIONS ? process.env.ACTIONS.split(',') : Object.keys(routes);
   for (const width of (process.env.REVIEW_WIDTH ? [+process.env.REVIEW_WIDTH] : [390,360])) {
     const report = {};
@@ -291,4 +332,5 @@ async function run(browser) {
     }
   }
 }
-check(run).catch(e=>{ console.error(e); process.exitCode = 1; });
+module.exports = {verifyOperations};
+if(require.main===module) require('./player.cjs').check(run).catch(e=>{ console.error(e); process.exitCode = 1; });

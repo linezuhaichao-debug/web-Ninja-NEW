@@ -41,7 +41,7 @@ const sources = {
   '14R': [['settings','.accountSheet','.settingRow button,.sheetInside p'],['audioOn','.soundSwitch']],
   '15L': [['gold','.walletSheet','.holding b']],
   '15C': [['ruby','.walletSheet','.holding b,.sheetInside p,.adKey']],
-  '15R': [['ticket','.walletSheet','.holding b,.ticketActions .sunKey,.ticketPrice,input']],
+  '15R': [['ticket','.walletSheet','.holding b,.ticketActions .sunKey,.ticketPrice,input,.ticketQuantity>button']],
   '08L': [['deck','.orders','.reelTape,.spinKey,.manaRow,.tomeKey'],['key','.spinKey','span'], ['speed','[data-do="speed"] b'],
     ['tomes','.tomeRail','.tomeSeal img'], ['pause','.raidPause'],['wave','.waveBadge','strong'],['unit','.enemyCoin']],
   '09L': [['paused','.raidSheet','#teamView,.inspectTitle span']],

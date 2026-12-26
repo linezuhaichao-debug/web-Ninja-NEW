@@ -1,7 +1,7 @@
 import { assetManager, AudioClip, AudioSource, Color, director, Director, Node } from 'cc';
 import { GameSession } from '../app/GameSession';
 import { ArenaAssets } from '../arena/ArenaAssets';
-import { action, ink, label, node, plate } from '../arena/Controls';
+import { alignCaption, action, ink, label, node, plate } from '../arena/Controls';
 import { Rehearsal } from '../arena/Rehearsal';
 import { Encounter } from '../combat-view/Encounter';
 import { collection } from './Collection';
@@ -15,7 +15,7 @@ import { RewardedVideo } from '../platform/RewardedVideo';
 import { SaveStore } from '../platform/SaveStore';
 import { Artwork } from './Artwork';
 import { formation, journey } from './Journey';
-import { dockHeight, dot, part, sheet, key, brown } from './Skin';
+import { compactBox, dockHeight, dot, part, sheet, key, brown } from './Skin';
 import { bounds, short, tap, textAt } from './Layout';
 import type { Page } from './Layout';
 import { summon } from './Summon';
@@ -122,15 +122,16 @@ export class GameRoot {
     if (previous) { previous.active = false; previous.destroy(); }
     const bar = node(p.root, 'Header', 0, p.top - 31.5);
     if (index != null) bar.setSiblingIndex(index);
-    part(p, bar, 'hud', -2, 0);
-    tap(bar, 'Profile', -165, 0, 57, 63, () => { if (!this.board?.locked()) profile(p); });
+    const hud=compactBox(p,'hud');
+    part(p, bar, 'hud', hud?-390/180:-2,hud?31.5-(hud[1]+hud[3]/2)*390/360:0);
+    tap(bar, 'Profile', -164.48, 0, 57.43, 63.18, () => { if (!this.board?.locked()) profile(p); });
     ['coin', 'ruby', 'ticket'].forEach((name, i) => {
-      const target = tap(bar, name, [-84,13,100][i], 0, [102,88,81][i], 60,
+      const target = tap(bar, name, [-84.05,12.65,99.58][i], 0, [103.7,89.7,84.3][i], 63.18,
         () => { if (!this.board?.locked()) p.wallet(i); });
       const value = short([p.s.gold, p.s.rubies, p.s.tickets][i]);
-      textAt(target, 'Amount', value, [4,4,1][i], 0, value.length > [5,3,3][i] ? 12 : 15, Color.WHITE);
+      alignCaption(textAt(target, 'Amount', value, [4.1,4.1,1.9][i], 0, value.length > [5,3,3][i] ? 12 : 15.1, Color.WHITE), true);
     });
-    tap(bar, 'Settings', 163, 0, 53, 60, () => this.settings(p));
+    tap(bar, 'Settings', 167.57, 0, 51.97, 63.18, () => this.settings(p));
   }
 
   /** @param p 页面。@returns 无。对齐 HTML 导航的图标和名签，红点始终从养成状态派生。 */
@@ -142,13 +143,17 @@ export class GameRoot {
     const dots = [hints.heroes.size, hints.pets.size, 0, hints.gear.size, 0];
     const dock = node(p.root, 'Dock', 0, y);
     const extent = p.height / 2 + p.bottom;
-    part(p, dock, 'plinth', 0, (9 - extent) / 2, 390, h + 10 + extent);
+    const short=compactBox(p,'plinth');
+    const baseH=short?short[3]*390/360:h+10;
+    part(p,dock,'plinth',0,(baseH-h-extent)/2,390,baseH+extent);
     dots.forEach((show, i) => {
       const x = (i - 2) * 78;
       const btn = tap(dock, 'Tab' + i, x, 0, 78, h, () => p.navigate(i));
       const id = 'tab' + i + Number(p.tab === i);
-      const [left,top,w,dh] = p.art.boxes[id];
-      part(p, btn, id, left + w / 2 - 195 - x, (757.5 - top - dh / 2) * h / 105, w, dh * h / 105);
+      const [left,top,w,dh] = compactBox(p,id)||p.art.boxes[id];
+      const unit=short?390/360:1;
+      const bottom=short?640:810;
+      part(p,btn,id,(left+w/2)*unit-195-x,(bottom-top-dh/2)*unit-h/2,w*unit,dh*unit);
       if (show) dot(p, btn, 21, h * 0.23);
     });
   }
@@ -157,7 +162,7 @@ export class GameRoot {
   private settings(p: Page): void {
     if (this.board?.locked()) return;
     const { body, dismiss } = sheet(p, p.root, 'Settings', 'settings');
-    const sound = tap(body, 'Sound', 75, 38, 117, 49, () => {
+    const sound = tap(body, 'Sound', 75.65, 38.5, 117, 49, () => {
       if (p.confirm({ type: 'sound' })) { dismiss(); this.settings(p); }
     });
     part(p,sound,p.s.sound?'audioOn':'audioOff',0,0);
@@ -167,8 +172,8 @@ export class GameRoot {
       const req = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
       req.then(() => { dismiss(); this.settings(p); }, () => p.toast('浏览器不支持全屏'));
     };
-    if (web && document.fullscreenElement) key(p,body,'Full','退出全屏',75,-48,117,52,toggle,'mid.sky');
-    else part(p,tap(body,'Full',75,-48,117,53,toggle),'full',0,0);
+    if (web && document.fullscreenElement) key(p,body,'Full','退出全屏',75.65,-46.8,117,52,toggle,'mid.sky');
+    else part(p,tap(body,'Full',75.65,-46.8,117,53,toggle),'full',0,0);
     textAt(body,'Hint',web?'进度自动保存在本机当前浏览器。':'进度自动保存在本机。',0,-126,15,brown);
   }
 

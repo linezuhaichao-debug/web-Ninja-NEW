@@ -103,10 +103,17 @@ async function visitPage(ui, id) {
     await tap('Game/Stage0');
     if (id !== '07C') await tap(modal('Formation', id === '16L' ? 'Slot3' : 'Slot1'));
   } else if (/^(08|09|10|11)/.test(id)) await battle(ui, id);
-  else if (/^12/.test(id) || id === '13L') {
+  else if (id === '12C' || id === '12L') {
+    // HTML 样例直接显示本盘结果。从历史查看同一盘时底部应是“返回记录”，由操作测试单独覆盖。
+    await page.evaluate(async()=>{
+      const p=window.appReview.page;
+      const {showDraw}=await window.System.import('chunks:///_virtual/Records.ts');
+      showDraw(p,p.s.history[0]);
+    });
+    await wait('Game/Result');
+  } else if (id === '12R' || id === '13L') {
     await tap('Game/Cabinet/pool');
     if (id !== '13L') await tap(modal('Odds','Log'));
-    if (id === '12C' || id === '12L') await tap('Game/History/Border/Sheet/Records/List/Draw0/Details');
   } else if (id === '13C' || id === '13R') {
     await tap('Game/Cabinet/daily');
     if (id === '13R') await tap(modal('Supplies', 'Tasks'));

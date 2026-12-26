@@ -1,75 +1,141 @@
-import { Color, Label, Node, UITransform } from 'cc';
-import { ink, node, paper, plate } from '../arena/Controls';
+import { Color, Graphics, Label, Mask, Node, Rect, Sprite, UITransform } from 'cc';
+import { node, paper, plate } from '../arena/Controls';
 import { names, stages } from '../domain/Catalog';
-import { laneNames, scrollBook } from '../domain/battle/BattleConfig';
+import { progress } from './Tome';
+import { bossTraits, laneNames, reelStarPercent, scrollBook } from '../domain/battle/BattleConfig';
 import type { Fight } from '../domain/battle/Model';
 import { roundPortrait } from './BattleCues';
-import { finisher, slotSkill } from '../domain/battle/Reels';
+import { finisher, slotId, slotSkill } from '../domain/battle/Reels';
 import { seal, skill } from '../views/Artwork';
 import { abilityEffect, inspectAbility } from '../views/Ability';
 import type { Page } from '../views/Layout';
 import { tap, textAt } from '../views/Layout';
 import { brown, crimson, part, scroll, sheet, title, veil } from '../views/Skin';
 
+/** @param p 页面。@param row 队员行。@returns 文字展开时只拉伸内页，不压扁折角。 */
+function memberPaper(p:Page,row:Node) {
+  const paper=p.art.pic(row,'trim.paper',0,0,658,176);
+  paper.node.setScale(.5,.5,1);
+  const frame=paper.spriteFrame!.clone();
+  frame.insetTop=frame.insetBottom=frame.insetLeft=frame.insetRight=38;
+  paper.spriteFrame=frame;paper.type=Sprite.Type.SLICED;
+  row.on(Node.EventType.NODE_DESTROYED,()=>frame.destroy());
+  return paper.node.getComponent(UITransform)!;
+}
+
 /** @param p 页面。@param body 纸面。@param f 当前对局。@param mask 技能弹窗挂点。
  * @returns 暂停名单的可滚动视口。摘要可独立展开，点击技能不触发折叠。
  */
 function lineup(p:Page, body:Node, f:Fight, mask:Node) {
-  const {content,view}=scroll(body,'Lineup',0,-50,330,363,363);
+  const {content,view}=scroll(body,'Lineup',0,-54.5,330,366,366);
   const rows:{row:Node;details:Node;size:number;arrow:Node}[]=[];
   const arrange=()=>{
     let offset=0;
     for(const {row,details,size,arrow} of rows) {
-      row.setPosition(0,-43-offset);
+      row.setPosition(0,-44-offset);
       arrow.angle=details.active?180:0;
-      offset+=89+(details.active?size:0);
+      offset+=89.5+(details.active?size:0);
     }
-    const h=Math.max(363,offset);
+    const h=Math.max(366,offset);
     const box=content.getComponent(UITransform)!;
     box.height=h;
-    view.elastic=h>363;
+    view.elastic=h>366;
     view.stopAutoScroll();
-    content.setPosition(0,Math.max(181.5,Math.min(h-181.5,content.position.y)));
+    content.setPosition(0,Math.max(183,Math.min(h-183,content.position.y)));
   };
   for(let i=0;i<4;i++) {
     const pet=i===3, u=f.units[i];
     const id=pet?f.pet:u.id;
     const row=node(content,'Member'+i);
-    part(p,row,'row',0,0,326,86);
+    const background=memberPaper(p,row);
     const details=node(row,'Details');
     const position=pet?'通灵兽':laneNames[u.lane];
     const level=pet?p.s.pets[id].rank+' 阶':'Lv.'+p.s.roster[id].lv+' · '+p.s.roster[id].star+' 星';
-    const stat=pet?'威力 '+f.value:'攻击 '+u.atk;
+    const fmt=(n:number)=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+    const stat=pet?'威力 '+fmt(f.value):'攻击 '+fmt(u.atk);
     const lines=[position+'　'+level+'　'+stat,slotSkill(id)+'　'+abilityEffect(id,false),
       '觉醒技 · '+finisher(id)+'　'+abilityEffect(id,true)];
     const size=lines.reduce((n,line)=>n+Math.ceil(line.length/19)*21,15);
-    part(p,details,'row',0,-40-size/2,326,size+5);
+    plate(details,'Divider',305,1,-40,new Color(201,135,66));
     const desc=textAt(details,'Description',lines.join('\n'),0,-40-size/2,15,brown,294);
     desc.horizontalAlign=Label.HorizontalAlign.LEFT;
     details.active=false;
-    tap(row,'Summary',-68,0,172,82,()=>{details.active=!details.active;arrange();});
-    const face=roundPortrait(p,row,-119,0,60);
+    tap(row,'Summary',-67,-0.4,171,79.5,()=>{
+      details.active=!details.active;
+      const extra=details.active?size:0;
+      background.height=176+extra*2;
+      background.node.setPosition(0,-extra/2);
+      arrange();
+    });
+    const face=roundPortrait(p,row,-122,1,62,id);
     face.grayscale=!pet&&!u.hp;
-    title(row,'Name',names[id],-40,16,21);
-    const arrow=part(p,row,'cursor',-40+names[id].length*10.5+10,16,13,12).node;
+    title(row,'Name',names[id],-80+names[id].length*11.46,pet?11:18,22.9);
+    const arrow=p.art.pic(row,'road.cursor',-80+names[id].length*22.9+11,pet?11:18,12,10.6).node;
     rows.push({row,details,size,arrow});
     if (!pet) {
-      const bar=plate(row,'Hp',100,12,-3,ink,5);
-      bar.setPosition(-32,-3);
-      const width=96*u.hp/u.max;
-      if (width>0) plate(bar,'Fill',width,8,0,new Color(30,194,123),3).setPosition((width-96)/2,0);
-      title(row,'Stat',(u.hp||'倒下')+' / '+u.max,-32,-22,15);
-    } else title(row,'Stat',stat,-32,-13,17,crimson);
+      const bar=p.art.pic(row,'bar.ally.track',-33,-5,103,14).node;
+      const width=98*u.hp/u.max;
+      if(width>0) {
+        const hp=p.art.pic(bar,'bar.ally.hp',(width-98)/2,0,width,10);
+        // CSS 以 115% × 150% 居中，裁掉原素材透明边。
+        const cropped=hp.spriteFrame!.clone(),r=cropped.rect;
+        cropped.rect=new Rect(r.x+r.width*.065,r.y+r.height/6,r.width/1.15,r.height/1.5);
+        hp.spriteFrame=cropped;
+        bar.on(Node.EventType.NODE_DESTROYED,()=>cropped.destroy());
+      }
+      textAt(row,'Stat',(u.hp?fmt(u.hp):'倒下')+' / '+fmt(u.max),-33,-22.5,15.6,brown).isBold=false;
+    } else {
+      textAt(row,'Power','威力',-50,-15,15.6,crimson);
+      textAt(row,'Stat',fmt(f.value),-15,-15,15.6,crimson).isBold=false;
+    }
 
     for (const big of [false,true]) {
-      const b=tap(row,big?'Special':'Basic',big?123:56,0,62,78,()=>inspectAbility(p,mask,id,big));
-      p.art.pic(b,skill(id,big),0,10,51,51);
-      p.art.pic(b,'detail.skillFrame',0,10,54,54);
-      part(p,b,big?'skillTag1':'skillTag0',0,-28,61,19);
+      const b=tap(row,big?'Special':'Basic',big?121.35:55.5,1,62,79,()=>inspectAbility(p,mask,id,big));
+      const icon=node(b,'Icon',0,10);
+      icon.getComponent(UITransform)!.setContentSize(50,50);
+      icon.addComponent(Mask).type=Mask.Type.GRAPHICS_STENCIL;
+      const g=icon.getComponent(Graphics)??icon.addComponent(Graphics);
+      g.clear();g.roundRect(-25,-25,50,50,8);g.fill();
+      p.art.pic(icon,skill(id,big),0,0,50,50);
+      p.art.pic(b,'detail.skillFrame',0,10,50,50);
+      part(p,b,big?'skillTag1':'skillTag0',0,-26,59,20);
     }
   }
   arrange();
   return view.node;
+}
+
+/** @param parent 卡片。@param value 效果说明。@param x,y 文本区左边与中线。
+ * @param width 可用宽度。@param size 字号。@param highlight 是否全红。@returns 无。按数值分词换行，保留红色强调。
+ */
+function description(parent:Node,value:string,x:number,y:number,width:number,size:number,highlight=false) {
+  const lines:{word:string;red:boolean;w:number}[][]=[[]];
+  let used=0;
+  for(const word of value.match(/\d+(?:\.\d+)?%?|./gu)??[]) {
+    const red=highlight||/^\d/.test(word);
+    const w=Array.from(word).reduce((sum,c)=>sum+size*(c===' '?0.26:c==='%'?.92:c.charCodeAt(0)<128?.59:1),0);
+    if(used+w>width&& !/[。！、，]/.test(word)) {lines.push([]);used=0;}
+    const line=lines[lines.length-1],prev=line[line.length-1];
+    if(prev&&prev.red===red){prev.word+=word;prev.w+=w;}
+    else line.push({word,red,w});
+    used+=w;
+  }
+  lines.forEach((line,i)=>{
+    let left=x;
+    for(const run of line) {
+      const label=textAt(parent,'Description',run.word,left,y+((lines.length-1)/2-i)*size*1.17,size,run.red?crimson:brown);
+      label.node.getComponent(UITransform)!.setAnchorPoint(0,.5);
+      if(/^\d/.test(run.word)) label.isBold=false;
+      left+=run.w;
+    }
+  });
+}
+
+/** @param p 当前页面。@param row 条目。@param name 卷名。@param x 左端位置。@param y 条目内高度。@returns 无。 */
+function tag(p:Page,row:Node,name:string,x:number,y:number) {
+  const long=name.length>2,w=long?118:92;
+  p.art.pic(row,long?'tome.long':'tome.short',x+w/2,y,w,29.5);
+  title(row,'Name',name,x+w/2,y,21);
 }
 
 /** @param p 当前页面。@param parent 遮罩挂点。@param name 路径。@param f 当前战斗。@param resume 恢复先前画面。
@@ -80,14 +146,28 @@ export function learned(p:Page,parent:Node,name:string,f:Fight,resume:()=>void) 
   const {body,mask,dismiss}=sheet(p,parent,name,empty?'empty':'scrolls',resume,false,empty?428.5-(p.bottom+299.5-(p.top+p.bottom)/2):undefined);
   if (!empty) p.art.pic(body,'guide.stagePlate',0,192,201,32);
   if (!empty) title(body,'Count','已习得 '+f.scrolls.length+' 卷',0,192,17,paper);
+  const marks:Record<string,[string,string]>={
+    fire:['tome.flame','普攻点燃目标。'],guard:['recap.shield',scrollBook.guard[2].replace('受到的伤害降低','减伤')],
+    sun:['tome.rain','忍者技能召唤火雨。'],fortune:['tome.wind',''],
+  };
   f.scrolls.forEach((k,i)=>{
-    const row=node(body,'Owned'+i,0,118-100*i);
-    part(p,row,'row',0,0,326,94);
-    p.art.pic(row,seal(k),-109,0,86,86);
-    title(row,'Name',scrollBook[k][1],16,19,21);
-    textAt(row,'Description',scrollBook[k][2],33,-15,14,brown,181);
+    const row=node(body,'Owned'+i,0,119-100.6*i);
+    p.art.pic(row,'tome.paper',0,0,329,95);
+    p.art.pic(row,seal(k),-106,0,84,84);
+    const [,name,full]=scrollBook[k],mark=marks[k],state=progress(f,k);
+    tag(p,row,name,-51,mark?11:19);
+    if(mark) p.art.pic(row,mark[0],126,0,54,54);
+    description(row,mark?mark[1]||state:full+(state?' '+state:''),-51,-17,mark?148:206,mark?17:15,k==='fortune');
   });
-  tap(body,'Resume',0,empty?-213:-269,248,58,dismiss);
+  const resumeKey=tap(body,'Resume',0,empty?-200.13:-269.5,empty?294:248,empty?101:51,dismiss);
+  if(f.phase==='draft') {
+    if(empty) {
+      plate(body,'Hint',235,30,-126.5,new Color(255,236,202));
+      textAt(body,'Choose','从三卷中任选一卷',0,-126.5,19,brown);
+      p.art.pic(resumeKey,'art.spin',0,0,294,98);
+    } else p.art.pic(resumeKey,'mini.sun',0,0,248,51);
+    title(resumeKey,'Back','返回选卷',0,empty?5:1,empty?39.5:29.35);
+  }
   return mask;
 }
 
@@ -100,8 +180,25 @@ export function pause(p:Page, f:Fight,rules:boolean,resume:()=>void,leave:()=>vo
   p.art.pic(body,'guide.stagePlate',0,192,201,32);
   title(body,'Wave',stages[f.index].name+'  ·  第'+(f.transition?.wave??f.wave)+'/5波',0,192,17,paper);
   const team=lineup(p,body,f,mask);
-  const {content,view}=scroll(body,'Guide',0,-51,328,372,1196);
+  const {content,view}=scroll(body,'Guide',0,-51.5,328,372,1208);
+  // 手册图示默认是初始编队。用户换人后，图示必须按真实队伍从后到前排列。
   part(p,content,'rulesList',0,-598);
+  const ids=[2,0,1].map(k=>slotId(f,k));
+  ids.forEach((id,i)=>{
+    if(id!==[1,2,0][i]) roundPortrait(p,content,-117+65.5*i,-210,58,id);
+  });
+  if(ids[2]!==0) {
+    for(const x of [-122,-44,34]) roundPortrait(p,content,x,-344,40,ids[2]);
+    roundPortrait(p,content,122,-344,40,ids[2]);
+  }
+  if(stages[f.index].boss!==6) roundPortrait(p,content,115,-86,58,stages[f.index].boss);
+  const rate=reelStarPercent(f);
+  if(rate!==20){
+    plate(content,'Odds',302,21,-1149,new Color(255,243,221));
+    textAt(content,'Rate','万能星 '+rate+'%，四种头像各 '+(100-rate)/4+'%。',-42,-1149,15.6,brown);
+  }
+  plate(content,'Ledger',305,31,-1185,new Color(251,235,208));
+  textAt(content,'Stats','本局转动 '+f.spins+' 次　觉醒 '+f.awakenings+' 次',0,-1188,15.6,brown);
   const toggle=(show:boolean)=>{
     view.node.active=show;
     team.active=!show;
@@ -112,10 +209,10 @@ export function pause(p:Page, f:Fight,rules:boolean,resume:()=>void,leave:()=>vo
   const squad=rules?part(p,body,'paused',0,0).node:board;
   other.setSiblingIndex(0); squad.setSiblingIndex(0);
   toggle(rules);
-  tap(body,'Info2',-77,156,157,44,()=>toggle(false));
-  tap(body,'Info3',77,156,157,44,()=>toggle(true));
-  tap(body,'Retreat',-87,-269,143,51,leave);
-  tap(body,'Resume',72,-269,171,51,dismiss);
+  tap(body,'Info2',-77.65,156.25,155.3,53.4,()=>toggle(false));
+  tap(body,'Info3',77.65,156.25,155.3,53.4,()=>toggle(true));
+  tap(body,'Retreat',-87.4,-269.5,143,51,leave);
+  tap(body,'Resume',72.75,-269.5,171,51,dismiss);
   return mask;
 }
 
@@ -126,17 +223,31 @@ export function draft(p:Page,f:Fight,learn:(k:string)=>void) {
   const cy=p.bottom+299.5;
   part(p,mask,f.wave===4?'forbidden':'draft',0,cy);
   f.options.forEach((k,i)=>{
-    const card=node(mask,'Pick'+i,0,cy+94-114*i);
-    part(p,card,'row',0,0);
-    p.art.pic(card,seal(k),-110,0,94,94);
-    const [,name,description]=scrollBook[k];
-    p.art.pic(card,'art.label',0,23,115,32);
-    title(card,'Name',name,0,23,19);
-    textAt(card,'Description',description,33,-16,15,brown,183);
+    const card=node(mask,'Pick'+i,0,cy+94.4-114.1*i);
+    p.art.pic(card,'tome.paper',0,0,337,109);
+    p.art.pic(card,'glyph.next',145,0,22.91,22.91);
+    const icon=p.art.pic(card,seal(k),-109,0,91,91);
+    const r=icon.spriteFrame!.rect;
+    icon.node.getComponent(UITransform)!.width=Math.min(102,91*r.width/r.height);
+    const [,name,desc]=scrollBook[k],boss=stages[f.index].boss;
+    const counter=bossTraits[boss]?.counters.includes(k);
+    const y=desc.length<12?11:20;
+    tag(p,card,name,-53,y);
+    if(counter) title(card,'Counter','克制'+names[boss],name.length>2?98:72,y,14,crimson);
+    description(card,desc,-53,-16,184,15.6);
     tap(card,'Learn',0,0,336,109,()=>learn(k));
   });
   const owned=f.scrolls.map(k=>scrollBook[k][1]).join(' · ')||'暂无';
-  const button=tap(mask,'Owned',0,cy-236,289,51,()=>learned(p,mask,'Scrolls',f,()=>{}));
+  const button=tap(mask,'Owned',0,cy-236.8,289,51.5,()=>{
+    // HTML 选卷页和已习得页共用一个遮罩，返回时保留本次随机卡片。
+    const children=[...mask.children],background=mask.getComponent(Graphics)!;
+    background.enabled=false;
+    children.forEach(child=>child.active=false);
+    learned(p,mask,'Scrolls',f,()=>{
+      background.enabled=true;
+      children.forEach(child=>child.active=true);
+    });
+  });
   part(p,button,'owned',0,0);
   title(button,'Caption','已习得　'+owned,0,1,16,paper,251);
   return mask;

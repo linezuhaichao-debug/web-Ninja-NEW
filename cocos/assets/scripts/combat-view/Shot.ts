@@ -1,4 +1,5 @@
 import { ease } from './Field';
+import { awakeningTiming } from '../domain/battle/BattleConfig';
 
 /** HTML clanIntro 的映射为分镜位置，命中和回收由真实演出时钟决定。 */
 const keys=[
@@ -27,6 +28,56 @@ export function clanTime(id:number,elapsed:number) {
   }
   const [hit,beat]=list[list.length-1];
   return beat+(elapsed-hit);
+}
+
+// HTML 各分镜以原骨架的两秒片段采样。不同于战斗时钟，砸地时可停住，夜蝶返身时可折返。
+const poses=[
+  [],
+  [[0,0],[.32,.16],[.53,.28],[.69,.42],[.83,.5],[.93,.62],[1.005,.715],[1.11,.85],[1.29,.995],[1.56,1.12],
+    [1.67,1.21],[1.743,1.265],[1.807,1.31],[1.96,1.38],[2.28,1.435],[2.5,1.49],[2.73,1.63],[3.09,1.827],[3.4,2]],
+  [[0,0],[.36,.16],[.69,.42],[.75,.51],[.85,.685],[1.02,.87],[1.15,.99],[1.27,1.105],[1.37,1.18],[1.45,1.245],
+    [1.505,1.285],[1.53,1.31],[1.69,1.31],[1.8,1.36],[2.24,1.52],[2.66,1.83],[3,2]],
+  [[0,.08],[.22,.42],[.42,.73],[.65,.93],[.84,1.03]],
+  [[0,.04],[.27,.35],[.44,.43],[.62,.78],[.72,.844],[.94,1.1],[1.12,1.21]],
+  [[0,.04],[.41,.485],[.86,.84],[1.3,1.05],[1.68,1.17],[1.97,1.202],[2.1,1.31],[2.28,1.41],[2.52,1.56],[2.98,1.96]],
+  [[.73,1.13],[.806,1.245],[.872,1.31],[1.001,1.49]],
+  [[1.15,.78],[1.241,.89],[1.295,.994],[1.42,1.084]],
+  [[1.34,1.33],[1.77,1.43],[2,1.54],[2.55,1.93]],
+];
+
+/** @param id 演员编号。@param elapsed 觉醒实秒。@param quiet 减动模式。@param charge 保留雷牙切镜中的蓄力层。
+ * @returns 按 tools/cocos/import-spine.cjs 的分段变速反查导入后的轨道秒数，只控制姿势。
+ */
+export function poseTime(id:number,elapsed:number,quiet:boolean,charge=false) {
+  if(id>=7) return elapsed;
+  const {hit,duration}=awakeningTiming(id);
+  const t=id<3?elapsed:clanTime(id,elapsed);
+  let pose=elapsed<.96?t*1.28:1.195+.351*Math.min(1,(t-.93)/(hit-20/60-.93));
+  // thunderScene 的 cut 一开始就绘制俯冲姿势。1.125 秒才推进剑尖，之前停在起点。
+  if(id===4&&!charge&&t>cuts[4][0]) {
+    const dive=quiet?1:Math.min(1,Math.max(0,(t-1.125)/.225))**2;
+    pose=1.228+.082*dive+(quiet?0:.11*ease(t,1.41,1.58));
+  } else if(id>0) {
+    const list=poses[id===3&&t>=.73?(t<1.15?6:t<1.44?7:8):id];
+    pose=list[list.length-1][1];
+    for(let i=1;i<list.length;i++) {
+      const [end,to]=list[i],[start,from]=list[i-1];
+      if(t>end) continue;
+      pose=from+(to-from)*Math.max(0,(t-start)/(end-start));
+      break;
+    }
+  }
+  return pose<=1.31?pose*hit/1.31:hit+(pose-1.31)*(duration-hit)/.69;
+}
+
+/** @param id 忍者编号。@param elapsed 实秒。@returns 原版 set 的压暗强度，人物与场景单独渐变。 */
+export function clanShade(id:number,elapsed:number) {
+  const t=clanTime(id,elapsed),age=elapsed-awakeningTiming(id).hit;
+  if(id===1) return .56-.24*ease(age,.18,.82);
+  if(id===2) return .77;
+  if(id===3) return .68+.26*(ease(t,1.48,1.79)-1+(1-Math.max(0,Math.min(1,age/.126)))**4);
+  if(id===4) return .81;
+  return .66+.18*ease(t,1.57,1.98);
 }
 
 /** @param id 觉醒者。@param elapsed 觉醒真实秒。@returns 原版专属场景显露比例，恰好为 1 时隐藏操作栏。 */
@@ -95,6 +146,13 @@ export function closeShot(id:number,elapsed:number,h:number,quiet:boolean,head:H
   return {x:x+(eyeX-zoom*pinX-x)*move,y:y+(eyeY+zoom*pinY-y)*move,z:z+(zoom-z)*move};
 }
 
+/** @param t 分镜秒。@param h 逻辑高度。@param quiet 减动。@returns 雷牙蓄力层独立的位置和倍率。 */
+export function thunderCharge(t:number,h:number,quiet:boolean) {
+  const rush=ease(t,.83,1.03),charge=ease(t,.14,.66);
+  const z=quiet?1.47:Math.min(2.08,h/215)*(1+.94*rush);
+  return {x:quiet?141:129-27*rush,y:h*.55+z*(64+27*rush)+Math.max(0,h-340)*.15*(charge-rush),z};
+}
+
 /** @param id 忍者。@param elapsed 实秒。@param h 400 宽视高。@param quiet 减动。@param x,y 命中目标中心。
  * @returns 揭幕后依角色计算的原版根位置，以战场坐标插值，不改变选敌与生命。
  */
@@ -134,11 +192,7 @@ function ninjaPlace(id:number,elapsed:number,h:number,quiet:boolean,x:number,y:n
     return {x:Math.max(56,x-143),y:floor,z:1.06};
   }
   if(id===4) {
-    if(t<1.125) {
-      const rush=q(.83,1.03),charge=q(.14,.66);
-      const z=quiet?1.47:Math.min(2.08,h/215)*(1+.94*rush);
-      return {x:quiet?141:129-27*rush,y:h*.55+z*(64+27*rush)+Math.max(0,h-340)*.15*(charge-rush),z};
-    }
+    if(t<=cuts[4][0]) return thunderCharge(t,h,quiet);
     const dive=Math.min(1,Math.max(0,(t-1.125)/.225))**2,follow=q(1.41,1.58);
     // 原版 thunderScene 中，俯冲的轨迹控制剑尖。调用者用当前帧 edge 骨骼反算角色脚底。
     return {x:quiet?x:x-(1-dive)*(x+47)+follow*233,

@@ -1,5 +1,5 @@
-import { assetManager, AssetManager, JsonAsset, Node, Rect, Sprite, SpriteFrame, Texture2D, UITransform } from 'cc';
-import { node } from '../arena/Controls';
+import { assetManager, AssetManager, JsonAsset, Node, Rect, Sprite, SpriteFrame, Texture2D, TTFFont, UITransform } from 'cc';
+import { node, useNumerals } from '../arena/Controls';
 import { loadFrame } from '../boot/StartupAssets';
 
 export const symbolKeys = ['symbol.ninja', 'symbol.fox', 'symbol.blade', 'symbol.star'];
@@ -27,18 +27,27 @@ export class Artwork {
     this.frames.set('summon', bg);
     const bundle = await new Promise<AssetManager.Bundle>((resolve, reject) =>
       assetManager.loadBundle('shrine', (err, b) => err ? reject(err) : resolve(b)));
-    await Promise.all(['cells', 'skin', 'parts'].map(key => this.loadSheets(bundle, key)));
+    const font = new Promise<void>(resolve => {
+      bundle.load('MoonDigits',TTFFont,(err,face)=>{
+        // 不支持本地字体加载的基础库仍然可以进入游戏。
+        useNumerals(!err && typeof face?._nativeAsset==='string' ? face._nativeAsset : '');
+        resolve();
+      });
+    });
+    await Promise.all([font,...['cells','skin','parts','details','compact'].map(key=>this.loadSheets(bundle,key))]);
     await Promise.all(['collection', 'bag', 'profile', 'stage-01', 'sun', 'moon', 'star'].map(async id => {
       this.frames.set(id, await loadFrame(bundle, id));
     }));
   }
 
   readonly boxes: Record<string, number[]> = {};
+  readonly compact: Record<string, number[]> = {};
 
   /** @param bundle 公共 UI 包。@param key 索引名。@returns 从共享页创建矩形引用，无额外纹理拷贝。 */
   private async loadSheets(bundle: AssetManager.Bundle, key: string): Promise<void> {
     const index = await new Promise<JsonAsset>((resolve, reject) =>
       bundle.load(key, JsonAsset, (err, data) => err ? reject(err) : resolve(data)));
+    if (index.json!.compact) Object.assign(this.compact,index.json!.compact);
     if (index.json!.bounds) Object.assign(this.boxes, index.json!.bounds);
     const { cells, count } = index.json as { cells: Record<string, number[]>; count: number };
     const pages = await Promise.all(Array.from({ length: count }, (_, i) =>

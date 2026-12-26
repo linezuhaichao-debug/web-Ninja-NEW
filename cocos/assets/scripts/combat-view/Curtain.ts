@@ -1,10 +1,10 @@
-import { Color, Graphics, Node, SpriteFrame, UIOpacity } from 'cc';
+import { Color, Graphics, Node, sp, SpriteFrame, UIOpacity } from 'cc';
 import { gold, ink, jade, label, node, paper } from '../arena/Controls';
 import { awakeningTiming } from '../domain/battle/BattleConfig';
 import type { Fight } from '../domain/battle/Model';
 import { spiritImpact } from './SpiritImpact';
 import { clanImpact } from './ClanImpact';
-import { LotusImpact } from './LotusImpact';
+import { LotusImpact, Stamps } from './LotusImpact';
 import { ease, Field } from './Field';
 
 const color=[new Color(255,80,61),jade,new Color(255,156,88),new Color(211,154,255),new Color(101,207,255),gold];
@@ -52,19 +52,33 @@ function edge(id:number,h:number,t:number,side:number) {
 export class Curtain {
   private readonly g:Graphics;
   private readonly lotus?:LotusImpact;
+  private readonly marks?:Stamps;
   private readonly digits:{x:number;y:number;alpha:UIOpacity}[]=[];
-  /** @param root 觉醒演员前景。@param field 战斗投影。@param sheet 赤影专用前景分图。 */
-  constructor(private readonly root:Node,private readonly field:Field,sheet?:SpriteFrame) {
+  /** @param root 觉醒演员前景。@param field 战斗投影。@param sheet 赤影图集。@param rig 其他忍者的分镜骨架。 */
+  constructor(private readonly root:Node,private readonly field:Field,sheet?:SpriteFrame,rig?:sp.SkeletonData) {
     if(sheet) this.lotus=new LotusImpact(node(root,'RedLotus'),field,sheet);
+    if(rig) {
+      // 导入器只输出未旋转的矩形。按名称读取实际图集，重新排版后仍跟随原插槽取图。
+      const parts=['crowns5','rites-fx0','2-quake-fx0','2-quake-fx1','2-quake-fx2','rites-fx5',
+        'rites-fx2','crowns6','rites-fx3','crowns7','rites-fx4'];
+      const rects:number[][]=[];
+      for(const name of parts) {
+        const at=rig.atlasText.indexOf('clan_'+name);
+        if(at<0) continue;
+        const m=rig.atlasText.slice(at,at+104).match(/xy: *(\d+), *(\d+)\s+size: *(\d+), *(\d+)/);
+        if(m) rects[parts.indexOf(name)]=m.slice(1).map(Number);
+      }
+      this.marks=new Stamps(node(root,'Brushes'),rig.textures[0],rects);
+    }
     this.g=node(root,'Iris').addComponent(Graphics);
   }
 
-  /** @param f 仍处于觉醒中的战斗。@returns 无。只读当前命中事件，不再次触发伤害或治疗。 */
-  render(f:Fight) {
+  /** @param f 仍处于觉醒中的战斗。@param rear 兽景与人物之间的画笔。@returns 无。只读当前命中事件，不再次触发伤害或治疗。 */
+  render(f:Fight,rear?:Graphics) {
     const {cast,elapsed:t}=f.awake!, id=cast.id, g=this.g;
     const h=this.field.viewport/.975;
     const center=this.field.viewport*(id===0?-.068:-.066);
-    g.clear();
+    g.clear();rear?.clear();
     if(id<6&&t<[.524,.66,.72,.63,.43,.69][id]&&!(id===0&&this.field.reduced)) {
       for(const side of [-1,1]) {
         const path=edge(id,h,t,side);
@@ -94,9 +108,10 @@ export class Curtain {
       x/=targets.length;
       y/=targets.length;
       if(id===0) this.lotus?.render(f,x,y);
-      else if(id>=7) spiritImpact(g,f,this.field,x,y);
-      else clanImpact(g,f,this.field,x,y);
+      else if(id>=7) spiritImpact(g,f,this.field,x,y,rear);
+      else if(this.marks) clanImpact(g,f,this.field,x,y,this.marks);
     }
+    this.marks?.finish();
     for (const e of f.events) {
       if(e.type!=='heal'&&(e.type!=='hit'||e.kind!=='awakening')) continue;
       const heal=e.type==='heal',u=heal?e.u:e.target;

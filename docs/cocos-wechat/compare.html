@@ -9,7 +9,7 @@ main{max-width:980px;padding:18px;margin:auto} h1{font-size:21px;margin:0 0 14px
 nav{display:flex;flex-wrap:wrap;gap:8px} select,button{color:inherit;background:#252c4e;padding:10px;border:1px solid #485c86;border-radius:9px;font:inherit;min-height:44px;cursor:pointer}
 button:hover,button:focus,select:focus{border-color:#ffca47} select:first-child{flex-grow:1}
 section{display:grid;grid-template-columns:1fr 1fr;gap:14px} img{width:100%;max-height:calc(100vh - 205px);object-fit:contain}
-figure{margin:0;text-align:center} figcaption{font-size:15px;color:#53e0b0;margin:8px} p{font-size:14px;line-height:1.6}
+figure{margin:0;min-width:0;text-align:center} figcaption{font-size:15px;color:#53e0b0;margin:8px} p{font-size:14px;line-height:1.6}
 @media(max-width:520px){main{padding:10px}section{gap:5px}img{max-height:none}figcaption{margin:5px;font-size:12px}}
 #metric{color:#ffda83;font-variant-numeric:tabular-nums}
 #mix{width:180px;vertical-align:middle}#wipe{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -19,10 +19,29 @@ section.overlay figcaption{display:none}
 section.overlay img{display:block;max-height:none}
 section.overlay figure:last-child img{clip-path:inset(0 0 0 var(--cut,50%))}
 section.overlay::after{position:absolute;top:0;bottom:0;width:1px;background:#fff;left:var(--cut,50%);content:"";pointer-events:none}
+details{margin:0 0 12px;border:1px solid #485c86;border-radius:9px;font-size:14px}
+summary{cursor:pointer;color:#53e0b0;min-height:44px;padding:12px;line-height:1.5}
+details nav,details p{padding:0 10px}details p{margin:8px 0;color:#ccd7f6}
+#pairs{max-height:46vh;overflow:auto;font-variant-numeric:tabular-nums;overscroll-behavior:contain}
+#pairs button{display:grid;align-items:center;grid-template-columns:2fr repeat(4,1fr);gap:5px;text-align:right;width:100%;border-radius:0;border:0;border-top:1px solid #485c86;background:transparent}
+#pairs button:hover,#pairs button:focus-visible{background:#252c4e;outline:2px solid #ffca47;outline-offset:-2px}
+#pairs button[aria-current]{color:#ffda83;background:#252c4e;box-shadow:inset 4px 0 #ffca47}
+#pairs span:first-child{text-align:left;font-weight:bold}#pairs span:nth-child(2){color:#ccd7f6}
+#viewer{scroll-margin-top:10px}select{min-width:0;max-width:100%}
+@media(max-width:670px){#pairs button{grid-template-columns:1fr 1.25fr 1fr;padding:9px 8px;row-gap:6px}
+#pairs span:first-child{grid-column:span 2}#pairs span:nth-child(3){text-align:left}#pairs span:nth-child(4){text-align:center}}
 </style>
 <main>
 <h1>转个忍者　<small>48 屏迁移对照</small>　<a href="audit.html" style="font-size:14px;color:#53e0b0">核对操作和觉醒动画 ›</a></h1>
-<nav><select aria-label="选择场景" id="scene"></select><select id="size" aria-label="画面尺寸"><option value="390">390 × 844</option><option value="360">360 × 640</option></select>
+<details id="differences">
+<summary id="summary">双尺寸差异列表</summary>
+<nav><select id="sort" aria-label="差异列表排序">
+<option value="mae">MAE 从高到低</option><option value="changed">明显变化占比从高到低</option><option value="id">按原屏编号</option>
+</select><button id="locate">定位当前画面</button></nav>
+<p>以同尺寸 HTML 原版为基准，按两端未压缩 PNG 计算。MAE 为 RGB 平均绝对误差。任一通道差值超过 32 计为明显变化。点击一行切换到对应画面。</p>
+<div id="pairs" role="group" aria-label="双尺寸逐屏差异"></div>
+</details>
+<nav id="viewer"><select aria-label="选择场景" id="scene"></select><select id="size" aria-label="画面尺寸"><option value="390">390 × 844</option><option value="360">360 × 640</option></select>
 <button id="prev">‹ 上一屏</button><button id="next">下一屏 ›</button></nav>
 <p id="caption"></p>
 <div id="wipe"><button id="toggle" aria-pressed="false">叠图对齐</button><label id="split" hidden>左 HTML · 右 Creator <input type="range" id="mix" min="0" max="100" value="50"></label>
@@ -56,6 +75,49 @@ const remarks={
  '16':'关卡 → 通灵兽头像，或从图鉴详情进入全屏。立绘按需加载。',
  '17':'券不足时可补充或兑换，装配页可选护具，满级忍具保留独立升星入口。'
 }
+const details=document.getElementById('differences'), list=document.getElementById('pairs'), sort=document.getElementById('sort')
+// 编号顺序沿用原稿中的左、中、右。同一屏总是先列 390 宽，再列 360 宽。
+const pairs=ids.flatMap(id=>Array.from(size.options,option=>{
+ const width=option.value,r=window.pixelReport?.[width]?.[id]
+ const measured=Number.isFinite(r?.mae)&&Number.isFinite(r?.changed)&&typeof r?.exact==='boolean'
+ return {id,width,label:option.text,metric:measured?r:null}
+}))
+const exact=pairs.filter(p=>p.metric?.exact).length, missing=pairs.filter(p=>!p.metric).length
+document.getElementById('summary').textContent='差异列表 · '+pairs.length+' 组　逐像素一致 '+exact+' 组'+(missing?'　缺测 '+missing+' 组':'')
+
+/** @returns 无。当前选择同时对应一个屏号和一个尺寸，重新排序后也保持高亮。 */
+function mark(){
+ list.querySelector('[aria-current]')?.removeAttribute('aria-current')
+ list.querySelector('[data-pair="'+menu.value+'-'+size.value+'"]')?.setAttribute('aria-current','true')
+}
+
+/** @returns 无。只使用原始 PNG 的指标，缺测排到最后，逐像素结论不从两位小数反推。 */
+function renderList(){
+ const by=sort.value,rows=pairs.slice()
+ if(by!=='id')rows.sort((a,b)=>(b.metric?.[by]??-1)-(a.metric?.[by]??-1))
+ const fragment=document.createDocumentFragment()
+ for(const {id,width,label,metric:r} of rows){
+  const button=document.createElement('button')
+  button.dataset.pair=id+'-'+width
+  for(const text of [id+'　'+screens[id],label,r?'MAE '+r.mae.toFixed(2):'MAE —',
+    r?'明显 '+r.changed.toFixed(2)+'%':'明显 —',!r?'缺测':r.exact?'逐像素一致':'有差异']){
+   const span=document.createElement('span');span.textContent=text;button.append(span)
+  }
+  button.onclick=()=>{
+   menu.value=id;size.value=width;update();details.open=false
+   menu.focus({preventScroll:true})
+   document.getElementById('viewer').scrollIntoView({block:'start'})
+  }
+  fragment.append(button)
+ }
+ list.replaceChildren(fragment);list.scrollTop=0;mark()
+}
+sort.onchange=renderList
+document.getElementById('locate').onclick=()=>{
+ const row=list.querySelector('[aria-current]')
+ row.focus({preventScroll:true});row.scrollIntoView({block:'center'})
+}
+/** @returns 无。同步图片、尺寸、列表、指标和可直接打开的地址。 */
 function update(){
  const id=menu.value, key=size.value+'/'+id+'.webp'
  document.getElementById('caption').textContent=remarks[id.slice(0,2)]
@@ -64,8 +126,9 @@ function update(){
   link.href=dir+key
   link.firstElementChild.src=dir+key
  }
- const r=window.pixelReport?.[size.value]?.[id]
- document.getElementById('metric').textContent=r?'平均误差 '+r.mae+'　任一通道差值超过 32 的像素占 '+r.changed+'%':''
+ const r=pairs.find(p=>p.id===id&&p.width===size.value).metric
+ document.getElementById('metric').textContent=r?'平均误差 '+r.mae+'　任一通道差值超过 32 的像素占 '+r.changed+'%　'+(r.exact?'逐像素一致':'有差异'):'缺测'
+ mark()
  document.querySelector('section').style.maxWidth=document.querySelector('section').classList.contains('overlay')?size.value+'px':''
  history.replaceState(null,'','#'+id+'-'+size.value)
 }
@@ -86,6 +149,7 @@ document.getElementById('toggle').onclick=function(){
 }
 mix.oninput=()=>section.style.setProperty('--cut',mix.value+'%')
 document.onkeydown=e=>{if(!['SELECT','INPUT'].includes(e.target.tagName) && ['ArrowLeft','ArrowRight'].includes(e.key))change(e.key==='ArrowRight'?1:-1)}
+renderList()
 update()
 </script>
 </html>

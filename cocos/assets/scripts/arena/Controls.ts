@@ -1,4 +1,47 @@
-import { Color, Graphics, Label, Node, UITransform } from 'cc';
+import { Color, Graphics, Label, Node, SpriteFrame, UITransform, Vec3, view } from 'cc';
+
+let digits='';
+
+/** @param family 引擎已经登记的原版数字字体。@returns 无；缺少字形继续使用系统中文字体。 */
+export function useNumerals(family:string) {
+    digits = family ? family+',' : '';
+}
+
+/** @param writing 是否用原版题签楷体。@returns 按照 ui/common.css 的 Canvas 字体回退顺序。 */
+export function lettering(writing=false): string {
+    return digits+(writing ? 'KaiTi,STKaiti,"Kaiti SC",Brush,serif' : '"Microsoft YaHei","PingFang SC",sans-serif');
+}
+
+const captionOrigins = new WeakMap<Label, Vec3>();
+
+/**
+ * @param item 最终排好版、居中锚点的静止名称或数字。
+ * @param numeric 使用原版粗体数字时，不再叠加系统合成粗体。
+ * @returns 无。触摸区和动画节点均不移动，只标记静止文字。
+ */
+export function alignCaption(item: Label, numeric = false): void {
+    if (numeric && digits) item.isBold = false;
+    captionOrigins.set(item, item.node.position.clone());
+    refreshLabel(item);
+}
+
+/**
+ * @param item 新生成或画布倍率变化后需要重绘的文字。
+ * @returns 无。纹理宽高有奇偶之分，按实际像素尺寸对齐中心。每次都从排版原点开始，避免反复切换预览累积误差。
+ */
+export function refreshLabel(item: Label): void {
+    item.updateRenderData(true);
+    const origin = captionOrigins.get(item);
+    const frame = item.spriteFrame;
+    if (!origin || !(frame instanceof SpriteFrame)) return;
+    const n = item.node;
+    n.setPosition(origin);
+    const xScale = view.getScaleX(), yScale = view.getScaleY();
+    if (xScale <= 0 || yScale <= 0 || n.worldScale.x !== 1 || n.worldScale.y !== 1) return;
+    const x = n.worldPosition.x * xScale - frame.rect.width / 2;
+    const y = n.worldPosition.y * yScale - frame.rect.height / 2;
+    n.setPosition(origin.x + (Math.round(x) - x) / xScale, origin.y + (Math.round(y) - y) / yScale, origin.z);
+}
 
 /** 来自 art.js 的固定 sRGB 色。 */
 export const ink = new Color(16, 19, 40);
@@ -39,6 +82,7 @@ export function plate(parent: Node, name: string, w: number, h: number, y: numbe
  */
 export function label(parent: Node, name: string, text: string, y: number, size = 18, color = paper): Label {
     const item = node(parent, name, 0, y).addComponent(Label);
+    item.fontFamily = lettering();
     item.fontSize = size;
     item.lineHeight = size + 6;
     item.isBold = true;

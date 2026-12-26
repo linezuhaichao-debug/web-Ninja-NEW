@@ -3,6 +3,7 @@ import { gold, jade, night, paper } from '../arena/Controls';
 import { awakeningTiming } from '../domain/battle/BattleConfig';
 import type { Fight } from '../domain/battle/Model';
 import { ease, Field } from './Field';
+import { realmFraction, spiritPlace } from './Shot';
 
 const red=new Color(255,80,61), wine=new Color(152,29,56), amber=new Color(255,156,88);
 const sky=new Color(101,207,255), blue=new Color(72,92,134);
@@ -50,8 +51,8 @@ class Brush {
   }
 }
 
-/** @param b 阵心画笔。@param a 命中时差。@param z 三路半深。@param k 高度比例。@param fox 狐火或祭鼓。@returns 无。 */
-function flames(b:Brush,a:number,z:number,k:number,fox:boolean) {
+/** @param b 阵后画笔。@param near 贴近前排的画笔。@param a 命中时差。@param z 三路半深。@param k 高度比例。@param fox 狐火或祭鼓。@returns 无。 */
+function flames(b:Brush,near:Brush,a:number,z:number,k:number,fox:boolean) {
   const open=ease(a,-.39,fox?-.1:-.015),out=ease(a,fox?.022:.07,fox?.255:.345);
   const power=open*(1-out),r=fox?112*(.64+.36*open):52+54*open+13*out;
   const h=fox?z*2:100*k+2*z;
@@ -67,6 +68,7 @@ function flames(b:Brush,a:number,z:number,k:number,fox:boolean) {
   b.sweep(amber,power,13,-119,z-23,4,z+39,116,z-35,trim,edge);
   b.sweep(paper,power,4,-119,z-23,4,z+39,116,z-35,trim,edge);
   for(let i=0;i<(fox?9:8);i++) {
+    if(i===5) b=near;
     const front=i>=5,p=front?i-6:i*.5-1;
     const [dx,length,beat]=tails[i];
     const t=fox?a/(a<0?2.15-i*.19:1.1+beat*.129):a-Math.abs(p)*.048-(front?.011:0);
@@ -84,14 +86,15 @@ function flames(b:Brush,a:number,z:number,k:number,fox:boolean) {
   }
 }
 
-/** @param b 阵心画笔。@param a 命中时差。@param z,k 三路半深和高度比例。@returns 无。前排冰沿比后排晚 30 毫秒。 */
-function frost(b:Brush,a:number,z:number,k:number) {
+/** @param b 阵后画笔。@param near 贴近前排的画笔。@param a 命中时差。@param z,k 三路半深和高度比例。@returns 无。前排冰沿比后排晚 30 毫秒。 */
+function frost(b:Brush,near:Brush,a:number,z:number,k:number) {
   const v=ease(a,-.44,-.061)*(1-ease(a,.09,.33));
   for(const s of [-1,1]) {
     b.sweep(sky,v,10,-105,0,0,s*(z+15)*2,105,0);
     b.sweep(paper,v,4,-103,0,0,s*(z+15)*2,103,0);
   }
   for(let i=0;i<iceRows.length;i++) {
+    if(i===5) b=near;
     const [x,span]=iceRows[i],front=i>=5;
     const t=a-(front?i-5:i)*.018-(front ? .03 : 0);
     const rise=ease(t,-.19,-.022),split=ease(t,.047,.235);
@@ -107,8 +110,8 @@ function frost(b:Brush,a:number,z:number,k:number) {
   }
 }
 
-/** @param b 阵心画笔。@param a 命中时差。@param z,k 三路半深和高度比例。@returns 无。双浪向内卷，近景只画贴地浪白。 */
-function tide(b:Brush,a:number,z:number,k:number) {
+/** @param b 阵后画笔。@param near 贴近前排的画笔。@param a 命中时差。@param z,k 三路半深和高度比例。@returns 无。双浪向内卷，近景只画贴地浪白。 */
+function tide(b:Brush,near:Brush,a:number,z:number,k:number) {
   const up=ease(a,-.36,-.019),back=ease(a,.046,.355);
   if(!up||back===1) return;
   for(const s of [-1,1]) {
@@ -128,6 +131,7 @@ function tide(b:Brush,a:number,z:number,k:number) {
       b.sweep(paper,v,7-j,dx,dy,dx-13*s,dy-22,dx-24*s,dy-3);
     }
   }
+  b=near;
   const roll=ease(a,-.136,.19),y=z*(.52+.35*roll);
   b.sweep(sky,.8,9,-103,y-31,-37+roll*80,y+13,114,y-36,back,up);
   b.sweep(jade,1,15,-116,z-27,21,z+32,120,z-37,back,up);
@@ -159,10 +163,10 @@ function lotus(b:Brush,a:number,quiet:boolean) {
   }
 }
 
-/** @param b 阵心画笔。@param a 命中时差。@param z,k 三路半深和高度比例。@param quiet 减动时省去飞叶。
+/** @param b 阵后画笔。@param near 贴近前排的画笔。@param a 命中时差。@param z,k 三路半深和高度比例。@param quiet 减动时省去飞叶。
  * @returns 无。双镰错开 49 毫秒，刃尖沿阵前扫出。
  */
-function maple(b:Brush,a:number,z:number,k:number,quiet:boolean) {
+function maple(b:Brush,near:Brush,a:number,z:number,k:number,quiet:boolean) {
   const high=z+92*k,reach=z+43*k;
   for(const s of [-1,1]) {
     const end=ease(a,-.203+s*.02,.002+s*.02),start=ease(a,.026+s*.025,.247);
@@ -174,8 +178,8 @@ function maple(b:Brush,a:number,z:number,k:number,quiet:boolean) {
     b.sweep(amber,v,22,-99*s,y-high*.8,-134*s,y+29,99*s,y+16,fade,open);
     b.sweep(paper,v,7,-99*s,y-high*.8,-134*s,y+29,99*s,y+16,fade,open);
     b.sweep(gold,v,7,-93*s,y-high*.8,-61*s,y-high*1.3,92*s,y+16,fade,open);
-    b.sweep(amber,v,17,-105*s,z-24,12*s,z+45,100*s,z-31-high*.28,fade,open);
-    b.sweep(paper,v,5,-97*s,z-13,29*s,z+31,106*s,z-25-high*.39,fade,open);
+    near.sweep(amber,v,17,-105*s,z-24,12*s,z+45,100*s,z-31-high*.28,fade,open);
+    near.sweep(paper,v,5,-97*s,z-13,29*s,z+31,106*s,z-25-high*.39,fade,open);
   }
   if(quiet) return;
   for(let i=0;i<8;i++) {
@@ -189,23 +193,45 @@ function maple(b:Brush,a:number,z:number,k:number,quiet:boolean) {
   }
 }
 
-/** @param g 前景画笔。@param f 当前对局。@param field 战场投影。@param x,y 受击者中心。
+/** @param g 前景画笔。@param f 当前对局。@param field 战场投影。@param x,y 受击者中心。@param rear 受击者身后的画笔。
  * @returns 无。范围纹样锚定原版三路半场，接触闪光单独跟随受击者。仅表现，不改变伤害或治疗。
  */
-export function spiritImpact(g:Graphics,f:Fight,field:Field,x:number,y:number):void {
+export function spiritImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,rear?:Graphics):void {
   if(!f.awake) return;
   const {cast,elapsed}=f.awake,id=cast.id,age=elapsed-awakeningTiming(id).hit;
+  // 狐火月轮从蓄势开始便跟随召唤点，淡出前始终留在本体后方。
+  if(id===8&&rear) {
+    const full=realmFraction(id,elapsed)===1,h=(full?field.viewport:field.height)/unit;
+    const p=spiritPlace(id,true,elapsed,h,field.reduced);
+    const cx=(p.x-207)*unit,cy=(full?field.viewport/2:field.top)-(p.y-84*p.z)*unit;
+    const radius=unit*p.z*(field.reduced?87:56+44*ease(elapsed,.14,.85));
+    const a=ease(elapsed,0,.42)*(1-ease(age,.08,.51));
+    if(a>0) {
+      for(const w of [4,1.5]) {
+        rear.strokeColor=new Color(255,w===4?80:202,w===4?61:71,Math.round(255*a));
+        rear.lineWidth=w;rear.circle(cx,cy,radius*(w===4?1:1.08));rear.stroke();
+      }
+      const moon=new Brush(rear,cx,cy,radius/100,a);
+      moon.sweep(gold,.96,24,-92,11,0,162,92,11);
+      for(let i=0;i<9;i++) {
+        const angle=i*Math.PI*2/9+(field.reduced?0:-elapsed*1.53);
+        const dx=Math.cos(angle)*110,dy=Math.sin(angle)*110;
+        moon.shape(gold,1,dx*1.14,dy*1.14,dx-dy*.07,dy+dx*.07,dx*.96,dy*.96,dx+dy*.07,dy-dx*.07);
+      }
+    }
+  }
   if(age<-.44||age>=.49) return;
   const quiet=field.reduced,fox=id===8,h=field.height/unit;
   const alpha=quiet?ease(age,fox ? -.2 : -.21,fox ? -.04 : -.09)*(1-ease(age,fox ? .03 : .08,fox ? .17 : .27)):1;
   if(!alpha) return;
   const a=quiet ? .015 : age,z=h*(fox ? .132 : .13),k=fox?Math.min(.96,h/520):Math.min(1,h/475);
   const b=new Brush(g,(fox?83:86)*unit,field.top-field.height*(fox ? .812 : .81),unit,alpha);
-  if(id===7||fox) flames(b,a,z,k,fox);
-  if(id===9) frost(b,a,z,k);
-  if(id===11) maple(b,a,z,k,quiet);
+  const far=rear?new Brush(rear,b.x,b.y,unit,alpha):b;
+  if(id===7||fox) flames(far,b,a,z,k,fox);
+  if(id===9) frost(far,b,a,z,k);
+  if(id===11) maple(far,b,a,z,k,quiet);
   if(id===10) {
-    tide(b,a,z,k);
+    tide(far,b,a,z,k);
     if(age>-.16) for(const u of f.units) {
       if(!u.hp) continue;
       const p=field.foot(f,u);

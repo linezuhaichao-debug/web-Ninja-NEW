@@ -7,9 +7,9 @@ const visit = require('../../ui-review/scenes.cjs');
 const battle = require('../../ui-review/battle.cjs');
 const { ids, history } = require('../../ui-review/manual.cjs');
 
-/** @param browser Chrome 实例。@param width 画布宽度。@returns 实际网页入口和独立的状态装载器。 */
-async function open(browser, width) {
-  const page = await browser.newPage({ viewport: { width, height: width === 390 ? 844 : 640 },
+/** @param browser Chrome 实例。@param width CSS 宽度。@param deviceScaleFactor 输出像素倍率。@param height CSS 高度。@returns 实际网页入口和独立的状态装载器。 */
+async function open(browser, width, deviceScaleFactor = 1, height = width === 390 ? 844 : 640) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor,
     hasTouch: true, isMobile: true, reducedMotion: 'reduce', offline: true });
   page.on('pageerror', err => console.error(err.message));
   await page.addInitScript(history => {

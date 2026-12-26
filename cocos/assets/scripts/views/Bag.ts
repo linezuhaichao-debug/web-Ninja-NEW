@@ -1,10 +1,11 @@
 import { Color, EventTouch, Mask, Node, tween, UITransform } from 'cc';
 import { ink, label, node, paper, plate } from '../arena/Controls';
-import { ids, names } from '../domain/Catalog';
+import { ids, names, quality } from '../domain/Catalog';
 import { gearGroups, growthHints } from '../domain/Growth';
 import type { Page } from './Layout';
 import { tap, textAt } from './Layout';
-import { brown, crimson, dockHeight, dot, face, part, scroll, title } from './Skin';
+import { brown, crimson, dockHeight, dot, part, scroll, title } from './Skin';
+import { icon } from './Artwork';
 import { train } from './Forge';
 
 import { gearIcon, stacks } from './GearArt';
@@ -72,7 +73,7 @@ function materials(p: Page, layer: Node, size: number) {
     const height=heights[i]+padding;
     p.art.pic(content,'trim.slate',-87,y-14.5,128,29);
     title(content,'Label',['养成材料','忍者碎片','通灵兽碎片'][i],-87,y-14.5,17,paper);
-    plate(content,'Line',171,1,y-14.5,brown).setPosition(63,y-14.5);
+    plate(content,'Line',171,1,y-14.5,new Color(171,124,78,153)).setPosition(63,y-14.5);
     if (!pool.length) title(content,'Empty','暂无碎片',0,y-62,17,brown);
     pool.forEach((id,j)=>{
       const hero=i===1;
@@ -80,11 +81,23 @@ function materials(p: Page, layer: Node, size: number) {
       const cy=y-64-padding/2-Math.floor(j/columns[i])*(rowHeights[i]+8);
       const qty=i?(p.s.roster[id]||p.s.pets[id]).shards:j?p.s.stones:p.s.scrolls;
       if (i) {
-        face(p,content,id,x,cy,63);
+        // 与原版 shardSquare 共用忍具品质方框，碎片肖像内缩到 53 像素。
+        part(p,content,'frame'+quality[id],x,cy,63,63);
+        p.art.pic(content,icon(id),x,cy,53,53);
         p.art.pic(content,'art.stamp',x-21,cy-22,24,24);
       } else part(p,content,j?'stone':'scroll',x,cy,63,63);
-      title(content,'Name',i?names[id]+'碎片':j?'强化石':'修行卷轴',hero?x:x+78,hero?cy-44:cy+9,15,brown,hero?79:86);
-      textAt(content,'Count','×'+qty,hero?x:x+78,hero?cy-63:cy-11,18,crimson);
+      title(content,'Name',i?names[id]+'碎片':j?'强化石':'修行卷轴',hero?x:x+78,hero?cy-44:cy+10,15.5,brown,hero?79:86);
+      const tx=hero?x:x+78, ty=hero?cy-64:cy-10;
+      const count='×'+qty;
+      textAt(content,'Count',count,tx,ty,17.4,crimson);
+      const len=(hero?35:38)-count.length*5.5-3;
+      if (len>=5) for (const side of [-1,1]) {
+        const edge=tx+side*(count.length*5.5+5);
+        const tint=new Color(171,124,78,165);
+        const tip=plate(content,'Tip',3.5,3.5,ty,tint);
+        tip.setPosition(edge,ty); tip.setRotationFromEuler(0,0,45);
+        plate(content,'Rule',len,1,ty,tint).setPosition(edge+side*len/2,ty);
+      }
     });
     y-=height;
   });
@@ -137,7 +150,7 @@ export function inventory(p: Page): void {
           }));
           cells.push({item:cell,x});
           const name=plate(cell,'Name',size*.95,.99*size,-.14*size,new Color(41,27,44),10);
-          title(name,'Title',names[equips[id].kind],0,-.317*size,Math.min(17.35,size*.174),paper,size-4);
+          title(name,'Title',names[equips[id].kind],0,-.317*size,Math.max(14,Math.min(17.35,size*.174)),paper,size-4);
           gearIcon(p,cell,id,0,size*.135,size,true);
           if (hints.gear.has(id)) dot(p,cell,size*.5-8,size*.665-8);
           if (count>1) {
@@ -176,7 +189,7 @@ export function inventory(p: Page): void {
         bindShelfSwipe(box,current,pages,turn,slide);
         if (pages>1) for (const side of [-1,1]) {
           const button=tap(box,side<0?'Prev':'Next',side*149.5,center+.042*size-18,57,48,()=>turn(side));
-          title(button,'Arrow',side<0?'◀':'▶',0,0,23,crimson);
+          p.art.pic(button,'mark.chevron',0,-2.7,19.5,19.5).node.setScale(side,1,1);
         }
       });
     }

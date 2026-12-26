@@ -15,6 +15,7 @@ async function pixels(input,width) {
 
 /** @param a 原始网页 PNG 像素。@param b 截图 RGB。@returns 各通道平均绝对误差和显著变化的像素占比。 */
 function measure(a,b) {
+  assert(a.length>0&&a.length%3===0&&a.length===b.length,'RGB 两端必须有相同的完整像素数');
   let total=0,changed=0,exact=0;
   for (let i=0;i<a.length;i+=3) {
     const r=Math.abs(a[i]-b[i]), g=Math.abs(a[i+1]-b[i+1]), blue=Math.abs(a[i+2]-b[i+2]);
@@ -31,7 +32,6 @@ async function compare(width) {
   fs.mkdirSync(folder,{recursive:true});
   const rows={};
   for (const id of Object.keys(scenes)) {
-    const file=width+'/'+id+'.webp';
     const source='cocos/local/original/'+width+'/'+id+'.png';
     const reference=await pixels(source,width);
     const actual='cocos/local/actual/'+width+'/'+id+'.png';
@@ -45,6 +45,7 @@ async function compare(width) {
 }
 module.exports={pixels,measure};
 if(require.main===module) (async()=>{
+  assert.equal(Object.keys(scenes).length,48,'原版屏幕清单不完整');
   const data={};
   for(const w of [390,360]) {
     data[w]=await compare(w);

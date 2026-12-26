@@ -183,7 +183,9 @@ async function openPair(browser, width, result, preset) {
     step.modal = expected.modal;
     for (const key of new Set([...Object.keys(expected), ...Object.keys(actual)])) {
       if (isDeepStrictEqual(actual[key], expected[key])) continue;
-      const issue = { action:step.action, key, html:expected[key], cocos:actual[key] };
+      // 同一按钮可能跨角色、跨弹层反复出现。记录未过滤的路线步号，方便直接定位到离线表格。
+      const issue = { step:result.steps.length+1, action:step.action, target:step.target,
+        key, html:expected[key], cocos:actual[key] };
       if (key === 'save') {
         const fields = [...new Set([...Object.keys(expected.save), ...Object.keys(actual.save)])]
           .filter(k => !isDeepStrictEqual(expected.save[k],actual.save[k]));
@@ -193,6 +195,7 @@ async function openPair(browser, width, result, preset) {
       console.error(width, JSON.stringify(issue).slice(0,450));
     }
     result.steps.push(step);
+    delete result.pending;
   }
 
   /** @param action 原版 data-do。@param key Cocos 节点路径。@param options 定位重名入口或等待真实过渡。
@@ -233,25 +236,27 @@ async function openPair(browser, width, result, preset) {
       native.page.touchscreen.tap(...step.html)]);
     await native.page.waitForTimeout(90);
     const hit = await native.page.evaluate(() => window.touchPath);
-    assert(hit === target || hit.startsWith(target+'/'), '原版坐标未命中 ' + target + '，实际 ' + hit);
+    assert(hit === target || hit.startsWith(target+'/'), '第 '+(result.steps.length+1)+' 步，原版坐标 '+
+      step.html+' 未命中 '+target+'，Cocos 中心 '+step.cocos+'，实际 '+hit);
     if (key.startsWith('Character')) await native.page.waitForFunction(() =>
       !!window.find('Game/Profile/Portrait/Rig')?.getComponent(window.ccGame.sp.Skeleton)?.skeletonData);
     if (delay) await native.page.waitForTimeout(delay);
     if (after) await after(native);
     await compare(step);
-    delete result.pending;
   }
   /** @param value 用户输入的原文。@returns 无。多次键盘输入时保留焦点，检查报价与持久化状态。 */
   async function quantity(value) {
+    const step=result.pending={action:'input',value};
     const field = html.locator('.ticketQuantity input');
     if (!await native.page.locator('.cocosEditBox:focus').count()) {
       await Promise.all([field.tap(),native.tap('Game/WalletDialog/Border/Sheet/Order')]);
     }
     await Promise.all([field.fill(value),native.page.locator('.cocosEditBox:focus').fill(value)]);
-    await compare({action:'input',value});
+    await compare(step);
   }
   /** @param direction 1 为下一页，-1 为上一页。@returns 无。按照 HTML 闲置货架的边界给两端相同的横向触摸轨迹。 */
   async function swipe(direction) {
+    const step=result.pending={action:'swipe',direction};
     const box = await html.locator('.rackTrack').last().boundingBox();
     const sessions = await Promise.all([html,native.page].map(p=>p.context().newCDPSession(p)));
     // 测试页的上一个历史条目是 about:blank。首尾页的越界手势不应把测试切回浏览器空页。
@@ -266,11 +271,12 @@ async function openPair(browser, width, result, preset) {
     await Promise.all(sessions.map(s=>s.detach()));
     await native.page.waitForTimeout(600);
     assert.deepEqual([html.url(),native.page.url()],urls,'滑动过程中被浏览器历史导航接管');
-    await compare({action:'swipe',direction});
+    await compare(step);
   }
   const restart = async () => {
+    const step=result.pending={action:'reload'};
     await start();
-    await compare({action:'reload'});
+    await compare(step);
   };
   /** @returns 无。仅约束随机源，实际帧时钟、战斗控制器、入账和界面保持生产行为。 */
   const fixRolls = async () => {
@@ -281,6 +287,7 @@ async function openPair(browser, width, result, preset) {
   };
   /** @param kind 自然到达的节点。@returns 首个可选卷的原版指令，或空字符串。 */
   const awaitFight = async kind => {
+    const step=result.pending={action:kind};
     const selector = {spin:'.spinKey:enabled',draft:'.draft button[data-do^="learn:"]',end:'.recapPage'}[kind];
     const timeout = 120000;
     await Promise.all([
@@ -292,7 +299,7 @@ async function openPair(browser, width, result, preset) {
         return !!window.find(k==='draft' ? 'Battle/Draft' : 'Battle/Report')?.activeInHierarchy;
       },kind,{timeout}),
     ]);
-    await compare({action:kind});
+    await compare(step);
     return kind==='draft' ? html.locator(selector).first().getAttribute('data-do') : '';
   };
   const close = async () => {

@@ -1,15 +1,16 @@
 import { Color, Graphics } from 'cc';
-import { gold, ink, jade, night, paper } from '../arena/Controls';
+import { gold, ink, jade, paper } from '../arena/Controls';
 import { awakeningTiming } from '../domain/battle/BattleConfig';
 import type { Fight } from '../domain/battle/Model';
 import { ease, Field } from './Field';
+import type { Stamps } from './LotusImpact';
 import { clanTime } from './Shot';
 
 const sky=new Color(101,207,255), violet=new Color(211,154,255), amber=new Color(255,156,88);
-const red=new Color(255,80,61), slate=new Color(72,92,134);
+const red=new Color(255,80,61);
 const sides=[-1,1];
 interface Stage {
-  g:Graphics; x:number; y:number; floor:number; field:Field; quiet:boolean; t:number; age:number;
+  marks:Stamps; g:Graphics; x:number; y:number; floor:number; field:Field; quiet:boolean; t:number; age:number;
 }
 
 /** @param c 原色。@param a 不透明度。@returns 不改写公共色板的透明色。 */
@@ -53,7 +54,12 @@ function stroke(g:Graphics,x:number,y:number,u:number,v:number,ex:number,ey:numb
 }
 
 /** @param s 俯冲镜头。@returns 无。斩线与剑尖同轨，命中星芒之后才降下三道回雷。 */
-function thunder({g,x,y,field,t,age,quiet}:Stage) {
+function thunder({marks,g,x,y,field,t,age,quiet}:Stage) {
+  if(t<1.03) for(let j=0;j<3;j++) {
+    const start=.09+j*.17,appear=ease(t,start,start+.125)*(1-ease(t,.83,1.03));
+    const size=73+22*appear;
+    marks.stamp(7,[-143,43,122][j]*.975,field.viewport*(.5-[.57,.34,.54][j]),size,size,quiet?0:-1.67*appear,appear);
+  }
   if(t<1.055||t>=2.12) return;
   const h=field.height,cut=ease(t,1.055,1.155),hit=burst(age,.085);
   const dive=quiet?1:Math.min(1,Math.max(0,(t-1.125)/.225))**2;
@@ -68,6 +74,11 @@ function thunder({g,x,y,field,t,age,quiet}:Stage) {
   for(let i=-1;i<=2;i++) {
     const a=i===-1?flash:bolt*(i===0?1:.77);
     if(!a) continue;
+    if(i>=0) {
+      const side=i===2?-1:i;
+      marks.stamp(8,x+side*83,y+h*(i===0?.32:.24),i?76:132,h*(i?.65:.84)/.975,i?-side*.24:-.05,a);
+      continue;
+    }
     const side=i===2?-1:i,px=i===-1?-195:x+side*91,py=i===-1?ty+(tx+195)*slope:y+h*(i===0?.74:.56);
     const ex=i===-1?tx:x+side*36,ey=i===-1?ty:y-24;
     for(let j=0;j<2;j++) {
@@ -89,21 +100,8 @@ function thunder({g,x,y,field,t,age,quiet}:Stage) {
   }
 }
 
-/** @param g 画笔。@param x,y 镜心。@param r 外半径。@param a 显影。@returns 无。蓝镜面、金边及八枚镜钉。 */
-function mirror(g:Graphics,x:number,y:number,r:number,a:number) {
-  if(a<=0) return;
-  g.fillColor=tint(sky,a*.72);g.circle(x,y,r*.83);g.fill();
-  g.strokeColor=tint(amber,a);g.lineWidth=r*.23;g.circle(x,y,r*.88);g.stroke();
-  g.strokeColor=tint(gold,a);g.lineWidth=r*.12;g.circle(x,y,r*.91);g.stroke();
-  for(let j=0;j<8;j++) {
-    const dx=Math.cos(j*Math.PI/4)*r,dy=Math.sin(j*Math.PI/4)*r;
-    shard(g,x+dx*.76,y+dy*.76,x+dx*1.12,y+dy*1.12,r*.26,tint(gold,a));
-  }
-  shard(g,x-r*.62,y-r*.37,x+r*.36,y+r*.62,r*.18,tint(paper,a));
-}
-
 /** @param s 折射镜头。@returns 无。三镜顺次引光至掌心，推掌只在敌阵中心展开一次。 */
-function reflection({g,x,y,floor,field,t,age,quiet}:Stage) {
+function reflection({marks,g,x,y,floor,field,t,age,quiet}:Stage) {
   if(t<.19||t>=2.95) return;
   const focus=ease(t,1.57,1.98),hit=burst(age,.154),end=ease(t,2.36,2.95);
   const px=-74,py=floor+63,h=field.height;
@@ -113,16 +111,17 @@ function reflection({g,x,y,floor,field,t,age,quiet}:Stage) {
     const mx=i===0?-31:i===1?119:Math.min(117,x+29);
     const my=i===2?floor+5:field.top-h*(i===0?.31:.4);
     const u=i===3?px:mx+(px-mx)*focus,v=i===3?py:my+(py-my)*focus;
-    if(i<3) mirror(g,u,v,(36+7*Math.sin(appear*Math.PI))*(1-.6*focus),appear*(1-ease(t,1.86,1.985)));
+    const d=(74+15*Math.sin(appear*Math.PI))*(1-.6*focus);
+    if(i<3) marks.stamp(9,u,v,d,d,quiet?0:(appear-1)*1.34,appear*(1-ease(t,1.86,1.985)));
     const at=.78+i*.213,lead=ease(t,at,at+.16),tail=ease(t,at+.22,at+.68);
     shard(g,sx,sy,u,v,5,tint(amber,1-focus),0,lead);
     stroke(g,sx,sy,(sx+u)/2,(sy+v)/2,u,v,13,tint(gold,1-focus),tail,lead);
     sx=u;sy=v;
   }
-  mirror(g,px,py,25+11*focus,focus*(1-hit));
+  marks.stamp(9,px,py,50+23*focus,50+23*focus,quiet?0:-2*focus,focus*(1-hit));
   stroke(g,px,py,(x+px)/2,y,x+27,y,34,gold,ease(t,2.19,2.44),ease(t,2.01,2.1));
   if(age<0) return;
-  mirror(g,x,y,24+79*hit,.8*(1-ease(t,2.17,2.44)));
+  marks.stamp(9,x,y,48+158*hit,48+158*hit,quiet?0:-.13-hit*.43,.8*(1-ease(t,2.17,2.44)));
   const start=ease(t,2.121,2.39),rim=tint(gold,1-end),core=tint(paper,1-end);
   for(let j=0;j<(quiet?6:23);j++) {
     const angle=2.4*j,r=25+hit*(78+j%6*17),u=x+Math.cos(angle)*r,v=y-Math.sin(angle)*r;
@@ -132,12 +131,12 @@ function reflection({g,x,y,floor,field,t,age,quiet}:Stage) {
   }
   for(let i=-1;i<=1;i++) {
     const u=x-41+hit*57+i*17,v=y-i*42;
-    stroke(g,u-117,v+i*33,u-51,v+18,u+117,v-i*33,19,tint(gold,hit*(1-end)));
+    marks.stamp(10,u,v,239,56,-i*.28,hit*(1-end));
   }
 }
 
 /** @param s 花风镜头。@param f 当前队伍。@returns 无。花流分岔后合拢，回流只取存活队友的实际脚底。 */
-function sakura({g,x,y,field,age,quiet}:Stage,f:Fight) {
+function sakura({marks,g,x,y,field,age,quiet}:Stage,f:Fight) {
   if(age<=-.517||age>=.96) return;
   const spread=Math.min(103,field.height*.227),r=Math.min(106,field.height*.256);
   const show=ease(age,-.517,-.39)-ease(age,.037,.266);
@@ -155,6 +154,7 @@ function sakura({g,x,y,field,age,quiet}:Stage,f:Fight) {
     stroke(g,u,v,x-d*dy*1.93,y+19-d*dx*1.93,x+d*dx,y+19-d*dy,3,tint(paper,wind));
   }
   if(age<0) return;
+  marks.stamp(0,x-26,y+19,108,108,quiet?0:age*.87,.51*(1-ease(age,.2,.61)));
   for(let i=0;i<5;i++) {
     const phase=age-i*.023,open=quiet?1:burst(phase,.24),loose=quiet?0:ease(phase,.26,.76);
     const a=i*Math.PI*.4-.28+(quiet?0:age*.87-.5*(1-open));
@@ -182,7 +182,7 @@ function sakura({g,x,y,field,age,quiet}:Stage,f:Fight) {
 }
 
 /** @param s 山河崩镜头。@returns 无。先落锤，裂隙传至目标才依次破土，深靛背光与金色断面共享棱线。 */
-function hammer({g,x,floor,field,t,age,quiet}:Stage) {
+function hammer({marks,g,x,floor,field,t,age,quiet}:Stage) {
   if(t<1.53||age>.86) return;
   const origin=Math.max(-47,Math.min(15,x-93)),split=ease(t,1.585,1.81);
   const crack=1-ease(age,.15,.55);
@@ -204,25 +204,21 @@ function hammer({g,x,floor,field,t,age,quiet}:Stage) {
   }
   if(age<0) return;
   const height=Math.min(217,field.height*.408);
-  for(let j=0;j<7;j++) {
-    const i=j%2===0?j/2:-((j+1)/2),u=age-(i<0?0:i===0?.033:.073);
+  for(const [part,shift,delay,size,side] of [[2,-63,0,.73,-1],[2,68,.073,.84,1],[3,-2,.033,1,1]]) {
+    const u=age-delay;
     if(u<=0) continue;
     const rise=burst(u,.166),a=(quiet?rise:1)*(1-ease(u,.32,.86));
-    const h=height*(1-.13*Math.abs(i))*(quiet?1:rise-.08*ease(u,.18,.36));
-    const cx=x+i*29,tx=cx+i*h*.17,ty=floor+h;
-    g.fillColor=tint(night,a);
-    g.moveTo(cx-29,floor);g.lineTo(tx-16,ty-h*.31);g.lineTo(tx,ty);
-    g.lineTo(tx+14,ty-h*.23);g.lineTo(cx+31,floor);g.close();g.fill();
-    g.fillColor=tint(slate,a);
-    g.moveTo(cx-23,floor);g.lineTo(tx-14,ty-h*.31);g.lineTo(tx,ty);g.lineTo(cx-3,floor);g.close();g.fill();
-    shard(g,tx,ty,tx-19,ty-h*.39,12,tint(gold,a));
+    const h=height*size,visible=h*(quiet?1:rise-.08*ease(u,.18,.36)-.15*ease(u,.4,.9));
+    marks.stamp(part,x+shift*.975,floor+visible*.5,side*h*(part===3?1.32:.82)/.975,visible/.975,0,a);
   }
   const blast=burst(age,.145),glow=1-ease(t,1.866,2.08);
+  const size=94+151*blast;
+  marks.stamp(4,x,floor+size*.265,size,size*.61,0,glow);
   for(let i=0;i<(quiet?5:15);i++) {
     const a=.15+i*2.4%2.84,r=(48+blast*97)*(.55+i%5*.12);
     const u=x+Math.cos(a)*r,v=floor+Math.sin(a)*r;
-    shard(g,x,floor,u,v,11,tint(amber,glow));
-    shard(g,x,floor,u,v,4,tint(paper,glow));
+    shard(g,x,floor,u,v,5,tint(amber,glow*.55));
+    shard(g,x,floor,u,v,2,tint(paper,glow*.65));
     if(quiet) continue;
     const q=Math.max(0,Math.min(1,(age-.023*(i%4))/(.47+.061*(i%5))));
     const px=x+q*(i%2?-1:1)*(48+i*31%167),py=floor+Math.min(field.height*.46,84+37*(i%6))*4*q*(1-q);
@@ -233,7 +229,7 @@ function hammer({g,x,floor,field,t,age,quiet}:Stage) {
 }
 
 /** @param s 夜蝶镜头。@returns 无。两次掠斩留痕，合翼时展成大蝶，减动时保留双刀方向与固定蝶形。 */
-function moth({g,x,y,t,age,quiet}:Stage) {
+function moth({marks,g,x,y,t,age,quiet}:Stage) {
   if(t<.35||t>=2.59) return;
   const hit=1-(1-burst(age,.126))**(4/3),release=ease(t,2.05,2.59);
   const spread=ease(t,.36,.71)*(1-ease(t,1.48,1.79));
@@ -242,10 +238,7 @@ function moth({g,x,y,t,age,quiet}:Stage) {
     const a=j*2.4+(quiet?0:t*1.39),r=quiet?93:12+spread*(66+5*(j%10))+hit*(90+6*j);
     const px=x+Math.cos(a)*r,py=y-Math.sin(a)*r*.7-34*release;
     const d=7+j%6,wing=quiet?1:.23+.77*Math.abs(Math.cos(j+t*(8+j%5)));
-    for(const dir of sides) {
-      shard(g,px,py-3,px+dir*d*wing,py+d,5,hue);
-      shard(g,px,py+2,px+dir*d*wing,py-d*.65,3,hue);
-    }
+    marks.stamp(5,px,py,d*wing,d*.8,a,hue.a/255);
   }
   for(const d of sides) {
     const at=d===1?.73:1.15,lead=ease(t,at,at+.24);
@@ -253,29 +246,24 @@ function moth({g,x,y,t,age,quiet}:Stage) {
     stroke(g,sx,sy,ux,uy,ex,ey,3+10*hit,tint(violet,1-ease(t,1.95,2.18)),0,lead);
     if(!quiet) stroke(g,sx,sy,ux,uy,ex,ey,23,violet,ease(t,at+.036,at+.322),lead);
     stroke(g,sx,sy,ux,uy,ex,ey,8,tint(paper,1-ease(t,1.89,2.04)),0,hit);
-    const alpha=ease(t,1.34,1.58)*(1-ease(t,1.96,2.23));
-    if(!alpha) continue;
-    const z=74+80*ease(t,1.34,1.58)+54*hit;
-    const w=z*d*(quiet?1:1-.91*ease(t,1.55,1.8)+.91*hit);
-    for(let i=0;i<5;i++) {
-      const u=x+w*(.48-.028*i),v=y+z*(.39-.18*i);
-      const mx=x+w*(.12+.085*i),my=y+z*(.42-.21*i);
-      stroke(g,x,y,mx,my,u,v,z*.17,tint(night,alpha*.93));
-      stroke(g,x,y,mx,my,u,v,z*.115,tint(violet,alpha*.78));
-    }
+    if(age>=0) marks.stamp(6,x+d*(22+hit*61),y+d*16,d*168,136,-d*(hit-.56),1-release);
   }
+  const close=ease(t,1.34,1.58),z=76+82*close+55*hit;
+  const w=z*(quiet?1:1-.91*ease(t,1.55,1.8)+.91*hit);
+  marks.stamp(5,x,y,w,z*.77,.12,close*(1-ease(t,1.96,2.23)));
+  if(!quiet) marks.stamp(5,x,y,w*1.52,z*1.18,-.15,hit*(1-ease(t,1.89,2.1))*.36);
 }
 
 /** @param g 觉醒前景。@param f 对局。@param field 战场投影。@param x,y 敌阵中心，Y 轴向上。
- * @returns 无。与原版相同，雪樱、岩藏的命中演出按实秒采样，其余按分镜时钟；不写入战斗状态。
+ * @param marks 原生图集笔触。@returns 无。与原版相同，雪樱、岩藏的命中演出按实秒采样，其余按分镜时钟；不写入战斗状态。
  */
-export function clanImpact(g:Graphics,f:Fight,field:Field,x:number,y:number):void {
+export function clanImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,marks:Stamps):void {
   const awake=f.awake;
   if(!awake||awake.cast.id<1||awake.cast.id>5) return;
   const {cast:{id},elapsed}=awake;
   const age=elapsed-awakeningTiming(id).hit;
   const floor=Math.max(field.top-.907*field.height,y-Math.min(66.3,.16*field.height));
-  const s={g,x,y,floor,field,quiet:field.reduced,t:id<3?elapsed:clanTime(id,elapsed),age};
+  const s={g,marks,x,y,floor,field,quiet:field.reduced,t:id<3?elapsed:clanTime(id,elapsed),age};
   switch(id) {
     case 1: return sakura(s,f);
     case 2: return hammer(s);

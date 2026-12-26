@@ -16,7 +16,11 @@ const digest = data => createHash('sha256').update(data).digest('hex');
  */
 function fingerprint(name) {
   const data = fs.readFileSync(path.join(root, name));
-  assert(/\.(atlas|bin|jpg|js|json|mp3|png|wasm)$/.test(name), '请核实新增文件类型 ' + name);
+  assert(/\.(atlas|bin|jpg|js|json|mp3|png|ttf|wasm)$/.test(name), '请核实新增文件类型 ' + name);
+  if (name.endsWith('.ttf')) {
+    assert(name.startsWith('subpackages/shrine/'), '字体须在界面分包');
+    assert(data.equals(fs.readFileSync(path.join(project,'assets/bundles/shrine/MoonDigits.ttf'))), '字体内容与工程不符');
+  }
   if (/\.(js|json)$/.test(name)) {
     assert(!/adunit-test|127\.0\.0\.1:|localhost:|sourceMappingURL=|-----BEGIN [\w ]*PRIVATE KEY-----/i
       .test(data.toString()), '请检查测试地址、广告位或调试信息 ' + name);

@@ -1,10 +1,10 @@
-import { Node, Sprite, UITransform } from 'cc';
+import { Color, Node, Sprite, UITransform } from 'cc';
 import { ink, node, paper, plate } from '../arena/Controls';
 import type { Raid } from '../app/Raid';
 import { stages } from '../domain/Catalog';
 import { waveStatus } from '../domain/battle/BattleConfig';
 import type { Page } from '../views/Layout';
-import { tap } from '../views/Layout';
+import { short, tap, textAt } from '../views/Layout';
 import { brown, crimson, key, part, title } from '../views/Skin';
 import { portrait } from './ReelWindow';
 
@@ -17,31 +17,46 @@ export function report(p:Page,raid:Raid,leave:(tab:number,next?:number,retry?:bo
   const mask=plate(p.root,'Report',width,height,0,ink);
   mask.on(Node.EventType.TOUCH_START,()=>{});
   const tall=width/height<=18/35;
-  const cy=bottom+(tall?246.5:225.5);
+  const cy=bottom+(tall?246.58:225.71);
+  // CSS 是 min(0, upper - margin)，换成向上的场景坐标时需取 max，不能在长屏顶部留黑。
+  const faceTop=Math.max(height/2,top+(won?3.52:4.81)*9.75);
+  const backdropH=width*1676/945;
   if (won) {
-    const bridge=node(mask,'Background',0,height/2-346);
+    const bridge=node(mask,'Background',0,faceTop-backdropH/2);
     const bg=bridge.addComponent(Sprite);
     bg.sizeMode=Sprite.SizeMode.CUSTOM;
     bg.spriteFrame=p.root.getChildByName('Bridge')!.getComponent(Sprite)!.spriteFrame;
-    bridge.getComponent(UITransform)!.setContentSize(width,692);
-  } else art.pic(mask,'v10.nightfield',0,height/2-346,width,692);
-  const floor=art.pic(mask,'recap.floor',0,0,width);
-  const dh=floor.node.getComponent(UITransform)!.height;
-  floor.node.setPosition(0,cy-113-dh/2);
+    bridge.getComponent(UITransform)!.setContentSize(width,backdropH);
+  } else art.pic(mask,'v10.nightfield',0,faceTop-backdropH/2,width,backdropH);
+  const floorHeight=cy-113+height/2;
+  const rect=art.get('recap.floor').rect;
+  const dh=Math.max(floorHeight,width*rect.height/rect.width);
+  art.pic(mask,'recap.floor',0,cy-113-dh/2,dh*rect.width/rect.height,dh);
   const pose=won?'recap.cheerPose':'recap.restPose';
   const w=won?tall?433:Math.min(382.8,(top-bottom-390)*1.45):tall?367:Math.min(343.4,(top-bottom-458.25)*1.56);
   const h=w*art.get(pose).rect.height/art.get(pose).rect.width;
-  art.pic(mask,pose,0,won?top-59-h/2:cy+205.5+h/2,w,h);
+  art.pic(mask,pose,0,won?top-6.11*9.75-h/2:cy+205.5+h/2,w,h);
   art.pic(mask,'recap.stage',0,top-36,258,40);
   title(mask,'Wave',stages[f.index].name+'  ·  第'+f.wave+'/5波',2,top-36,18,paper);
   part(p,mask,won?'victory':'defeat',0,cy);
-  title(mask,'Max','最高',-117,cy+53,17);
-  title(mask,'Record',String(f.record),-74,cy+53,29,crimson,54);
-  title(mask,'Combo','连击',-29,cy+53,17);
-  title(mask,'Total','累计伤害',46,cy+53,17);
-  title(mask,'Damage',String(f.total),113,cy+53,27,crimson,83);
-  art.pic(mask,'recap.divider',0,cy+33,301,3);
-  title(mask,'Stats','转盘 '+f.spins+' 次　│　觉醒 '+f.awakenings+' 次　│　秘卷 '+f.scrolls.length+' 卷',0,cy+12,16,brown,305);
+  const stat=(value:number)=>value>99999?short(value):String(value);
+  const red=new Color(164,29,32);
+  for(const x of [-78,78]) art.pic(mask,'recap.stat',x,cy+53,157);
+  const dx=Math.min(29,stat(f.record).length*9);
+  textAt(mask,'Max','最高',-99-dx,cy+53,15,brown);
+  textAt(mask,'Record',stat(f.record),-78,cy+53,30.4,red).isBold=false;
+  textAt(mask,'Combo','连击',-57+dx,cy+53,15,brown);
+  const span=Math.min(39,stat(f.total).length*7.4);
+  textAt(mask,'Total','累计伤害',75-span,cy+53,15,brown);
+  textAt(mask,'Damage',stat(f.total),110,cy+53,25,red).isBold=false;
+  art.pic(mask,'recap.divider',0,cy+32,313,3);
+  for(const x of [-52,52]) plate(mask,'Rule',1,25,cy+12,new Color(138,84,52)).setPosition(x,cy+12);
+  [f.spins,f.awakenings,f.scrolls.length].forEach((value,i)=>{
+    const x=(i-1)*104.3,d=stat(value).length*7.4;
+    textAt(mask,'Category',['转盘','觉醒','秘卷'][i],x-12-d,cy+12,15,brown);
+    textAt(mask,'Stats',stat(value),x+7.5,cy+12,25,red).isBold=false;
+    textAt(mask,'Measure',i===2?'卷':'次',x+20+d,cy+12,15,brown);
+  });
   let next=f.index;
   if (won) {
     const r=claim();
@@ -53,30 +68,45 @@ export function report(p:Page,raid:Raid,leave:(tab:number,next?:number,retry?:bo
     }
     p.sound(1);
     if (r.first) next=Math.min(f.index+1,stages.length-1);
-    art.pic(mask,'recap.reward',0,cy-76,313,99);
-    if (r.first) {
-      art.pic(mask,'recap.first',0,cy-21,177,32);
-      title(mask,'First','首次通关',0,cy-21,20,paper);
-    }
+    const border=art.pic(mask,'trim.inset',0,cy-73,313,100);
+    const frame=border.spriteFrame!.clone();
+    frame.insetTop=frame.insetBottom=frame.insetLeft=frame.insetRight=16;
+    border.spriteFrame=frame;border.type=Sprite.Type.SLICED;
+    mask.on(Node.EventType.NODE_DESTROYED,()=>frame.destroy());
+    art.pic(mask,'recap.first',0,cy-21,178,32);
+    const first=title(mask,'First',r.first?'首次通关':'通关奖励',0,cy-21,22,paper);
+    first.enableOutline=true;first.outlineColor=ink;first.outlineWidth=1;
     const items:[string,string,number][]=[['铜钱','ui.coin',r.gold],['卷轴','ui.scroll',r.scrolls],['强化石','ui.stone',r.stones]];
     if (r.tickets) items.push(['抽卡券','money.ticket',r.tickets]);
     items.forEach(([name,sprite,count],i)=>{
       const x=(i-(items.length-1)/2)*74;
-      art.pic(mask,sprite,x,cy-57,42,42);
-      title(mask,'Name',name,x,cy-87,14);
-      title(mask,'Amount','×'+count,x,cy-106,17);
+      art.pic(mask,'recap.reward',x,cy-76,62);
+      if(i===3) {
+        part(p,mask,'frame4',x,cy-57,42,42);
+        art.pic(mask,sprite,x,cy-57,35,35);
+        plate(mask,'FirstMark',33,17,cy-45,crimson).setPosition(x-12,cy-45);
+        textAt(mask,'Mark','首通',x-12,cy-45,12,paper);
+      } else art.pic(mask,sprite,x,cy-57,42,42);
+      textAt(mask,'Name',name,x,cy-87,14.7,brown);
+      textAt(mask,'Amount','×'+count,x,cy-105,17.65,brown).isBold=false;
     });
   } else {
-    const {hp,max,name,boss}=waveStatus(f);
-    const pct=Math.max(0,Math.min(1,hp/max));
-    art.pic(mask,portrait(boss?.id??6),-120,cy-67,53,53);
-    title(mask,'Remain',name+'剩余生命',-24,cy-53,17,brown,160);
-    const bar=plate(mask,'Track',193,16,cy-82,ink,8);
-    bar.setPosition(7,cy-82);
-    if (pct>0) plate(bar,'HP',189*pct,12,0,crimson,6).setPosition((pct-1)*94.5,0);
-    title(mask,'Rate',Math.round(pct*100)+'%',128,cy-82,20,crimson);
+    const {name,boss}=waveStatus(f);
+    art.pic(mask,'recap.divider',0,cy-7,313,3);
+    if(!boss?.hp) {
+      const left=f.enemies.filter(e=>e.hp>0).length;
+      textAt(mask,'Remain','场上还剩 '+left+' 名敌人',0,cy-61,18,brown);
+    } else {
+      const percent=Math.max(1,Math.min(100,Math.round(100*boss.hp/boss.max)));
+      plate(mask,'Boss',51,51,cy-61,ink,25.5).setPosition(-131,cy-61);
+      art.pic(mask,boss.id===6?'guide.oni':portrait(boss.id),-131,cy-61,49,49);
+      textAt(mask,'Remain',name+'剩余生命',-99+9*(name.length+4),cy-46,18,brown);
+      art.pic(mask,'recap.track',-2,cy-76,194,18);
+      art.pic(mask,'recap.life',-96+.94*percent,cy-76,1.88*percent,12);
+      textAt(mask,'Rate',percent+'%',129,cy-76,25,red).isBold=false;
+    }
   }
-  const y=bottom+(tall?61:47);
+  const y=bottom+(tall?60.65:46.6);
   if (won&&next===f.index) {
     key(p,mask,'Return','返回关卡',-109,y,144,51,()=>leave(4),'mid.jade').color=paper;
     key(p,mask,'Next','再战一次',74,y,211,60,()=>leave(4,next));
