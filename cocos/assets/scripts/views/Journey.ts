@@ -1,4 +1,4 @@
-import { Color, Graphics, Node, Rect, UITransform } from 'cc';
+import { Color, Graphics, Node, Rect, UITransform, view } from 'cc';
 import { alignCaption, gold, ink, label, node, paper, plate } from '../arena/Controls';
 import { ids, names, stages, heroes, quality } from '../domain/Catalog';
 import { stageRewards, unlocked } from '../domain/Economy';
@@ -27,6 +27,19 @@ function memberStatus(p:Page,body:Node,y:number,slot:number) {
   };
 }
 
+/** @param art 静止候选卡上的图像。@returns 无。按浏览器的图像边界分别取整，触摸矩形保持原位置。 */
+function snapImage(art: Node) {
+  const rect=art.getComponent(UITransform)!;
+  const scale=view.getScaleX();
+  if (scale<=0 || art.worldScale.x!==1 || art.worldScale.y!==1) return;
+  const snap=(v:number)=>Math.round(v*scale)/scale;
+  const {x,y}=art.worldPosition;
+  const l=snap(x-rect.width/2), r=snap(x+rect.width/2);
+  const t=snap(y+rect.height/2), b=snap(y-rect.height/2);
+  rect.setContentSize(r-l,t-b);
+  art.setPosition(art.position.x+(l+r)/2-x,art.position.y+(t+b)/2-y);
+}
+
 /** 按原版 object-fit: cover 裁剪各自的头像，保留共享图集的原始帧。
  * @param p 页面。@param card 卡牌。@param id 角色编号。@param pet 是否通灵兽。@param locked 未解锁。@returns 无。 */
 function memberPlaque(p:Page,card:Node,id:number,pet:boolean,locked:boolean) {
@@ -50,7 +63,7 @@ function memberPlaque(p:Page,card:Node,id:number,pet:boolean,locked:boolean) {
   g.quadraticCurveTo(half,-14.8,half-21,-14.8);g.lineTo(-half+21,-14.8);
   g.quadraticCurveTo(-half,-14.8,-half,5);g.close();g.fill();
   plate(caption,'Rule',half*2,1.27,14.16,tier);
-  title(caption,'Text',names[id],0,2.36,18.03,Color.WHITE);
+  alignCaption(title(caption,'Text',names[id],0,2.36,18.03,Color.WHITE));
   for(const side of [-1,1]){
     const diamond=plate(caption,'Corner',4.7,4.7,2,tier);
     diamond.setPosition(side*(pet?42.5:36.2),2);
@@ -59,8 +72,13 @@ function memberPlaque(p:Page,card:Node,id:number,pet:boolean,locked:boolean) {
   // 银框源于选中牌，右下额外保留光晕。按实际金属边对齐，其余品质无此空白。
   const rim='rim'+quality[id],box=p.art.boxes[rim];
   const sx=(pet?147.64:140.44)/140,sy=(pet?149.11:132.55)/133;
-  if (quality[id]===0 && box[2]>144) part(p,card,rim,2.5*sx,y-2.5*sy,box[2]*sx,box[3]*sy);
-  else part(p,card,rim,0,y,pet?147.64:140.44,pet?149.11:132.55);
+  const border=quality[id]===0 && box[2]>144 ? part(p,card,rim,2.5*sx,y-2.5*sy,box[2]*sx,box[3]*sy)
+    : part(p,card,rim,0,y,pet?147.64:140.44,pet?149.11:132.55);
+  // 忍者卡为静止三行。通灵兽列表保留亚像素坐标，避免滚动时产生一像素的跳变。
+  if (!pet) {
+    snapImage(image.node);
+    snapImage(border.node);
+  }
 }
 
 /** @param p 页面。@param slot 当前替换的阵位。@param done 已确认后刷新上一层。@returns 无，取消时不动原队。 */
@@ -102,9 +120,25 @@ function swap(p: Page, slot: number, done: () => void): void {
     if (selected !== origin && !p.confirm({ type:'deploy', id:selected, slot })) return;
     dismiss(); done();
   });
-  confirm.fontSize=pet?34:28;
+  confirm.fontSize=pet?31.59:28.18;
   select(origin);
-  if (pet && choices.indexOf(origin)>=4) area.view.scrollToBottom(0);
+  alignCaption(confirm);
+  if (pet) {
+    // petPickSheet 的金红纸轨仅表示实际可滚动范围，不占用候选卡的宽度。
+    const height=353.25, thumbHeight=height*374.42/553.68;
+    const rail=plate(body,'Track',5.6,height,cy-455.91,new Color(154,92,46,102),2);
+    rail.setPosition(158.11,cy-455.91);
+    const thumb=plate(rail,'Thumb',8.48,thumbHeight,0,new Color(87,33,40),4);
+    plate(thumb,'Bar',6.53,thumbHeight-2,0,new Color(151,43,33),3);
+    plate(thumb,'Highlight',1.95,thumbHeight-4,0,new Color(252,178,74),1).setPosition(-2.2,0);
+    const sync=()=>{
+      const progress=area.view.getScrollOffset().y/Math.max(1,area.view.getMaxScrollOffset().y);
+      thumb.setPosition(0,(height-thumbHeight)*(.5-Math.max(0,Math.min(1,progress))));
+    };
+    area.view.node.on('scrolling',sync);
+    if (choices.indexOf(origin)>=4) area.view.scrollToBottom(0);
+    sync();
+  }
 }
 
 /** @param p 当前页。@param parent 关卡或战报。@param index 关卡号。@param y 奖励区域中心。
@@ -166,8 +200,11 @@ export function formation(p: Page,index: number): void {
       dismiss(); formation(p,index);
     }));
     const portrait=node(item,'Face',0,13.09);
-    p.art.pic(portrait,icon(id),0,0,63,63);
-    part(p,portrait,'rim'+quality[id],0,0,71,71);
+    p.art.pic(portrait,icon(id),0,0,63.16,63.16);
+    // 银框的图集右下角比其他品质多出选中投影。按实际 140 × 133 主体换算。
+    const side=7.12*9.75*1.02, rim='rim'+quality[id];
+    if (quality[id]===0) part(p,portrait,rim,side*2.5/140,-side*2.5/133,side*147/140,side*139/133);
+    else part(p,portrait,rim,0,0,side,side);
   });
   loot(p,body,index,lower-(cut?621.25:618.4),false);
   tap(body,'Start',0,lower-(cut?721.1:718.67),265.58,63.86,() => p.fight(index));
@@ -186,6 +223,9 @@ export function journey(p: Page): void {
   // 可变高度只由关卡行在 CSS 布局中额外分得的空间决定，不缩放整张列表。
   const pixel=(y:number)=>Math.round((p.height/2-y)/u)*u;
   let y=p.top-(6.48+8.7+.28)*rem;
+  const titleBox=compactBox(p,'roadTitle')??p.art.boxes.roadTitle;
+  part(p,p.root,'roadTitle',(titleBox[0]+titleBox[2]/2)*u-p.width/2,
+    p.height/2-pixel(p.top-6.48*rem)-titleBox[3]*u/2);
   stages.forEach((_stage,i) => {
     const open = unlocked(p.s,i);
     const state = i < p.s.cleared ? 2 : open ? 1 : 0;
@@ -194,12 +234,11 @@ export function journey(p: Page): void {
     const key='road'+i+state;
     const box=compactBox(p,key)??p.art.boxes[key];
     const base=small?(state===1?72.35:61.31):(state===1?89.41:75.78);
-    const actual=(box[3]+Math.round(h/u-base))*u;
-    part(p,row,key,(box[0]+box[2]/2)*u-p.width/2,p.height/2-pixel(y)-actual/2-row.position.y,box[2]*u,actual);
+    // 短屏关卡前景来自二倍图，末行可占半个逻辑像素。沿底边对齐，避免再次放大整张卡。
+    const crop=small ? box[3]-p.art.get('short.'+key).rect.height/2 : 0;
+    const actual=(box[3]+Math.round(h/u-base)-crop)*u;
+    part(p,row,key,(box[0]+box[2]/2)*u-p.width/2,p.height/2-pixel(y)-crop*u-actual/2-row.position.y,box[2]*u,actual);
     y -= h+gap;
   });
-  const titleBox=compactBox(p,'roadTitle')??p.art.boxes.roadTitle;
-  part(p,p.root,'roadTitle',(titleBox[0]+titleBox[2]/2)*u-p.width/2,
-    p.height/2-pixel(p.top-6.48*rem)-titleBox[3]*u/2);
   alignCaption(textAt(p.root,'Count',p.s.cleared+'/6',67,p.top-105,21,gold), true);
 }

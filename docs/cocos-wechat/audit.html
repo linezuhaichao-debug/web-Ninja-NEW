@@ -7,7 +7,8 @@
 *{box-sizing:border-box}body{margin:0;background:#101328;color:#fff2cf;font:15px/1.6 system-ui,'Microsoft YaHei',sans-serif}
 main{max-width:1000px;margin:auto;padding:18px}h1{font-size:23px}h2{font-size:19px;color:#ffca47;margin-top:28px}a,summary{color:#53e0b0}
 nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}select,button{color:inherit;background:#252c4e;border:1px solid #596e9f;border-radius:8px;min-height:44px;padding:9px;font:inherit;cursor:pointer}
-section{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:790px;margin:auto}section a{text-align:center}img{width:100%;display:block;object-fit:contain;max-height:72vh}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:790px;margin:auto}section a{text-align:center}img{width:100%;display:block;object-fit:contain;max-height:72vh}
+#awakening{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#frameSize{font-size:15px;color:#fff2cf}
 strong{color:#ffda83}#result,article{overflow:auto;max-height:58vh;border:1px solid #485c86;border-radius:8px;margin-top:12px}
 table{width:100%;font-size:14px;font-variant-numeric:tabular-nums;border-collapse:collapse}td,th{padding:7px 10px;text-align:left;border-bottom:1px solid #363e61;white-space:nowrap}
 th{background:#252c4e;position:sticky;top:0}tr:hover{background:#22294b}summary{cursor:pointer;padding:10px}small{font-size:14px;color:#ccd7f6}
@@ -29,14 +30,15 @@ input::placeholder{color:#ccd7f6}select{max-width:100%}#counts{overflow-wrap:any
 <a href="compare.html">‹ 返回 48 屏对照</a>
 <h1>转个忍者 · 操作和动画核对</h1>
 <nav><a href="#buttons">按钮偏移</a>　<a href="#controls">操作记录</a>　<a href="#video">广告回调</a>　<a href="#poses">立绘动作</a>　<a href="parity.md">验证说明</a></nav>
-<h2>觉醒动画 · 390 × 844</h2>
-<p id="pixelStatus"></p>
+<h2 id="awakening"><label for="frameSize">觉醒动画</label>
+<select id="frameSize" aria-label="觉醒画面尺寸"><option value="390">390 × 844</option><option value="360">360 × 640</option></select></h2>
+<p id="pixelStatus" role="status"></p>
 <nav><select id="differences" aria-label="按觉醒帧误差跳转"><option value="">按平均误差从大到小查看</option></select></nav>
 <nav><select id="actor" aria-label="角色"></select><select id="phase" aria-label="阶段"><option>特写</option><option>揭幕</option><option>命中</option></select>
 <button id="prev">‹ 上一帧</button><button id="next">下一帧 ›</button></nav>
-<p id="frame"></p>
-<section><a id="web">HTML 原版<img alt="原版觉醒帧"></a><a id="cocos">Creator Web Mobile<img alt="迁移版觉醒帧"></a></section>
-<p><small>在同一觉醒时刻采样，点击图片可查看原始尺寸。误差来自未压缩的 PNG，展示图已压缩。特效、人物轮廓和镜头仍有差异。</small></p>
+<p id="frame" role="status"></p>
+<section id="pictures"><a id="web">HTML 原版<img alt="原版觉醒帧"></a><a id="cocos">Creator Web Mobile<img alt="迁移版觉醒帧"></a></section>
+<p><small>切换尺寸时保留角色和阶段，误差列表按当前尺寸重排。两端在同一觉醒时刻采样，点击图片可查看原始尺寸。误差来自未压缩的 PNG，展示图已压缩。特效、人物轮廓和镜头仍有差异。</small></p>
 <h2 id="buttons">按钮偏移 · 双尺寸对照</h2>
 <p>对照同一路线、同一步的点按。Cocos 中心减去 HTML 中心，均先取整，单位为 CSS 像素。Δx 向右为正，Δy 向下为正。距离按直线计算。</p>
 <div id="stats"></div>
@@ -88,17 +90,30 @@ const routes={records:'记录与设置',wallet:'钱包与补给',gear:'装备与
 const actors=data.frames.filter(f=>f.shot===1);
 for(const f of actors)el('actor').add(new Option(f.name+' · '+f.title,f.id));
 for(const [k,label] of Object.entries(routes))for(const key of ['route','scope'])el(key).add(new Option(label,k));
-const differing=data.frames.filter(f=>!f.exact).sort((a,b)=>b.mae-a.mae);
-el('pixelStatus').textContent='共 '+data.frames.length+' 组采样，逐像素相同 '+(data.frames.length-differing.length)+' 组，仍有差异 '+differing.length+' 组。采样不覆盖整段动画。';
-for(const f of differing)el('differences').add(new Option(f.name+' · '+el('phase').options[f.shot-1].text+'　误差 '+f.mae,f.id+'-'+f.shot));
-/** 切换原版与迁移版同一时间的图片，时间来自战斗时钟。 */
+const samples={390:{frames:data.frames,folder:'awake'},360:{frames:data.frames360,folder:'awake360'}};
+// 打开只有 390 数据的旧报告时，禁止把长屏图片误标为短屏采样。
+el('frameSize').options[1].disabled=!data.frames360?.length;
+/** @returns 无。仅更新觉醒对照。保留角色、阶段和下方操作记录选择的尺寸。 */
+function changeFrameSize(){
+ const width=el('frameSize').value,frames=samples[width].frames;
+ const differing=frames.filter(f=>!f.exact).sort((a,b)=>b.mae-a.mae);
+ el('pixelStatus').textContent='共 '+frames.length+' 组采样，逐像素相同 '+(frames.length-differing.length)+' 组，仍有差异 '+differing.length+' 组。采样不覆盖整段动画。';
+ el('pictures').style.maxWidth=(2*width+10)+'px';
+ el('differences').length=1;
+ for(const f of differing)el('differences').add(new Option(f.name+' · '+el('phase').options[f.shot-1].text+'　误差 '+f.mae,f.id+'-'+f.shot));
+ show();
+}
+/** @returns 无。用同一尺寸、角色、战斗时刻的两张图片和原始像素误差刷新觉醒对照。 */
 function show(){
- const f=data.frames.find(f=>f.id===+el('actor').value&&f.shot===el('phase').selectedIndex+1);
+ const {frames,folder}=samples[el('frameSize').value];
+ const f=frames.find(f=>f.id===+el('actor').value&&f.shot===el('phase').selectedIndex+1);
  el('differences').value=f.exact?'':f.id+'-'+f.shot;
  el('frame').textContent='觉醒后 '+f.elapsed+' 秒　RGB 平均绝对误差 '+f.mae+'　任一通道差值超过 32 的像素占 '+f.changed+'%';
  for(const key of ['web','cocos']){
    const a=el(key);
-   a.href=a.querySelector('img').src='preview/awake/'+key+'-'+f.id+'-'+f.shot+'.webp';
+   const img=a.querySelector('img');
+   img.alt=(key==='web'?'HTML 原版':'Creator Web Mobile')+' · '+f.name+' · '+el('phase').value+' · '+el('frameSize').value+' 宽';
+   a.href=img.src='preview/'+folder+'/'+key+'-'+f.id+'-'+f.shot+'.webp';
  }
 }
 /** @param delta 相邻采样次序。跨角色从下一组第一帧继续。 */
@@ -212,6 +227,7 @@ function update(){
    current.portraits.map(r=>[actors.find(a=>a.id===r.id).name,r.frames,r.bones,r.distance.toFixed(6),r.rotation.toExponential(3)]));
 }
 el('prev').onclick=()=>step(-1);el('next').onclick=()=>step(1);
+el('frameSize').onchange=changeFrameSize;
 el('phase').onchange=el('actor').onchange=show;
 el('differences').onchange=()=>{
  const [id,shot]=el('differences').value.split('-');
@@ -223,6 +239,6 @@ el('route').onchange=el('size').onchange=update;
 el('clipCount').textContent='展开 '+new Set(data.clips.map(c=>c.asset)).size+' 份骨架的 '+data.clips.length+' 个动作，共 '+data.clips.reduce((n,c)=>n+c.keys,0)+' 个时间键';
 table('clipTable',['骨架','动作','时间键'],data.clips.map(c=>[c.asset,c.clip,c.keys]));
 el('watchSize').onchange=showWatch;
-show();update();offsets();showWatch();
+changeFrameSize();update();offsets();showWatch();
 </script>
 </html>

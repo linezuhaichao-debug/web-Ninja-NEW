@@ -10,8 +10,8 @@ const ids = [0,1,2,3,4,5,7,8,9,10,11];
 const routes = ['records','wallet','gear','forge','maps','battle','collection','victory','defeat'];
 const url = pathToFileURL(path.resolve('docs/cocos-wechat/audit.html'));
 
-/** @param page 离线验收页。@param frame 期望的角色、阶段及采样指标。@returns 无。核对实际解码的图和原图链接。 */
-async function verifyFrame(page, frame) {
+/** @param page 离线验收页。@param width 采样屏宽。@param frame 期望的角色、阶段及采样指标。@returns 无。核对实际解码的图和原图链接。 */
+async function verifyFrame(page, width, frame) {
   const { id, shot, elapsed, mae, changed } = frame;
   const key = id+'-'+shot;
   const current = await page.evaluate(async () => {
@@ -21,50 +21,91 @@ async function verifyFrame(page, frame) {
       await img.decode();
       return [link.href, img.currentSrc, img.naturalWidth, img.naturalHeight];
     }));
-    return { id:+document.querySelector('#actor').value, shot:document.querySelector('#phase').selectedIndex+1,
+    return { width:+document.querySelector('#frameSize').value, jump:document.querySelector('#differences').value,
+      id:+document.querySelector('#actor').value, shot:document.querySelector('#phase').selectedIndex+1,
       text:document.querySelector('#frame').textContent, images };
   });
   assert([elapsed,mae,changed].every(Number.isFinite), key+' 采样指标缺失');
-  assert.deepEqual([current.id,current.shot],[id,shot],key);
+  assert.deepEqual([current.width,current.id,current.shot],[width,id,shot],key);
+  assert.equal(current.jump,frame.exact?'':key,width+' 误差跳转 '+key);
   assert.equal(current.text,'觉醒后 '+elapsed+' 秒　RGB 平均绝对误差 '+mae+'　任一通道差值超过 32 的像素占 '+changed+'%',key);
   for (const [index,side] of ['web','cocos'].entries()) {
-    const src = new URL('preview/awake/'+side+'-'+key+'.webp',url).href;
-    assert.deepEqual(current.images[index],[src,src,390,844],side+' '+key);
+    const folder = width===390?'awake':'awake360';
+    const src = new URL('preview/'+folder+'/'+side+'-'+key+'.webp',url).href;
+    assert.deepEqual(current.images[index],[src,src,width,width===390?844:640],side+' '+width+' '+key);
   }
 }
 
-/** @param page 离线验收页。@param frames 两端觉醒对照数据。@returns 无。单独切换角色和阶段，检查跨角色及首尾循环。 */
-async function verifyAwakening(page, frames) {
+/** @param page 离线验收页。@param width 采样屏宽。@param frames 两端觉醒对照数据。@returns 无。单独切换角色和阶段，检查跨角色及首尾循环。 */
+async function verifyAwakening(page, width, frames) {
   const actors = frames.filter(f=>f.shot===1);
+  const verify = frame=>verifyFrame(page,width,frame);
   assert.equal(frames.length,33);
   assert.deepEqual(actors.map(f=>f.id).sort((a,b)=>a-b),ids);
   assert.deepEqual(await page.locator('#actor option').allTextContents(),actors.map(f=>f.name+' · '+f.title));
   assert.deepEqual(await page.locator('#phase option').allTextContents(),['特写','揭幕','命中']);
-  await verifyFrame(page,actors[0]);
+  await verify(actors[0]);
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' 觉醒对照横向溢出');
+  await page.click('#prev');
+  await verify(frames.find(f=>f.id===actors.at(-1).id && f.shot===3));
+  await page.click('#next');
+  await verify(actors[0]);
   for (const {id} of actors) {
     await page.selectOption('#actor',String(id));
     for (const shot of [1,2,3]) {
       if (shot>1) await page.selectOption('#phase',{index:shot-1});
       const frame = frames.find(f=>f.id===id && f.shot===shot);
       assert(frame,'缺少觉醒帧 '+id+'-'+shot);
-      await verifyFrame(page,frame);
+      await verify(frame);
     }
     if (id!==actors.at(-1).id) await page.selectOption('#phase',{index:0});
   }
   await page.click('#next');
-  await verifyFrame(page,actors[0]);
+  await verify(actors[0]);
   await page.click('#next');
-  await verifyFrame(page,frames.find(f=>f.id===actors[0].id && f.shot===2));
+  await verify(frames.find(f=>f.id===actors[0].id && f.shot===2));
   assert(frames.every(r=>typeof r.exact==='boolean' && (!r.exact||(!r.mae&&!r.changed))),'缺少无损对比结论');
   const different=frames.filter(f=>!f.exact).sort((a,b)=>b.mae-a.mae);
   assert.equal(await page.textContent('#pixelStatus'),'共 '+frames.length+' 组采样，逐像素相同 '+(frames.length-different.length)+
     ' 组，仍有差异 '+different.length+' 组。采样不覆盖整段动画。');
   assert.deepEqual(await page.locator('#differences option').evaluateAll(opts=>opts.map(o=>o.value)),
     ['',...different.map(f=>f.id+'-'+f.shot)]);
+  const phases=['特写','揭幕','命中'];
+  assert.deepEqual((await page.locator('#differences option').allTextContents()).slice(1),
+    different.map(f=>f.name+' · '+phases[f.shot-1]+'　误差 '+f.mae));
   if(different.length) {
     await page.selectOption('#differences',{index:1});
-    await verifyFrame(page,different[0]);
+    await verify(different[0]);
   }
+}
+
+/** @param page 离线验收页。@param data 报告。@returns 无。两档逐帧独立检查，跨尺寸保留时刻，不联动操作和广告筛选。 */
+async function verifyFrameSizes(page,data) {
+  const {frames,frames360}=data;
+  assert(Array.isArray(frames360),'缺少 360 × 640 觉醒采样');
+  assert.deepEqual(await page.locator('#frameSize option').allTextContents(),['390 × 844','360 × 640']);
+  assert.equal(await page.inputValue('#frameSize'),'390');
+  const timeline=rows=>rows.map(({id,shot,elapsed,name,title})=>[id,shot,elapsed,name,title])
+    .sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  assert.deepEqual(timeline(frames360),timeline(frames),'双尺寸采样时刻或角色不一致');
+  const controls=()=>page.evaluate(()=>['size','route','watchSize'].map(key=>document.getElementById(key).value));
+  const original=await controls();
+  await verifyAwakening(page,390,frames);
+  // 使用非首个角色的命中帧切换，防止切换后回到第一帧而误判为保留选择。
+  const last=frames.filter(f=>f.shot===1).at(-1).id;
+  await page.selectOption('#actor',String(last));
+  await page.selectOption('#phase',{index:2});
+  await page.setViewportSize({width:360,height:640});
+  await page.selectOption('#frameSize','360');
+  await verifyFrame(page,360,frames360.find(f=>f.id===last&&f.shot===3));
+  assert.deepEqual(await controls(),original);
+  await page.click('#next');
+  await verifyAwakening(page,360,frames360);
+  const id=+await page.inputValue('#actor');
+  const shot=await page.locator('#phase').evaluate(el=>el.selectedIndex+1);
+  await page.selectOption('#frameSize','390');
+  await verifyFrame(page,390,frames.find(f=>f.id===id&&f.shot===shot));
+  assert.deepEqual(await controls(),original);
 }
 
 /** @param page 离线验收页。@param selector 表格所在容器。@returns 界面上按行排列的数据单元格，不含表头。 */
@@ -281,7 +322,7 @@ async function run(browser) {
   await page.goto(url.href);
   const data = await page.evaluate(()=>window.auditData);
   assert(data,'未加载 preview/audit.js');
-  await verifyAwakening(page,data.frames);
+  await verifyFrameSizes(page,data);
   assert.deepEqual(await page.locator('#route option').evaluateAll(opts=>opts.map(o=>o.value)),routes);
   const large = await verifyRecords(page,390,data);
   const small = await verifyRecords(page,360,data);
@@ -291,9 +332,9 @@ async function run(browser) {
   await verifyAds(page,data);
   await verifyClips(page,data.clips);
   assert.deepEqual(errors,[]);
-  const different=data.frames.filter(r=>!r.exact).length;
+  const different=[data.frames,data.frames360].map(frames=>frames.filter(r=>!r.exact).length);
   console.log('离线页核对通过，双尺寸各 9 条路线',large,'+',small,'步，各 11 组立绘，129 个动作。');
-  console.log('实测差异仍单列，390 / 360 取整中心偏移',shifted.join(' / '),'次，觉醒帧像素不同',different,'/ 33 组。');
+  console.log('实测差异仍单列，390 / 360 取整中心偏移',shifted.join(' / '),'次，觉醒帧像素不同',different.join(' / '),'组，各采样 33 组。');
 }
 
 check(run).catch(error=>{ console.error(error); process.exitCode=1; });

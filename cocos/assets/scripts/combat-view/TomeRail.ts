@@ -59,7 +59,8 @@ export class TomeRail {
       g.fillColor=gold;
       burst.forEach(([x,y],j)=>j?g.lineTo((x-50)*.71,(50-y)*.71):g.moveTo((x-50)*.71,(50-y)*.71));
       g.close();g.fill();
-      const rim=p.art.pic(cell,i===3?'ui.vacantRare':'ui.vacantSeal',0,0,i===3?59:50,i===3?60:52);
+      // 卷印裁切保留了向下偏移的投影。图像相对热区下移，保持按下和查看详情的中心不变。
+      const rim=p.art.pic(cell,i===3?'ui.vacantRare':'ui.vacantSeal',0,-1,i===3?59:50,i===3?60:52);
       const icon=p.art.pic(cell,seal(),0,0,38,38);
       const tag=title(cell,'Caption','',0,-20,15,i===3?gold:paper);
       tag.node.angle=5;

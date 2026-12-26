@@ -108,6 +108,10 @@ function build() {
   }
   const entry = stage === 'web' ? 'index.html' : 'game.json';
   assert(fs.statSync(path.join(dest, entry)).mtimeMs >= start - 1000, '本轮没有更新构建产物');
+  if (dir === project) {
+    const bundles = path.join(dest, stage === 'web' ? 'assets' : 'subpackages');
+    console.log('Spine', require('./pack-spine.cjs').packSpine(bundles));
+  }
   console.log(dest);
   if (stage !== 'web') saveReport(inspect(dest, stage, appid), path.join(local, stage + '-size.json'));
 }

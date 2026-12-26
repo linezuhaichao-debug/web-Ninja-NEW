@@ -1,5 +1,5 @@
 import { Color, Label, Node, UITransform } from 'cc';
-import { node, paper, plate } from '../arena/Controls';
+import { alignCaption, node, paper, plate } from '../arena/Controls';
 import { heroes, names, petInfo } from '../domain/Catalog';
 import { skillFactor } from '../domain/battle/Damage';
 import { finisher, slotSkill } from '../domain/battle/Reels';
@@ -48,7 +48,7 @@ export function abilityCards(p: Page, root: Node, id: number, y: number, choose:
     p.art.pic(cell,skill(id,big),x,0,icon,icon);
     p.art.pic(cell,'detail.skillFrame',x,0,icon*1.06,icon*1.06);
     part(p,cell,'skillTag'+i,caption,12);
-    title(cell,'Title',big?finisher(id):slotSkill(id),caption,-13,18.6,brown,80);
+    alignCaption(title(cell,'Title',big?finisher(id):slotSkill(id),caption,-14,1.91*9.75,brown,80));
     return selected;
   });
   return (big: boolean) => { frames[0].active=!big; frames[1].active=big; };

@@ -72,21 +72,23 @@ function verifyWatch(width,sample) {
   return sample;
 }
 
-/** @returns 固定时间采样图。数值来自两端未缩放 PNG，预览转换为 WebP。 */
-async function frames() {
+/** @param width 窗口宽度。@returns 固定时间采样图。数值来自两端未缩放 PNG，预览转换为 WebP。 */
+async function frames(width) {
+  const suffix=width===390?'':'360';
+  const source='awakening'+suffix, dest=folder+'/awake'+suffix;
   const sharp = require(path.resolve('cocos/local/packer/node_modules/sharp'));
   const { pixels, measure } = require('./compare.cjs');
-  const rows=read('awakening/index');
+  const rows=read(source+'/index');
   const expected=[0,1,2,3,4,5,7,8,9,10,11].flatMap(id=>[1,2,3].map(shot=>id+'-'+shot)).sort();
   assert.deepEqual(rows.map(r=>r.id+'-'+r.shot).sort(),expected);
-  fs.mkdirSync(folder+'/awake',{recursive:true});
+  fs.mkdirSync(dest,{recursive:true});
   for (const row of rows) {
     const pair=[];
     for (const side of ['web','cocos']) {
       const name=side+'-'+row.id+'-'+row.shot;
-      const png='cocos/local/awakening/'+side+'/'+row.id+'-'+row.shot+'.png';
-      pair.push(await pixels(png,390));
-      await sharp(png).webp({quality:88}).toFile(folder+'/awake/'+name+'.webp');
+      const png='cocos/local/'+source+'/'+side+'/'+row.id+'-'+row.shot+'.png';
+      pair.push(await pixels(png,width));
+      await sharp(png).webp({quality:88}).toFile(dest+'/'+name+'.webp');
     }
     Object.assign(row,measure(...pair));
   }
@@ -102,9 +104,12 @@ async function main(){
   const clips=read('clips');
   assert.equal(clips.length,129);
   assert.equal(new Set(clips.map(c=>c.asset)).size,37);
-  const report={390:large,360:small,watch,clips,frames:await frames()};
+  const report={390:large,360:small,watch,clips,frames:await frames(390),frames360:await frames(360)};
+  const samples=[...report.frames,...report.frames360];
+  const times=rows=>rows.map(({id,shot,elapsed})=>[id,shot,elapsed]);
+  assert.deepEqual(times(report.frames360),times(report.frames),'两档觉醒采样时刻不匹配');
   fs.writeFileSync(folder+'/audit.js','window.auditData = '+JSON.stringify(report)+';\n');
-  console.log('导出双尺寸点按及立绘，觉醒',report.frames.length,'组，逐像素相同',report.frames.filter(r=>r.exact).length);
+  console.log('导出双尺寸点按及立绘，觉醒',samples.length,'组，逐像素相同',samples.filter(r=>r.exact).length);
 }
 
 module.exports={verifyWatch};

@@ -1,5 +1,6 @@
-import type { Field } from './Field';
-import { Color, Graphics, Node, UIOpacity } from 'cc';
+import { ease, Field } from './Field';
+import { Color, Graphics, Node, SpriteFrame, UIOpacity } from 'cc';
+import { Stamps } from './LotusImpact';
 import { gold, jade, node, paper } from '../arena/Controls';
 import type { Fight, Unit } from '../domain/battle/Model';
 import type { Artwork } from '../views/Artwork';
@@ -7,7 +8,28 @@ import type { Artwork } from '../views/Artwork';
 const blue = new Color(101, 207, 255);
 const fire = new Color(255, 80, 61);
 const violet = new Color(211, 154, 255);
+const px=.975;
 interface Stroke { x: number; y: number; at: number; type: string; color: Color; direction: number }
+interface Ember { x:number; y:number; at:number; size:number }
+
+/** @param g 火光画笔。@param x,y 受击或飘散位置。@param r 半径。@param color 外沿颜色。
+ * @param angle 顺时针角度。@param alpha 透明度。@returns 无。对应 contractArt.glint 的两层四尖笔锋。
+ */
+function glint(g:Graphics,x:number,y:number,r:number,color:Color,angle:number,alpha=1):void {
+  if(r<.12||alpha<=0) return;
+  const c=Math.cos(angle)*r,s=Math.sin(angle)*r;
+  for(const k of [1,.81]) {
+    const point=(u:number,v:number)=>[x+k*(c*u-s*v),y-k*(s*u+c*v)] as const;
+    const tone=k===1?color:paper;
+    g.fillColor=new Color(tone.r,tone.g,tone.b,Math.round(255*alpha));
+    g.moveTo(...point(-1,0));
+    g.quadraticCurveTo(...point(-.11,-.09),...point(0,-.72));
+    g.quadraticCurveTo(...point(.08,-.09),...point(1,0));
+    g.quadraticCurveTo(...point(.09,.08),...point(0,.72));
+    g.quadraticCurveTo(...point(-.08,.11),...point(-1,0));
+    g.close();g.fill();
+  }
+}
 
 /** 独立的原生绘制层。只读规则派发的事件与前摇，不参与数值、随机抽取或战斗时钟。 */
 export class Effects {
@@ -21,12 +43,58 @@ export class Effects {
   private clock = 0;
   private last = 0;
   private awake = 0;
+  private readonly fireArt?:Stamps;
+  private readonly sparks?:Graphics;
+  private embers:Ember[]=[];
 
-  /** @param parent 战斗场景。@param art 图集引用。@param field 桥面投影。 */
-  constructor(parent: Node, private readonly art: Artwork, private readonly field: Field) {
+  /** @param parent 战斗场景。@param art 图集引用。@param field 桥面投影。@param elements 已加载的通灵兽九格图集。 */
+  constructor(parent: Node, private readonly art: Artwork, private readonly field: Field, elements?:SpriteFrame) {
     this.artLayer = node(parent, 'Realms');
     this.artLayer.setSiblingIndex(0);
     this.pen = node(parent, 'Slashes').addComponent(Graphics);
+    if(elements) {
+      // 火光位于角色前、血条和跳字后。受击与足底标记复用九格第一格，不复制纹理。
+      const layer=node(parent.getChildByName('Effects')??parent,'Embers');
+      layer.setSiblingIndex(0);
+      const d=elements.texture.width/3;
+      this.fireArt=new Stamps(node(layer,'Flames'),elements.texture,[[0,0,d,d]]);
+      this.sparks=node(layer,'Glints').addComponent(Graphics);
+    }
+  }
+
+  /** @param f 本局战斗。@returns 无。持续标记跟随当前脚底，灼烧跳伤停在事件发生时的位置。
+   * 减动模式使用原版固定的两处采样相位，仍保留伤害命中及其淡出时间。
+   */
+  private drawFire(f:Fight):void {
+    const art=this.fireArt,g=this.sparks;
+    if(!art||!g) return;
+    g.clear();
+    if(f.awake) {
+      this.embers.length=0;
+      art.finish();
+      return;
+    }
+    if(!f.transition&&f.phase!=='fall') for(const u of f.enemies) {
+      if(!u.hp||u.burn<=f.time) continue;
+      const p=this.field.foot(f,u),scale=this.field.scale(u),t=this.reduced?.12:f.sceneTime;
+      for(const side of [-1,1]) {
+        const h=32+6*Math.sin(t*12+side);
+        art.stamp(0,p.x+19*side*scale,p.y+(h/2+6)*scale,side*18*scale/px,h*scale/px,-side*.28,.93);
+        if(!this.reduced) for(let j=0;j<3;j++) {
+          const q=(t*1.47+j/3+side*.12+1)%1;
+          glint(g,p.x+side*(18+11*Math.sin(j+4*q))*scale,p.y+(24+55*q)*scale,
+            (1-q)*5*scale,j?gold:fire,-.75);
+        }
+      }
+    }
+    this.embers=this.embers.filter(e=>f.sceneTime-e.at<.36);
+    for(const e of this.embers) {
+      const age=f.sceneTime-e.at,t=this.reduced?.065:age;
+      const opacity=1-ease(age,this.reduced?.21:.13,.36);
+      art.stamp(0,e.x,e.y-(13-54*t)*e.size*px,59*e.size,53*e.size,.33,opacity);
+      glint(g,e.x,e.y-(19-54*t)*e.size*px,14*e.size*px,gold,0,opacity);
+    }
+    art.finish();
   }
 
   /** @param kind 禁术名。@returns 无，同帧多个命中共用一张背景。 */
@@ -57,6 +125,10 @@ export class Effects {
       const type = heal ? 'heal' : e.kind;
       if (!heal && (e.tome === 'star' || e.tome === 'sun')) this.flash(e.tome);
       if (type === 'awakening' || (!heal && e.crit)) this.impact = this.clock;
+      if(type==='burn'&&this.fireArt) {
+        this.embers.push({...this.point(f,u),at:f.sceneTime,size:Math.min(1.12,Math.max(.8,this.field.scale(u)/px))});
+        continue;
+      }
       const color = heal ? jade : type === 'bolt' || type === 'storm' ? blue :
         type === 'shadow' || type === 'link' ? violet : type === 'enemy' || type === 'burn' || type === 'flame' ? fire : gold;
       this.strokes.push({ ...this.point(f, u), type, at: this.clock, color, direction: u.enemy ? 1 : -1 });
@@ -68,6 +140,7 @@ export class Effects {
     }
     const g = this.pen;
     g.clear();
+    this.drawFire(f);
     // 普攻只显示出招者脚下的蓄力圈，群攻另由 BattleCues 给出重击提示。
     this.strokes = this.strokes.filter(s => this.clock - s.at < 0.32);
     if (this.reduced||f.awake) return 0;

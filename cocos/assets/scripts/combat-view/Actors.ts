@@ -1,6 +1,6 @@
 import { ease } from './Field';
 import { clanShade, clanTime, closeShot, poseTime, realmFraction, spiritPlace, thunderCharge } from './Shot';
-import { awakeningTiming } from '../domain/battle/BattleConfig';
+import { awakeningTiming, hasBossArmor } from '../domain/battle/BattleConfig';
 import type { Field } from './Field';
 import { Color, Graphics, Label, Mask, Node, Rect, sp, Sprite, SpriteFrame, UIOpacity, UITransform } from 'cc';
 import type { Rigs } from '../arena/ArenaAssets';
@@ -87,10 +87,17 @@ export class Actors {
 
   /** @param f 本局。@param u 单位。@param b 显示节点。@returns 无。Spine 实秒由战场采样器给出，转身跑动按步幅循环。 */
   private animate(f: Fight, u: Unit, b: Body): void {
-    const p=this.field.sample(f,u), clip=p.clip;
+    const p=this.field.sample(f,u);
+    const a=f.awake,id=a?.cast.id??0;
+    // 忍者觉醒的受击只改变当次采样，不推进时停中的普攻时钟。霸体和减动沿用原姿势。
+    if(a&&id>=1&&id<=5&&u.enemy&&!this.field.reduced&&!hasBossArmor(u,f.time)&&a.cast.targets?.includes(u)) {
+      const age=a.elapsed-awakeningTiming(id).hit;
+      if(age>=0&&age<.28) {p.clip='hurt';p.seconds=age;}
+    }
+    const clip=p.clip;
     const repeat=clip==='idle'||clip==='run'||clip==='win';
     if (b.motion!==clip||(!repeat&&p.seconds<b.elapsed)) {
-      if (b.motion&&b.motion!==clip) b.sk.setMix(b.motion,clip,0.095);
+      if (b.motion&&b.motion!==clip) b.sk.setMix(b.motion,clip,a&&u.enemy&&clip==='hurt'?.04:.095);
       b.motion=clip;
       b.sk.setAnimation(0,clip,repeat);
       b.elapsed=0;
@@ -100,6 +107,7 @@ export class Actors {
     move(b.sk,dt);
     b.elapsed=p.seconds;
     b.root.setPosition(p.x,p.y);
+    b.root.angle=0;
     const caster=f.awake?.cast.u===u&&f.awake.cast.slot!==3;
     let visible=f.awake&&caster&&f.awake.elapsed>.25?
       1-ease(awakeningTiming(f.awake.cast.id).duration-f.awake.elapsed,.02,.25):1;
@@ -111,7 +119,7 @@ export class Actors {
     b.opacity.opacity=Math.round(255*p.opacity*visible);
     b.depth=p.y-(u.id===2&&clip==='attack'&&u.action?.basic==='close'?p.air+0.00975:0);
     this.contact.observe(f,u,p,b.ground,b.sk,b.state);
-    if(f.awake) b.state.string='';
+    if(f.awake&&!(u.enemy&&id>0&&id<6)) b.state.string='';
   }
 
   /** @param f 本局战斗。@returns 无。按队列消费表现，不从动画事件修改生命或库存。 */
@@ -191,7 +199,7 @@ export class Actors {
     this.finisher=actor(this.finish,this.rigs.get('awaken-'+id)!,'Finisher',0,0,1);
     this.finisher.setAnimation(0,'awaken',false);
     this.curtain=new Curtain(this.finish,this.field,id===0?this.rigs.lotus:undefined,id>0&&id<6?this.rigs.get('awaken-'+id):undefined,
-      id>=7?this.rigs.elements:undefined,this.rear);
+      id>=7?this.rigs.elements:undefined,this.rear,id===1?this.rigs.sakura:undefined);
     this.pose=0;
   }
 
@@ -309,7 +317,7 @@ export class Actors {
       sk._skeleton.updateWorldTransform();
       for(const name of detached[id]) sk.findSlot(name)?.setAttachment(null as unknown as sp.spine.Attachment);
     }
-    this.curtain!.render(f,this.rear);
+    if(id!==1) this.curtain!.render(f,this.rear);
     const head=sk.findBone('head');
     const targets=f.enemies.filter(u=>u.hp||a.cast.targets?.includes(u));
     let x=0,y=0;
@@ -362,15 +370,38 @@ export class Actors {
     }
     sk.node.setPosition((p.x-200)*.975,top-p.y*.975);
     sk.node.setScale(p.z*.975*(id===3&&clock>=1.15&&clock<=1.44?-1:1),p.z*.975,1);
+    // 扇面以骨架插槽中的顶部中心发出花流。局部原点、半高取自 edge 的 attachment。
+    const edge=id===1?sk.findBone('edge'):null;
+    if(id===1) this.curtain!.render(f,this.rear,edge?[
+      sk.node.position.x+(edge.worldX+22.935*edge.b)*p.z*.975,
+      sk.node.position.y+(edge.worldY+22.935*edge.d)*p.z*.975
+    ]:undefined);
     if(!bigPet) {
       // 原作先绘暗场，再画受击者。沿用当帧的深度排序，把敌人移到遮罩前，退场后恢复混排。
       if(t>.25||quiet) {
         const enemies=targets.map(u=>this.bodies.get(u)!).filter(Boolean).sort((a,b)=>b.depth-a.depth);
-        const age=t-hit,loft=id===2&&!quiet?(1-(1-Math.max(0,Math.min(1,age/.17)))**3)*(1-ease(t,1.99,2.36)):0;
+        const age=t-hit;
         for(const body of enemies) {
-          if(loft) {
-            const q=body.root.position;
-            body.root.setPosition(q.x+7.8*loft,q.y+41*loft);
+          const target=targets.find(u=>this.bodies.get(u)===body)!;
+          if(id&&!quiet&&!hasBossArmor(target,f.time)) {
+            const q=body.root.position,dx=q.x-x/targets.length*.975+195;
+            const burst=(span:number,n=3)=>1-(1-Math.max(0,Math.min(1,age/span)))**n;
+            if(id===1) {
+              const wind=ease(age,-.41,.04)-ease(age,.04,.39);
+              const k=this.field.scale(target),pivot=50*k;
+              const depth=Math.max(0,Math.min(1,.5+(top-q.y-pivot-y*.975/targets.length)/(172*.975)));
+              const lift=(1-(1-Math.max(0,Math.min(1,(age+.055)/(.2+depth*.084))))**3)*
+                (1-ease(age,.21,.52+depth*.09))/Math.max(1,k/.975);
+              const spin=lift*.23-.1*wind;
+              body.root.angle=-spin*180/Math.PI;
+              body.root.setPosition(q.x-dx*wind*.33+lift*15.6-pivot*Math.sin(spin),
+                q.y+(8*wind+lift*(17+depth*19))*.975+pivot*(1-Math.cos(spin)));
+            } else {
+              const pulse=id===2?burst(.17)*(1-ease(t,1.99,2.36)):id===3?burst(.126,4)-ease(clock,2,2.32):
+                id===4?burst(.085)-ease(clock,1.51,1.78):burst(.154)-ease(clock,2.22,2.54);
+              body.root.setPosition(q.x+pulse*([0,0,8,-6,23,17][id]*.975+dx*[0,0,.15,.29,.14,0][id]),
+                q.y+pulse*[0,0,42,11,-9,7][id]*.975);
+            }
           }
           body.root.setSiblingIndex(this.plane.children.length-1);
           if(id) body.opacity.opacity=Math.round(body.opacity.opacity*(1-fraction));

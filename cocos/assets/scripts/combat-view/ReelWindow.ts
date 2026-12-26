@@ -20,9 +20,9 @@ export function portrait(id: number) {
 function highlight(parent: Node) {
   const halo = node(parent, 'Lit');
   const g = halo.addComponent(Graphics);
-  for (let i = 4; i >= 1; i--) {
-    g.lineWidth = i * 4;
-    g.strokeColor = new Color(255, 200, 40, 63 - i * 11);
+  for (let i = 7; i >= 1; i--) {
+    g.lineWidth = i * 3;
+    g.strokeColor = new Color(255, 200, 40, Math.max(3,47-i*7));
     g.roundRect(-36, -36, 72, 72, 11);
     g.stroke();
   }
@@ -52,7 +52,12 @@ export class ReelWindow {
     plate(this.plane, 'Inside', side * 0.9, side * 0.9, 0, new Color(18, 29, 60), 11);
     const mask = node(this.plane, 'Mask');
     mask.getComponent(UITransform)!.setContentSize(cellSize, cellSize);
-    mask.addComponent(Mask).type = Mask.Type.GRAPHICS_RECT;
+    // 与 reelMask、skillFace 的 13% 圆角一致，滚带和停轮仍共用原窗口高度。
+    mask.addComponent(Mask).type = Mask.Type.GRAPHICS_STENCIL;
+    const clip = mask.getComponent(Graphics)!;
+    clip.clear();
+    clip.roundRect(-cellSize/2,-cellSize/2,cellSize,cellSize,cellSize*.13);
+    clip.fill();
     this.tape = [0, 1].map(n => {
       const tile = node(mask, 'Face' + n);
       const star = plate(tile, 'Star', cellSize, cellSize, 0, new Color(255, 237, 176));
@@ -60,8 +65,8 @@ export class ReelWindow {
       return { tile, star, sprite };
     });
     this.frame = art.pic(this.plane, 'art.slot', 0, 0, side, side);
-    this.spent = art.pic(this.plane, 'road.spent', 0, 0, side * 0.96, side * 0.96).node;
-    this.cursor = art.pic(this.plane, 'road.cursor', 0, cellSize * 0.41, cellSize * 0.34, cellSize * 0.34).node;
+    this.spent = art.pic(this.plane, 'road.spent', 0, 0, side * 0.96).node;
+    this.cursor = art.pic(this.plane, 'road.cursor', 0, cellSize * 0.41, cellSize * 0.34).node;
   }
 
   /** @param r 当前轮次。@param rolling 仍在滚动。@param reveal 已显示技能面。@returns 无。重复渲染同一帧不重放声音。 */

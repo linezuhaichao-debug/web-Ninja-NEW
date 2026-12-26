@@ -8,9 +8,12 @@ import { clanTime } from './Shot';
 
 const sky=new Color(101,207,255), violet=new Color(211,154,255), amber=new Color(255,156,88);
 const red=new Color(255,80,61);
+const slate=new Color(72,92,134);
 const sides=[-1,1];
 interface Stage {
   marks:Stamps; g:Graphics; x:number; y:number; floor:number; field:Field; quiet:boolean; t:number; age:number;
+  petals?:Stamps;
+  tip?:[number,number];
 }
 
 /** @param c 原色。@param a 不透明度。@returns 不改写公共色板的透明色。 */
@@ -136,32 +139,64 @@ function reflection({marks,g,x,y,floor,field,t,age,quiet}:Stage) {
 }
 
 /** @param s 花风镜头。@param f 当前队伍。@returns 无。花流分岔后合拢，回流只取存活队友的实际脚底。 */
-function sakura({marks,g,x,y,field,age,quiet}:Stage,f:Fight) {
+function sakura({marks,g,x,y,field,age,quiet,petals,tip}:Stage,f:Fight) {
   if(age<=-.517||age>=.96) return;
   const spread=Math.min(103,field.height*.227),r=Math.min(106,field.height*.256);
   const show=ease(age,-.517,-.39)-ease(age,.037,.266);
   const wind=ease(age,-.36,-.036)-ease(age,.18,.5);
+  const [sx,sy]=tip??[-62,y+44];
   const tail=quiet?0:ease(age,-.19,.245);
+  // 原画在瓣根或绢风一侧旋转，换算至精灵中心后再送入共用图集。
+  const flower=(id:number,u:number,v:number,h:number,a:number,alpha:number,side=1)=>{
+    if(!petals||alpha<=0||h<.4) return;
+    const w=h*side*[580/620,424/536,498/596,618/580][id];
+    const dx=w*[.21,.3,.071,.009][id],dy=h*[0,0,-.474,-.041][id];
+    petals.stamp(id,u+dx*Math.cos(a)-dy*Math.sin(a),v-dx*Math.sin(a)-dy*Math.cos(a),w/.975,h/.975,-a,alpha);
+  };
   for(const d of sides) {
     const lead=quiet?1:ease(age,-.5,-.065+d*.019);
     const ex=Math.min(174,x+98),ey=y+27*d+19,cy=y-spread*d*1.97+22;
-    stroke(g,-62,y+44,x-40,cy,ex,ey,d>0?14:11,tint(jade,show),tail,lead);
-    stroke(g,-62,y+44,x-40,cy-22*d,ex,ey,2.5,tint(gold,show),tail,lead);
+    stroke(g,sx,sy,x-40,cy,ex,ey,d>0?14:11,tint(jade,show),tail,lead);
+    stroke(g,sx,sy,x-40,cy-22*d,ex,ey,2.5,tint(gold,show),tail,lead);
     const turn=quiet?0:age*2.21;
+    if(petals) {
+      flower(d<0?0:1,x+d*4.875,y+18.525,r*1.76,turn+d*.26,wind,d);
+      if(!quiet&&show>0) {
+        const point=(q:number)=>{
+          const m=1-q;
+          return [sx*m*m+2*m*q*(x-40)+q*q*ex,sy*m*m+2*m*q*cy+q*q*ey] as const;
+        };
+        flower(1,...point(lead),94.575,1.23*d*(2*lead-1),show*.91);
+        for(let i=0;i<21;i++) {
+          const u=Math.max(0,Math.min(1,lead-.041*i+.51*tail)),a=i*13+d*3+age*8;
+          if(u<=0||u>=1) continue;
+          const [tx,ty]=point(u),alpha=show*Math.min(1,u*6)*Math.min(1,(1-u)*6);
+          if(i%5===0) flower(3,tx+12.675*Math.cos(a),ty-16.575*Math.sin(a),(22-i/2)*.975,a*.27,alpha);
+          else flower(2,tx+21.45*Math.cos(a),ty-20.475*Math.sin(a),(3+i%5)*1.82,a,alpha,.55+.45*Math.cos(a*.5));
+        }
+      }
+      if(!quiet&&age>-.23) {
+        const q=ease(age,-.23,.47),a=d*1.57+2.74*q,span=(29+48*q)*.975;
+        flower(1,x+Math.sin(a)*span,y+Math.cos(a)*span,(103+78*q)*.975,a-1.16,.93*Math.sin(Math.PI*q));
+      }
+      continue;
+    }
     const dx=Math.cos(turn)*r,dy=Math.sin(turn)*r;
     const u=x-d*dx,v=y+19+d*dy;
     stroke(g,u,v,x-d*dy*1.78,y+19-d*dx*1.78,x+d*dx,y+19-d*dy,17,tint(jade,wind*.74));
     stroke(g,u,v,x-d*dy*1.93,y+19-d*dx*1.93,x+d*dx,y+19-d*dy,3,tint(paper,wind));
   }
   if(age<0) return;
-  marks.stamp(0,x-26,y+19,108,108,quiet?0:age*.87,.51*(1-ease(age,.2,.61)));
+  if(!petals) marks.stamp(0,x-26,y+19,108,108,quiet?0:age*.87,.51*(1-ease(age,.2,.61)));
   for(let i=0;i<5;i++) {
     const phase=age-i*.023,open=quiet?1:burst(phase,.24),loose=quiet?0:ease(phase,.26,.76);
     const a=i*Math.PI*.4-.28+(quiet?0:age*.87-.5*(1-open));
     const dx=Math.sin(a)*r,dy=Math.cos(a)*r,u=x-26+dx*loose*.78,v=y+19+(dy*.78+48)*loose;
-    if(open>0) stroke(g,u,v,u+dx*open*.45,v+dy*open*.45,u+dx*open*.92,v+dy*open*.92,
+    if(petals) flower(2,u,v,r*open,a+loose*.8,.92*(1-ease(phase,.26,.65)));
+    else if(open>0) stroke(g,u,v,u+dx*open*.45,v+dy*open*.45,u+dx*open*.92,v+dy*open*.92,
       53*open,tint(red,.52*(1-ease(phase,.26,.65))));
   }
+  flower(3,x-26.325,y+18.525,r*.82,quiet?0:age,ease(age,0,.13)-ease(age,.24,.59));
   const rise=quiet?1:ease(age,0,.25),fade=1-ease(age,.61,.96);
   let i=0;
   for(const unit of f.units) {
@@ -172,12 +207,20 @@ function sakura({marks,g,x,y,field,age,quiet}:Stage,f:Fight) {
     }
     if(!quiet) stroke(g,x,y,x-91,y+146-120*i,p.x,p.y+5,6,tint(jade,fade),
       ease(age,.285+delay,.67+delay),ease(age,delay,.434+delay));
-    const cx=p.x+23,cy=p.y+39*field.scale(unit)+(quiet?21:32*ease(age,.22,.91));
-    if(light>0) for(let j=0;j<5;j++) {
+    const cx=p.x+23,cy=p.y+48*field.scale(unit)+(quiet?21:32*ease(age,.22,.91));
+    if(!quiet) for(const d of sides) flower(1,p.x+16.575*d,p.y+48*field.scale(unit),93.6,age*3+i,rise*fade*(d===1?.7:1),d);
+    flower(3,cx,cy,21.45,quiet?0:age,light);
+    if(!petals&&light>0) for(let j=0;j<5;j++) {
       const a=j*Math.PI*.4+(quiet?0:age);
       shard(g,cx,cy,cx+11*Math.cos(a),cy+11*Math.sin(a),6,tint(paper,light));
     }
     i++;
+  }
+  if(petals&&!quiet) for(let j=0;j<38;j++) {
+    const q=Math.min(1,Math.max(0,(age-j%7*.027)/.94));
+    const a=2*Math.PI*((j*.618)%1)+q*2.1,radius=(1-(1-q)**4)*(59+j%7*25);
+    flower(2,x+.975*(Math.cos(a)*radius-87*q),y+.975*(124*Math.sin(q*2.84)-Math.sin(a)*radius*.59),
+      (3+j%7)*1.8,a,Math.sin(q*Math.PI),.55+.45*Math.cos(j+q*9));
   }
 }
 
@@ -212,39 +255,51 @@ function hammer({marks,g,x,floor,field,t,age,quiet}:Stage) {
     marks.stamp(part,x+shift*.975,floor+visible*.5,side*h*(part===3?1.32:.82)/.975,visible/.975,0,a);
   }
   const blast=burst(age,.145),glow=1-ease(t,1.866,2.08);
-  const size=94+151*blast;
+  const size=144+151*blast;
   marks.stamp(4,x,floor+size*.265,size,size*.61,0,glow);
-  for(let i=0;i<(quiet?5:15);i++) {
-    const a=.15+i*2.4%2.84,r=(48+blast*97)*(.55+i%5*.12);
-    const u=x+Math.cos(a)*r,v=floor+Math.sin(a)*r;
-    shard(g,x,floor,u,v,5,tint(amber,glow*.55));
-    shard(g,x,floor,u,v,2,tint(paper,glow*.65));
-    if(quiet) continue;
+  const out=burst(age,.75),width=112+42*out;
+  for(const side of sides) marks.stamp(11,x+side*(46+55*out)*.975,floor+(18+14*out)*.975,
+    side*width,width*.49,0,ease(t,1.81,1.93)*(1-ease(t,2.13,2.81)));
+  if(quiet) return;
+  for(let i=0;i<18;i++) {
     const q=Math.max(0,Math.min(1,(age-.023*(i%4))/(.47+.061*(i%5))));
-    const px=x+q*(i%2?-1:1)*(48+i*31%167),py=floor+Math.min(field.height*.46,84+37*(i%6))*4*q*(1-q);
+    const px=x+q*(i%2?-1:1)*(48+i*31%167)*.975,py=floor+Math.min(field.height*.46,(84+37*(i%6))*.975)*4*q*(1-q);
     const alpha=1-ease(q,.63,.96);
-    shard(g,px-6,py-7,px+6,py+7,13,tint(ink,alpha));
-    shard(g,px-7,py,px+6,py+7,5,tint(gold,alpha));
+    const scale=.0975*(4+i*7%13),c=Math.cos(i+9*q)*scale,s=Math.sin(i+9*q)*scale;
+    for(const [tone,xy] of [[ink,[-6,-1,-3,-7,4,-5,5,3,-2,6]],[slate,[-5,-1,1,-2,0,2,-2,5]],[gold,[-6,-1,-3,-7,4,-5,-1,-4]]] as const) {
+      g.fillColor=tint(tone,alpha);
+      for(let j=0;j<xy.length;j+=2){
+        const u=px+xy[j]*c-xy[j+1]*s,v=py-xy[j]*s-xy[j+1]*c;
+        if(j) g.lineTo(u,v); else g.moveTo(u,v);
+      }
+      g.close();g.fill();
+    }
   }
 }
 
 /** @param s 夜蝶镜头。@returns 无。两次掠斩留痕，合翼时展成大蝶，减动时保留双刀方向与固定蝶形。 */
-function moth({marks,g,x,y,t,age,quiet}:Stage) {
+function moth({marks,g,x,y,t,age,quiet,field}:Stage) {
   if(t<.35||t>=2.59) return;
   const hit=1-(1-burst(age,.126))**(4/3),release=ease(t,2.05,2.59);
   const spread=ease(t,.36,.71)*(1-ease(t,1.48,1.79));
+  const shift=quiet?0:(1-ease(t,1.86,2.13))*Math.sin(age*57)*hit*5.85;
+  x+=shift;y+=shift*.31;
   const hue=tint(violet,ease(t,.35,.55)*(1-release));
   for(let j=0;j<(quiet?5:23);j++) {
-    const a=j*2.4+(quiet?0:t*1.39),r=quiet?93:12+spread*(66+5*(j%10))+hit*(90+6*j);
-    const px=x+Math.cos(a)*r,py=y-Math.sin(a)*r*.7-34*release;
-    const d=7+j%6,wing=quiet?1:.23+.77*Math.abs(Math.cos(j+t*(8+j%5)));
-    marks.stamp(5,px,py,d*wing,d*.8,a,hue.a/255);
+    const a=j*2.4+(quiet?0:t*1.39),r=12+spread*(66+5*(j%10))+hit*(90+6*j);
+    const u=Math.max(0,Math.min(1,(t-.36-.007*j)/.54));
+    const px=(-37.05+shift)*(1-u)+x*u+.975*Math.cos(a)*r;
+    const py=(field.top-field.height*.54+shift*.31)*(1-u)+y*u-.975*(Math.sin(a)*r*.7+34*release);
+    const d=14+j%6*3,wing=quiet?1:.23+.77*Math.abs(Math.cos(j+t*(8+j%5)));
+    marks.stamp(5,px,py,d*wing,d*.85,-a-.8,hue.a/255);
   }
   for(const d of sides) {
     const at=d===1?.73:1.15,lead=ease(t,at,at+.24);
     const sx=x-d*226,sy=y-70,ux=x-d*12,uy=y-4,ex=x+d*225,ey=y+88;
     stroke(g,sx,sy,ux,uy,ex,ey,3+10*hit,tint(violet,1-ease(t,1.95,2.18)),0,lead);
-    if(!quiet) stroke(g,sx,sy,ux,uy,ex,ey,23,violet,ease(t,at+.036,at+.322),lead);
+    stroke(g,sx,sy,ux,uy,ex,ey,23,tint(violet,.94),ease(t,at+.036,at+.322),lead);
+    marks.stamp(6,x+d*(514*(lead-.5)+53)*.975,y-(56-118*lead)*.975,d*111,91,d*.38,
+      lead*(1-ease(t,at+.24,at+.334)));
     stroke(g,sx,sy,ux,uy,ex,ey,8,tint(paper,1-ease(t,1.89,2.04)),0,hit);
     if(age>=0) marks.stamp(6,x+d*(22+hit*61),y+d*16,d*168,136,-d*(hit-.56),1-release);
   }
@@ -257,13 +312,13 @@ function moth({marks,g,x,y,t,age,quiet}:Stage) {
 /** @param g 觉醒前景。@param f 对局。@param field 战场投影。@param x,y 敌阵中心，Y 轴向上。
  * @param marks 原生图集笔触。@returns 无。与原版相同，雪樱、岩藏的命中演出按实秒采样，其余按分镜时钟；不写入战斗状态。
  */
-export function clanImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,marks:Stamps):void {
+export function clanImpact(g:Graphics,f:Fight,field:Field,x:number,y:number,marks:Stamps,petals?:Stamps,tip?:[number,number]):void {
   const awake=f.awake;
   if(!awake||awake.cast.id<1||awake.cast.id>5) return;
   const {cast:{id},elapsed}=awake;
   const age=elapsed-awakeningTiming(id).hit;
   const floor=Math.max(field.top-.907*field.height,y-Math.min(66.3,.16*field.height));
-  const s={g,marks,x,y,floor,field,quiet:field.reduced,t:id<3?elapsed:clanTime(id,elapsed),age};
+  const s={g,marks,x,y,floor,field,petals,tip,quiet:field.reduced,t:id<3?elapsed:clanTime(id,elapsed),age};
   switch(id) {
     case 1: return sakura(s,f);
     case 2: return hammer(s);

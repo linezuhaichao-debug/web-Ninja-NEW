@@ -57,7 +57,10 @@ export class Contact {
       state.string=u.broken>f.time?'破防':u.frozenUntil>f.time?'冰封':opening?'◇ '+opening.cue:'';
       state.color=opening&&u.frozenUntil<=f.time?gold:paper;
       state.node.setPosition(opening?Math.min(0,124*unit-x):0,119*k+11);
-    } else {
+    } else if(!f.awake&&f.phase==='battle') {
+      // 手动推进 Spine 后，默认要到渲染阶段才刷新世界矩阵。先刷新再读取头骨，
+      // 让同一帧的血条跟随腾空、俯身和进攻姿势。此处不推进轨道时间。
+      sk._skeleton.updateWorldTransform();
       const head=sk.findBone('head');
       if (head) {
         x+=head.worldX*k;

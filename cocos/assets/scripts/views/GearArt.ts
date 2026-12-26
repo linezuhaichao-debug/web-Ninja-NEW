@@ -1,5 +1,5 @@
 import { Node } from 'cc';
-import { gold, ink, node, paper } from '../arena/Controls';
+import { alignCaption, gold, ink, node, paper } from '../arena/Controls';
 import { quality } from '../domain/Catalog';
 import { icon } from './Artwork';
 import { textAt } from './Layout';
@@ -33,7 +33,14 @@ export function gearIcon(p: Page,parent: Node,id: number,x: number,y: number,w: 
   p.art.pic(cell,key,0,w*.0815,rect.width*scale,rect.height*scale);
   stars(p,cell,g.star,5,0,-w*.328,w*.124);
   const size=Math.max(13,w*.196);
-  const tag = textAt(cell,'Level','+'+g.lv,w*.43-size*(g.lv>9?.9:.6),w*.42-size/2,size,rare?paper:gold);
+  // stockTile 顶部给成长红点留空，即使已经升满、红点消失，等级也应和同一排对齐。
+  const top=owner?1.8*9.75-.03*w+1:.08*w;
+  const tag = textAt(cell,'Level','+'+g.lv,w*.43-size*(g.lv>9?.9:.6),w*.5-top-size/2,size,rare?paper:gold);
   tag.enableOutline=true; tag.outlineColor=ink; tag.outlineWidth=rare?2.73:2.15;
+  if (owner) {
+    // CSS 字体描边一半埋在填色下方，Canvas 的描边宽度按外扩部分设置。
+    tag.outlineWidth*=.5;
+    alignCaption(tag,true);
+  }
   if (owner && g.owner!=null) face(p,cell,g.owner,-w*.355,w*.35,w*.37);
 }

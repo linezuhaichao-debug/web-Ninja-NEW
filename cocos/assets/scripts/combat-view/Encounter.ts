@@ -36,7 +36,7 @@ export class Encounter {
     field.getComponent(UITransform)!.setContentSize(width, bgHeight);
     this.camera=node(root,'Camera');
     this.actors = new Actors(this.camera, rigs, layout);
-    this.effects = new Effects(this.camera, p.art, layout);
+    this.effects = new Effects(this.camera, p.art, layout, rigs.elements);
     this.hud = new BattleHud(p, layout, raid, section => this.inspect(section));
     // 选卷和空卷册使用同一块真实战场。以原网页左上角为缩放原点，桥面与人物脚底共用地平线。
     this.preview=(show:boolean)=>{

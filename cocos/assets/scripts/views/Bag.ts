@@ -1,10 +1,10 @@
 import { Color, EventTouch, Mask, Node, screen, tween, UITransform } from 'cc';
-import { ink, label, node, paper, plate } from '../arena/Controls';
+import { alignCaption, ink, label, node, paper, plate } from '../arena/Controls';
 import { ids, names, quality } from '../domain/Catalog';
 import { gearGroups, growthHints } from '../domain/Growth';
 import type { Page } from './Layout';
 import { tap, textAt } from './Layout';
-import { brown, crimson, dockHeight, dot, part, scroll, title } from './Skin';
+import { brown, compactBox, crimson, dockHeight, dot, part, scroll, title } from './Skin';
 import { icon } from './Artwork';
 import { train } from './Forge';
 
@@ -54,42 +54,48 @@ function bindShelfSwipe(box: Node, current: number, pages: number, turn: (by: nu
   box.on(Node.EventType.TOUCH_CANCEL, release, box, true);
 }
 
-/** @param p 背包。@param layer 页签。@param size 纸张高度。@param lift 底纸的像素对齐量。@returns 无。按角色顺序仅列已有碎片。 */
-function materials(p: Page, layer: Node, size: number, lift:number) {
-  // Web 纸页顶部和底梁分别留出 13.905rem、3.46rem。标题、票签不参与列表滚动。
-  part(p,layer,'book',0,lift-size/2-74,390,size+176);
+/** @param p 背包。@param layer 页签。@param size 纸张高度。@returns 无。按角色顺序仅列已有碎片。 */
+function materials(p: Page, layer: Node, size: number) {
+  // inventory.css 的尺寸按设计宽度换算。短屏先缩小头像，新增的碎片行超过纸面后再滚动。
+  const rem=390/40, width=32.6*rem, gap=.85*rem;
+  // Canvas 标签实际墨迹比 CSS 行盒中心偏高约一个设计像素，仅校正基线，不改行高和饰线坐标。
+  const baseline=1;
+  const faceSize=Math.max(4.7*rem,Math.min(6.5*rem,(size-15.8*rem)/3));
+  const labelH=(1.59*1.2+.12+1.78*1.1)*rem;
+  const pairWidth=(width-gap)/2;
   const shards=ids.slice(0,2).map(pool=>pool.filter(id=>(p.s.roster[id]||p.s.pets[id])?.shards));
-  const columns=[2,4,2], rowHeights=[63,105,63];
+  const columns=[2,4,2], rowHeights=[faceSize,faceSize+.3*rem+labelH,faceSize];
   const groups=[[-1,-2],...shards];
   const heights=groups.map((pool,i)=>{
     const rows=Math.max(1,Math.ceil(pool.length/columns[i]));
-    return 37+rows*rowHeights[i]+(rows-1)*8;
+    return 3.8*rem+rows*rowHeights[i]+(rows-1)*gap;
   });
   const minimum=heights.reduce((a,b)=>a+b,0);
   const padding=Math.max(0,(size-minimum)/3);
-  const {content}=scroll(layer,'MaterialsBody',0,lift-135.6-size/2,318,size,minimum);
+  const {content}=scroll(layer,'MaterialsBody',0,-13.905*rem-size/2,width,size,minimum);
   let y=0;
   groups.forEach((pool,i)=>{
     const height=heights[i]+padding;
-    p.art.pic(content,'trim.slate',-87,y-14.5,128,29);
-    title(content,'Label',['养成材料','忍者碎片','通灵兽碎片'][i],-87,y-14.5,17,paper);
-    plate(content,'Line',171,1,y-14.5,new Color(171,124,78,153)).setPosition(63,y-14.5);
+    const heading=y-1.5*rem;
+    p.art.pic(content,'trim.slate',-8.93*rem,heading,13.11*rem,3*rem);
+    alignCaption(title(content,'Label',['养成材料','忍者碎片','通灵兽碎片'][i],-8.93*rem,heading-baseline,1.74*rem,paper));
+    plate(content,'Line',17.4*rem,1,heading,new Color(171,124,78,153)).setPosition(6.063*rem,heading);
     if (!pool.length) title(content,'Empty','暂无碎片',0,y-62,17,brown);
     pool.forEach((id,j)=>{
       const hero=i===1;
-      const x=hero?(j%4-1.5)*79.5:j%2*163-125;
-      const cy=y-64-padding/2-Math.floor(j/columns[i])*(rowHeights[i]+8);
+      const x=hero?(j%4-1.5)*width/4:j%2*(pairWidth+gap)-width/2+pairWidth*.22;
+      const cy=y-3.28*rem-faceSize/2-padding/2-Math.floor(j/columns[i])*(rowHeights[i]+gap);
       const qty=i?(p.s.roster[id]||p.s.pets[id]).shards:j?p.s.stones:p.s.scrolls;
       if (i) {
-        // 与原版 shardSquare 共用忍具品质方框，碎片肖像内缩到 53 像素。
-        part(p,content,'frame'+quality[id],x,cy,63,63);
-        p.art.pic(content,icon(id),x,cy,53,53);
-        p.art.pic(content,'art.stamp',x-21,cy-22,24,24);
-      } else part(p,content,j?'stone':'scroll',x,cy,63,63);
-      title(content,'Name',i?names[id]+'碎片':j?'强化石':'修行卷轴',hero?x:x+78,hero?cy-44:cy+10,15.5,brown,hero?79:86);
-      const tx=hero?x:x+78, ty=hero?cy-64:cy-10;
+        part(p,content,'frame'+quality[id],x,cy,faceSize,faceSize);
+        p.art.pic(content,icon(id),x,cy,.84*faceSize,.84*faceSize);
+        p.art.pic(content,'art.stamp',x-.335*faceSize,cy-.325*faceSize,.37*faceSize);
+      } else part(p,content,j?'stone':'scroll',x,cy,faceSize,faceSize);
+      const tx=hero?x:x+pairWidth/2, textTop=hero?cy-faceSize/2-.3*rem:cy+labelH/2;
+      const ty=textTop-labelH+1.78*.55*rem;
+      alignCaption(title(content,'Name',i?names[id]+'碎片':j?'强化石':'修行卷轴',tx,textTop-1.59*.6*rem-baseline,1.59*rem,brown,hero?width/4:pairWidth*.56));
       const count='×'+qty;
-      textAt(content,'Count',count,tx,ty,17.4,crimson);
+      alignCaption(textAt(content,'Count',count,tx,ty-baseline,1.78*rem,crimson),true);
       const len=(hero?35:38)-count.length*5.5-3;
       if (len>=5) for (const side of [-1,1]) {
         const edge=tx+side*(count.length*5.5+5);
@@ -115,14 +121,26 @@ export function inventory(p: Page): void {
     const css=(value:number)=>Math.floor(value/px*64)*px/64;
     const header=css(6.48*rem);
     const layer = shelf = node(p.root,'Bag',0,p.top-header);
-    // 图集裁切时页头以整数设计像素为界。短屏纸面下沿再收四分之一像素，横滑架和按钮用未取整坐标。
-    const trim=header-Math.round(header);
-    const lift=trim+(p.height*18<p.width*35?px/4:0);
+    // 切图原点取自两档 HTML 透明边界，相对 .stock 的页顶定位。其他屏高仅将多余空间分给架子和纸面。
+    const stockTop=p.height/2-p.top+header;
+    const trim=stockTop-Math.round(stockTop/px)*px;
+    /** @param key 透明控件名。@param stretch 是否随屏高变化。@returns 无。只调整装饰，热区沿用未取整坐标。 */
+    const decorate=(key:string,stretch=false)=>{
+      const short=compactBox(p,key),unit=short?390/360:1;
+      const [left,top,w,h]=short||p.art.boxes[key];
+      const origin=(short?p.art.compact:p.art.boxes).bagTitle[1];
+      const reference=short?640*unit-9.48*rem:844-(8.2963+10.74)*rem;
+      const drawnH=h*unit+(stretch?Math.round((room-reference)/px)*px:0);
+      part(p,layer,key,(left+w/2)*unit-195,trim-(top-origin)*unit-drawnH/2,w*unit,drawnH);
+    };
     const hints = growthHints(p.s);
     const height = room - 21.59*rem;
-    if (mat) materials(p,layer,room-232,lift);
+    if (mat) {
+      decorate('book',true);
+      materials(p,layer,room-header-17.365*rem);
+    }
     else {
-      part(p,layer,'rack',0,lift-132-height/2,380,height-5);
+      decorate('rack',true);
       const groups = gearGroups(p.s);
       const { equips } = p.s;
       groups.equipped.sort((a,b)=>equips[a].owner!-equips[b].owner! || equips[a].kind-equips[b].kind);
@@ -156,7 +174,7 @@ export function inventory(p: Page): void {
           }));
           cells.push({item:cell,x});
           const name=plate(cell,'Name',size*.95,.99*size,-.14*size,new Color(41,27,44),10);
-          title(name,'Title',names[equips[id].kind],0,-.317*size,Math.max(14,Math.min(17.35,size*.174)),paper,size-4);
+          alignCaption(title(name,'Title',names[equips[id].kind],0,-.317*size-1,Math.max(14,Math.min(17.35,size*.174)),paper,size-4));
           gearIcon(p,cell,id,0,size*.135,size,true);
           if (hints.gear.has(id)) dot(p,cell,size*.5-8,size*.665-8);
           if (count>1) {
@@ -203,8 +221,8 @@ export function inventory(p: Page): void {
         }
       });
     }
-    part(p,layer,mat?'materialTitle':'bagTitle',0,trim-45);
-    part(p,layer,mat?'materialTabs':'filters',0,trim-102);
+    decorate(mat?'materialTitle':'bagTitle');
+    decorate(mat?'materialTabs':'filters');
     if (hints.gear.size) dot(p,layer,-12,trim-85);
     const tabX=(15.26+.3)*rem/2, tabY=-(7.7+5.48/2)*rem;
     tap(layer,'Gear',-tabX,tabY,15.26*rem,5.48*rem,()=>draw(false));

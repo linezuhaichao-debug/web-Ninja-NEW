@@ -39,11 +39,12 @@ async function battle(ui, id) {
     window.appReview.page.fight(0);
   });
   await wait('Battle/Deck/Spin');
-  await page.evaluate(({ id, enemies, incoming, wave }) => {
+  // 波次和增援时刻必须一起传递，否则第二波会沿用第一波的空计时器，浮字和站位也随之改变。
+  await page.evaluate(({ id, enemies, incoming, wave, nextSpawn, waveStart, waveAwoke }) => {
     const game = window.appReview;
     const view = game.encounter, raid = view.raid, f = raid.fight;
     if (f.time !== 0 || f.activeTime !== 0) throw Error(id + ' 手动推进前已经走过战斗帧');
-    Object.assign(f, { enemies, incoming, wave, time: 0, activeTime: 0, scrolls: ['fire', 'guard', 'fortune', 'sun'].slice(0, wave - 1),
+    Object.assign(f, { enemies, incoming, wave, nextSpawn, waveStart, waveAwoke, time: 0, activeTime: 0, scrolls: ['fire', 'guard', 'fortune', 'sun'].slice(0, wave - 1),
       chances: id === '08C' || id === '08R' ? 2 : 1, chakra: 64, misses: 2, rng: () => 0.75 });
     for (let i = 0; i < 33; i++) view.tick(1 / 60);
     if (id === '08C' || id === '08R') {
@@ -69,7 +70,8 @@ async function battle(ui, id) {
         spins: won ? 8 : 6, awakenings: won ? 2 : 1 });
       view.tick(0);
     }
-  }, { id, enemies: f.enemies, incoming: f.incoming, wave });
+  }, { id, enemies: f.enemies, incoming: f.incoming, wave,
+    nextSpawn: f.nextSpawn, waveStart: f.waveStart, waveAwoke: f.waveAwoke });
 }
 
 /** @param ui 浏览器辅助方法。@param id 对照编号。@returns 无。使用实际按钮路径进入各页。 */

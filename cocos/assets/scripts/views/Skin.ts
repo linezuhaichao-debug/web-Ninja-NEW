@@ -40,8 +40,9 @@ export function part(p: Page, root: Node, id: string, x: number, y: number, w?: 
   const small=compactBox(p,id);
   const box=small||p.art.boxes[id];
   const unit=small?390/360:1;
-  const standard=!small && view.getScaleX()<=1 && p.art.hasStandard(id);
-  const sp=p.art.pic(root, (small?'short.':standard?'normal.':'ui.')+id,x,y,w??box[2]*unit,h??(w?w*box[3]/box[2]:box[3]*unit));
+  const standard=view.getScaleX()*unit<=1.0001 && p.art.hasStandard(id,!!small);
+  const prefix=small ? (standard?'native.':'short.') : (standard?'normal.':'ui.');
+  const sp=p.art.pic(root, prefix+id,x,y,w??box[2]*unit,h??(w?w*box[3]/box[2]:box[3]*unit));
   if(small || standard) sp.node.name='ui.'+id;
   return sp;
 }

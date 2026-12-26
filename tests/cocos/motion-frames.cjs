@@ -4,7 +4,6 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {pathToFileURL}=require('node:url');
 const {check,player}=require('./player.cjs');
-const out='cocos/local/awakening';
 
 /** @param id 召集角色编号。@returns 使用原版真实初始队伍、关卡和战斗对象，固定下一次转盘结果为目标三连。 */
 function setupWeb(id) {
@@ -58,9 +57,10 @@ function advance(target) {
   return {id:f.awake.cast.id,elapsed:f.awake.elapsed,total:f.total};
 }
 
-/** @param browser Chrome。@returns 无。双端共享暂停点，只采真实画面，不合成截图内容。 */
-async function capture(browser) {
-  const viewport={width:390,height:844};
+/** @param browser Chrome。@param width 两档竖屏宽度。@returns 无。双端共享暂停点，只采真实画面，不合成截图内容。 */
+async function capture(browser,width) {
+  const viewport={width,height:width===390?844:640};
+  const out='cocos/local/awakening'+(width===390?'':'360');
   for(const name of ['web','cocos']) fs.mkdirSync(out+'/'+name,{recursive:true});
   const web=await browser.newPage({viewport,offline:true,isMobile:true,hasTouch:true});
   web.on('pageerror',e=>console.error(e.message));
@@ -97,10 +97,12 @@ async function capture(browser) {
       }
       report.push({id,shot,elapsed:+t.toFixed(3),name,title});
     }
-    console.log(name,title,times,report.length);
+    console.log(width,name,title,times,report.length);
     fs.writeFileSync(out+'/index.json',JSON.stringify(report,null,2)+'\n');
   }
   await ui.close();
   await web.close();
 }
-check(capture).catch(e=>{console.error(e);process.exitCode=1;});
+check(async browser=>{
+  for(const width of [390,360]) await capture(browser,width);
+}).catch(e=>{console.error(e);process.exitCode=1;});

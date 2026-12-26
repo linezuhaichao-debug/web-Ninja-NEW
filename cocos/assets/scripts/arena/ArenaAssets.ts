@@ -1,8 +1,9 @@
 import { assetManager, AssetManager, ImageAsset, sp, SpriteFrame, Texture2D } from 'cc';
+import { unpackSpine } from './SpineBlock';
 import { loadFrame } from '../boot/StartupAssets';
 
 type Bundle = AssetManager.Bundle;
-export type Rigs = Map<string, sp.SkeletonData> & { realms?: SpriteFrame; lotus?: SpriteFrame; elements?: SpriteFrame };
+export type Rigs = Map<string, sp.SkeletonData> & { realms?: SpriteFrame; lotus?: SpriteFrame; elements?: SpriteFrame; sakura?: SpriteFrame };
 
 /**
  * @param url 版本化的公开 HTTPS 图片直链，脚本不走远程。
@@ -64,6 +65,11 @@ export class ArenaAssets {
         const bundle = await this.bundle(name);
         const data = await new Promise<sp.SkeletonData[]>((resolve, reject) =>
             bundle.loadDir('', sp.SkeletonData, (err, assets) => err ? reject(err) : resolve(assets)));
+        // 在首个 Skeleton 绑定之前还原，防止引擎缓存尚未解码的动作。
+        for (const asset of data) {
+            const restored = unpackSpine(asset.skeletonJson);
+            if (restored !== asset.skeletonJson) asset.skeletonJson = restored;
+        }
         const rigs: Rigs = new Map(data.map(asset => [asset.name, asset]));
         const shared = name === 'arena' ? ['combat-0', 'combat-1', 'combat-2', 'combat-12', 'awaken-0']
             : ['hero-0', 'hero-1', 'hero-2'];
@@ -74,8 +80,8 @@ export class ArenaAssets {
         }
         if (cinematic) {
             const scene=await this.bundle('scenery');
-            [rigs.realms,rigs.lotus,rigs.elements]=await Promise.all([
-              loadFrame(scene,'realms'),loadFrame(scene,'lotus'),loadFrame(scene,'elements')
+            [rigs.realms,rigs.lotus,rigs.elements,rigs.sakura]=await Promise.all([
+              loadFrame(scene,'realms'),loadFrame(scene,'lotus'),loadFrame(scene,'elements'),loadFrame(scene,'sakura')
             ]);
         }
         return rigs;

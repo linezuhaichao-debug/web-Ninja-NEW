@@ -72,14 +72,14 @@ export class BattleHud {
       const c=new Color(11,25,53,Math.round(i<7?225-5*i:190*(17-i)/10));
       plate(backing,'Tone',13.1,26,0,c).setPosition(-153+i*13,0);
     }
-    part(p,info,'unit',-151,-43);
+    part(p,info,'unit',-151,-42.7);
     this.face=node(info,'Boss');
-    this.portrait = roundPortrait(p,this.face,-151,-43,54);
+    this.portrait = roundPortrait(p,this.face,-150.58,-42.56,54.5);
     this.enemy = title(info,'Name','',-81,-29,19,paper,90);
-    const track = art.pic(info,'bar.enemy.track',25,-49.6,288,17);
+    const track = art.pic(info,'bar.enemy.track',25.2,-49.62,288.13,16.95);
     const border=track.spriteFrame!.clone();
-    border.insetLeft=border.insetRight=7;
-    border.insetBottom=border.insetTop=5;
+    border.insetLeft=border.insetRight=7.5;
+    border.insetBottom=border.insetTop=5.36;
     track.spriteFrame=border;track.type=Sprite.Type.SLICED;
     info.on(Node.EventType.NODE_DESTROYED,()=>border.destroy());
     const hp=art.pic(track.node,'bar.enemy.hp',0,0,284,13);
@@ -93,14 +93,16 @@ export class BattleHud {
 
     const deck = this.deck = node(root,'Deck',0,bottom);
     deck.setScale(1,field.dock/258,1);
-    part(p,deck,'deck',0,129,390,258);
+    // 长屏底板切图从 y=553 到 810，裁掉了顶部一个透明行。还原裁切高度，保留交互层的 CSS 尺寸。
+    const baseHeight=this.short?258:258*257/(26.5*9.75);
+    part(p,deck,'deck',0,baseHeight/2,390,baseHeight);
     this.tomes=new TomeRail(p,deck,inspect,field.reduced);
-    this.chakra=node(deck,'Chakra',0,191.06).addComponent(Graphics);
+    this.chakra=node(deck,'Chakra',0,258*(1-.34*145/190)).addComponent(Graphics);
     this.chakra.lineCap=Graphics.LineCap.ROUND;
     for (const x of [-163.8,163.8]) {
       const seal=node(deck,'End',x,189.24);
       seal.setScale(1,1/deck.scale.y,1);
-      for(const [w,c] of [[31,ink],[28,gold],[25,new Color(102,48,16)]] as const) plate(seal,'Ring',w,w,0,c,w/2);
+      for(const [w,c] of [[31.4,new Color(41,22,38)],[28.47,new Color(255,205,85)],[25.35,new Color(102,48,16)]] as const) plate(seal,'Ring',w,w,w>31?-.975:0,c,w/2);
       art.pic(seal,'road.energy',0,0,22.62,22.62).node.setScale(x>0?-1:1,1,1);
     }
     for (let i=0;i<3;i++) {
@@ -110,12 +112,12 @@ export class BattleHud {
     const btn=tap(deck,'Spin',0,51,215,72,()=>raid.spin());
     btn.setScale(1,1/deck.scale.y,1);
     art.pic(btn,'art.spin',0,0,214.5,71.28).color=dim;
-    this.ready=part(p,btn,'key',0,0);
-    this.faded=part(p,btn,'key',0,0);
+    this.ready=part(p,btn,'key',this.short?0:-.5,0);
+    this.faded=part(p,btn,'key',this.short?0:-.5,0);
     this.faded.grayscale=true;
     this.faded.color=new Color(224,224,224,115);
-    this.command=title(btn,'Command','',0,15,25);
-    const badge=art.pic(btn,'detail.counter',0,-8.2,55.8,16.4).node;
+    this.command=title(btn,'Command','',0,15.94,25.155);
+    const badge=art.pic(btn,'detail.counter',0,-8.2,53,16.4).node;
     this.charges=label(badge,'Charges','',0,13.65);
     this.charges.isBold=false;
     this.charges.node.getComponent(UITransform)!.setContentSize(55,17);
@@ -139,7 +141,7 @@ export class BattleHud {
     faceMask.addComponent(Mask).type=Mask.Type.GRAPHICS_RECT;
     this.stripFace=art.pic(faceMask,portrait(0),0,-(width*.48-body)*.15,width*.48,width*.48);
     this.banner.angle=5;
-    this.caption=title(this.banner,'Mark','觉醒　·',11,-h*.4+15,23.985,Color.WHITE);
+    this.caption=title(this.banner,'Mark','觉醒 ·',11,-h*.4+15,23.985,Color.WHITE);
     this.heading=title(this.banner,'Title','',width*.43+2.34,-h*.4+15,30.42,new Color(255,214,65));
     this.heading.node.getComponent(UITransform)!.setAnchorPoint(1,.5);
     const result=node(root,'Finish',0,top-Math.max(144,field.height*.35));
@@ -198,7 +200,7 @@ export class BattleHud {
     this.face.active=!!w.boss;
     if (w.boss) this.portrait.spriteFrame=art.get(portrait(w.boss.id));
     this.enemy.string=w.name;
-    this.enemy.node.setPosition(-119+9.5*w.name.length,-29);
+    this.enemy.node.setPosition(-118.88+9.31*w.name.length,-29.34);
     this.cues.refresh(f,w.boss,covered,w);
     this.auto.string=this.raid.auto?'自动中':'自动';
     this.auto.fontSize=this.raid.auto?15:19;
@@ -219,6 +221,7 @@ export class BattleHud {
     const enabled=!r&&f.chances>0&&f.phase==='battle';
     this.ready.color=enabled?Color.WHITE:dim;
     this.faded.node.active=!enabled;
+    this.faded.node.setPosition(this.ready.node.active&&!this.short?-.5:0,0);
     this.faded.spriteFrame=art.get(this.ready.node.active?'ui.key':'art.spin');
     if(this.previous>=0&&f.chances>this.previous&&!r&&!f.outro) this.p.sound(3);
     this.previous=f.chances;
@@ -246,7 +249,7 @@ export class BattleHud {
       this.stripFace.node.active=cut.cast.id!==0;
       if (cut.cast.id!==0) this.stripFace.spriteFrame=art.get(portrait(cut.cast.id));
       this.heading.string=finisher(cut.cast.id);
-      this.caption.node.setPosition(421.2*.43-47.97-this.heading.string.length*30.42,this.caption.node.position.y);
+      this.caption.node.setPosition(421.2*.43-55-this.heading.string.length*30.42,this.caption.node.position.y);
     }
     const age=f.outro?f.time-f.outro.titleAt:-1;
     this.finished.node.active=age>=0;

@@ -57,8 +57,8 @@ export class BattleCues {
 
   /** @param p 当前画布。@param info 目标名一行。@param bar 顶部操作栏。@param height 战场高度。 */
   constructor(private readonly p:Page, info:Node, bar:Node, height:number) {
-    this.poise=p.art.pic(info,'bar.enemy.track',25,-63.5,288,7.4).node;
-    this.guard=p.art.pic(this.poise,'bar.enemy.guard',0,0,286,5.4).node;
+    this.poise=p.art.pic(info,'bar.enemy.track',25.2,-63.03,288.13,7.31).node;
+    this.guard=p.art.pic(this.poise,'bar.enemy.guard',0,0,286.18,5.36).node;
     // 数值切换不改变血量和韧性。按住显示，松开或滑出时恢复增伤标签。
     this.details=plate(info,'Details',320,26,-29.5,new Color(11,25,53,189),6);
     this.details.setPosition(8,-29.5);
@@ -121,7 +121,7 @@ export class BattleCues {
       this.guard.setScale(ratio,1,1);
       this.guard.setPosition((ratio-1)*143,0);
       const start=-119+names[boss.id].length*19;
-      this.state.node.setPosition(start+(broken?55:29),-29);
+      this.state.node.setPosition(start+(broken?50:21),-29.34);
       this.state.string=broken?'│ 破防 '+(Math.ceil((boss.broken-f.time)*10)/10).toFixed(1)+'秒':'│ 霸体';
       this.amount.string='增伤 '+breakBonus(f)+'%';
     }
@@ -145,7 +145,9 @@ export class BattleCues {
         line.moveTo(-63,1.4);line.lineTo(63,1.4);line.lineTo(6,-1.4);line.lineTo(-63,-.7);line.close();line.fill();
       }
       this.detail.string=castSummary(cast);
-      const w=88+Math.max(66,this.move.string.length*22.3,this.detail.string.length*13);
+      // 英文数字和空格按半个汉字宽估计，防止笔刷伸出说明右侧。
+      const span=this.detail.string.replace(/[\d\s]/g,'').length;
+      const w=88+Math.max(66,this.move.string.length*22.3,(span+this.detail.string.length)*6.83);
       this.line.node.setPosition(w/2-84,-1);
       this.line.node.getComponent(UITransform)!.width=w;
       this.marker.setScale(w/170,1,1);

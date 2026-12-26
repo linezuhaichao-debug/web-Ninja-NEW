@@ -81,13 +81,20 @@ export class Curtain {
   private readonly trim?:Stamps;
   private readonly backArt?:Stamps;
   private readonly frontArt?:Stamps;
-  private readonly digits:{x:number;y:number;radius:number;alpha:UIOpacity}[]=[];
+  private readonly petals?:Stamps;
+  private readonly digits:{x:number;y:number;radius:number;alpha:UIOpacity;rim?:ReturnType<typeof label>}[]=[];
   /** @param root 觉醒演员前景。@param field 战斗投影。@param sheet 赤影图集。@param rig 其他忍者的分镜骨架。
    * @param elements 原版通灵兽九格与狐火图集。@param rear 角色背后的阵法层，跟随本次演出释放。 */
   constructor(private readonly root:Node,private readonly field:Field,sheet?:SpriteFrame,rig?:sp.SkeletonData,
-    elements?:SpriteFrame,rear?:Graphics) {
+    elements?:SpriteFrame,rear?:Graphics,sakura?:SpriteFrame) {
     const brushes=rig?node(root,'Brushes'):undefined;
     this.g=node(root,'Iris').addComponent(Graphics);
+    if(sakura) {
+      // sakuraArt.js 的绢风、薄纱、单瓣、整花，按实际分包尺寸采样。
+      const cells=[[32,0,580,620],[770,28,424,536],[59,632,498,596],[631,632,618,580]];
+      const tex=sakura.texture;
+      this.petals=new Stamps(node(root,'Flowers'),tex,cells.map(row=>row.map((v,i)=>v*(i%2?tex.height:tex.width)/1254)));
+    }
     // 赤影的两道火焰覆盖在墨幕外侧，复用后半段斩击所用的红莲图集。
     if(sheet) this.lotus=new LotusImpact(node(root,'RedLotus'),field,sheet);
     if(elements&&rear) {
@@ -103,7 +110,7 @@ export class Curtain {
     if(rig&&brushes) {
       // 导入器只输出未旋转的矩形。按名称读取实际图集，重新排版后仍跟随原插槽取图。
       const parts=['crowns5','rites-fx0','2-quake-fx0','2-quake-fx1','2-quake-fx2','rites-fx5',
-        'rites-fx2','crowns6','rites-fx3','crowns7','rites-fx4'];
+        'rites-fx2','crowns6','rites-fx3','crowns7','rites-fx4','2-quake-fx3'];
       const rects:number[][]=[];
       for(const name of parts) {
         const at=rig.atlasText.indexOf('clan_'+name);
@@ -145,7 +152,7 @@ export class Curtain {
   }
 
   /** @param f 仍处于觉醒中的战斗。@param rear 兽景与人物之间的画笔。@returns 无。只读当前命中事件，不再次触发伤害或治疗。 */
-  render(f:Fight,rear?:Graphics) {
+  render(f:Fight,rear?:Graphics,tip?:[number,number]) {
     const {cast,elapsed:t}=f.awake!, id=cast.id, g=this.g;
     const h=this.field.viewport/.975;
     const center=this.field.viewport*(id===0?-.068:-.066);
@@ -213,9 +220,10 @@ export class Curtain {
       y/=targets.length;
       if(id===0) this.lotus?.render(f,x,y);
       else if(id>=7) spiritImpact(g,f,this.field,x,y,rear,this.backArt,this.frontArt);
-      else if(this.marks) clanImpact(g,f,this.field,x,y,this.marks);
+      else if(this.marks) clanImpact(g,f,this.field,x,y,this.marks,this.petals,tip);
     } else this.lotus?.finish();
     this.marks?.finish();
+    this.petals?.finish();
     this.backArt?.finish();
     this.frontArt?.finish();
     for (const e of f.events) {
@@ -228,6 +236,13 @@ export class Curtain {
       text.enableOutline=true;text.outlineWidth=ninja?2.68:1.66;text.outlineColor=ink;
       text.node.angle=ninja?6:0;
       text.fontFamily=ninja?'Impact,Arial Black,sans-serif':'Brush,KaiTi,serif';
+      const rim=ninja?label(text.node,'Rim',text.string,-1,size,text.color):undefined;
+      if(rim) {
+        rim.fontFamily=text.fontFamily;
+        rim.isItalic=text.isItalic=true;
+        rim.isBold=text.isBold=true;
+        rim.enableOutline=true;rim.outlineWidth=.9;
+      }
       // awakeningDamage 按战场深度交错安放数字。同列第二个目标向左，避免两段伤害合成一列。
       let x=p.x,y=p.y+(ninja?105:98)*this.field.scale(u),radius=31.2;
       if(ninja) {
@@ -243,10 +258,11 @@ export class Curtain {
       if(ninja) for(const other of this.digits) {
         if(Math.abs(x-other.x)<radius+other.radius&&Math.abs(y-other.y)<36.075) y=other.y-37.05;
       }
-      this.digits.push({x,y,radius,alpha:text.node.addComponent(UIOpacity)});
+      this.digits.push({x,y,radius,alpha:text.node.addComponent(UIOpacity),rim});
     }
     const age=Math.max(0,t-awakeningTiming(id).hit);
     for(const digit of this.digits) {
+      if(digit.rim) digit.rim.outlineColor=age<.18?color[0]:new Color(152,29,56);
       const ninja=digit.alpha.node.angle===6;
       digit.alpha.opacity=Math.round(255*(1-(ninja?ease(age,.44,.66):ease(age,.4,.65))));
       const k=this.field.reduced||!ninja?1:1+.36*(1-ease(age,.016,.122));

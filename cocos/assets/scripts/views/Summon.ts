@@ -1,6 +1,6 @@
 import { supplies } from './Supplies';
-import { Graphics, Mask, Node, UIOpacity, UITransform } from 'cc';
-import { gold, ink, node } from '../arena/Controls';
+import { Graphics, Mask, Node, UIOpacity, UITransform, view } from 'cc';
+import { alignCaption, gold, ink, node } from '../arena/Controls';
 import { lines, multipliers } from '../domain/Summon';
 import type { DrawResult } from '../domain/Progress';
 import { symbolKeys } from './Artwork';
@@ -10,6 +10,19 @@ import { dockHeight, part, brown } from './Skin';
 import { odds, showDraw } from './Records';
 import { curve, leverControl, reducedMotion } from './Lever';
 import { cabinet, ledgerDock } from './Cabinet';
+
+/** @param art 盘面内的静止精灵。@returns 无。仅把图片边界贴合设备像素，不改变滚筒位移与按钮热区。 */
+function alignArt(art: Node) {
+  const rect=art.getComponent(UITransform)!;
+  const pixel=view.getScaleX();
+  if (pixel<=0) return;
+  const snap=(v:number)=>Math.round(v*pixel)/pixel;
+  const {x,y}=art.worldPosition;
+  const l=snap(x-rect.width/2), r=snap(x+rect.width/2);
+  const t=snap(y+rect.height/2), b=snap(y-rect.height/2);
+  rect.setContentSize(r-l,t-b);
+  art.setPosition(art.position.x+(l+r)/2-x,art.position.y+(t+b)/2-y);
+}
 
 const sample = [1, 2, 0, 0, 3, 1, 2, 0, 2];
 
@@ -32,6 +45,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
   const cast = Math.min(437, Math.max(205, (room - dock - height - 23.79) / 0.467));
   const ratio = cast / 405;
   const twins = part(page, group, 'twins', 0, height - 32 + 106 * ratio, 390 * ratio, 212 * ratio);
+  if (!short) alignArt(twins.node);
   const fit = cabinet(page, group);
   fit(well, shelf);
   const board = node(group, 'Board', -1.45, shelf + well / 2);
@@ -45,6 +59,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
       const tile = node(board, 'Cell', (col - 1) * 78, (1 - row) * rowHeight);
       art.pic(tile, 'cell', 0, 0, 81.9, rowHeight * 1.06);
       const face = art.pic(tile, symbolKeys[display[col + row % 3 * 3]], 0, 0, symbolSize, symbolSize);
+      alignArt(face.node);
       return { tile, face };
     });
     return { entries, stopped:false };
@@ -87,7 +102,8 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
     // SVG 以吊绳钉位为轴，按钮本身不跟随旋转，保证热区和原版一致。
     const x = side < 0 ? 10.31 : -13.06;
     const pivot = node(tag, 'Cord', x, 58.37);
-    part(page, pivot, side < 0 ? 'left' : 'right', -x, -45.16);
+    const pendant=part(page, pivot, side < 0 ? 'left' : 'right', -x, -45.16);
+    if (!short) alignArt(pendant.node);
     let pressed = 0, start = 0, target = 0, time = 0.14;
     const turn = (value: number) => { start = pressed; time = 0; target = value; };
     tag.on(Node.EventType.TOUCH_START, () => turn(reducedMotion() ? 0 : 1));
@@ -101,7 +117,7 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
     } });
   }
   const rates = node(group, 'Rates', 0, shelf * 0.701);
-  const cost = textAt(group, 'Fare', '', 25, shelf * 0.302, 24, brown);
+  const cost = textAt(group, 'Fare', '', 25.83, shelf * 0.302, 23.89, brown);
   const token = art.pic(group, 'money.ticket', -22, shelf * 0.302, 47.29);
   // 四档共用同一 CSS grid，左右留白非对称。保留小数直至绘制，避免外侧按键跨过取整边界。
   const step = (40 - 6.92 - 7.035 + .24) * rem / multipliers.length;
@@ -117,19 +133,23 @@ export function summon(page: Page, multiple: number, choose: (n: number) => void
       if (!reducedMotion()) target.setScale(0.97, 0.97, 1);
     });
     for (const e of [Node.EventType.TOUCH_END, Node.EventType.TOUCH_CANCEL]) target.on(e, () => target.setScale(1, 1, 1));
-    const img = art.pic(target, 'trim.ticket', 0, 0, 62, 42);
+    const img = art.pic(target, 'trim.ticket', 0, 0, step-.24*rem, 4.3*rem);
+    if (!short) alignArt(img.node);
     const tick = art.pic(target, 'rate.check', m === 10 ? 20 : 14, 2, 15);
     return { img, tick, title:textAt(target, 'Value', '×' + m, 0, 2, 20, brown) };
   });
   function refresh(): void {
     cost.string = '×' + multiple;
+    cost.node.setPosition(25.83,shelf*.302);
+    alignCaption(cost,true);
     token.node.setPosition(multiple === 10 ? -29.5 : -21.25, shelf * 0.302);
     buttons.forEach(({ title, img, tick }, i) => {
       const active = multipliers[i] === multiple;
       img.spriteFrame = art.get(active ? 'trim.ticketOn' : 'trim.ticket');
       tick.node.active = active;
-      title.node.setPosition(active ? -7 : 0, 1.8);
-      title.fontSize = active ? 19 : 21;
+      title.node.setPosition(active ? -7.6 : 0, .225*rem);
+      title.fontSize = (active ? 1.95 : 2.18)*rem;
+      alignCaption(title,true);
     });
   }
   refresh();

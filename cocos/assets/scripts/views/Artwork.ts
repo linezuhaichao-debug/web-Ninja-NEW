@@ -61,8 +61,8 @@ export class Artwork {
     }
   }
 
-  /** @param id 界面控件名。@returns 当前图集是否有供一倍屏直接使用的原尺寸控件。 */
-  hasStandard(id: string): boolean { return this.frames.has('normal.' + id); }
+  /** @param id 界面控件名。@param compact 是否使用短屏尺寸。@returns 当前图集是否有供一倍屏直接使用的原尺寸控件。 */
+  hasStandard(id: string, compact = false): boolean { return this.frames.has((compact ? 'native.' : 'normal.') + id); }
 
   /** @param key 切图标识。@returns 已载入帧，缺少依赖时报告具体标识。 */
   get(key: string): SpriteFrame {
