@@ -142,23 +142,26 @@
 
 微信开发者工具 2.02.2612010、基础库 3.18.2 在旧版进战斗时报告 `subpackages/scenery/native/5c/5c292d23-bb31-4e20-9fca-d51d840225ae.webp does not exist`。桥面文件在磁盘上，但小游戏运行时无法读取。修复后微信包保留 Creator 导出的桥面、樱花、觉醒横幅 PNG 和配套的 `cc.ImageAsset` 格式号 0。无需修改域名、网络或安全设置。
 
-首页停在“正在加载首页资源”时，游戏正在等待 `home`。旧版界面超时后，未结束的下载可能合并新请求。现在微信端只对 `home`、`shrine` 使用单独的下载回调。等待 4 秒时检查已落盘的配置，16 秒仍不可读则结束下载并允许重新请求。每个启动阶段单独计时，旧轮次晚到的回调不再更新画面。控制台可按 `[启动分包]` 搜索对应包名、请求和结果。
+开发者工具按 Ctrl+R 后，旧包出现 `home probe 配置就绪`，随后报 `Unable to instantiate virtual:///prerequisite-imports/home from undefined`。在微信构建自带的 SystemJS 中，分包配置可读但入口未注册时能复现这条错误。第一次导入失败会被缓存，之后仅重读配置不能恢复。
 
-`tests/cocos/wechat-startup.cjs` 在无头浏览器中使用实际微信分包和 Creator 加载队列，模拟正常启动、分包已就绪但无回调、首次请求无响应三种情况。测试确认首页转盘已显示，点按重试会重新请求 `home`，迟到的旧回调不干扰新一轮。开发者工具自动编译后，日志中可见两个分包请求和随后读取资源的记录，仍需确认模拟器画面及实机操作。
+微信构建从五个纯资源分包提取 Creator 生成的模块入口，在主包启动时注册，图片、字体和骨架仍按需加载。构建和验包会检查入口模板、分包依赖和注册位置。微信端加载分包时同时检查配置和模块，等候 4 秒后探测，16 秒后仍未就绪则结束本次下载，允许点按重试。迟到的旧回调不再更新画面。控制台可按 `[启动分包]` 查找包名和“配置与模块就绪”。
 
-Creator 3.8.8 微信构建按未压缩字节统计，主包距 4,000,000 字节余 1,400,881 字节。全部文件距项目 26,000,000 字节预算余 393,738 字节。ZIP 中 306 项与构建清单逐项核对 SHA-256。
+- `tests/cocos/wechat-modules.cjs` 用微信包的 SystemJS 重建五次运行环境，覆盖分包脚本正常、跳过、重复及延迟执行。逐个检查五个模块入口和重复导入，并检查 Application 和 Babel 辅助函数。
+- `tests/cocos/wechat-startup.cjs` 在无头浏览器中使用 Creator 的加载队列、微信包的注册代码和实际分包文件，模拟正常启动、回调缺失、配置可读但脚本与回调均缺失、脚本迟到及超时重试。另在脚本和回调均缺失时验证立绘、首关五波、胜利结算和重启读档。开发者工具内实际按 Ctrl+R 和真机操作仍待复核。
 
-| 范围 | c28fe61 | 首页修复后 | 变化（字节） |
+Creator 3.8.8 微信构建按未压缩字节统计，主包距 4,000,000 字节余 1,397,432 字节。全部文件距项目 26,000,000 字节预算余 390,289 字节。ZIP 中 306 项与构建清单逐项核对 SHA-256。
+
+| 范围 | 0a7d29c | 重编译修复后 | 变化（字节） |
 |---|---:|---:|---:|
-| 主包 | 2,597,173 | 2,599,119 | +1,946 |
-| 主包及首页 home、shrine | 12,647,978 | 12,649,924 | +1,946 |
+| 主包 | 2,599,119 | 2,602,568 | +3,449 |
+| 主包及首页 home、shrine | 12,649,924 | 12,653,373 | +3,449 |
 | 战场 arena、scenery | 11,578,205 | 11,578,205 | 0 |
-| 所有分包和主包 | 25,604,316 | 25,606,262 | +1,946 |
+| 所有分包和主包 | 25,606,262 | 25,609,711 | +3,449 |
 
 - 微信构建自动拒绝包内 WebP，并核对上述三张 PNG 的格式号和原始字节。仅 Web Mobile 默认复用 HTML 原始 WebP，设置 `COCOS_PNG_ONLY=1` 可让 Web 也保留 PNG。本文逐屏和逐动作数据来自默认 Web 构建。
 - `tests/cocos/wechat-battle.cjs` 在无头 Chrome 中使用 Web 引擎，将战斗资源请求全部指向微信包内的 `arena` 和 `scenery`，模拟过滤本地 WebP，禁止回退到 Web 副本。旧包重复请求上述桥面失败。新构建和已导入目录在两档尺寸各读取 66 个分包文件，均完成暂停、恢复、四次选卷、五波胜利、结算和重启读档。修复后仍需在微信开发者工具重新编译验证。
 - 保持原分辨率、透明像素的颜色和 PNG 附加信息。沿用此前的无损优化，27 张既有 PNG 无损重压节省 1,464,168 字节，上版 3 张新增图片相对未优化导出节省 450,970 字节。旧版图集已有的调色板和有损纹理仍存在。
-- `tools/cocos/build.cjs` 在 Creator 导出后压缩两个分包内的 Spine JSON，减少 2,759,785 字节。Web 和微信各自解码核对 37 份骨架、129 段动作。编辑器仍读原始 JSON。直接在编辑器点构建会跳过脚本的压缩及原图替换，复现包体请使用下方命令。
+- `tools/cocos/build.cjs` 在 Creator 导出后压缩两个分包内的 Spine JSON，减少 2,759,785 字节。Web 和微信各自解码核对 37 份骨架、129 段动作。编辑器仍读原始 JSON。直接在编辑器点构建会跳过分包入口预注册、压缩及原图替换。请用下方命令生成微信包，再到微信开发者工具中编译。
 
 测试在 Windows 和本机 Chrome 进行。演武场下载用本机 HTTPS 模拟成功、失败和重试。微信包保留本地战场分包，未配置生产下载地址和广告位。微信开发者工具上传体积、真机、生产云托管、真实广告及平台审核均未验证。
 
@@ -184,6 +187,7 @@ node tools/cocos/verify-release.cjs
 node tests/cocos/lossless.cjs
 node tests/cocos/spine-pack.cjs
 node tests/cocos/native-art.cjs
+node tests/cocos/wechat-modules.cjs
 node tests/cocos/wechat-startup.cjs
 node tests/cocos/wechat-battle.cjs
 foreach ($test in 'reference','parity','storage','ads','watch','window-state','boot','arena','desktop','catalog','journey','wallet','insets','soak','review','actions','reels','clips','portraits','motion','motion-cuts','motion-player','motion-frames','record') {

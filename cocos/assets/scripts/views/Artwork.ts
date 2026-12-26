@@ -1,7 +1,7 @@
 import { AssetManager, JsonAsset, Node, Rect, Sprite, SpriteFrame, Texture2D, TTFFont, UITransform } from 'cc';
 import { node, useNumerals } from '../arena/Controls';
 import { loadFrame } from '../boot/StartupAssets';
-import { startupBundle } from '../platform/StartupPackages';
+import { loadLocalBundle } from '../platform/StartupPackages';
 
 export const symbolKeys = ['symbol.ninja', 'symbol.fox', 'symbol.blade', 'symbol.star'];
 const named: Record<number, string> = {
@@ -26,7 +26,7 @@ export class Artwork {
   /** @param bg 随启动包加载的召集背景。@returns 图集内容可显示后再开放首页输入。 */
   async load(bg: SpriteFrame): Promise<void> {
     this.frames.set('summon', bg);
-    const bundle = await startupBundle('shrine');
+    const bundle = await loadLocalBundle('shrine');
     const font = new Promise<void>(resolve => {
       bundle.load('MoonDigits',TTFFont,(err,face)=>{
         // 不支持本地字体加载的基础库仍然可以进入游戏。

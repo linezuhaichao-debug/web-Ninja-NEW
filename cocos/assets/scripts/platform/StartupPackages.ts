@@ -1,6 +1,7 @@
 import { assetManager, AssetManager } from 'cc';
 
-type StartupName = 'home' | 'shrine';
+const localNames = ['home', 'shrine', 'arena', 'gallery', 'scenery'] as const;
+type LocalName = typeof localNames[number];
 type Result = (error: Error | null, data?: object) => void;
 interface PackageApi {
     loadSubpackage(options: {
@@ -12,11 +13,27 @@ interface PackageApi {
 }
 declare const wx: PackageApi | undefined;
 
-const extension = '.ninja-startup';
+declare const System: {
+    registerRegistry?: Record<string, unknown>;
+    get?(id: string): unknown;
+} | undefined;
+
+const extension = '.ninja-local';
 let installed = false;
 
 /**
- * @param api 微信小游戏接口。@param name 仅限项目的本地首页分包。
+ * @param name Creator 本地分包名。@returns 入口和依赖均已注册或已完成实例化。
+ * 3.8.8 的 SystemJS 实例化时会清掉注册表里的记录，二次加载需兼查模块缓存。
+ * 缺失时不能用 import 试探，首次失败会被缓存，导致后续重试仍然失败。
+ */
+function entriesReady(name: string): boolean {
+    const loader = typeof System === 'undefined' ? undefined : System;
+    const ready = (id: string) => !!(loader?.registerRegistry?.[id] || loader?.get?.(id));
+    return ready('virtual:///prerequisite-imports/' + name) && ready('chunks:///_virtual/' + name);
+}
+
+/**
+ * @param api 微信小游戏接口。@param name 仅限项目的本地分包。
  * @returns 已验证包名的 Creator 配置。当前构建关闭了文件名哈希，目录由 game.json 声明。
  * 配置只有几 KB，直接读取以免文件回调丢失。图片和字体仍由引擎异步加载。
  */
@@ -29,7 +46,7 @@ function config(api: PackageApi, name: string): object {
 }
 
 /**
- * @param api 微信小游戏接口。@param name 首页分包。@param done Cocos 下载队列的完成回调。
+ * @param api 微信小游戏接口。@param name 本地分包。@param done Cocos 下载队列的完成回调。
  * @returns 无。原生回调丢失时先探测已就绪的本地配置，否则明确结束这次下载。
  * 仅在下载器内结束请求，才能让后续重试重新调用 wx.loadSubpackage。迟到回调不能二次结算。
  */
@@ -53,7 +70,11 @@ function download(api: PackageApi, name: string, done: Result): void {
             if (phase !== 'probe') finish(new Error(name + ' ' + phase + ' 读取分包配置失败 ' + String(error)));
             return;
         }
-        console.info('[启动分包]', name, phase, '配置就绪');
+        if (!entriesReady(name)) {
+            if (phase !== 'probe') finish(new Error(name + ' ' + phase + ' 分包模块尚未注册'));
+            return;
+        }
+        console.info('[启动分包]', name, phase, '配置与模块就绪');
         finish(null, data);
     };
     const probe = setTimeout(() => read('probe'), 4000);
@@ -71,25 +92,25 @@ function download(api: PackageApi, name: string, done: Result): void {
 }
 
 /**
- * @param name 首页分包名称。@returns 已经完成引擎初始化的分包。
- * 仅改写带标记的首页请求。其他 Bundle、编辑器和 Web 保留原下载器，避免访问引擎私有队列。
+ * @param name 本地分包名称。@returns 已经完成引擎初始化的分包。
+ * 仅改写带标记的本地分包请求。其他 Bundle、编辑器和 Web 保留原下载器，避免访问引擎私有队列。
  */
-export function startupBundle(name: StartupName): Promise<AssetManager.Bundle> {
+export function loadLocalBundle(name: LocalName): Promise<AssetManager.Bundle> {
     const api = typeof wx === 'undefined' ? undefined : wx;
     const wechat = !!(api && typeof api.loadSubpackage === 'function' && typeof api.getFileSystemManager === 'function');
     if (wechat && api && !installed) {
         assetManager.downloader.register(extension, (url, _options, done) => download(api, url, done));
         assetManager.transformPipeline.append((task: AssetManager.Task) => {
             for (const item of task.input) {
-                if (item.ext === 'bundle' && item.options.ninjaStartup &&
-                    (item.url === 'home' || item.url === 'shrine')) item.ext = extension;
+                if (item.ext === 'bundle' && item.options.ninjaLocal &&
+                    localNames.includes(item.url as LocalName)) item.ext = extension;
             }
             task.output = task.input;
         });
         installed = true;
     }
     return new Promise((resolve, reject) => {
-        const options = wechat ? { ninjaStartup: true, maxRetryCount: 0 } : null;
+        const options = wechat ? { ninjaLocal: true, maxRetryCount: 0 } : null;
         assetManager.loadBundle(name, options, (error, bundle) => error ? reject(error) : resolve(bundle));
     });
 }

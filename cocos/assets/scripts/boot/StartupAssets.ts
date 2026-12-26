@@ -1,9 +1,9 @@
 import { AssetManager, SpriteFrame } from 'cc';
-import { startupBundle } from '../platform/StartupPackages';
+import { loadLocalBundle } from '../platform/StartupPackages';
 
 /** @returns 由 Creator 根据平台解析的首页资源包。微信走普通分包，浏览器走本地 Bundle。 */
 export function loadHome(): Promise<AssetManager.Bundle> {
-    return startupBundle('home');
+    return loadLocalBundle('home');
 }
 
 /**

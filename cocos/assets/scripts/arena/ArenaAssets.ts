@@ -1,5 +1,6 @@
 import { assetManager, AssetManager, ImageAsset, sp, SpriteFrame, Texture2D } from 'cc';
 import { unpackSpine } from './SpineBlock';
+import { loadLocalBundle } from '../platform/StartupPackages';
 import { loadFrame } from '../boot/StartupAssets';
 
 type Bundle = AssetManager.Bundle;
@@ -42,14 +43,12 @@ export class ArenaAssets {
     private remote?: { frame: SpriteFrame; texture: Texture2D; image: ImageAsset };
 
     /** @param name 微信普通分包名。@returns 同一轮已有包可直接复用。 */
-    private bundle(name: string): Promise<Bundle> {
+    private async bundle(name: 'arena' | 'gallery' | 'scenery'): Promise<Bundle> {
         const previous = this.loaded.get(name);
-        if (previous) return Promise.resolve(previous);
-        return new Promise((resolve, reject) => assetManager.loadBundle(name, (error, bundle) => {
-            if (error) return reject(error);
-            this.loaded.set(name, bundle);
-            resolve(bundle);
-        }));
+        if (previous) return previous;
+        const bundle = await loadLocalBundle(name);
+        this.loaded.set(name, bundle);
+        return bundle;
     }
 
     /** @param url 为空时走本地分包。@returns 已解码的战场背景。 */

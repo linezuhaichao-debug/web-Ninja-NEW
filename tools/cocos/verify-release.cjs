@@ -45,6 +45,7 @@ function deployment(files) {
 
 /** @returns {void} 微信目录本地检查。仅在所有检查通过后写入该批产物的逐文件清单。 */
 function verify() {
+  require('./wechat-entries.cjs').checkEntries(root);
   const report = inspect(root, 'boot', process.env.WX_APPID);
   const { main, total, packages, remainingTo4MB, combat, scenery, skeletons } = report;
   assert(report.underBudget, '超出主包或总量预算');
