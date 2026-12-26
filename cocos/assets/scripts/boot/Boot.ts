@@ -13,6 +13,7 @@ export class Boot extends Component {
     private screen!: BootView;
     private attempt = 0;
     private loading = false;
+    private stage = '';
     private interrupted = false;
     private play?: GameRoot;
     private labelScale = 0;
@@ -81,10 +82,19 @@ export class Boot extends Component {
         this.unschedule(this.timeout);
     }
 
+    /** @param text 当前阶段。@param ratio 已完成进度。@returns 无。每个有实际进展的阶段单独计算等待时间。 */
+    private advance(text: string, ratio: number): void {
+        this.stage = text;
+        this.unschedule(this.timeout);
+        this.scheduleOnce(this.timeout, 20);
+        this.screen.show(text, ratio);
+    }
+
     /** @returns 无。给平台未返回回调的请求提供可恢复入口。 */
     private timeout(): void {
+        console.warn('启动等待超时', this.stage);
         this.invalidate();
-        this.screen.show('加载超时，请检查网络', 0, true);
+        this.screen.show('加载超时，请重试', 0, true);
     }
 
     /** @returns 请求结束后解除重试锁。按实际完成步骤更新进度，不使用模拟倒计时。 */
@@ -92,30 +102,29 @@ export class Boot extends Component {
         if (this.loading) return;
         this.loading = true;
         const id = ++this.attempt;
-        this.scheduleOnce(this.timeout, 20);
-        this.screen.show('正在加载启动资源', 0);
+        this.advance('正在加载启动资源', 0);
         try {
             const local = await Promise.all(['logo', 'track', 'progress'].map(key => loadFrame(resources, key)));
             if (id !== this.attempt) return;
             this.screen.setLocal(local);
-            this.screen.show('正在检查网络', 0.35);
+            this.advance('正在检查网络', 0.35);
             const offline = await isOffline();
             if (id !== this.attempt) return;
             if (offline) {
                 this.screen.show('网络已断开，请联网后重试', 0, true);
                 return;
             }
-            this.screen.show('正在加载首页资源', 0.5);
+            this.advance('正在加载首页资源', 0.5);
             const home = await loadHome();
             if (id !== this.attempt) return;
-            this.screen.show('正在准备画面', 0.7);
+            this.advance('正在准备画面', 0.7);
             const frames = await Promise.all(['background', 'palm'].map(key => loadFrame(home, key)));
             if (id !== this.attempt) return;
             this.screen.setHome(frames);
             const config = await readDeployment();
             if (id !== this.attempt) return;
             const art = new Artwork();
-            this.screen.show('正在载入 88%', 0.88);
+            this.advance('正在载入 88%', 0.88);
             await art.load(frames[0]);
             if (id !== this.attempt) return;
             this.play = new GameRoot(this.node, art, config);
@@ -124,7 +133,7 @@ export class Boot extends Component {
             this.opening.active = false;
         } catch (error) {
             if (id !== this.attempt) return;
-            console.warn('启动资源加载失败', error);
+            console.warn('启动资源加载失败', this.stage, error);
             this.screen.show('资源加载失败，请重试', 0, true);
         } finally {
             if (id === this.attempt) this.invalidate();

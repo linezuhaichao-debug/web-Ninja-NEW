@@ -142,14 +142,18 @@
 
 微信开发者工具 2.02.2612010、基础库 3.18.2 在旧版进战斗时报告 `subpackages/scenery/native/5c/5c292d23-bb31-4e20-9fca-d51d840225ae.webp does not exist`。桥面文件在磁盘上，但小游戏运行时无法读取。修复后微信包保留 Creator 导出的桥面、樱花、觉醒横幅 PNG 和配套的 `cc.ImageAsset` 格式号 0。无需修改域名、网络或安全设置。
 
-Creator 3.8.8 微信构建按未压缩字节统计，主包距 4,000,000 字节余 1,402,827 字节。全部文件距项目 26,000,000 字节预算余 395,684 字节。ZIP 中 306 项与构建清单逐项核对 SHA-256。
+首页停在“正在加载首页资源”时，游戏正在等待 `home`。旧版界面超时后，未结束的下载可能合并新请求。现在微信端只对 `home`、`shrine` 使用单独的下载回调。等待 4 秒时检查已落盘的配置，16 秒仍不可读则结束下载并允许重新请求。每个启动阶段单独计时，旧轮次晚到的回调不再更新画面。控制台可按 `[启动分包]` 搜索对应包名、请求和结果。
 
-| 范围 | 12fbe90 | 修复后 | 变化（字节） |
+`tests/cocos/wechat-startup.cjs` 在无头浏览器中使用实际微信分包和 Creator 加载队列，模拟正常启动、分包已就绪但无回调、首次请求无响应三种情况。测试确认首页转盘已显示，点按重试会重新请求 `home`，迟到的旧回调不干扰新一轮。开发者工具自动编译后，日志中可见两个分包请求和随后读取资源的记录，仍需确认模拟器画面及实机操作。
+
+Creator 3.8.8 微信构建按未压缩字节统计，主包距 4,000,000 字节余 1,400,881 字节。全部文件距项目 26,000,000 字节预算余 393,738 字节。ZIP 中 306 项与构建清单逐项核对 SHA-256。
+
+| 范围 | c28fe61 | 首页修复后 | 变化（字节） |
 |---|---:|---:|---:|
-| 主包 | 2,597,173 | 2,597,173 | 0 |
-| 主包及首页 home、shrine | 12,647,978 | 12,647,978 | 0 |
-| 战场 arena、scenery | 8,302,795 | 11,578,205 | +3,275,410 |
-| 所有分包和主包 | 22,328,906 | 25,604,316 | +3,275,410 |
+| 主包 | 2,597,173 | 2,599,119 | +1,946 |
+| 主包及首页 home、shrine | 12,647,978 | 12,649,924 | +1,946 |
+| 战场 arena、scenery | 11,578,205 | 11,578,205 | 0 |
+| 所有分包和主包 | 25,604,316 | 25,606,262 | +1,946 |
 
 - 微信构建自动拒绝包内 WebP，并核对上述三张 PNG 的格式号和原始字节。仅 Web Mobile 默认复用 HTML 原始 WebP，设置 `COCOS_PNG_ONLY=1` 可让 Web 也保留 PNG。本文逐屏和逐动作数据来自默认 Web 构建。
 - `tests/cocos/wechat-battle.cjs` 在无头 Chrome 中使用 Web 引擎，将战斗资源请求全部指向微信包内的 `arena` 和 `scenery`，模拟过滤本地 WebP，禁止回退到 Web 副本。旧包重复请求上述桥面失败。新构建和已导入目录在两档尺寸各读取 66 个分包文件，均完成暂停、恢复、四次选卷、五波胜利、结算和重启读档。修复后仍需在微信开发者工具重新编译验证。
@@ -180,6 +184,7 @@ node tools/cocos/verify-release.cjs
 node tests/cocos/lossless.cjs
 node tests/cocos/spine-pack.cjs
 node tests/cocos/native-art.cjs
+node tests/cocos/wechat-startup.cjs
 node tests/cocos/wechat-battle.cjs
 foreach ($test in 'reference','parity','storage','ads','watch','window-state','boot','arena','desktop','catalog','journey','wallet','insets','soak','review','actions','reels','clips','portraits','motion','motion-cuts','motion-player','motion-frames','record') {
   node "tests/cocos/$test.cjs"
